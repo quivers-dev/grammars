@@ -1,0 +1,9 @@
+[release]
+repository = "quivers-dev/mg"
+branch = "main"
+publisher = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+index = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+
+[bootstrap.grammar]
+repository = "quivers-dev/grammar"
+commit = "e04ff123cd78f18eb84b3b24f1d59a418e006e72"

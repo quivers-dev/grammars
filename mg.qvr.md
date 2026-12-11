@@ -1,0 +1,90 @@
+# Minimalist grammars in a chart
+
+A lexical item in a Minimalist grammar (MG) bears an ordered sequence of
+features. In `next(F, R)`, `F` is the feature to be checked next and `R` the
+sequence that will remain once `F` has been checked. The signatures used in [the
+introductory grammar](mg/examples/movement.qvr.md) allow one mover at a time. To
+allow two chains to be simultaneously available for movement, extend
+[mg.chart](mg/chart.qvr.md).
+
+```qvr
+import grammar as G
+import grammar.yield as Y
+```
+
+## A typed inventory
+
+For each licensee in the inventory, `declare` constructs a family with two
+alternatives, one for an empty slot and one that records the two endpoints of
+the constituent occupying that slot. The product of these families gives the
+type of the entire store. Since the name of each licensee serves as a
+constructor suffix, the names must be distinct.
+
+This declaration makes the slots available to computations over the chart while
+leaving the arity of its rules unchanged.
+
+```qvr
+#! Generate a typed slot for each licensee in the order in which it occurs in
+#! the inventory.
+export meta define declare(licensees : Seq[String]) : Seq[SynDecl] !{} =
+    let types <- slot_types(licensees)
+    let fields <- slot_fields(licensees)
+    let slots = ConstructorSig("Slots", SeqNil, fields, TypeName("Movers"))
+    let movers = DeclFamily("Movers", SeqNil, SeqNil, SeqCons(slots, SeqNil))
+    let declarations <- seq_append[SynDecl](types, SeqCons(movers, SeqNil))
+    return declarations
+
+meta define slot_types(names : Seq[String]) : Seq[SynDecl] !{} =
+    case names
+        SeqNil =>
+            return SeqNil
+        SeqCons(name, tail) =>
+            let ty = TypeName("Slot" + name)
+            let empty = ConstructorSig("Empty" + name, SeqNil, SeqNil, ty)
+            let endpoints = SeqCons(TypeName("Int"), SeqCons(TypeName("Int"), SeqNil))
+            let occupied = ConstructorSig("Carry" + name, SeqNil, endpoints, ty)
+            let slot = DeclFamily("Slot" + name, SeqNil, SeqNil, SeqCons(empty, SeqCons(occupied, SeqNil)))
+            let more <- slot_types(tail)
+            return SeqCons(slot, more)
+
+meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
+    case names
+        SeqNil =>
+            return SeqNil
+        SeqCons(name, tail) =>
+            let rest <- slot_fields(tail)
+            return SeqCons(TypeName("Slot" + name), rest)
+```
+
+## Selection and movement
+
+An argument that has checked all its features can concatenate on either side of
+its selector. But if an argument selected on the right has a licensee left to
+check, its yield occupies the second interval of `pair` until a matching
+licensor attracts it. At an intermediate step both endpoints remain fixed, while
+at the final step the mover concatenates on the left. Since `complete` applies
+only to `span`, a derivation with an outstanding mover cannot converge.
+
+```qvr
+#! Use the same lexical feature notation in the compact and multi-mover charts.
+export deduction signature Features
+    extends G.Chart
+    atoms Cat, Sel, LeftSel, Lic, Lce, next, end
+
+#! A saturated argument can merge on either side. An argument selected on the
+#! right with further licensees occupies the second span.
+export deduction signature Merge
+    extends Features, Y.TwoSpans
+    atoms chains
+    rule merge_one : span(I, K, next(Sel(F), R)), span(K, J, next(Cat(F), end)) |- span(I, J, R)
+    rule merge_two : span(I, K, next(Cat(F), end)), span(K, J, next(LeftSel(F), R)) |- span(I, J, R)
+    rule merge_three : span(I, J, next(Sel(F), R)), span(K, L, next(Cat(F), next(Lce(G), T))) |- pair(I, J, K, L, chains(R, next(Lce(G), T)))
+    rule complete : span(I, J, next(Cat(S), end)) |- span(I, J, S)
+
+#! After Move checks the first matching licensee, the mover remains in its slot
+#! just in case it has another licensee to check.
+export deduction signature Move
+    extends Merge
+    rule move_one : pair(K, J, I, K, chains(next(Lic(F), R), next(Lce(F), end))) |- span(I, J, R)
+    rule move_two : pair(I, J, K, L, chains(next(Lic(F), R), next(Lce(F), next(Lce(G), T)))) |- pair(I, J, K, L, chains(R, next(Lce(G), T)))
+```

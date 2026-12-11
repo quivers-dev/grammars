@@ -1,0 +1,12 @@
+[package]
+name = "mg"
+version = "0.1.0"
+quivers = ">=0.87"
+modules = [
+    "mg", "mg.chart", "mg.chains", "mg.selection", "mg.derivations", "mg.recognizer",
+    "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation",
+    "mg.hypotheses",
+]
+
+[dependencies]
+grammar = "0.1.0"
