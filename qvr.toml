@@ -1,0 +1,13 @@
+[package]
+name = "tlg"
+version = "0.1.0"
+quivers = ">=0.87"
+modules = [
+    "tlg", "tlg.chart", "tlg.multimodal", "tlg.structure", "tlg.postulate",
+    "tlg.rules", "tlg.proof", "tlg.semantics", "tlg.discontinuity", "tlg.displacement",
+    "tlg.hypersequent", "tlg.grishin", "tlg.first_order",
+]
+
+[dependencies]
+categorial = "0.1.0"
+grammar = "0.1.0"
