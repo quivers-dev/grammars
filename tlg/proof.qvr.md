@@ -1,20 +1,23 @@
 # Finding and checking a proof
 
-Removing association from a grammar can invalidate a particular proof of harmonic
-composition. To determine whether the proof survives this change, we pass its
-certificate to `check` under the new calculus. To ask whether *some* proof of the
-same sequent exists under that calculus, we call `prove`.
+Removing association from a grammar can invalidate a proof of harmonic
+composition. To see whether a particular proof survives, pass its certificate to
+`check` under the new [calculus](structure.qvr.md). To ask whether a different
+proof reaches the same goal under that calculus, call `prove`.
 
 ## Certificates
 
-A proof can close at an initial sequent or by the unit axiom. At any other point,
-the inference recorded by `Apply` or `Split` must agree both in the choice of
-rule and in the premises it licenses with a step available at the current
-sequent. A subproof valid at one occurrence may thus fail at another.
+A proof can close at an initial sequent or by the unit axiom. Otherwise, the
+rule and premises recorded in `Apply` or `Split` must agree with a step
+available at the current sequent. This is why a subproof valid at one occurrence
+may fail at another. See the [cut-free inference rules](rules.qvr.md) and the
+[certificate test with a different
+goal](examples/conformance.qvr.md#a-certificate-written-by-hand).
 
 ```qvr
 import std.data as D
 import categorial as C
+import grammar.derivation as V
 import tlg.structure as T
 import tlg.rules as R
 open T
@@ -35,30 +38,81 @@ export family Result : Type deriving (Eq, Show)
     constructor Incomplete : Result
     constructor Invalid : Result
 
-define replay(calc : Calculus, s : Sequent, proof : Proof) : Bool !{} =
+#! An invocation of Apply has one child and Split has two. The count in
+#! WrongArity is the number of children given by the certificate.
+export family Rejection : Type deriving (Eq, Show)
+    constructor IllFormedRoot : Rejection
+    constructor CannotClose : Rejection
+    constructor WrongArity : Step * Int -> Rejection
+    constructor UnlicensedStep : Step -> Rejection
+
+#! A path starts at the root and gives the zero-based child index at
+#! each inference. The sequent is the one at the rejected node.
+export family Issue : Type deriving (Eq, Show)
+    constructor At : D.List[Int] * Sequent * Rejection -> Issue
+
+#! Each node retains the sequent and the complete inference instance.
+export family ProofNode : Type deriving (Eq, Show)
+    constructor Justified : Sequent * Step -> ProofNode
+
+family Admission : Type
+    constructor Admitted : Step * D.List[Sequent * Proof] -> Admission
+    constructor Rejected : Rejection -> Admission
+
+define admit(calc : Calculus, s : Sequent, proof : Proof) : Admission !{} =
     let choices <- steps(calc, s)
     case proof
         Close =>
-            let id_ok <- D.member[Step](Step.eq, Identity, choices)
-            let unit_ok <- D.member[Step](Step.eq, UnitR, choices)
-            return id_ok || unit_ok
+            let identity <- D.member[Step](Step.eq, Identity, choices)
+            if identity then
+                return Admitted(Identity, D.Nil)
+            else
+                let unit_ok <- D.member[Step](Step.eq, UnitR, choices)
+                if unit_ok then
+                    return Admitted(UnitR, D.Nil)
+                else
+                    return Rejected(CannotClose)
         Apply(step, child) =>
-            let ok <- D.member[Step](Step.eq, step, choices)
             case step
-                Premise(_, x) if ok =>
-                    let valid <- replay(calc, x, child)
-                    return valid
+                Premise(_, x) =>
+                    let ok <- D.member[Step](Step.eq, step, choices)
+                    if ok then
+                        return Admitted(step, D.Cons((x, child), D.Nil))
+                    else
+                        return Rejected(UnlicensedStep(step))
                 _ =>
-                    return false
+                    return Rejected(WrongArity(step, 1))
         Split(step, first, second) =>
-            let ok <- D.member[Step](Step.eq, step, choices)
             case step
-                Premises(_, x, y) if ok =>
-                    let l <- replay(calc, x, first)
-                    let r <- replay(calc, y, second)
-                    return l && r
+                Premises(_, x, y) =>
+                    let ok <- D.member[Step](Step.eq, step, choices)
+                    if ok then
+                        return Admitted(step, D.Cons((x, first), D.Cons((y, second), D.Nil)))
+                    else
+                        return Rejected(UnlicensedStep(step))
                 _ =>
-                    return false
+                    return Rejected(WrongArity(step, 2))
+
+define replay(calc : Calculus, s : Sequent, proof : Proof) : Bool !{} =
+    let node <- admit(calc, s, proof)
+    case node
+        Admitted(_, children) =>
+            let ok <- replay_children(calc, children)
+            return ok
+        Rejected(_) =>
+            return false
+
+define replay_children(calc : Calculus, children : D.List[Sequent * Proof]) : Bool !{} =
+    case children
+        D.Nil =>
+            return true
+        D.Cons((s, p), rest) =>
+            let ok <- replay(calc, s, p)
+            if ok then
+                let other <- replay_children(calc, rest)
+                return other
+            else
+                return false
 
 #! A finite derivation can be checked independently of proof search and its
 #! contraction budget.
@@ -72,21 +126,85 @@ export define check(calc : Calculus, s : Sequent, proof : Proof) : Bool !{} =
             return ok
 ```
 
+## Inspecting a proof
+
+A certificate identifies the rule at each sequent and which proofs establish
+its premises. `inspect` checks these choices using the same local inference
+rules as `check` and returns a tree with the sequent and the exact rule at
+each node. The children retain the order of the premises, with the argument
+proof first in a left division rule.
+
+An identity can close a proof of a lexical hypothesis, a hypothesis introduced
+by abstraction, or one obtained by decomposing a formula. The certificate
+identifies the hypothesized formula and its context, so the tree leaves use
+`Unlocated`. With an independent mapping from hypotheses to word occurrences,
+a caller can assign positions using `grammar.derivation.map_locations`. In
+particular, two equal formulas can correspond to different occurrences.
+
+If the proof fails, `At(path, sequent, reason)` reports the first rejected
+node in a parent-first, left-to-right traversal. An empty path identifies the
+root. If the root sequent is ill formed, the diagnostic records it as given.
+Other diagnostics use the canonical sequents checked during replay. The
+[worked inspection](examples/inspection.qvr.md) traces a rejected premise
+from its child indices.
+
+```qvr
+define project(calc : Calculus, s : Sequent, proof : Proof, path : D.List[Int]) : D.Result[Issue, V.Tree[ProofNode]] !{} =
+    let node <- admit(calc, s, proof)
+    case node
+        Admitted(step, D.Nil) =>
+            return D.Ok(V.Tip(Justified(s, step), V.Unlocated))
+        Admitted(step, children) =>
+            let result <- project_children(calc, children, path, 0)
+            case result
+                D.Ok(trees) =>
+                    return D.Ok(V.DerivationBranch(Justified(s, step), trees))
+                D.Err(issue) =>
+                    return D.Err(issue)
+        Rejected(reason) =>
+            let root_path <- D.reverse[Int](path)
+            return D.Err(At(root_path, s, reason))
+
+define project_children(calc : Calculus, children : D.List[Sequent * Proof], path : D.List[Int], index : Int) : D.Result[Issue, D.List[V.Tree[ProofNode]]] !{} =
+    case children
+        D.Nil =>
+            return D.Ok(D.Nil)
+        D.Cons((s, p), rest) =>
+            let first <- project(calc, s, p, D.Cons(index, path))
+            case first
+                D.Err(issue) =>
+                    return D.Err(issue)
+                D.Ok(tree) =>
+                    let following <- project_children(calc, rest, path, index + 1)
+                    case following
+                        D.Ok(trees) =>
+                            return D.Ok(D.Cons(tree, trees))
+                        D.Err(issue) =>
+                            return D.Err(issue)
+
+export define inspect(calc : Calculus, s : Sequent, proof : Proof) : D.Result[Issue, V.Tree[ProofNode]] !{} =
+    let start <- canonical(calc, s)
+    case start
+        D.None =>
+            return D.Err(At(D.Nil, s, IllFormedRoot))
+        D.Some(goal) =>
+            let result <- project(calc, goal, proof, D.Nil)
+            return result
+```
+
 ## Search
 
-Suppose the same sequent occurs twice along a branch of a finite proof. The
-subproof rooted at the second occurrence is itself a shorter proof of the sequent
-at the first occurrence, and thus we can abandon a branch on which a sequent
-recurs.
+If the same sequent occurs twice along a branch of a finite proof, the subproof
+at the second occurrence suffices for the first. Proof search can thus abandon a
+branch on which a sequent recurs.
 
-Why keep a separate record of the sequents visited on each branch? In proving an
-additive conjunction, for instance, we may have to use the same subproof to
-establish both conjuncts. A shared record would preclude this second use.
+Additive conjunction, for instance, may require the same subproof for both
+conjuncts. Each branch thus keeps its own record of the sequents visited.
 
-When search succeeds, `Proved` gives us the first certificate found. When it
-fails, we need to distinguish having exhausted the alternatives in the cut-free
-system (`Refuted`) from having exhausted the contraction budget (`Incomplete`).
-An ill-formed goal, an invalid postulate, or a negative budget yields `Invalid`.
+`Proved` returns the first certificate found. `Refuted` reports that the search
+exhausted the alternatives in the cut-free system, while `Incomplete` reports
+exhaustion of the contraction budget. An ill-formed goal, an invalid postulate,
+or a negative budget yields `Invalid`.
 
 ```qvr
 # Prune a repeated sequent only along the branch on which it has occurred, since
