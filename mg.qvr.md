@@ -1,11 +1,28 @@
-# Minimalist grammars in a chart
+# Minimalist grammars
 
-A lexical item in a Minimalist grammar (MG) bears an ordered sequence of
-features. In `next(F, R)`, `F` is the feature to be checked next and `R` the
-sequence that will remain once `F` has been checked. The signatures used in [the
-introductory grammar](mg/examples/movement.qvr.md) allow one mover at a time. To
-allow two chains to be simultaneously available for movement, extend
-[mg.chart](mg/chart.qvr.md).
+The `mg` package provides chart signatures, operations on feature sequences,
+and proof interpreters for minimalist grammars. The compact chart below
+provides Merge and Move with one live mover, and
+[`mg.chart`](mg/chart.qvr.md) can track two. The
+[worked grammars](mg/examples/charts.qvr.md) show how to extend a signature
+with a lexicon, a local rule, or a different semiring.
+
+Use [feature notation](mg/notation.qvr.md) to write lexical entries,
+[chain operations](mg/chains.qvr.md) to apply particular rules, and the
+[derivation checker](mg/derivations.qvr.md) to check a proof against a lexicon.
+The [proof projection](mg/derivations.qvr.md#inspecting-a-proof) retains the
+choices made at Merge and Move and lets a caller locate each leaf in the input.
+The [recognizer](mg/recognizer.qvr.md) searches a bounded Merge and Move
+fragment. The modules for [coordination](mg/coordination.qvr.md),
+[adjunction](mg/adjunction.qvr.md), and [agreement](mg/selection.qvr.md)
+describe extensions to these operations.
+
+## Minimalist grammars in a chart
+
+A lexical item in a minimalist grammar bears an ordered sequence of features. In `next(F, R)`, `F` is the first unchecked feature and `R` is the
+sequence that remains once `F` has been checked. The [introductory
+grammar](mg/examples/movement.qvr.md) allows one mover at a time, and
+[mg.chart](mg/chart.qvr.md) provides rules for two simultaneous movers.
 
 ```qvr
 import grammar as G
@@ -14,14 +31,13 @@ import grammar.yield as Y
 
 ## A typed inventory
 
-For each licensee in the inventory, `declare` constructs a family with two
-alternatives, one for an empty slot and one that records the two endpoints of
-the constituent occupying that slot. The product of these families gives the
-type of the entire store. Since the name of each licensee serves as a
-constructor suffix, the names must be distinct.
+For a given licensee, `declare` generates one constructor for an empty slot and
+one for a slot that records the constituent's endpoints. The product of these
+alternatives gives the type of the entire store. Licensees must be distinct
+because each gives the suffix of its constructors.
 
-This declaration makes the slots available to computations over the chart while
-leaving the arity of its rules unchanged.
+The resulting slots let computations refer to the movers without adding
+arguments to the chart rules. [Writing a feature sequence](mg/notation.qvr.md)
 
 ```qvr
 #! Generate a typed slot for each licensee in the order in which it occurs in
@@ -58,12 +74,13 @@ meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
 
 ## Selection and movement
 
-An argument that has checked all its features can concatenate on either side of
-its selector. But if an argument selected on the right has a licensee left to
-check, its yield occupies the second interval of `pair` until a matching
-licensor attracts it. At an intermediate step both endpoints remain fixed, while
-at the final step the mover concatenates on the left. Since `complete` applies
-only to `span`, a derivation with an outstanding mover cannot converge.
+A saturated argument can concatenate on either side of its selector. When a
+rightward argument still has a licensee to check, the second interval of `pair`
+holds its yield until a matching licensor attracts it. An intermediate step
+preserves the endpoints, and the final step concatenates the mover on the left.
+Since `complete` applies only to `span`, an outstanding mover prevents
+convergence. [Selection and successive
+movement](mg/examples/movement.qvr.md#order-and-the-last-licensee)
 
 ```qvr
 #! Use the same lexical feature notation in the compact and multi-mover charts.
