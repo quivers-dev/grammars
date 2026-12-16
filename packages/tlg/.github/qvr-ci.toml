@@ -1,0 +1,13 @@
+[release]
+repository = "quivers-dev/tlg"
+branch = "main"
+publisher = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+index = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+
+[bootstrap.categorial]
+repository = "quivers-dev/categorial"
+commit = "7979a22f74feb42651ce9be190497247f5c6d627"
+
+[bootstrap.grammar]
+repository = "quivers-dev/grammar"
+commit = "b77d07626e33b30714f3151ff0e2f4214d69c93c"
