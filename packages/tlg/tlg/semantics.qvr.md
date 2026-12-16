@@ -423,9 +423,7 @@ export family InterpretationProblem : Type deriving (Eq, Show)
     constructor UndefinedProofMeaning : InterpretationProblem
 
 #! Validate and interpret a sequent, its proof, and meanings of its hypotheses.
-export define interpretation(calc : Calculus) : I.Interpreter[
-    Sequent * P.Proof * D.List[L.Lambda.Term], InterpretationProblem, G.Sign[C.Category],
-] !{} =
+export define interpretation(calc : Calculus) : I.Interpreter[Sequent * P.Proof * D.List[L.Lambda.Term], InterpretationProblem, G.Sign[C.Category]] !{} =
     return evidence -> read(evidence)
 where
     define read(evidence : Sequent * P.Proof * D.List[L.Lambda.Term]) : D.Result[InterpretationProblem, G.Sign[C.Category]] !{} =

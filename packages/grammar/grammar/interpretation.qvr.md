@@ -22,8 +22,7 @@ over responses.
 import std.data as D
 
 #! An interpretation of native evidence with a typed diagnostic.
-export family Interpreter[Evidence : Type, Problem : Type, Meaning : Type] : Type =
-    Evidence -> D.Result[Problem, Meaning] !{}
+export family Interpreter[Evidence : Type, Problem : Type, Meaning : Type] : Type = Evidence -> D.Result[Problem, Meaning] !{}
 
 #! Distinguishes rejection of the evidence from rejection of its meaning.
 export family Failure[First : Type, Second : Type] : Type deriving (Eq, Show)
