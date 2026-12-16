@@ -71,7 +71,7 @@ test "preference affects crossed B and activity affects application" [numbers=fl
 ## Changing the degree bound
 
 The [independent tests](../../checks/test_ccg_formalisms.py) compare
-grammars allowing composition up to degree one, up to degree two, and at any
+grammars allowing composition up to degree one, two, or three, and at any
 degree. We give the grammars the same pair of lexical items and vary the
 secondary category over sequences of one to four slashes. In the grammar
 without a bound on degree, composition still requires those slashes to point

@@ -324,11 +324,11 @@ def test_predictive_schemata_preserve_each_missing_category() -> None:
 
 
 def test_degree_bound_and_mixed_spines_in_openccg(tmp_path: Path) -> None:
-    """Vary the bound in three grammars and inspect each two-word result."""
+    """Vary the bound in four grammars and inspect each two-word result."""
     path = tmp_path / "bounds.qvr.md"
     x, y, z = (("atom", name) for name in ("A", "B", "U"))
     p = _open_slash("R", "Free", x, y)
-    for name, maximum in (("One", 1), ("Two", 2), ("AnyDegree", 4)):
+    for name, maximum in (("One", 1), ("Two", 2), ("Three", 3), ("AnyDegree", 4)):
         signature = "O.Unbounded" if name == "AnyDegree" else "O.Schema"
         bound = (
             []
