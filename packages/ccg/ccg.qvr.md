@@ -14,7 +14,7 @@ This module provides the rules as chart signatures that a grammar selects
 and bounds independently of its lexicon. It defines application, harmonic
 and crossed composition, substitution, the D combinator, predictive
 composition, type raising, coordination, and punctuation over the plain
-slashes of [`categorial`](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md).
+slashes of [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md).
 We first fix the notation for categories and state the rules, and we then
 give each family of signatures in turn. The final section relates the
 choices a grammar makes among them to what is known about the generative

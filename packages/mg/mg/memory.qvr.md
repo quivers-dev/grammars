@@ -224,7 +224,7 @@ export define ranks(rules : Rules, lexicon : D.List[T.Entry], start : String, pr
 ## Locating tips in the input
 
 A rank orders all occurrences, but the shared
-[`grammar.derivation`](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md)
+[`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md)
 tree distinguishes a token from a boundary between tokens. Following the
 convention of the [recognizer](recognizer.qvr.md#the-input-alphabet), wherein a
 nonempty pronunciation corresponds to one input token, let $s_i$ be the

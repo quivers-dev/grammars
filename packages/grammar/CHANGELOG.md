@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/grammar) publishes this package as a member.
+
 ## 0.3.0
 
 - Add `grammar.address`, which names the nodes of a derivation tree by Gorn address: select or replace the subtree at an address, compare two trees, and compute a tree's size, depth, and domain.

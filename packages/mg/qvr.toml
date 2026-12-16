@@ -1,6 +1,6 @@
 [package]
 name = "mg"
-version = "0.3.0"
+version = "0.3.1"
 quivers = ">=0.87"
 modules = [
     "mg", "mg.chart", "mg.chains", "mg.selection", "mg.derivations", "mg.recognizer",
@@ -9,4 +9,4 @@ modules = [
 ]
 
 [dependencies]
-grammar = "0.3.0"
+grammar = { version = "0.3.1", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }

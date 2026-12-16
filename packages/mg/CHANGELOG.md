@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/mg) publishes this package as a member. The manifest pins its sibling requirements at 0.3.1.
+
 ## 0.3.0
 
 - Add `mg.memory`, which locates the leaves of a proof in its derived string, orders its nodes as a top-down parser visits them, and reports tenure and size measures of memory usage.

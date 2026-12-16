@@ -190,7 +190,7 @@ twice, with each occurrence proving a different factor. The proof itself gives
 both leaves the same sequent and rule. If we know independently that the two
 hypotheses correspond to two successive words, we can assign them word indices
 from their addresses in the proof tree, using `map_locations` of
-[`grammar.derivation`](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md).
+[`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md).
 
 ```qvr
 define word_location(occurrence : V.Occurrence[P.ProofNode]) : V.Location !{} =

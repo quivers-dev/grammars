@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) publishes this package as a member. The manifest pins its sibling requirements at 0.3.1.
+
 ## 0.3.0
 
 - Analyze an explicit derivation with `ccg.dependencies` to list which word fills which argument position of which other word, resolving composition, type raising, substitution, and coordination.

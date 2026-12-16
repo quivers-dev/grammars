@@ -40,7 +40,7 @@ $$
 
 with $\pi_p(p) = (1, 0)$ and $\pi_p(q) = \pi_p(\mathbf{1}) = (0, 0)$ for an
 atom $q \neq p$. The mode of a connective plays no role. An atom here is an
-atomic [category](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md),
+atomic [category](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
 with or without a feature bundle, and two atoms are the same just in case the
 categories are equal.
 

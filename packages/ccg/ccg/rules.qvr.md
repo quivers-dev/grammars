@@ -12,7 +12,7 @@ This module provides those functions for composition, substitution, the D
 combinator, and type raising. Each returns `None` when the rule does not
 apply, so that a caller can distinguish a derivable category from a blocked
 step. The operations work over the categories of
-[`categorial`](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md),
+[`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
 with plain slashes or with slashes that bear one of the four
 [modes](modal.qvr.md), and they are independent of the meanings assigned to
 the premises, which the [semantic operations](semantics.qvr.md#applying-a-rule-directly-to-terms)

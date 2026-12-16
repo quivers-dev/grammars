@@ -32,11 +32,11 @@ A \bullet B \le C \iff A \le C / B \iff B \le C \backslash A.
 $$
 
 Here and throughout the package, the result of a slash is written before its
-argument. The packages [`ccg`](https://github.com/quivers-dev/ccg) and
-[`tlg`](https://github.com/quivers-dev/tlg) extend the signatures with the
+argument. The packages [`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) and
+[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg) extend the signatures with the
 rules of combinatory categorial grammar and type-logical grammar,
 respectively, and the feature bundles and feature structures come from
-[`grammar`](https://github.com/quivers-dev/grammar).
+[`grammar`](https://github.com/quivers-dev/grammars/tree/main/packages/grammar).
 
 ## Add to a QVR project
 

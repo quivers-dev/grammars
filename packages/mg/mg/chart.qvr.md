@@ -70,7 +70,7 @@ in two ways, and a counting semiring would report two derivations where there
 is one.
 
 The two remaining rules connect states to the `span` items of the
-[shared chart](https://github.com/quivers-dev/grammar/blob/main/grammar.qvr.md):
+[shared chart](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar.qvr.md):
 
 $$
 \frac{\mathrm{span}(i, j, \gamma)}{[\,i, j \mid \varnothing \mid \varnothing\,]^{\mathrm{simple}}\ \gamma;\ \epsilon}\ \texttt{seed}

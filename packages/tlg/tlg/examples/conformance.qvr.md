@@ -272,7 +272,7 @@ sister. In the composition case, reassociation makes the second functor the
 sister that the bracket must cross.
 
 We express each rule as a sequent using the [shared Lambek
-notation](https://github.com/quivers-dev/categorial/blob/main/categorial/notation.qvr.md),
+notation](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial/notation.qvr.md),
 in which the argument of a leftward slash occurs first. If crossing depends on
 both the movement postulate and the mark, removing either should block crossed
 composition.

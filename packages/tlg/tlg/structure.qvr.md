@@ -17,7 +17,7 @@ must pass together before any rule applies.
 
 ## Structural permissions
 
-Formulas are the [categories](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md)
+Formulas are the [categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md)
 of the `categorial` package. In a multimodal calculus
 ([Moortgat, 1996](https://doi.org/10.1007/BF00159344)), each binary mode $m$ has its own product and
 divisions, each unary mode has its own pair of modalities, and the plain mode is
@@ -252,7 +252,7 @@ antecedent bears a declared mode; (iii) the antecedent is empty only if the
 calculus admits that; and (iv) each formula has a canonical form, which
 requires its feature bundles to be consistent.
 
-An underspecified noun may [unify](https://github.com/quivers-dev/categorial/blob/main/categorial/unification.qvr.md)
+An underspecified noun may [unify](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial/unification.qvr.md)
 with a singular noun, though the two categories remain distinct after
 normalization. The identity axiom requires equality of the normalized
 categories, both of which must belong to the signature. Thus a sequent with an

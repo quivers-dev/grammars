@@ -34,7 +34,7 @@ products, and modalities.
 Let $\mathcal{A}$ be a set of atomic categories and let a *mode* $m$ be either
 plain or a name $i$. The categories over $\mathcal{A}$ are given by the grammar
 in (1), where $p \in \mathcal{A}$ and $\phi$ is a
-[feature bundle](https://github.com/quivers-dev/grammar/blob/main/grammar/features.qvr.md),
+[feature bundle](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/features.qvr.md),
 that is, a finite assignment of values to attributes.
 
 $$
@@ -501,7 +501,7 @@ $$
 Each clause is a [morphism
 clause](https://quivers.dev/reference/qvr/meta-and-deriving/) built with the
 quotation operations of
-[`grammar`](https://github.com/quivers-dev/grammar/blob/main/grammar.qvr.md).
+[`grammar`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar.qvr.md).
 A grammar adds one clause for each atomic category it declares, using `atom`
 or `atoms`.
 
@@ -600,7 +600,7 @@ direction of the principal functor, both rules preserve the order of the
 expressions involved, and each follows from (2) given that the product is
 associative. The preservation of order distinguishes harmonic composition
 from the crossed composition rules that
-[`ccg`](https://github.com/quivers-dev/ccg) adds.
+[`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) adds.
 
 ```qvr
 #! To admit harmonic composition only up to degree `k`, write `extends
@@ -671,9 +671,9 @@ export deduction signature Modalities
 ```
 
 The categories and signatures above are the common ground of the packages that
-extend them: [`ccg`](https://github.com/quivers-dev/ccg) adds the combinators
+extend them: [`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) adds the combinators
 of combinatory categorial grammar, and
-[`tlg`](https://github.com/quivers-dev/tlg) adds the logical and structural
+[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg) adds the logical and structural
 rules of type-logical grammar. Within this package,
 [`categorial.notation`](categorial/notation.qvr.md) provides two conventions
 for writing categories, [`categorial.structure`](categorial/structure.qvr.md)

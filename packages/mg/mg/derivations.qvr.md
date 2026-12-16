@@ -109,7 +109,7 @@ export define realize(rules : Rules, lexicon : D.List[Entry], start : String, pr
 ## Inspecting a proof
 
 `project` copies the shape of a proof into a
-[`grammar.derivation.Tree`](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md)
+[`grammar.derivation.Tree`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md)
 labeled by `ProofStep`. A `MergeStep` retains the pronunciation choice and has
 the selector and the selected expression as its children, in that order. A
 `MoveStep` retains both the index passed to `move_at` and the pronunciation

@@ -16,7 +16,7 @@ relativized to them: application, composition at degrees one and two,
 substitution, the D combinator, and type raising. It also provides the test
 on a single pair of modes that the [category operations](rules.qvr.md) use
 outside a chart. The signatures extend `Modalities` from
-[`categorial`](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md),
+[`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
 which supplies the constructors `ModeFwd(p, X, Y)` and `ModeBwd(p, X, Y)`
 for a slash of mode `p`.
 

@@ -126,7 +126,7 @@ interpretation of the functor.
 
 If a lexical entry or a combinator introduces a lambda abstraction, the
 grammar also needs `Binding`, which
-[`grammar.sign`](https://github.com/quivers-dev/grammar/blob/main/grammar/sign.qvr.md)
+[`grammar.sign`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md)
 provides for abstraction in a deduction. In composition, for instance, the
 result binds one variable for each argument transferred from the secondary
 functor, as $\mathbf{B}^n$ requires. The signatures instantiate degrees one

@@ -358,7 +358,7 @@ the condition as well as a proof of a sentence can, so use
 `grammar.sign.category` on the result to verify that the conclusion has a
 particular category. To compare interpretations up to normalization, use
 `grammar.sign.normal_meaning`, both from
-[`grammar.sign`](https://github.com/quivers-dev/grammar/blob/main/grammar/sign.qvr.md).
+[`grammar.sign`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md).
 
 If the grammar allows unary type changes, pass the list of conversions to
 `check_with_changes`. Calling `check` amounts to taking this list to be
@@ -396,7 +396,7 @@ To see how a proof derives its conclusion, use `inspect` or pass a list of
 conversions to `inspect_with_changes`. These operations use the same replay
 as `check` and record the judgment at each node, that is, the rule and the
 derived sign, in a tree of the type that
-[`grammar.derivation`](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md)
+[`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md)
 provides for every grammar formalism.
 
 There are three aspects of this tree to note. First, the children of a node

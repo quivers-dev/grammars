@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/tlg) publishes this package as a member. The manifest pins its sibling requirements at 0.3.1.
+
 ## 0.3.0
 
 - Add `tlg.count` with the polarity occurrences, count, and order of a category.

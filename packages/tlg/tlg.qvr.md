@@ -54,7 +54,7 @@ $$
 An expression of category $A/B$ yields an $A$ when followed by a $B$, one of
 category $B \backslash A$ yields an $A$ when preceded by a $B$, and one of
 category $A \bullet B$ is an $A$ followed by a $B$. The constructors of the
-shared [category type](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md)
+shared [category type](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md)
 take the result first in both divisions, so that `Over(A, B)` is $A/B$ and
 `Under(A, B)` is $B \backslash A$. The chart atoms `Fwd(A, B)` and `Bwd(A, B)`
 follow the same convention.

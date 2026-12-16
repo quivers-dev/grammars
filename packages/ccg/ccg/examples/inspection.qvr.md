@@ -165,7 +165,7 @@ test "a conversion contributes a unary judgment and must be in the inventory" =
 
 The tree that inspection returns has the type shared by every grammar
 formalism in
-[`grammar.derivation`](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md),
+[`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md),
 so its leaves can be listed, folded over, and aligned with an input by the
 operations defined there. The [dependency analysis](../dependencies.qvr.md)
 uses the same tree to locate the coordinators of a proof.

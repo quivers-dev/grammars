@@ -1,6 +1,6 @@
 [package]
 name = "tlg"
-version = "0.3.0"
+version = "0.3.1"
 quivers = ">=0.87"
 modules = [
     "tlg", "tlg.chart", "tlg.multimodal", "tlg.structure", "tlg.postulate",
@@ -9,5 +9,5 @@ modules = [
 ]
 
 [dependencies]
-categorial = "0.3.0"
-grammar = "0.3.0"
+categorial = { version = "0.3.1", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/categorial" }
+grammar = { version = "0.3.1", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }

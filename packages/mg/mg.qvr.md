@@ -137,9 +137,9 @@ meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
 ## Selection and movement
 
 The signatures extend the `Chart` signature of the
-[`grammar`](https://github.com/quivers-dev/grammar/blob/main/grammar.qvr.md)
+[`grammar`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar.qvr.md)
 package and its
-[two-interval items](https://github.com/quivers-dev/grammar/blob/main/grammar/yield.qvr.md),
+[two-interval items](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/yield.qvr.md),
 and their items are judgments about intervals of the input. Writing
 $[i, j : \gamma]$ for `span(I, J, γ)`, the claim that the words from position
 $i$ to position $j$ form an expression with feature sequence $\gamma$ and no

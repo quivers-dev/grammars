@@ -24,7 +24,7 @@ A string with one separator consists of two segments. If a constituent of
 category $A$ occupies $[i,j)$ and $[k,l)$ with $j \leq k$, it leaves $[j,k)$
 available for an intervening expression, and the chart records it as the item
 $\mathsf{pair}(i, j, k, l, A)$ of
-[`grammar.yield`](https://github.com/quivers-dev/grammar/blob/main/grammar/yield.qvr.md).
+[`grammar.yield`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/yield.qvr.md).
 An ordinary $\mathsf{span}(i, j, A)$ has no separator. In the terms of the
 calculus these are expressions of sort one and sort zero, respectively.
 

@@ -35,7 +35,7 @@ unspecified point, the four cases are as follows.
 
 In extraction, the functor surrounds its argument. In infixation, the argument
 surrounds its functor. The two discontinuous implications are encoded as
-[categories](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md)
+[categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md)
 with the reserved mode `tlg.gap`, extraction as the forward and infixation as
 the backward division of that mode, and both take the result first. This
 interpretation of the mode is local to `arrow` and this module.

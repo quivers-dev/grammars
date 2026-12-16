@@ -18,7 +18,7 @@ extracted only after the argument has been unified with the functor.
 ## Two layouts for a functor
 
 A functor is a graph, in the sense of
-[`grammar.structures`](https://github.com/quivers-dev/grammar/blob/main/grammar/structures.qvr.md),
+[`grammar.structures`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/structures.qvr.md),
 with three distinguished paths: `arg` leads to the description of the argument
 it seeks, `val` to the description of the result, and `dir` to a symbol, `left`
 or `right`, naming the side on which the argument occurs. A functor of category

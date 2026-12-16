@@ -449,7 +449,7 @@ Each clause thus introduces one binder, requiring us to shift both existing
 endpoints past it.
 
 Given one of the shared
-[categories](https://github.com/quivers-dev/categorial/blob/main/categorial.qvr.md),
+[categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
 `translate` returns `None` if a connective falls outside the ordinary Lambek
 signature. For instance, to preserve a feature annotation we would need to
 specify how the corresponding predicate takes that feature as an argument.

@@ -175,7 +175,7 @@ export define check(calc : Calculus, s : Sequent, proof : Proof) : Bool !{} =
 A certificate identifies the rule at each sequent and which proofs establish
 its premises. `inspect` checks these choices using the same local inference
 rules as `check` and returns a
-[derivation tree](https://github.com/quivers-dev/grammar/blob/main/grammar/derivation.qvr.md)
+[derivation tree](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md)
 with the sequent and the exact rule at each node. The children retain the order
 of the premises, with the argument proof first in a left division rule.
 
