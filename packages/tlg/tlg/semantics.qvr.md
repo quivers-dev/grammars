@@ -87,6 +87,8 @@ distinguished subtree.
 import std.data as D
 import std.syntax.lambda as L
 import categorial as C
+import grammar.interpretation as I
+import grammar.sign as G
 import tlg.structure as T
 import tlg.rules as R
 import tlg.postulate as U
@@ -407,16 +409,50 @@ shape of the term, which is the part that the proof determines.
 #! A reading requires a well-formed sequent, a valid proof, and one meaning for
 #! each hypothesis in left-to-right order.
 export define meaning(calc : Calculus, s : Sequent, proof : P.Proof, terms : D.List[L.Lambda.Term]) : D.Option[L.Lambda.Term] !{} =
-    let Entails(x, _) = s
-    let n <- width(x)
-    let k <- D.length[L.Lambda.Term](terms)
-    let ok <- P.check(calc, s, proof)
-    if ok && n == k then
-        let term <- interpret_proof(proof, terms)
-        return term
-    else
-        return D.None
+    let read <- interpretation(calc)
+    let result <- read((s, proof, terms))
+    case result
+        D.Ok(G.Paired(_, term)) =>
+            return D.Some(term)
+        D.Err(_) =>
+            return D.None
+
+export family InterpretationProblem : Type deriving (Eq, Show)
+    constructor InvalidProof : InterpretationProblem
+    constructor HypothesisCount : Int * Int -> InterpretationProblem
+    constructor UndefinedProofMeaning : InterpretationProblem
+
+#! Validate and interpret a sequent, its proof, and meanings of its hypotheses.
+export define interpretation(calc : Calculus) : I.Interpreter[
+    Sequent * P.Proof * D.List[L.Lambda.Term], InterpretationProblem, G.Sign[C.Category],
+] !{} =
+    return evidence -> read(evidence)
+where
+    define read(evidence : Sequent * P.Proof * D.List[L.Lambda.Term]) : D.Result[InterpretationProblem, G.Sign[C.Category]] !{} =
+        let (s, proof, terms) = evidence
+        let Entails(x, conclusion) = s
+        let n <- width(x)
+        let k <- D.length[L.Lambda.Term](terms)
+        if n != k then
+            return D.Err(HypothesisCount(n, k))
+        else
+            let ok <- P.check(calc, s, proof)
+            if ok then
+                let term <- interpret_proof(proof, terms)
+                case term
+                    D.Some(value) =>
+                        return D.Ok(G.Paired(conclusion, value))
+                    D.None =>
+                        return D.Err(UndefinedProofMeaning)
+            else
+                return D.Err(InvalidProof)
+
 ```
+
+The [shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md)
+keeps the sequent, native proof, and assignment of hypothesis meanings
+together. Its successful value uses the same categorial sign representation
+as CCG.
 
 The [conformance tests](examples/conformance.qvr.md#from-a-proof-to-a-lambda-term)
 read terms off proofs of lifting and composition, and

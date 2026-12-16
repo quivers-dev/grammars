@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.3.1
+## 0.4.0
 
-The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/categorial) publishes this package as a member. The manifest pins its sibling requirements at 0.3.1.
+- Add `categorial.interpretation.map_sign` to interpret a categorial sign using its category and term.
+The Grammars workspace publishes this version.
 
 ## 0.3.0
 

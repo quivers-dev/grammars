@@ -5,6 +5,12 @@ the structures those derivations return. The shared packages define signs, featu
 categories, and derivation trees. The formalism-specific packages add the rules and
 operations that act on those representations.
 
+[`grammar.interpretation`](packages/grammar/grammar/interpretation.qvr.md)
+lets a grammar choose the evidence for an interpretation and lets a
+consumer choose how to use its meaning. CCG and type-logical grammars
+produce categorial signs. Minimalist grammars can interpret a native
+proof and its checked expression using a caller-defined semantics.
+
 | Package | Provides |
 | --- | --- |
 | [grammar](packages/grammar/README.md) | Chart items, feature structures, signs, derivation trees, and addresses |

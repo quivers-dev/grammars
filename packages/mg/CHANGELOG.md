@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.3.1
+## 0.4.0
 
-The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/mg) publishes this package as a member. The manifest pins its sibling requirements at 0.3.1.
+- Interpret native Merge and Move proofs with a caller-defined semantics after checking the derivation.
+The Grammars workspace publishes this version.
 
 ## 0.3.0
 

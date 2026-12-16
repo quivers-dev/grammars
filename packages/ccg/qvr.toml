@@ -1,9 +1,9 @@
 [package]
 name = "ccg"
-version = "0.3.1"
+version = "0.4.0"
 quivers = ">=0.87"
 modules = ["ccg", "ccg.semantics", "ccg.normal_form", "ccg.modal", "ccg.rules", "ccg.proof", "ccg.dependencies", "ccg.multiset", "ccg.spines", "ccg.openccg"]
 
 [dependencies]
-categorial = { version = "0.3.1", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/categorial" }
-grammar = { version = "0.3.1", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }
+categorial = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/categorial" }
+grammar = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }

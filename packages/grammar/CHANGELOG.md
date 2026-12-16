@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.3.1
+## 0.4.0
 
-The [grammars workspace](https://github.com/quivers-dev/grammars/tree/main/packages/grammar) publishes this package as a member.
+- Add `grammar.interpretation` for typed interpretation of native grammatical evidence, with operations that compose meanings and keep the original diagnostics.
+The Grammars workspace publishes this version.
 
 ## 0.3.0
 

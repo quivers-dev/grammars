@@ -63,6 +63,7 @@ and the categories of its premises.
 # determines how to combine the categories and interpretations of its
 # children.
 import grammar.sign as G
+import grammar.interpretation as I
 import grammar.derivation as V
 import categorial as C
 import ccg.rules as R
@@ -382,13 +383,38 @@ export define check(spine : R.Spine, policy : N.Policy, permit : N.History * C.C
 #! Allow a single conversion from X : m to Y : op(m) at a time. Each
 #! conversion must occur in the grammar's finite list.
 export define check_with_changes(changes : D.List[Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : Proof, words : D.List[G.Sign[C.Category]]) : D.Option[G.Sign[C.Category]] !{} =
-    let result <- replay[Bool](Config(changes, spine, policy, permit), omit_tip, omit_branch, proof, words, 0)
+    let read <- interpretation(changes, spine, policy, permit)
+    let result <- read((proof, words))
     case result
-        Done(ItemAt(c, m, _), _, D.Nil, _) =>
-            return D.Some(G.Paired(c, m))
-        _ =>
+        D.Ok(sign) =>
+            return D.Some(sign)
+        D.Err(_) =>
             return D.None
+
+#! Interpret a checked CCG proof with its lexical assignment.
+export define interpretation(
+    changes : D.List[Conversion], spine : R.Spine, policy : N.Policy,
+    permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{},
+) : I.Interpreter[Proof * D.List[G.Sign[C.Category]], Problem, G.Sign[C.Category]] !{} =
+    return evidence -> read(evidence)
+where
+    define read(evidence : Proof * D.List[G.Sign[C.Category]]) : D.Result[Problem, G.Sign[C.Category]] !{} =
+        let (proof, words) = evidence
+        let result <- replay[Bool](Config(changes, spine, policy, permit), omit_tip, omit_branch, proof, words, 0)
+        case result
+            Done(ItemAt(c, m, _), _, D.Nil, _) =>
+                return D.Ok(G.Paired(c, m))
+            Done(_, _, D.Cons(_, _), end) =>
+                return D.Err(UnusedWord(end))
+            Fail(problem) =>
+                return D.Err(problem)
+
 ```
+
+The `interpretation` function exposes the same proof replay through
+[the shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md).
+Its evidence pairs the native proof with its lexical assignment. The success
+value is the derived categorial sign.
 
 ## Inspecting a proof
 

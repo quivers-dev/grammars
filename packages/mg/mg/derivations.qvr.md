@@ -11,6 +11,7 @@ grammar packages share.
 
 ```qvr
 import grammar.derivation as V
+import grammar.interpretation as I
 import mg.chains as M
 import std.data as D
 open M
@@ -104,6 +105,34 @@ export define derive(rules : Rules, lexicon : D.List[Entry], proof : Tree) : D.O
 export define realize(rules : Rules, lexicon : D.List[Entry], start : String, proof : Tree) : D.Option[String] !{} =
     let result <- derive(rules, lexicon, proof)
     complete(start, result)
+```
+
+## Interpreting a checked derivation
+
+A semantic analysis can use the native proof and its checked expression,
+including the order of Merge premises and the chain selected by Move.
+The [shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md)
+leaves the meaning type to that analysis. The interpreter rejects any proof
+whose lexical, Merge, or Move steps fail the configured grammar.
+
+```qvr
+export family InterpretationProblem : Type deriving (Eq, Show)
+    constructor InvalidProof : InterpretationProblem
+
+#! Interpret a native proof and its checked expression with a semantic analysis.
+export define interpretation[Problem : Type, Meaning : Type](
+    rules : Rules, lexicon : D.List[Entry],
+    semantics : I.Interpreter[Tree * Expression, Problem, Meaning],
+) : I.Interpreter[Tree, I.Failure[InterpretationProblem, Problem], Meaning] !{} =
+    I.compose[Tree, InterpretationProblem, Problem, Tree * Expression, Meaning](check, semantics)
+where
+    define check(proof : Tree) : D.Result[InterpretationProblem, Tree * Expression] !{} =
+        let result <- derive(rules, lexicon, proof)
+        case result
+            D.Some(expression) =>
+                return D.Ok((proof, expression))
+            D.None =>
+                return D.Err(InvalidProof)
 ```
 
 ## Inspecting a proof

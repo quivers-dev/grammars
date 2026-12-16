@@ -1,8 +1,8 @@
 [package]
 name = "categorial"
-version = "0.3.1"
+version = "0.4.0"
 quivers = ">=0.87"
-modules = ["categorial", "categorial.unification", "categorial.notation", "categorial.structure"]
+modules = ["categorial", "categorial.unification", "categorial.notation", "categorial.structure", "categorial.interpretation"]
 
 [dependencies]
-grammar = { version = "0.3.1", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }
+grammar = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }
