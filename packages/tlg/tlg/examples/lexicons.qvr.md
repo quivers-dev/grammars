@@ -40,6 +40,10 @@ deduction signature Vocabulary
     extends H.Sequents
     atoms N, A, B, Z
 
+deduction signature Sentences
+    extends Vocabulary, H.Goals
+    rule requested_goal : |- goal_category(S)
+
 lexicon Words for Vocabulary
     atoms kim, runs, lifted, ab, bz, take, flip
     "Kim" : Lex(N) = kim
@@ -62,17 +66,33 @@ this Boolean result numerically in `tree`.
 
 ```qvr
 deduction Tree[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
-    extends Vocabulary, H.NL
+    extends Sentences, H.NL
     lexicon Words
 
 deduction Sequence[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
-    extends Vocabulary, H.L
+    extends Sentences, H.L
+    lexicon Words
+
+deduction Nouns[W = std.semiring.Boolean] : Word -> Word [start=N, depth=16]
+    extends Vocabulary, H.NL
+    rule requested_goal : |- goal_category(N)
     lexicon Words
 
 program tree : Word -> Answer
     let chart = parse(Tree, sentence)
     let ok = select(chart, 1.0, 0.0)
     return ok
+
+program noun : Word -> Answer
+    let chart = parse(Nouns, sentence)
+    let ok = select(chart, 1.0, 0.0)
+    return ok
+
+test "the caller chooses the goal category" [numbers=float64] =
+    expect noun(sentence=["Kim"]) == 1 within 1e-9
+    expect tree(sentence=["Kim"]) == 0 within 1e-9
+    expect noun(sentence=["Kim", "runs"]) == 0 within 1e-9
+    expect tree(sentence=["Kim", "runs"]) == 1 within 1e-9
 ```
 
 ## Querying the checked chart
@@ -150,7 +170,7 @@ unit, an empty argument, the additives, and the unary modalities.
 
 ```qvr
 deduction signature Extended
-    extends Vocabulary, H.L, H.Modes, H.Brackets, H.Additives, H.Unit
+    extends Sentences, H.L, H.Modes, H.Brackets, H.Additives, H.Unit
     atoms mobile, fixed
     rule borrow_mobile : node(fork(plain, X, Y)) |- rewrite(fork(plain, X, Y), fork(mobile, X, Y))
 
@@ -242,7 +262,7 @@ flip* available alongside *flip Kim*, and only in the grammar with exchange.
 
 ```qvr
 deduction Free[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
-    extends Vocabulary, H.LP
+    extends Sentences, H.LP
     lexicon Words
 
 define commuting(words : String[Fin 2]) : Bool !{} =

@@ -87,6 +87,7 @@ exists.
 ```qvr
 deduction Mixed[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
     extends D.PermutationClosure
+    rule requested_goal : |- goal_category(S)
     atoms A, B, a, b, c
     lexicon
         "a" : Seed(A) = a

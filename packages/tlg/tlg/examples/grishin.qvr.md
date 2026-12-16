@@ -26,6 +26,7 @@ object Word : FinSet 16
 
 deduction Scope[W = std.semiring.Boolean] : Word -> Word [start=S, depth=18]
     extends G.LG
+    rule requested_goal : |- goal_category(S)
     atoms N, NP, someone, loves, everyone
     lexicon
         "someone" : Lex(Times(Fwd(NP, N), N)) = someone

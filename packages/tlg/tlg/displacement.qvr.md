@@ -166,7 +166,8 @@ only which words occur and how often.
 
 By their Theorem 7, after choosing a seed we ask whether the remaining
 occurrences can be ordered into a sequence of transitions
-$A_0 \to A_1 \to \dots \to S$ that starts at the category of the seed. To try a
+$A_0 \to A_1 \to \dots \to A_n$ that starts at the seed category and
+ends at a category declared by a `goal_category` fact. To try a
 transition out of order, `scan` sets aside the preceding occurrences in a second
 list. `consume` removes the chosen transition, and `rewind` restores the
 preceding ones before the next choice. Both lists must be empty at the end. The
@@ -177,7 +178,7 @@ occurrences in the input can vary.
 #! Use Seed for atomic categories and Insert for transitions (A ↑ I) ↓ B between
 #! atomic categories. The transition may occur anywhere in the string.
 export deduction signature PermutationClosure
-    extends G.Chart
+    extends G.Goals
     atoms Seed, Insert, state, begin, end, step, edge, chain, scan, rewind
     rule seed : span(I, J, Seed(A)) |- edge(I, J, begin, state(A))
     rule transition : span(I, J, Insert(B, A)) |- edge(I, J, state(A), state(B))
@@ -188,7 +189,7 @@ export deduction signature PermutationClosure
     rule consume : scan(I, J, X, L, step(X, Y, R)) |- rewind(I, J, Y, L, R)
     rule restore : rewind(I, J, A, step(X, Y, L), R) |- rewind(I, J, A, L, step(X, Y, R))
     rule restart : rewind(I, J, A, end, R) |- scan(I, J, A, end, R)
-    rule finish : scan(I, J, state(S), end, end) |- span(I, J, S)
+    rule finish : scan(I, J, state(A), end, end), goal_category(A) |- span(I, J, A)
 ```
 
 ## Saturation

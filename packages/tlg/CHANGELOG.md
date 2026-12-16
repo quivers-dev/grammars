@@ -3,6 +3,8 @@
 ## 0.4.0
 
 - Interpret a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign.
+- Declare a `goal_category` fact when using the sequent, Grishin, or permutation chart to recognize a category.
+
 The Grammars workspace publishes this version.
 
 ## 0.3.0

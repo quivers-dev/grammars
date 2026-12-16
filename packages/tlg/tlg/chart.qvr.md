@@ -78,6 +78,7 @@ the antecedent](rules.qvr.md#principal-formulas-in-the-antecedent).
 
 ```qvr
 import categorial as C
+import grammar as G
 
 #! The Gentzen and Lambek–Grishin charts share the rules for one and two
 #! premises, though only the latter takes a formula as its antecedent.
@@ -110,27 +111,16 @@ export deduction signature Sequents
 
 ## Goal selection
 
-`Sentences` requests the goal $S$ for every bracketing of every interval and
-records a proof as an ordinary `span`:
-
-$$
-\frac{\mathsf{input}(i, j, X)}{\mathsf{need}(X, S)}
-\qquad
-\frac{\mathsf{input}(i, j, X) \qquad \mathsf{done}(X, S)}{\mathsf{span}(i, j, S)}
-$$
-
-To ask whether a string has some category other than $S$, extend `Sequents` with
-a pair of rules that request and record a proof for that category. The rule
-recording the proof must preserve both endpoints of the input, since a proper
-substring might itself have the category in question.
+`Goals` requests each category that the caller declares through a
+`goal_category` fact. It attaches a completed proof to the endpoints
+of the antecedent. The [lexicon examples](examples/lexicons.qvr.md)
+request `S`.
 
 ```qvr
-#! The two rules for S can be replaced by extending Sequents with rules for the
-#! desired goal.
-export deduction signature Sentences
-    extends Sequents
-    rule ask_sentence : input(I, J, X) |- need(X, S)
-    rule finish_sentence : input(I, J, X), done(X, S) |- span(I, J, S)
+export deduction signature Goals
+    extends Sequents, G.Goals
+    rule ask_goal : input(I, J, X), goal_category(A) |- need(X, A)
+    rule finish_goal : input(I, J, X), goal_category(A), done(X, A) |- span(I, J, A)
 ```
 
 ## The two divisions and product
@@ -215,7 +205,7 @@ the left daughter of a tree. Exchange can move the entire daughter to the right,
 but moving the leaf alone may first require a change in which constituents are
 sisters.
 
-To omit product, extend `Sentences`, `Elimination`, and `Introduction` directly,
+To omit product, extend `Goals`, `Elimination`, and `Introduction` directly,
 along with the signatures for the desired structural rules.
 
 ```qvr
@@ -229,7 +219,7 @@ export deduction signature Permutation
     rule exchange : node(fork(plain, X, Y)) |- rewrite(fork(plain, X, Y), fork(plain, Y, X))
 
 export deduction signature NL
-    extends Sentences, Elimination, Introduction, Product
+    extends Goals, Elimination, Introduction, Product
 
 export deduction signature L
     extends NL, Association

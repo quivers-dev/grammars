@@ -45,6 +45,7 @@ identity that [Kokke (2017, §2)](https://doi.org/10.48550/arXiv.1709.00728) cal
 
 ```qvr
 import tlg.chart as H
+import grammar as G
 
 export deduction signature Residuation
     extends H.Obligations
@@ -137,12 +138,12 @@ export deduction signature Interaction
 
 ## Lexical hypotheses
 
-For each binary bracketing of the words in a sentence, the chart asks whether
-the product of the categories assigned by the lexicon entails $S$. To use both
-families of connectives with interaction, extend `LG` and assign each word a
-category of the form `Lex(A)`. Extending `Sentences` alone restricts the grammar
-to the residuated family, while extending `Sentences` and `Coresiduation` makes
-both families available independently.
+For each binary bracketing of the input, the chart asks whether the product of
+the categories assigned by the lexicon entails a declared goal. To use both
+families of connectives with interaction, extend `LG`, assign words
+categories of the form `Lex(A)`, and declare a `goal_category` fact.
+`Goals` provides the residuated family. Extending `Goals` and
+`Coresiduation` makes both families available independently.
 
 Set a term depth that accommodates the intermediate formulas in a proof and use
 Boolean saturation. Residuation can return the chart to a previous request, so
@@ -151,16 +152,19 @@ restriction applies to reversible steps in
 [the sequent chart](chart.qvr.md#saturation).
 
 ```qvr
-export deduction signature Sentences
+export deduction signature Phrases
     extends Residuation
     atoms phrase
     rule word : span(I, J, Lex(A)) |- phrase(I, J, A)
     rule product : phrase(I, K, A), phrase(K, J, B) |- phrase(I, J, Times(A, B))
-    rule request : phrase(I, J, A) |- need(A, S)
-    rule complete : phrase(I, J, A), done(A, S) |- span(I, J, S)
+
+export deduction signature Goals
+    extends Phrases, G.Goals
+    rule request : phrase(I, J, A), goal_category(B) |- need(A, B)
+    rule complete : phrase(I, J, A), goal_category(B), done(A, B) |- span(I, J, B)
 
 export deduction signature LG
-    extends Sentences, Interaction
+    extends Goals, Interaction
 ```
 
 [The worked grammar](examples/grishin.qvr.md) illustrates why deriving a
