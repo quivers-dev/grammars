@@ -66,15 +66,17 @@ where
                         return D.Err(MeaningRejected(problem))
 ```
 
-An interpretation can read several linked records. Here one record
-identifies an argument occurrence and another associates an occurrence
-with a value. Both diagnostics travel through the same composition.
+The evidence pairs a requested argument occurrence with a record that
+associates an occurrence with a value. Both diagnostics travel through
+the same composition.
 
 ```qvr
-define lookup(evidence : Int * (Int * String)) : D.Result[Int, String] !{} =
-    let (requested, (linked, value)) = evidence
-    if requested == linked then
-        return D.Ok(value)
+family Assignment : Type = {occurrence : Int, value : String}
+
+define lookup(evidence : Int * Assignment) : D.Result[Int, String] !{} =
+    let (requested, assignment) = evidence
+    if requested == assignment.occurrence then
+        return D.Ok(assignment.value)
     else
         return D.Err(requested)
 
@@ -84,13 +86,14 @@ define assert_nonempty(value : String) : D.Result[String, Bool] !{} =
     else
         return D.Ok(true)
 
-define run_linked(evidence : Int * (Int * String)) : D.Result[Failure[Int, String], Bool] !{} =
-    let read <- compose[Int * (Int * String), Int, String, String, Bool](lookup, assert_nonempty)
-    read(evidence)
+define run_linked(requested : Int, occurrence : Int, value : String) : D.Result[Failure[Int, String], Bool] !{} =
+    let assignment : Assignment = {occurrence = occurrence, value = value}
+    let read <- compose[Int * Assignment, Int, String, String, Bool](lookup, assert_nonempty)
+    read((requested, assignment))
 ```
 
 ```qvr example
-expect run_linked((1, (1, "sleep"))) == D.Ok(true)
-expect run_linked((2, (1, "sleep"))) == D.Err(EvidenceRejected(2))
-expect run_linked((1, (1, ""))) == D.Err(MeaningRejected("missing predicate"))
+expect run_linked(1, 1, "sleep") == D.Ok(true)
+expect run_linked(2, 1, "sleep") == D.Err(EvidenceRejected(2))
+expect run_linked(1, 1, "") == D.Err(MeaningRejected("missing predicate"))
 ```
