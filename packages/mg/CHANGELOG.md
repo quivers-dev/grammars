@@ -3,6 +3,8 @@
 ## 0.4.0
 
 - Interpret native Merge and Move proofs with a caller-defined semantics after checking the derivation.
+- Declare chart goals and choose selection and extraction signatures in each grammar. Construct a `Rules` record to configure the proof operations, including Third Merge. The worked rule profiles live with the examples.
+
 The Grammars workspace publishes this version.
 
 ## 0.3.0

@@ -19,6 +19,7 @@ the licensor on tense, where it is tested against the subject.
 
 ```qvr
 import mg.chains as M
+import mg.examples.rule_profiles as Profiles
 import mg.selection as P
 import mg.coordination as C
 import std.data as D
@@ -100,7 +101,7 @@ fails as well.
 
 ```qvr
 define embedded(tense : String, target : String) : D.Option[String] !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let t <- lexical("leave", Annotated(Mark(Property(tense), Bare), Cat("t", End)))
     let x = Mark(Variable("x"), Bare)
     let c <- lexical("", Annotated(x, Sel(OnRight, Separate, "t", Annotated(Mark(Variable(target), Bare), Cat("c", End)))))
@@ -131,7 +132,7 @@ never copied, since variables are local to a lexical entry.
 
 ```qvr
 define collision() : Bool !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let obj <- pronoun("him", Mark(Property("acc"), Bare))
     let subj <- pronoun("he", Mark(Property("nom"), Bare))
     let verb <- lexical("v", Sel(OnRight, Separate, "d", Sel(OnLeft, Separate, "d", Cat("v", End))))
@@ -180,7 +181,7 @@ define valued_clause(rules : Rules, value : String) : D.Option[Expression] !{} =
     move(rules, positioned)
 
 define valued_pair(value : String) : D.Option[String] !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let left <- valued_clause(rules, "acc")
     let right <- valued_clause(rules, value)
     raise_pair(rules, left, right)
@@ -246,7 +247,7 @@ define embedded_gap(rules : Rules, value : String, landing : Landing, temporary 
             move(rules, phrase)
 
 define local_pair(value : String, first : Landing, second : Landing, temporary : Bool) : D.Option[String] !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let left <- embedded_gap(rules, "acc", first, temporary)
     let right <- embedded_gap(rules, value, second, temporary)
     raise_pair(rules, left, right)
@@ -282,7 +283,7 @@ their chains exists.
 
 ```qvr
 define history_pair(other : Tail) : Bool !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let feature = Temporary("case", "nom", Lic(Overt, "q", Cat("v", End)))
     let gap <- case_check(rules, feature, Lce("q", Lce("wh", End)))
     let raised <- move(rules, gap)

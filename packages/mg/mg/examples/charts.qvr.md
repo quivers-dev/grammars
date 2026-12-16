@@ -53,7 +53,8 @@ permutations of the four words.
 # In Harkema’s derivation, moving the remnant strands the material extracted at
 # the first step, separating the two original categories.
 deduction Remnant[W = std.semiring.Counting] : Word -> Word [start=S, depth=22, tolerance=0.0]
-    extends C.Standard
+    extends C.Structural, C.Transparent, C.Movement
+    rule requested_goal : |- goal_category(S)
     atoms A, B, D, P, Q, one, two, three, four
     lexicon
         "1" : next(Sel(B), next(Cat(A), next(Lce(P), end))) = one
@@ -74,7 +75,7 @@ test "remnant movement requires two distinct live chains" [numbers=float64, fuel
 
 ## Extending a signature
 
-The second grammar extends `DirectionalMG` for the position of arguments and
+The second grammar combines directional selection and specifier islands and
 adds the signatures for covert and rightward movement, adjunct islands,
 hypotheses, and incorporation. It also adds a rule that no signature
 provides:
@@ -96,7 +97,8 @@ analysis.
 
 ```qvr
 deduction Consumer[W = std.semiring.Boolean] : Word -> Word [start=S, depth=25]
-    extends C.DirectionalMG, C.Covert, C.Rightward, C.AdjunctIsland, C.Hypotheses, C.Incorporation
+    extends C.Directional, C.SpecifierIsland, C.Movement, C.Covert, C.Rightward, C.AdjunctIsland, C.Hypotheses, C.Incorporation
+    rule requested_goal : |- goal_category(S)
     atoms D, V, Case, Wh, Pronoun, lexeme
     rule pronoun : span(I, J, Pronoun) |- span(I, J, next(Cat(D), end))
     lexicon
@@ -278,6 +280,7 @@ gives the corresponding chain derivations.
 ```qvr
 deduction Control[W = std.semiring.Boolean] : Word -> Word [start=S, depth=18]
     extends C.HeadInitial, C.Transparent, C.Hypotheses
+    rule requested_goal : |- goal_category(S)
     atoms D, V, Case, Wh, lexeme
     lexicon
         "w" : next(Cat(D), next(Lce(Case), next(Lce(Wh), end))) = lexeme

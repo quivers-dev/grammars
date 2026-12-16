@@ -149,18 +149,9 @@ export family Expression : Type deriving (Eq)
 ## Choosing the rules
 
 The rules determine both where an argument merges and which movers a licensor
-can attract. A `Rules` record varies these choices independently, and three
-presets fix them as particular proposals do:
-
-- `standard()` is the grammar of Stabler & Keenan as
-  [Schneider (2023, Figure 1)](https://doi.org/10.7275/vdc6-2286) states it:
-  the status of the selector determines argument order, and attraction requires
-  a unique match;
-- `head_initial()` places every argument to the right of its selector,
-  following [Fowlie & Koller (2017, §2.1)](https://aclanthology.org/W17-6202/);
-- `directional()` combines selectors that state their direction with specifier
-  islands, following
-  [Torr & Stabler (2016, Figures 2–3)](https://aclanthology.org/W16-3301/).
+can attract. A caller varies these choices through the fields of `Rules`.
+The [worked profiles](examples/rule_profiles.qvr.md) give the combinations used
+in the examples.
 
 The `order` field determines the side on which a selector with direction $d$
 places its argument, as a partial function of $d$ and of whether the selector
@@ -207,17 +198,6 @@ export family Extraction : Type
     constructor Shared : Extraction
 
 export record Rules {order : Order, locality : Locality, specifiers : Extraction, heads : Bool, covert : Bool, rightward : Bool}
-
-#! The first argument of a lexical head merges on its right under structural
-#! selection.
-export define standard() : Rules !{} =
-    return {order = Structural, locality = UniqueAtMove, specifiers = Transparent, heads = false, covert = false, rightward = false}
-
-export define head_initial() : Rules !{} =
-    return {order = HeadInitial, locality = Capacity(1), specifiers = Transparent, heads = false, covert = false, rightward = false}
-
-export define directional() : Rules !{} =
-    return {order = Directional, locality = Capacity(1), specifiers = Island, heads = false, covert = false, rightward = false}
 
 export define lexical(text : String, features : Stack) : D.Option[Expression] !{} =
     return D.Some(Expr(true, Parts("", text, ""), features, D.Nil))
@@ -561,9 +541,10 @@ where
 
 ## Merge
 
-Merge checks a selector ${=}f$ against a category $f$. With the `standard()`
-rules, the three cases of Stabler & Keenan's definition are the following,
-where $\mu$ and $\nu$ are stores and $\delta \neq \epsilon$:
+Merge checks a selector ${=}f$ against a category $f$. Under structural
+selection with transparent specifiers, the three cases of Stabler & Keenan's
+definition are the following, where $\mu$ and $\nu$ are stores and
+$\delta \neq \epsilon$:
 
 $$
 \frac{\langle s :: {=}f\,\gamma \rangle \qquad \langle t \cdot f,\ \nu \rangle}

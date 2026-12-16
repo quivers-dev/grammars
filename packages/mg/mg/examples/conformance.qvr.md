@@ -14,6 +14,7 @@ and as a derived head it takes the second, the specifier, on the left.
 
 ```qvr
 import mg.chains as M
+import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.adjunction as A
 import mg.coordination as C
@@ -25,7 +26,7 @@ define verb() : D.Option[Expression] !{} =
     lexical("v", Sel(ByStatus, Separate, "d", Sel(ByStatus, Separate, "d", Cat("s", End))))
 
 define svo() : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let v <- verb()
     let obj <- lexical("o", Cat("d", End))
     let subj <- lexical("s", Cat("d", End))
@@ -111,9 +112,9 @@ family Setup : Type
 define config(profile : Setup) : Rules !{} =
     case profile
         Basic =>
-            standard()
+            Profiles.standard()
         Direct =>
-            directional()
+            Profiles.directional()
         Options(order, limit, extraction) =>
             options(order, limit, extraction)
 
@@ -155,7 +156,7 @@ define double(rules : Rules, first : Tail, other : Tail, second_side : Side) : D
 
 # Both chains remain available until the higher head attracts the subject.
 define two_movers() : D.Option[String] !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let phrase <- double(rules, Lce("wh", End), Lce("k", End), OnLeft)
     let tense <- lexical("", Sel(OnRight, Separate, "v", Lic(Overt, "k", Cat("t", End))))
     let tp <- merge(rules, Pending, tense, phrase)
@@ -301,7 +302,7 @@ define above(w : String, z : String) : Bool !{} =
     return w == z || (w == "small" && (z == "n" || z == "green")) || (w == "green" && z == "n")
 
 define ranked(first : String, second : String, side : Side) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let n <- lexical("n", Cat("n", End))
     let a <- lexical("a", Cat(first, End))
     let b <- lexical("b", Cat(second, End))
@@ -332,7 +333,7 @@ movement of the adjunct.
 
 ```qvr
 define moving_adjunct() : D.Option[String] !{} =
-    let rules <- directional()
+    let rules <- Profiles.directional()
     let v <- lexical("v", Cat("v", End))
     let right <- lexical("r", Adj(OnRight, "v", End))
     let raised <- lexical("a", Adj(OnRight, "v", Lce("f", End)))
@@ -435,7 +436,7 @@ and `attract`.
 
 ```qvr
 define focus(level : String, host_tail : Tail, adj_tail : Tail, delayed : Bool) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let n <- lexical("n", Cat("n", host_tail))
     let mod <- lexical("a", Cat("small", adj_tail))
     let base <- A.begin(n)
@@ -460,7 +461,7 @@ test "an adjunct can attract a mover only with an explicit postcategory licensor
     expect focus(level="small", host_tail=End, adj_tail=Lce("f", End), delayed=false) == D.None
 
 define suspended() : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let n <- lexical("n", Cat("n", Lce("i", End)))
     let a <- lexical("a", Deferred(Sel(ByStatus, Separate, "d", Lic(Overt, "i", Lic(Overt, "j", Cat("green", Lce("j", End)))))))
     let spec <- d("s", End)
@@ -514,7 +515,7 @@ Merge is undefined for its daughters.
 
 ```qvr
 define closed(proof : T.Tree, start : String) : D.Option[String] !{} =
-    let rules <- head_initial()
+    let rules <- Profiles.head_initial()
     let who = T.Item("who", Cat("d", Lce("wh", End)))
     let laugh = T.Item("laughed", Sel(ByStatus, Separate, "d", Cat("v", End)))
     let comp = T.Item("", Sel(ByStatus, Separate, "v", Lic(Overt, "wh", Cat("c", End))))
@@ -572,7 +573,7 @@ becomes *v o s*.
 
 ```qvr
 define headfirst() : D.Option[String] !{} =
-    let rules <- head_initial()
+    let rules <- Profiles.head_initial()
     let v <- verb()
     let obj <- d("o", End)
     let subj <- d("s", End)
@@ -612,7 +613,7 @@ define missing(rules : Rules, head : String, with_case : Bool, result : Stack) :
         H.assume(rules, v, "d", wh)
 
 define conjoined(right_case : Bool, filler : Tail) : D.Option[String] !{} =
-    let rules <- head_initial()
+    let rules <- Profiles.head_initial()
     let left <- missing(rules, "v", true, Cat("v", End))
     let right <- missing(rules, "u", right_case, Cat("v", End))
     let pair <- C.coordinate(rules, C.Phrasal, "&", "v", "v", left, right)
@@ -640,7 +641,7 @@ discharged leaves the final licensor without a mover.
 
 ```qvr
 define controller(hypothetical : Bool, overt : String, fill : Bool) : D.Option[String] !{} =
-    let rules <- head_initial()
+    let rules <- Profiles.head_initial()
     let req = Lce("k", End)
     let h <- lexical("h", Sel(ByStatus, Separate, "d", Sel(ByStatus, Separate, "v", Lic(Overt, "k", Cat("s", End)))))
     let matrix <- H.assume(rules, h, "d", req)

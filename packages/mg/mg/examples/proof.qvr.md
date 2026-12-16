@@ -19,6 +19,7 @@ while the second is a specifier and precedes it.
 ```qvr
 import grammar.derivation as V
 import mg.chains as M
+import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.memory as S
 import std.data as D
@@ -37,7 +38,7 @@ define proof() : T.Tree !{} =
     return T.Attract(0, Pending, T.Join(Pending, specifier, T.Leaf(2)))
 
 define spell(tree : T.Tree) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     T.realize(rules, entries, "c", tree)
 ```
@@ -145,7 +146,7 @@ unchecked tree of the previous section.
 
 ```qvr
 define computed() : Bool !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     let original <- proof()
     let unlocated <- T.project(original)
@@ -164,7 +165,7 @@ define computed() : Bool !{} =
             return false
 
 define rejected() : Bool !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     let tree <- unchecked()
     let automatic <- S.locate(rules, entries, "c", tree)

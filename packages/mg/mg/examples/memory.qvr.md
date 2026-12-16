@@ -17,6 +17,7 @@ function rejects.
 ```qvr
 import grammar.derivation as V
 import mg.chains as M
+import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.memory as S
 import std.data as D
@@ -68,12 +69,12 @@ define canonical() : T.Tree !{} =
     return T.Join(Pending, T.Leaf(7), t_phrase)
 
 define spoken(proof : T.Tree, start : String) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     T.realize(rules, entries, start, proof)
 
 define order(proof : T.Tree, start : String) : D.Option[D.List[D.Option[Int]]] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     S.ranks(rules, entries, start, proof)
 ```
@@ -166,7 +167,7 @@ define addresses(visits : D.List[S.Visit]) : D.List[D.List[Int]] !{} =
             return D.Cons(visit.address, more)
 
 define annotation(proof : T.Tree) : D.Option[D.List[S.Visit]] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     S.annotate(rules, entries, "c", proof)
 
@@ -245,7 +246,7 @@ the subject, and its only mover is that subject.
 
 ```qvr
 define summary(proof : T.Tree, start : String) : D.Option[D.List[Int]] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     let result <- S.memory(rules, entries, start, proof)
     case result
@@ -255,7 +256,7 @@ define summary(proof : T.Tree, start : String) : D.Option[D.List[Int]] !{} =
             return D.None
 
 define arcs(proof : T.Tree) : D.Option[D.List[S.Displacement]] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     S.displacements(rules, entries, "c", proof)
 
@@ -292,7 +293,7 @@ define unknown() : T.Tree !{} =
     return T.Join(Pending, T.Leaf(3), T.Leaf(40))
 
 define placed(proof : T.Tree, start : String) : Bool !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let entries <- lexicon()
     let tree <- S.locate(rules, entries, start, proof)
     case tree

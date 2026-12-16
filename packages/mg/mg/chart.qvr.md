@@ -22,6 +22,7 @@ grammar has $O(n^{6})$ states, which is Harkema's bound on items for two
 simultaneous movers.
 
 ```qvr
+import grammar as G
 import mg as M
 ```
 
@@ -82,10 +83,10 @@ $$
 #! Disjoint union admits at most two movers and checks for matching exposed
 #! licensees even after intermediate Move.
 export deduction signature Stores deriving (Eq)
-    extends M.Features
+    extends M.Features, G.Goals
     atoms state, simple, derived, nil, hold, pending, pool
     rule seed : span(I, J, next(F, R)) |- state(I, J, 0, 0, 0, 0, simple, next(F, R), nil)
-    rule accept : state(I, J, 0, 0, 0, 0, Kind, next(Cat(S), end), nil) |- span(I, J, S)
+    rule accept : state(I, J, 0, 0, 0, 0, Kind, next(Cat(Goal), end), nil), goal_category(Goal) |- span(I, J, Goal)
     rule keep : pool(I, J, K, L, A, B, 0, 0, 0, 0, R, Xs, nil) |- state(I, J, K, L, A, B, derived, R, Xs)
     rule take : pool(I, J, 0, 0, 0, 0, K, L, A, B, R, nil, hold(P, F, T, Ys)) |- state(I, J, K, L, A, B, derived, R, hold(P, F, T, Ys))
     rule disjoint : pool(I, J, K, L, 0, 0, A, B, 0, 0, R, hold(P, F, T, nil), hold(Q, G, U, nil)) |- state(I, J, K, L, A, B, derived, R, hold(P, F, T, hold(Q, G, U, nil))) when F != G
@@ -206,9 +207,10 @@ resulting head interval covers both. A mover with a further licensee keeps its
 interval and is reinserted under its new exposed feature by the same `pool`
 that Merge uses. This is where an intermediate Move can create a violation: if
 the newly exposed ${-}g$ is already exposed by the other mover, the disjoint
-union is undefined and the derivation is excluded. `Standard` and
-`DirectionalMG` both include this constraint, which the
-[chain operations](chains.qvr.md#locality) enforce in the same place.
+union is undefined and the derivation is excluded. The
+[chain operations](chains.qvr.md#locality) enforce this restriction in
+the same place. The [chart examples](examples/charts.qvr.md) choose
+selection and extraction rules and declare their goal categories.
 
 ```qvr
 #! Find a matching chain in either slot. At an intermediate landing site,
@@ -222,12 +224,6 @@ export deduction signature Movement
     rule second : seek(I, J, K, L, A, B, Mode, F, R, hold(P, G, U, hold(Q, F, T, nil))) |- found(I, J, A, B, K, L, Mode, R, Q, T, hold(P, G, U, nil))
     rule move_final : found(K, J, I, K, A, B, overt, R, pending, end, Xs) |- state(I, J, A, B, 0, 0, derived, R, Xs)
     rule move_again : found(I, J, K, L, A, B, overt, R, pending, next(Lce(G), T), Xs) |- pool(I, J, K, L, 0, 0, A, B, 0, 0, R, hold(pending, G, T, nil), Xs)
-
-export deduction signature Standard
-    extends Structural, Transparent, Movement
-
-export deduction signature DirectionalMG
-    extends Directional, SpecifierIsland, Movement
 ```
 
 ## Where a mover is pronounced

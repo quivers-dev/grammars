@@ -23,6 +23,7 @@ order *1 2 4 3*.
 
 ```qvr
 import mg.chains as M
+import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.recognizer as R
 import std.data as D
@@ -40,7 +41,7 @@ define replay(rules : Rules, lexicon : D.List[Entry], start : String, tokens : D
             return D.Some("unsupported")
 
 export define remnant(tokens : D.List[String]) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let one = Item("1", Sel(ByStatus, Separate, "b", Cat("a", Lce("p", End))))
     let two = Item("2", Cat("b", Lce("q", End)))
     let three = Item("3", Sel(ByStatus, Separate, "a", Lic(Overt, "q", Cat("d", End))))
@@ -67,7 +68,7 @@ only clause is overt, is rejected and does not loop.
 
 ```qvr
 define nullable(start : String, token : String) : String !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let root = Item(token, Cat("c", End))
     let identity = Item("", Sel(ByStatus, Separate, "c", Cat("c", End)))
     let items = D.Cons(identity, D.Cons(root, D.Nil))
@@ -97,7 +98,7 @@ never the characters within them.
 
 ```qvr
 define ambiguous_spelling(first : String, second : String) : Bool !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let h = Item("ab", Sel(ByStatus, Separate, "d", Cat("c", End)))
     let d = Item("c", Cat("d", End))
     let items = D.Cons(h, D.Cons(d, D.Nil))
@@ -159,7 +160,7 @@ licensors are checked: *c b a v*.
 
 ```qvr
 define three_movers(first : String, second : String) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let checks = Lic(Overt, "p", Lic(Overt, "q", Lic(Overt, "r", Cat("s", End))))
     let head = Item("v", Sel(ByStatus, Separate, "x", Sel(ByStatus, Separate, "y", Sel(ByStatus, Separate, "z", checks))))
     let x = Item("a", Cat("x", Lce("p", End)))
@@ -231,7 +232,7 @@ intermediate position with a
 
 ```qvr
 define through_cycle(tail : Tail, requirements : Stack, first : String, last : String) : D.Option[String] !{} =
-    let rules <- standard()
+    let rules <- Profiles.standard()
     let v = Item("v", Sel(ByStatus, Separate, "d", requirements))
     let d = Item("d", Cat("d", tail))
     let items = D.Cons(v, D.Cons(d, D.Nil))

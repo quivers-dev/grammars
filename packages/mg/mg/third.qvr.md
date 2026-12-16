@@ -18,8 +18,8 @@ and one linked pair. The special selector that Schneider writes $\#f$ is
 `Seek(f, rest)`, and a category $f$ marked as a pivot, written $f\}$ followed
 by its licensees, is `Pivot(f, tail)`. A single `Domain` governs a
 derivation by naming the nominal category that pivots have and the clausal
-start category. The operations use the `standard()`
-[rules](chains.qvr.md#choosing-the-rules) throughout.
+start category. The caller provides the [rules](chains.qvr.md#choosing-the-rules)
+for the shared Merge and Move operations.
 
 A `Root` is an expression together with two optional records: an `Anchor`,
 which holds a pivot that has been hidden inside a secondary root, and a
@@ -90,9 +90,8 @@ be present in an expression.
 ```qvr
 #! Merge4 makes the pivot and its movers inaccessible. Ordinary Merge can
 #! propagate at most one inert pivot, and only in a nonmoving complement.
-export define combine(domain : Domain, selector : D.Option[Root], selected : D.Option[Root]) : D.Option[Root] !{} =
+export define combine(rules : Rules, domain : Domain, selector : D.Option[Root], selected : D.Option[Root]) : D.Option[Root] !{} =
     let Categories(nominal, start) = domain
-    let rules <- standard()
     case (selector, selected)
         (D.Some(Rooted(Expr(true, parts, Sel(ByStatus, Separate, f, rest), D.Nil), D.None, D.None)), D.Some(Rooted(Expr(_, phrase, Pivot(x, tail), movers), D.None, D.None))) if f == x && x == nominal =>
             let text <- surface(phrase)
@@ -199,8 +198,7 @@ linearization step that yields the right-dislocated adjunct of his Figure 3b
 ```qvr
 #! Reintroducing the host at its matrix selection site makes the pivot
 #! accessible. If the host has additional licensees, it too becomes a mover.
-export define reconnect(tree : D.Option[Root]) : D.Option[Root] !{} =
-    let rules <- standard()
+export define reconnect(rules : Rules, tree : D.Option[Root]) : D.Option[Root] !{} =
     case tree
         D.Some(Rooted(Expr(false, parts, Sel(ByStatus, Separate, f, rest), xs), anchor, D.Some(Bound(host, c, beta, text, gamma)))) if f == c =>
             let released = D.Cons(Waiting(Pending, text, gamma), xs)
@@ -237,8 +235,7 @@ open which restrictions should hold of multiple linked pairs.
 ```qvr
 #! Move3 checks a nonfinal licensee on a bound pivot. A matching free mover
 #! violates shortest move, while inert pivots are inaccessible to the operation.
-export define raise_chain(tree : D.Option[Root]) : D.Option[Root] !{} =
-    let rules <- standard()
+export define raise_chain(rules : Rules, tree : D.Option[Root]) : D.Option[Root] !{} =
     case tree
         D.Some(Rooted(Expr(false, parts, Lic(Overt, f, rest), xs), anchor, D.Some(Bound(host, c, beta, text, Lce(x, tail))))) if x == f =>
             let count <- occurrences(Lce(f, End), xs)

@@ -178,7 +178,8 @@ $$
 A mover that checks its last licensee must end where the head begins, and the
 result spans both. A mover with a further licensee keeps its interval and
 exposes the next feature. Since `complete` applies only to a `span`, an
-outstanding mover prevents convergence. The
+outstanding mover prevents convergence. A caller declares the result
+category with a `goal_category` fact. The
 [introductory grammar](mg/examples/movement.qvr.md#order-and-the-last-licensee)
 tests each of these conditions.
 
@@ -191,12 +192,12 @@ export deduction signature Features
 #! A saturated argument can merge on either side. An argument selected on the
 #! right with further licensees occupies the second span.
 export deduction signature Merge
-    extends Features, Y.TwoSpans
+    extends Features, Y.TwoSpans, G.Goals
     atoms chains
     rule merge_one : span(I, K, next(Sel(F), R)), span(K, J, next(Cat(F), end)) |- span(I, J, R)
     rule merge_two : span(I, K, next(Cat(F), end)), span(K, J, next(LeftSel(F), R)) |- span(I, J, R)
     rule merge_three : span(I, J, next(Sel(F), R)), span(K, L, next(Cat(F), next(Lce(G), T))) |- pair(I, J, K, L, chains(R, next(Lce(G), T)))
-    rule complete : span(I, J, next(Cat(S), end)) |- span(I, J, S)
+    rule complete : span(I, J, next(Cat(Goal), end)), goal_category(Goal) |- span(I, J, Goal)
 
 #! After Move checks the first matching licensee, the mover remains in its slot
 #! just in case it has another licensee to check.

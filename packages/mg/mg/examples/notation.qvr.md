@@ -24,6 +24,7 @@ reach its category, and so
 ```qvr
 import mg.notation as N
 import mg.chains as M
+import mg.examples.rule_profiles as Profiles
 import std.data as D
 open notation N.Features
 
@@ -52,14 +53,14 @@ the quoted licensor, and the argument is pronounced before the head.
 
 ```qvr
 define clause(head : N.Sequence.Term, arg : N.Sequence.Term) : D.Option[String] !{} =
-    let rules <- M.directional()
+    let rules <- Profiles.directional()
     let v <- N.lexical("v", head)
     let d <- N.lexical("d", arg)
     let phrase <- M.merge(rules, M.Pending, v, d)
     M.complete("s", phrase)
 
 define moved() : D.Option[String] !{} =
-    let rules <- M.standard()
+    let rules <- Profiles.standard()
     let h <- N.lexical("v", [| ="d" +"wh" "c" |])
     let d <- N.lexical("w", [| "d" -"wh" |])
     let phrase <- M.merge(rules, M.Pending, h, d)

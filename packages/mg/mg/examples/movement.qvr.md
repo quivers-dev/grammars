@@ -59,6 +59,7 @@ object Count : Real 1
 
 deduction Grammar[W = std.semiring.Counting] : Word -> Word [start=S, depth=10, tolerance=0.0]
     extends M.Move
+    rule requested_goal : |- goal_category(S)
     atoms D, Wh, Case, see, saw, ask, ask_twice, kim, who, whom
     lexicon
         "see" : next(Sel(D), next(Cat(S), end)) = see

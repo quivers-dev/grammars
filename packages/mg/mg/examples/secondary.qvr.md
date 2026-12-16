@@ -21,18 +21,31 @@ pivot of a category other than the designated one.
 ```qvr
 import mg.chains as M
 import mg.third as R
+import mg.examples.rule_profiles as Profiles
 import std.data as D
 open M
 open R
+
+define combine_root(domain : Domain, selector : D.Option[Root], selected : D.Option[Root]) : D.Option[Root] !{} =
+    let rules <- Profiles.standard()
+    R.combine(rules, domain, selector, selected)
+
+define reconnect_root(tree : D.Option[Root]) : D.Option[Root] !{} =
+    let rules <- Profiles.standard()
+    R.reconnect(rules, tree)
+
+define raise_chain_root(tree : D.Option[Root]) : D.Option[Root] !{} =
+    let rules <- Profiles.standard()
+    R.raise_chain(rules, tree)
 
 define sought(first : String, stack : Stack, arg : Stack) : D.Option[String] !{} =
     let domain = Categories("n", "c")
     let head <- word("v", Seek(first, stack))
     let object_item <- word("o", arg)
-    let clause <- combine(domain, head, object_item)
+    let clause <- combine_root(domain, head, object_item)
     case stack
         Lic(_, _, _) =>
-            let done <- raise_chain(clause)
+            let done <- raise_chain_root(clause)
             finish(domain, done)
         _ =>
             finish(domain, clause)
@@ -63,13 +76,13 @@ to move, and here no licensor attracts it.
 ```qvr
 define shell(domain : Domain, pivot : D.Option[Root], features : Stack) : D.Option[Root] !{} =
     let was <- word("was ", Sel(ByStatus, Separate, "n", Sel(ByStatus, Separate, "d", Cat("t", End))))
-    let vp <- combine(domain, was, pivot)
+    let vp <- combine_root(domain, was, pivot)
     let it <- word("it ", Cat("d", End))
-    let tp <- combine(domain, vp, it)
+    let tp <- combine_root(domain, vp, it)
     let think <- word("think ", Sel(ByStatus, Separate, "t", Sel(ByStatus, Separate, "d", features)))
-    let embedded <- combine(domain, think, tp)
+    let embedded <- combine_root(domain, think, tp)
     let subject <- word("I ", Cat("d", End))
-    combine(domain, embedded, subject)
+    combine_root(domain, embedded, subject)
 
 define amalgam(secondary : Stack, tail : Tail, order : Side) : D.Option[String] !{} =
     let domain = Categories("n", "c")
@@ -78,13 +91,13 @@ define amalgam(secondary : Stack, tail : Tail, order : Side) : D.Option[String] 
     case order
         OnRight =>
             let verb <- word("adores ", Seek("n", Cat("c", End)))
-            let clause <- combine(domain, verb, root)
+            let clause <- combine_root(domain, verb, root)
             finish(domain, clause)
         OnLeft =>
             let verb <- word(" chase ", Sel(ByStatus, Separate, "d", Seek("n", Cat("c", End))))
             let obj <- word("mice", Cat("d", End))
-            let phrase <- combine(domain, verb, obj)
-            let clause <- combine(domain, phrase, root)
+            let phrase <- combine_root(domain, verb, obj)
+            let clause <- combine_root(domain, phrase, root)
             finish(domain, clause)
         ByStatus =>
             finish(domain, root)
@@ -112,18 +125,18 @@ define extraction(inside : Bool) : D.Option[String] !{} =
     let domain = Categories("n", "c")
     let painting <- word("a painting", Sel(ByStatus, Separate, "p", Pivot("n", End)))
     let of_whom <- word("of whom ", Cat("p", Lce("wh", End)))
-    let pivot <- combine(domain, painting, of_whom)
+    let pivot <- combine_root(domain, painting, of_whom)
     if inside then
         let root <- shell(domain, pivot, Lic(Overt, "wh", Cat("c", End)))
-        let raised <- raise_chain(root)
+        let raised <- raise_chain_root(root)
         let head <- word("has ", Seek("n", Cat("c", End)))
-        let clause <- combine(domain, head, raised)
+        let clause <- combine_root(domain, head, raised)
         finish(domain, clause)
     else
         let root <- shell(domain, pivot, Cat("c", End))
         let head <- word("has ", Seek("n", Lic(Overt, "wh", Cat("c", End))))
-        let clause <- combine(domain, head, root)
-        let raised <- raise_chain(clause)
+        let clause <- combine_root(domain, head, root)
+        let raised <- raise_chain_root(clause)
         finish(domain, raised)
 
 test "only a matrix licensor can attract a subpart of a hidden pivot" =
@@ -153,12 +166,12 @@ define gap(secondary : Stack, tail : Tail, wanted : String) : D.Option[String] !
     let domain = Categories("n", "c")
     let pivot <- word("W", Pivot("n", tail))
     let host <- word("H", Sel(ByStatus, Separate, "n", secondary))
-    let bracketed <- combine(domain, host, pivot)
+    let bracketed <- combine_root(domain, host, pivot)
     let verb <- word("V", Seek("n", Lic(Overt, "k", Sel(ByStatus, Separate, wanted, Lic(Overt, "wh", Cat("c", End))))))
-    let phrase <- combine(domain, verb, bracketed)
-    let intermediate <- raise_chain(phrase)
-    let reintroduced <- reconnect(intermediate)
-    let raised <- raise_chain(reintroduced)
+    let phrase <- combine_root(domain, verb, bracketed)
+    let intermediate <- raise_chain_root(phrase)
+    let reintroduced <- reconnect_root(intermediate)
+    let raised <- raise_chain_root(reintroduced)
     finish(domain, raised)
 
 test "a bound pivot can move to a nonfinal site before its host reconnects" =
@@ -183,14 +196,14 @@ define two_gaps(licensee : String) : D.Option[String] !{} =
     let domain = Categories("n", "c")
     let pivot <- word("W", Pivot("n", Lce("wh", End)))
     let host <- word("H", Sel(ByStatus, Separate, "n", Cat("n", Lce(licensee, End))))
-    let bracketed <- combine(domain, host, pivot)
+    let bracketed <- combine_root(domain, host, pivot)
     let verb <- word("V", Seek("n", Cat("v", End)))
-    let predicate <- combine(domain, verb, bracketed)
+    let predicate <- combine_root(domain, verb, bracketed)
     let tense <- word("T", Sel(ByStatus, Separate, "v", Sel(ByStatus, Separate, "n", Lic(Overt, "k", Lic(Overt, "wh", Cat("c", End))))))
-    let tp <- combine(domain, tense, predicate)
-    let connected <- reconnect(tp)
-    let subject <- raise_chain(connected)
-    let done <- raise_chain(subject)
+    let tp <- combine_root(domain, tense, predicate)
+    let connected <- reconnect_root(tp)
+    let subject <- raise_chain_root(connected)
+    let done <- raise_chain_root(subject)
     finish(domain, done)
 
 test "a moving host and its pivot enter the matrix mover store independently" =
