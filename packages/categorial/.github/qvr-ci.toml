@@ -1,9 +1,0 @@
-[release]
-repository = "quivers-dev/categorial"
-branch = "main"
-publisher = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
-index = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
-
-[bootstrap.grammar]
-repository = "quivers-dev/grammar"
-commit = "b77d07626e33b30714f3151ff0e2f4214d69c93c"

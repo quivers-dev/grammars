@@ -1,4 +1,4 @@
-name: Check and release the package
+name: Check and release the workspace
 
 on:
   pull_request:
@@ -7,74 +7,75 @@ on:
   release:
     types: [published]
   workflow_dispatch:
-    inputs:
-      check_registry:
-        description: Check the manifest against released dependencies
-        type: boolean
-        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: qvr-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   OMP_NUM_THREADS: "1"
   GIT_TERMINAL_PROMPT: "0"
 
 jobs:
-  source:
-    name: Check literate sources
+  layout:
+    name: Check the workspace layout
     if: github.event_name != 'release'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-qvr
-      - run: python .github/qvr-ci.py source
-
-  registry:
-    name: Check released dependencies and plan publication
-    if: >-
-      !cancelled() && (
-        (github.event_name == 'release' && !github.event.release.prerelease && needs.source.result == 'skipped') ||
-        (github.event_name == 'workflow_dispatch' && inputs.check_registry && needs.source.result == 'success')
-      )
-    needs: source
-    permissions:
-      actions: read
-      contents: read
-    outputs:
-      plan-sha256: ${{ steps.plan.outputs.sha256 }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
+    outputs:
+      members: ${{ steps.members.outputs.members }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-qvr
-      - name: Confirm the tagged commit passed both main source checks
-        if: github.event_name == 'release'
+      - name: Check the members and list them
+        id: members
+        run: qvr ci layout
+
+  source:
+    name: Check ${{ matrix.member }} (${{ matrix.os }})
+    needs: layout
+    strategy:
+      fail-fast: false
+      matrix:
+        member: ${{ fromJSON(needs.layout.outputs.members) }}
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    concurrency:
+      group: qvr-source-${{ github.ref }}-${{ matrix.member }}-${{ matrix.os }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-qvr
+      - name: Check the member against its path-linked siblings
+        run: qvr ci source --member "${{ matrix.member }}"
+
+  plan:
+    name: Plan publication at the verified tag
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      plan-sha256: ${{ steps.plan.outputs.sha256 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-qvr
+      - name: Check the released dependency requirements and the successful main run
+        id: plan
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python .github/qvr-ci.py require-main-ci
-      - name: Resolve, fetch, rebuild offline and test
-        run: python .github/qvr-ci.py registry
-      - name: Check the exact proposed registry entry without credentials
-        if: github.event_name == 'release'
-        id: plan
-        run: python .github/qvr-ci.py plan --plan "$RUNNER_TEMP/qvr-publication-plan.json"
-      - name: Save the checked publication plan
-        if: github.event_name == 'release'
+        run: qvr ci plan --plan "$RUNNER_TEMP/qvr-publication-plan.json"
+      - name: Save the publication plan
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: qvr-publication-plan
@@ -83,15 +84,17 @@ jobs:
           overwrite: true
 
   publish:
-    name: Write the registry version and request a short name
-    if: >-
-      !cancelled() && needs.registry.result == 'success' &&
-      needs.registry.outputs.plan-sha256 != '' &&
-      github.event_name == 'release' && !github.event.release.prerelease
-    needs: registry
+    name: Publish the member and workspace records
+    needs: plan
     environment: package-index
+    permissions:
+      actions: read
+      contents: read
+    concurrency:
+      group: grammars-atproto-publication
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,23 +108,21 @@ jobs:
           path: ${{ runner.temp }}/qvr-release-plan
       - name: Publish the verified tag
         env:
+          GH_TOKEN: ${{ github.token }}
           QVR_ATPROTO_IDENTIFIER: quivers.dev
           QVR_ATPROTO_APP_PASSWORD: ${{ secrets.QVR_ATPROTO_APP_PASSWORD }}
-          QVR_PUBLICATION_PLAN_SHA256: ${{ needs.registry.outputs.plan-sha256 }}
-        run: python .github/qvr-ci.py publish --plan "$RUNNER_TEMP/qvr-release-plan/qvr-publication-plan.json"
+          QVR_PUBLICATION_PLAN_SHA256: ${{ needs.plan.outputs.plan-sha256 }}
+        run: qvr ci publish --plan "$RUNNER_TEMP/qvr-release-plan/qvr-publication-plan.json"
 
   verify:
-    name: Install from the public index as a fresh consumer
-    if: >-
-      !cancelled() && needs.publish.result == 'success' &&
-      github.event_name == 'release' && !github.event.release.prerelease
+    name: Verify the public workspace and member records
     needs: publish
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-qvr
-      - run: python .github/qvr-ci.py verify
+      - run: qvr ci verify

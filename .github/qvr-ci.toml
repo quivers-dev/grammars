@@ -1,0 +1,14 @@
+[release]
+repository = "quivers-dev/grammars"
+branch = "main"
+publisher = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+index = "did:plc:f5ikyd5ukm7tugfwrqb5mbpq"
+version = "0.1.0"
+workspace = "grammars"
+exact_members = false
+display_name = "Grammars"
+description = "QVR packages for grammar formalisms, including shared representations and combinatory categorial, minimalist, and type-logical grammars."
+
+[checks]
+workflow = "check.yml"
+systems = ["ubuntu-latest", "macos-15"]
