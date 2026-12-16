@@ -50,11 +50,16 @@ declares only this item constructor and the sentence category `S`. It states
 no rules and fixes no other categories: a grammar that
 [extends](https://quivers.dev/reference/qvr/composable-deductions/) `Chart`
 determines how much information its category `X` encodes and which rules
-derive one span from others.
+derive one span from others. `Goals` lets a deduction provide a goal category
+through a fact such as `rule requested_goal : |- goal_category(S)`.
 
 ```qvr
 export deduction signature Chart
     atoms S, span
+
+export deduction signature Goals
+    extends Chart
+    atoms goal_category
 ```
 
 When a deduction is interpreted in a
