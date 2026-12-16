@@ -23,9 +23,9 @@ names the released Quivers version.
    and use these commands.
 
    ```sh
-   git tag -a v0.1.0 -m "grammars 0.1.0"
+   git tag -a v0.1.0 -m "Grammars 0.1.0"
    git push origin v0.1.0
-   gh release create v0.1.0 --verify-tag --title "grammars 0.1.0" --notes-file release-notes.md
+   gh release create v0.1.0 --verify-tag --title "Grammars 0.1.0" --notes-file release-notes.md
    ```
 
 4. Inspect the publication plan from the verified-tag job, then approve
@@ -36,6 +36,14 @@ names the released Quivers version.
 
 A publication resumed after an interruption reuses records that already
 match the plan's source and versions.
+
+## Which tags identify members?
+
+The imported `<member>/vMAJOR.MINOR.PATCH` tags point to the original
+publication commits. The two `tlg` recovery tags retain their original
+commits as well. For a new member version, tag the workspace release commit
+that first publishes it. Use only the workspace's `vMAJOR.MINOR.PATCH` tag
+to create a GitHub release.
 
 ## Which credential does GitHub need?
 
