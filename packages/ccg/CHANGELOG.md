@@ -3,6 +3,8 @@
 ## 0.4.0
 
 - Expose typed interpretation of a checked CCG proof and its lexical assignment through `ccg.proof.interpretation`.
+- Configure `SubjectPrediction` with the sentence and subject categories. For finite OpenCCG composition, instantiate `transfer` at the desired degree through `openccg.Schema`.
+
 The Grammars workspace publishes this version.
 
 ## 0.3.0

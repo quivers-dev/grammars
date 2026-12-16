@@ -245,8 +245,8 @@ finite verb phrase $S\backslash NP$ that lacks the same $Z$:
 $$\frac{X/(S/Z) \qquad NP}{X/((S\backslash NP)/Z)}$$
 
 The [chart tests](ccg/examples/prediction.qvr.md) compare two grammars with
-a common lexicon. Both inherit the category `NP` from `PredictiveInventory`,
-but only the grammar extending `PredictiveSubject` allows this inference.
+a common lexicon. The grammar that uses `SubjectPrediction` identifies its
+sentence and subject categories with a `subject_categories` fact.
 
 ```qvr
 export deduction signature PredictionSchema
@@ -258,13 +258,10 @@ export deduction signature PredictiveComposition
     extends PredictionSchema
     rules forward_distribution[n == 1, i in {Fwd}, e in {Fwd}], predict_backward[n == 1, i in {Fwd}]
 
-export deduction signature PredictiveInventory
-    extends PredictiveComposition
-    atoms NP
-
-export deduction signature PredictiveSubject
-    extends PredictiveInventory
-    rule predict_subject : span(I, K, Fwd(X, Fwd(S, Z))), span(K, J, NP) |- span(I, J, Fwd(X, Fwd(Bwd(S, NP), Z)))
+export deduction signature SubjectPrediction
+    extends C.Categorial
+    atoms subject_categories
+    rule predict_subject : subject_categories(Sentence, Subject), span(I, K, Fwd(X, Fwd(Sentence, Z))), span(K, J, Subject) |- span(I, J, Fwd(X, Fwd(Bwd(Sentence, Subject), Z)))
 ```
 
 ## Predicting generalized composition

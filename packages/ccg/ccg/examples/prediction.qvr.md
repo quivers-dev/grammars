@@ -22,8 +22,8 @@ object Token : FinSet 12
 object Count : Real 1
 
 deduction signature Inventory
-    extends C.PredictiveInventory
-    atoms Y, Z, W, a, b, c
+    extends C.PredictiveComposition
+    atoms NP, Y, Z, W, a, b, c
 
 lexicon Entries for Inventory
     "prefix" : Fwd(S, Fwd(Y, Z)) = a
@@ -54,14 +54,15 @@ test "each prediction provides exactly one analysis without ordinary B" [numbers
 In the subject example from (13), `topic` has the category $S/(S/NP)$ and
 seeks a sentence missing a noun phrase. Once it combines with `subject`, the
 expression it seeks is a transitive verb, $(S\backslash NP)/NP$. The second
-grammar derives this category because it inherits `PredictiveSubject` in
-addition to the two rules for predicting composition. The rule is specific
+grammar derives this category because `subject_categories(S, NP)`
+configures `SubjectPrediction` for this lexicon. The rule is specific
 to subjects. Generating predictions for arbitrary sequences of combinators
 would require a separate procedure.
 
 ```qvr
 deduction Subject[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
-    extends Inventory, C.PredictiveSubject
+    extends Inventory, C.SubjectPrediction
+    rule requested_subject : |- subject_categories(S, NP)
     lexicon Entries
 
 program with_subject : Token -> Count

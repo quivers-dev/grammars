@@ -134,11 +134,11 @@ though that slash agrees with its own type
 
 ## Choosing a degree bound
 
-A grammar restricted to application extends `Application`. For a maximum
-degree $k$ between one and three, extend `Composition[n <= k]`. To set a
-different finite bound, extend `Schema` and instantiate `transfer` with
+A grammar restricted to application extends `Application`. For a finite
+maximum degree $k$, extend `Schema` and instantiate `transfer` with
 `rules transfer[n <= k] where n > 0`. Excluding degree zero from `transfer`
-avoids a second derivation of each application.
+avoids a second derivation of each application. The directional example
+chooses its bound where it defines the grammar.
 
 A grammar extending `Unbounded` can compose at any degree, as discussed in
 §4.4 of the paper, though the chart depth still limits the size of
@@ -149,10 +149,6 @@ as with the [recursive rules](spines.qvr.md#b-in-either-direction) for plain
 slashes.
 
 ```qvr
-export deduction signature Composition
-    extends Schema
-    rules transfer[n <= 3] where n > 0
-
 export deduction signature Unbounded
     extends Schema
     rule any_degree[e : M.ModalDir] : Inspect(I, J, X, e(F, Cell(A, W), Y), Y) |- Restore(I, J, X, F, Cell(A, W))

@@ -329,8 +329,11 @@ def test_degree_bound_and_mixed_spines_in_openccg(tmp_path: Path) -> None:
     x, y, z = (("atom", name) for name in ("A", "B", "U"))
     p = _open_slash("R", "Free", x, y)
     for name, maximum in (("One", 1), ("Two", 2), ("AnyDegree", 4)):
-        rules = (
-            "O.Unbounded" if name == "AnyDegree" else f"O.Composition[n <= {maximum}]"
+        signature = "O.Unbounded" if name == "AnyDegree" else "O.Schema"
+        bound = (
+            []
+            if name == "AnyDegree"
+            else [f"    rules transfer[n <= {maximum}] where n > 0"]
         )
         path.write_text(
             "\n".join(
@@ -341,8 +344,9 @@ def test_degree_bound_and_mixed_spines_in_openccg(tmp_path: Path) -> None:
                     "object Token : FinSet 8",
                     f"deduction {name}[W = std.semiring.Counting] : Token -> Token "
                     "[start=S, depth=16, tolerance=0.0]",
-                    f"    extends {rules}",
+                    f"    extends {signature}",
                     "    atoms A, B, U",
+                    *bound,
                     "```",
                     "",
                 ]

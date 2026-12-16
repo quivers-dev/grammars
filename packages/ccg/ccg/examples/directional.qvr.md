@@ -23,8 +23,9 @@ object Word : FinSet 24
 object Count : Real 1
 
 deduction Two[W = std.semiring.Counting] : Word -> Word [start=S, depth=16, tolerance=0.0]
-    extends O.Composition[n <= 2]
+    extends O.Schema
     atoms A, B, U, V, a, b, c
+    rules transfer[n <= 2] where n > 0
     lexicon
         "p" : ModeFwd(Mark(Active, CrossRight), A, B) = a
         "wrong" : ModeFwd(Mark(Active, FreeLeft), A, B) = a
