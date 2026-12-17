@@ -1,4 +1,7 @@
-# Lexical selection and agreement
+---
+title: "Lexical selection and agreement"
+description: "Encodes case, agreement, and selectional restrictions as marks on features, with requirement tests and percolation that preserve locality."
+---
 
 A verb that selects a nominal object does not accept every nominal, and a
 tense head that attracts a subject requires that subject to be nominative and,

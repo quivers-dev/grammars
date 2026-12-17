@@ -1,4 +1,7 @@
-# Memory usage in a topicalization
+---
+title: "Memory usage in a topicalization"
+description: "Reproduces published index, outdex, tenure, and size values for a topicalized object and compares the canonical word order."
+---
 
 Fronting an object separates it from the verb that selects it, and a top-down
 parser that reads the fronted object first must hold the rest of the clause in

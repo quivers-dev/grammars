@@ -1,4 +1,7 @@
-# Structures and calculi
+---
+title: "Structures and calculi"
+description: "Calculi as lists of structural permissions added to NL, structured sequents with modes and brackets, and their validation."
+---
 
 The antecedent of a sequent in the associative Lambek calculus is a list of
 formulas, and the comma that separates them is silently associative. Once

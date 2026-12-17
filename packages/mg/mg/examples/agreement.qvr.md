@@ -1,4 +1,7 @@
-# Case, agreement, and lexical selection
+---
+title: "Case, agreement, and lexical selection"
+description: "Derives he helps him with selectional marks, varying one property at a time to find which step each requirement constrains."
+---
 
 In *he helps him*, three requirements hold at once. The verb requires its
 object to be accusative, tense requires the subject to be nominative, and the

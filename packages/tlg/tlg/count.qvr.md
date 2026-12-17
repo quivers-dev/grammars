@@ -1,4 +1,7 @@
-# Count invariance
+---
+title: "Count invariance"
+description: "Atom polarities and counts, category order, and a balance verdict that refutes an unbalanced sequent before proof search begins."
+---
 
 A [sequent](https://ncatlab.org/nlab/show/sequent+calculus) of the
 [Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus) uses each

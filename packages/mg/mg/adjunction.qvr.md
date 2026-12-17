@@ -1,4 +1,7 @@
-# Adjunction with and without ordering restrictions
+---
+title: "Adjunction with and without ordering restrictions"
+description: "Asymmetric adjunction, which leaves the host unchanged, and ordered adjunction governed by a partial order on modifier categories."
+---
 
 An adjunct differs from an argument in two respects. It is optional, so
 nothing on its host selects it, and it leaves the category of its host

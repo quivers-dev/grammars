@@ -1,4 +1,7 @@
-# Weighted structural control
+---
+title: "Weighted structural control"
+description: "Compiles three patterns of modal structural control into weighted forward rules, so derivations with non-peripheral gaps can be counted."
+---
 
 A relative pronoun selects a clause that is missing an argument, and the
 position of the missing argument is not always at the edge of the clause where

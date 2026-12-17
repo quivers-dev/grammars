@@ -1,4 +1,7 @@
-# Persistent features and the order of movement
+---
+title: "Persistent features and the order of movement"
+description: "Checks and linearizes dependency trees with persistent licensors and licensees, as in multiple wh-fronting in Bulgarian."
+---
 
 In multiple wh-fronting languages such as Bulgarian, one position at the left
 edge of the clause hosts every wh phrase, as in (1).

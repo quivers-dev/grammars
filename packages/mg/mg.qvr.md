@@ -1,4 +1,7 @@
-# Minimalist grammars
+---
+title: "Minimalist grammars"
+description: "Deduction signatures for Merge and Move over a one-mover chart, and a generator of typed slots for licensees."
+---
 
 A [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) (MG)
 puts all of its language-particular content in the lexicon

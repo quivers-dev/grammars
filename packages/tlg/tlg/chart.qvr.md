@@ -1,4 +1,7 @@
-# Extending a sequent chart with a lexicon
+---
+title: "Extending a sequent chart with a lexicon"
+description: "Turns sequent proof obligations into chart items, so one lexicon can be paired with whichever calculus a grammar extends."
+---
 
 Changing the structural rules of a grammar can change which strings it accepts
 even when every lexical assignment stays fixed. To make that comparison

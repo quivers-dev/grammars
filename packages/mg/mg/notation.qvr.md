@@ -1,4 +1,7 @@
-# Feature sequences
+---
+title: "Feature sequences"
+description: "A compact quotation syntax for lexical feature sequences, with a checker that returns the corresponding stack of constructors."
+---
 
 The constructors of [`mg.chains`](chains.qvr.md#features-and-lexical-items)
 make every choice explicit, and a lexicon written with them is long: the head

@@ -1,4 +1,7 @@
-# Lexical charts for displacement
+---
+title: "Lexical charts for displacement"
+description: "Two lexical charts for the displacement calculus: wrapping around a single separator, and recognition of a permutation closure."
+---
 
 Concatenation is the only mode of combination in the Lambek calculus, so an
 expression can combine only with what is adjacent to it. A discontinuous idiom,

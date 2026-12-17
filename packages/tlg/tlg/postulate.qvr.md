@@ -1,4 +1,7 @@
-# Instantiating structural postulates
+---
+title: "Instantiating structural postulates"
+description: "Matches a structural postulate against an antecedent, returning the rewritten structure and the permutation of lexical meanings."
+---
 
 A structural postulate is stated once, over variables, and applied to whatever
 subtree of an antecedent matches it. Applying it has two consequences that must

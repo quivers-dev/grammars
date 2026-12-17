@@ -1,4 +1,7 @@
-# Coordination and across-the-board movement
+---
+title: "Coordination and across-the-board movement"
+description: "Coordination that identifies matching chains across conjuncts so one wh phrase fills both gaps, including under head movement."
+---
 
 In across-the-board (ATB) movement, a single overt phrase corresponds to a gap
 in each conjunct, as with *who* in (1).

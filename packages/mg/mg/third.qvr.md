@@ -1,4 +1,7 @@
-# Third Merge and secondary roots
+---
+title: "Third Merge and secondary roots"
+description: "An interpreter for derivations with a secondary root, where Third Merge links a selector to a pivot, as in amalgams."
+---
 
 Merge and Move build one tree with one root. Some constructions appear to
 involve two clauses that share a constituent without either containing the

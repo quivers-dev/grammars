@@ -1,4 +1,7 @@
-# Memory measures over derivation trees
+---
+title: "Memory measures over derivation trees"
+description: "Locates proof leaves in the string, assigns index and outdex, and computes tenure and size measures of parser memory."
+---
 
 A derivation tree records which lexical items a proof combines and in what
 order, but it does not record where each item is pronounced, and so it cannot by

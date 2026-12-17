@@ -1,4 +1,7 @@
-# Searching the same grammar
+---
+title: "Searching the same grammar"
+description: "Runs the recognizer on remnant movement, silent cycles, token boundaries, copying, and stores holding more than two movers."
+---
 
 The [recognizer](../recognizer.qvr.md) and the [chart](../chart.qvr.md) are two
 procedures for one formalism, and they should agree wherever both apply. This

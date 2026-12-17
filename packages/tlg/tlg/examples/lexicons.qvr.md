@@ -1,4 +1,7 @@
-# One lexicon under several calculi
+---
+title: "One lexicon under several calculi"
+description: "Holds one lexicon fixed across NL, L, and LP charts to isolate association and exchange, then counts derivations."
+---
 
 A claim that a construction requires a particular structural rule is a claim
 about a pair of grammars: the same lexical entries derive the construction with

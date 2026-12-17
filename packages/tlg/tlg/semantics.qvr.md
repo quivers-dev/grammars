@@ -1,4 +1,7 @@
-# Interpreting a checked proof
+---
+title: "Interpreting a checked proof"
+description: "Computes the lambda term that a checked certificate assigns to its sequent, tracking hypotheses through structural and logical steps."
+---
 
 A derivation in a Lambek calculus does more than certify that a string is
 grammatical. Under the

@@ -1,4 +1,7 @@
-# Reading a small lexicon
+---
+title: "Reading a small lexicon"
+description: "Confirms that quoted feature sequences equal stacks built from constructors, then runs Merge and Move on quoted items."
+---
 
 The [feature notation](../notation.qvr.md) is a second way of writing the
 stacks of [`mg.chains`](../chains.qvr.md), and it is useful only if it denotes

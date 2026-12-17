@@ -1,4 +1,7 @@
-# First-order multiplicative intuitionistic linear logic
+---
+title: "First-order multiplicative intuitionistic linear logic"
+description: "A natural deduction checker for MILL1 enforcing linearity and quantifier conditions, with a translation of Lambek categories into position formulas."
+---
 
 The calculi for discontinuity each add machinery to the Lambek calculus: labels,
 separators, or sorted wrapping operations. [Moot & Piazza

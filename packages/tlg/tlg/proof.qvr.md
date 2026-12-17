@@ -1,4 +1,7 @@
-# Finding and checking a proof
+---
+title: "Finding and checking a proof"
+description: "Proof certificates with functions that replay, inspect, and search for them, including search with a per-branch contraction budget."
+---
 
 Whether a sequent is derivable and whether a given derivation is correct are
 different questions with different costs. Deciding derivability in the

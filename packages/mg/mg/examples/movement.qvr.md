@@ -1,4 +1,7 @@
-# Selection and successive movement
+---
+title: "Selection and successive movement"
+description: "Builds a one-mover grammar in which selector direction fixes word order and a phrase with two licensees moves twice."
+---
 
 The simplest grammar with movement has a verb, an argument, and a licensor
 that fronts the argument. This example builds that grammar on the

@@ -1,4 +1,7 @@
-# Testing Lambek–Grishin interaction
+---
+title: "Testing Lambek–Grishin interaction"
+description: "Two grammars sharing a lexicon, with and without the interaction rules, tested on sequents mixing product and coproduct."
+---
 
 A test of a rule should fail when the rule is removed. For the
 [interaction rules](../grishin.qvr.md#interaction) of the Lambek–Grishin

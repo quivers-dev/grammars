@@ -1,4 +1,7 @@
-# Persistent features
+---
+title: "Persistent features"
+description: "Varies persistent licensors and licensees on small dependency trees, including multiple wh movement and the order of jointly attracted phrases."
+---
 
 A [persistent feature](../dependencies.qvr.md) changes how many times a
 licensor or a licensee can be checked, and its effects depend on the order of

@@ -1,4 +1,7 @@
-# Locating repeated and silent leaves
+---
+title: "Locating repeated and silent leaves"
+description: "Aligns a repeated lexical entry and a silent head with token positions, first by hand and then with locate."
+---
 
 A leaf of a [proof](../derivations.qvr.md) gives the index of a lexical entry,
 and this is not enough to say where the leaf is pronounced. The same entry can

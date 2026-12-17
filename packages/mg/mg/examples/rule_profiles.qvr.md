@@ -1,4 +1,7 @@
-# Rule profiles for the worked grammars
+---
+title: "Rule profiles for the worked grammars"
+description: "Defines the standard, head-initial, and directional Rules records shared by the other examples, each following a published formulation."
+---
 
 Minimalist grammars in the literature differ in how a head orders its
 arguments, when an attractor may choose among movers, and whether material can

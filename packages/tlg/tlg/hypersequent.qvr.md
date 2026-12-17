@@ -1,4 +1,7 @@
-# Checking displacement proofs at arbitrary sorts
+---
+title: "Checking displacement proofs at arbitrary sorts"
+description: "Checks sequent proofs in the displacement calculus D at any sort, with each wrap indexed by the separator it fills."
+---
 
 The [lexical charts for displacement](displacement.qvr.md) handle a constituent
 with at most one separator. Analyses of cross-serial dependencies and of

@@ -1,4 +1,7 @@
-# Minimal pairs for Merge and Move
+---
+title: "Minimal pairs for Merge and Move"
+description: "Sets convergent derivations beside ones differing in a single rule setting or lexical item, across adjunction, coordination, and hypotheses."
+---
 
 Each setting of a [`Rules`](../chains.qvr.md#choosing-the-rules) record, and
 each operation that the other modules add to Merge and Move, makes a claim

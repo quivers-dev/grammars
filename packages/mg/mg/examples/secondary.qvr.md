@@ -1,4 +1,7 @@
-# Amalgams and parasitic gaps
+---
+title: "Amalgams and parasitic gaps"
+description: "Derives bare pivots, a Horn amalgam, subextraction, and parasitic gaps with Third Merge, alongside controls that each fail one requirement."
+---
 
 [Third Merge](../third.qvr.md) relates a selector in the main clause to a
 pivot that belongs to a secondary root, and what happens when the two connect

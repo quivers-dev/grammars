@@ -1,4 +1,7 @@
-# Extending the chart signatures
+---
+title: "Extending the chart signatures"
+description: "Three grammars built from the chart signatures: remnant-movement counts, Boolean membership with a local rule, and unification of hypotheses."
+---
 
 The [chart signatures](../chart.qvr.md) state rules without a lexicon. A
 grammar is obtained by declaring a deduction that extends the signatures it

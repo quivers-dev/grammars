@@ -1,4 +1,7 @@
-# Cut-free inference
+---
+title: "Cut-free inference"
+description: "One enumeration of cut-free rule instances for multimodal Lambek sequents, consulted by both proof search and certificate checking."
+---
 
 A proof checker and a prover for the same calculus can disagree if each encodes
 the rules separately: the prover may find proofs the checker rejects, or miss

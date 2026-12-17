@@ -1,4 +1,7 @@
-# Inspecting a proof and its premises
+---
+title: "Inspecting a proof and its premises"
+description: "Reads premise order, hypothetical arguments, rejected inferences, and word alignment off the tree that inspecting a certificate returns."
+---
 
 A goal can follow from an antecedent by several proofs, each of which specifies
 how its premises establish the goal. When two such proofs assign different

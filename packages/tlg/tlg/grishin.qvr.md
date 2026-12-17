@@ -1,4 +1,7 @@
-# Lambek–Grishin calculus
+---
+title: "Lambek–Grishin calculus"
+description: "States the Lambek–Grishin calculus as a chart, with residuation, coresiduation, and the four interaction rules relating them."
+---
 
 The Lambek calculus is asymmetric: an antecedent is a structure built by a
 product, and a succedent is a single formula. The Lambek–Grishin calculus

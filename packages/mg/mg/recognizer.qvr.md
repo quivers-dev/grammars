@@ -1,4 +1,7 @@
-# Recognizing a string and recovering a proof
+---
+title: "Recognizing a string and recovering a proof"
+description: "Agenda-driven search that recognizes a token list and returns a replayable proof, with no fixed bound on movers."
+---
 
 The [derivation interpreter](derivations.qvr.md) checks a proof that has
 already been found, and this module searches for one. Given a `Rules` record, a finite

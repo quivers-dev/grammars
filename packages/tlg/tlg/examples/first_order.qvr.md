@@ -1,4 +1,7 @@
-# Checking a first-order analysis
+---
+title: "Checking a first-order analysis"
+description: "Tests linearity and quantifier side conditions separately, then checks a Dutch verb cluster and a sentence derived from a lexicon."
+---
 
 A proposed analysis in first-order linear logic can go wrong in two unrelated
 ways. It can account for the position of every constituent while using one of

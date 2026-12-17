@@ -1,4 +1,7 @@
-# Lexical tests for discontinuity
+---
+title: "Lexical tests for discontinuity"
+description: "Displacement grammars for three equal blocks and for MIX, plus a split lexical entry serving as functor or argument."
+---
 
 The languages $\lbrace a^n b^n c^n \mid n \geq 1\rbrace$ and MIX, the set of strings with
 equal numbers of *a*, *b*, and *c* in any order, are standard tests of a

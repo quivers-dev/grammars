@@ -1,4 +1,7 @@
-# A chart with two mover positions
+---
+title: "A chart with two mover positions"
+description: "Signatures with two mover intervals per item, for remnant movement, islands, covert and rightward movement, adjunction, and head movement."
+---
 
 Remnant movement requires two phrases to be waiting to move at once: a phrase
 moves out of a larger phrase, and the larger phrase then moves in turn. The

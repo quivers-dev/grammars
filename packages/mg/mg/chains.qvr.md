@@ -1,4 +1,7 @@
-# Chains, selection, and movement
+---
+title: "Chains, selection, and movement"
+description: "Merge and Move as functions on tuples of chains, with a Rules record fixing argument order, locality, and extraction."
+---
 
 The original definition of a
 [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) builds

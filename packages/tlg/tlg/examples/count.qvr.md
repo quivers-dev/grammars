@@ -1,4 +1,7 @@
-# Screening sequents by count
+---
+title: "Screening sequents by count"
+description: "Compares screened and exhaustive search, separating count failures, order failures, and sequents to which counting does not apply."
+---
 
 A relative pronoun of category $(n \backslash n)/(s/np)$ selects a clause that
 lacks a noun phrase. In *book that Kim read*, the transitive verb leaves its

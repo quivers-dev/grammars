@@ -1,4 +1,7 @@
-# Checking a derivation
+---
+title: "Checking a derivation"
+description: "Explicit proof trees over a finite lexicon, an interpreter that checks them, and their projection to shared derivation trees."
+---
 
 The [chain operations](chains.qvr.md) apply one step of Merge or Move to
 expressions that the caller has already built. A complete analysis of a

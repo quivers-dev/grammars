@@ -1,4 +1,7 @@
-# Type-logical grammar
+---
+title: "Type-logical grammar"
+description: "Weighted forward rules for application, composition, currying, and products, for counting derivations under any semiring."
+---
 
 A [type-logical grammar](https://en.wikipedia.org/wiki/Categorial_grammar)
 assigns each word a formula and identifies the grammaticality of a string with

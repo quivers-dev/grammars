@@ -1,4 +1,7 @@
-# Missing expressions
+---
+title: "Missing expressions"
+description: "Assumes a hypothesis in place of a selected expression and later discharges it, so one filler can satisfy several gaps."
+---
 
 In (1), one wh phrase corresponds to a gap in each conjunct.
 
