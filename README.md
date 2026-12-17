@@ -23,10 +23,10 @@ derivations that the checker accepts.
 
 | Package | Provides |
 | --- | --- |
-| [grammar](packages/grammar/README.md) | Chart items, feature structures, signs, derivation trees, and addresses |
-| [categorial](packages/categorial/README.md) | Categories, feature unification, and category notation |
-| [ccg](packages/ccg/README.md) | Combinatory Categorial Grammar rules, proofs, and semantic composition |
-| [mg](packages/mg/README.md) | Minimalist Grammar derivations, recognition, and dependencies |
+| [grammar](packages/grammar/README.md) | Chart items, goal categories, feature structures, signs, derivation trees, and an interface for interpretation |
+| [categorial](packages/categorial/README.md) | Categories, feature unification, category notation, and interpretation of categorial signs |
+| [ccg](packages/ccg/README.md) | CCG rules, proofs, and semantic composition |
+| [mg](packages/mg/README.md) | Minimalist grammar derivations, recognition, and dependencies |
 | [tlg](packages/tlg/README.md) | Type-logical grammars, structural rules, and proof search |
 
 ## Use a package
@@ -35,6 +35,9 @@ Install [Quivers](https://quivers.dev), then run `qvr add` with the member name 
 the project that uses it. To depend on the five members together, use the
 [`grammars` workspace](https://quivers.dev/packages/). Each workspace release
 pins the member versions tested together.
+
+The [migration notes](MIGRATION.md) list the changes that a grammar written
+against the separately released 0.3 packages needs.
 
 ## Check the source
 
