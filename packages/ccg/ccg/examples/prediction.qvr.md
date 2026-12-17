@@ -55,25 +55,39 @@ In the subject example from (13), `topic` has the category $S/(S/NP)$ and
 seeks a sentence missing a noun phrase. Once it combines with `subject`, the
 expression it seeks is a transitive verb, $(S\backslash NP)/NP$. The second
 grammar derives this category because `subject_categories(S, NP)`
-configures `SubjectPrediction` for this lexicon. The rule is specific
-to subjects. Generating predictions for arbitrary sequences of combinators
-would require a separate procedure.
+configures `SubjectPrediction` for this lexicon. Give that pair to the
+goal query as a fact of weight one. A configuration rule reads this fact
+as `subject_categories`. It has no span, and every rule that derives a
+span combines two nonempty adjacent constituents. Each premise
+span is thus shorter than its conclusion, so there are finitely many
+derivations to count. Generating predictions for arbitrary sequences of
+combinators would require a separate procedure.
 
 ```qvr
 deduction Subject[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
     extends Inventory, C.SubjectPrediction
-    rule requested_subject : |- subject_categories(S, NP)
+    atoms requested_subject
+    rule configure_subject : requested_subject(Sentence, SubjectCat) |- subject_categories(Sentence, SubjectCat)
     lexicon Entries
 
-program with_subject : Token -> Count
-    let chart = parse(Subject, sentence)
-    score total = chart.goal_weight()
-    return total
+define subject_count(items : Subject.WeightedItems) : Int !{} =
+    case items
+        Subject.weighted_nil =>
+            return 0
+        Subject.weighted_cons(_, weight, rest) =>
+            let tail <- subject_count(rest)
+            return weight + tail
+
+define with_subject[n : Nat](sentence : String[Fin n]) : Int !{} =
+    let pair = Subject.requested_subject(Subject.S, Subject.NP)
+    let facts = Subject.weighted_cons(pair, 1, Subject.weighted_nil)
+    let goals <- Subject.goals(sentence, facts)
+    subject_count(goals)
 
 test "an explicit subject prediction consumes the pending subject" [numbers=float64] =
     expect count(sentence=["topic", "subject", "verb"]) == 0 within 1e-9
-    expect with_subject(sentence=["topic", "subject", "verb"]) == 1 within 1e-9
-    expect with_subject(sentence=["topic", "subject", "right"]) == 0 within 1e-9
+    expect with_subject(n=3, sentence=["topic", "subject", "verb"]) == 1 within 1e-9
+    expect with_subject(n=3, sentence=["topic", "subject", "right"]) == 0 within 1e-9
 ```
 
 ## Predicting more than one argument
