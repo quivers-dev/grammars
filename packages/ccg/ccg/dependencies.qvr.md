@@ -479,6 +479,6 @@ intermediate signs of the same proofs, see the
 ## References
 
 - Clark, S., Hockenmaier, J., & Steedman, M. (2002). Building deep dependency structures with a wide-coverage CCG parser. *Proceedings of the 40th Annual Meeting of the Association for Computational Linguistics*, 327–334. [doi:10.3115/1073083.1073138](https://doi.org/10.3115/1073083.1073138)
-- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
+- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
 - Hockenmaier, J., & Steedman, M. (2007). CCGbank: A corpus of CCG derivations and dependency structures extracted from the Penn Treebank. *Computational Linguistics*, 33(3), 355–396. [doi:10.1162/coli.2007.33.3.355](https://doi.org/10.1162/coli.2007.33.3.355)
 - Partee, B., & Rooth, M. (1983). Generalized conjunction and type ambiguity. In R. Bäuerle, C. Schwarze, & A. von Stechow (Eds.), *Meaning, use, and interpretation of language* (pp. 361–383). De Gruyter. [doi:10.1515/9783110852820.361](https://doi.org/10.1515/9783110852820.361)

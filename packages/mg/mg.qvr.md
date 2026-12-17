@@ -222,5 +222,5 @@ here.
 - Michaelis, J. (2001a). Derivational minimalism is mildly context-sensitive. *Logical Aspects of Computational Linguistics*, 179–198. [doi:10.1007/3-540-45738-0_11](https://doi.org/10.1007/3-540-45738-0_11)
 - Michaelis, J. (2001b). Transforming linear context-free rewriting systems into minimalist grammars. *Logical Aspects of Computational Linguistics*, 228–244. [doi:10.1007/3-540-48199-0_14](https://doi.org/10.1007/3-540-48199-0_14)
 - Seki, H., Matsumura, T., Fujii, M., & Kasami, T. (1991). On multiple context-free grammars. *Theoretical Computer Science*, 88(2), 191–229. [doi:10.1016/0304-3975(91)90374-B](https://doi.org/10.1016/0304-3975(91)90374-B)
-- Stabler, E. (1997). Derivational minimalism. *Logical Aspects of Computational Linguistics*, 68–95. [doi:10.1007/BFb0052152](https://doi.org/10.1007/BFb0052152)
+- Stabler, E. (1997). Derivational minimalism. In C. Retoré (Ed.), *Logical aspects of computational linguistics* (Lecture Notes in Computer Science, Vol. 1328, pp. 68–95). Springer. [doi:10.1007/BFb0052152](https://doi.org/10.1007/BFb0052152)
 - Stabler, E. P., & Keenan, E. L. (2003). Structural similarity within and among languages. *Theoretical Computer Science*, 293(2), 345–363. [doi:10.1016/S0304-3975(01)00351-6](https://doi.org/10.1016/S0304-3975(01)00351-6)

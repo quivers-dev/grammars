@@ -33,7 +33,7 @@ entry is followed by the pages that cite it.
   Cited in [`mg`](mg.qvr.md).
 - Shieber, S. M., Schabes, Y., & Pereira, F. C. N. (1995). Principles and implementation of deductive parsing. *The Journal of Logic Programming*, 24(1–2), 3–36. [doi:10.1016/0743-1066(95)00035-I](https://doi.org/10.1016/0743-1066(95)00035-I)
   Cited in [`mg.recognizer`](mg/recognizer.qvr.md).
-- Stabler, E. (1997). Derivational minimalism. *Logical Aspects of Computational Linguistics*, 68–95. [doi:10.1007/BFb0052152](https://doi.org/10.1007/BFb0052152)
+- Stabler, E. (1997). Derivational minimalism. In C. Retoré (Ed.), *Logical aspects of computational linguistics* (Lecture Notes in Computer Science, Vol. 1328, pp. 68–95). Springer. [doi:10.1007/BFb0052152](https://doi.org/10.1007/BFb0052152)
   Cited in [`mg`](mg.qvr.md), [`mg.chains`](mg/chains.qvr.md), [`mg/examples/conformance`](mg/examples/conformance.qvr.md), [`mg/examples/recognition`](mg/examples/recognition.qvr.md).
 - Stabler, E. P. (2013). Two models of minimalist, incremental syntactic analysis. *Topics in Cognitive Science*, 5(3), 611–633. [doi:10.1111/tops.12031](https://doi.org/10.1111/tops.12031)
   Cited in [`mg.memory`](mg/memory.qvr.md).

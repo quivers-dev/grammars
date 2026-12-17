@@ -20,7 +20,7 @@ The works cited in the `tlg` package, each followed by the modules that cite it.
   Cited in [`tlg`](tlg.qvr.md), [`tlg.chart`](tlg/chart.qvr.md), [`tlg.rules`](tlg/rules.qvr.md).
 - Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3-4), 349-385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)
   Cited in [`tlg.chart`](tlg/chart.qvr.md), [`tlg.multimodal`](tlg/multimodal.qvr.md), [`tlg.structure`](tlg/structure.qvr.md).
-- Moortgat, M. (1997). Categorial type logics. In *Handbook of logic and language* (pp. 93-177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
+- Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of logic and language* (pp. 93–177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
   Cited in [README](README.md), [`tlg`](tlg.qvr.md), [`tlg.semantics`](tlg/semantics.qvr.md).
 - Moortgat, M. (2009). Symmetric categorial grammar. *Journal of Philosophical Logic*, 38(6), 681-710. [doi:10.1007/s10992-009-9118-6](https://doi.org/10.1007/s10992-009-9118-6)
   Cited in [`tlg.grishin`](tlg/grishin.qvr.md).
@@ -40,5 +40,5 @@ The works cited in the `tlg` package, each followed by the modules that cite it.
   Cited in [`tlg`](tlg.qvr.md), [`tlg.count`](tlg/count.qvr.md), [`tlg.proof`](tlg/proof.qvr.md).
 - Valentín, O., Serret, D., & Morrill, G. (2013). A count invariant for Lambek calculus with additives and bracket modalities. In G. Morrill & M.-J. Nederhof (Eds.), *Formal grammar* (Lecture Notes in Computer Science, pp. 263-276). Springer. [doi:10.1007/978-3-642-39998-5_17](https://doi.org/10.1007/978-3-642-39998-5_17)
   Cited in [`tlg.count`](tlg/count.qvr.md).
-- van Benthem, J. (1991). *Language in action: Categories, lambdas and dynamic logic*. Studies in Logic and the Foundations of Mathematics, Vol. 130. North-Holland. [doi:10.1016/S0049-237X(09)X7024-2](https://doi.org/10.1016/S0049-237X(09)X7024-2)
+- van Benthem, J. (1991). *Language in action: Categories, lambdas and dynamic logic* (Studies in Logic and the Foundations of Mathematics, Vol. 130). North-Holland. [doi:10.1016/S0049-237X(09)X7024-2](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)
   Cited in [`tlg.count`](tlg/count.qvr.md), [`tlg.semantics`](tlg/semantics.qvr.md), [`tlg.examples.count`](tlg/examples/count.qvr.md).

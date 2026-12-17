@@ -3,7 +3,7 @@
 The literature cited in the modules and examples of this package. Each entry
 is followed by the modules that cite it.
 
-- Baldridge, J., & Kruijff, G.-J. M. (2003). Multi-modal combinatory categorial grammar. *10th Conference of the European Chapter of the Association for Computational Linguistics*, 211–218. [doi:10.3115/1067807.1067836](https://doi.org/10.3115/1067807.1067836)
+- Baldridge, J., & Kruijff, G.-J. M. (2003). Multi-modal combinatory categorial grammar. *Proceedings of the 10th Conference of the European Chapter of the Association for Computational Linguistics*, 211–218. [doi:10.3115/1067807.1067836](https://doi.org/10.3115/1067807.1067836)
   Cited in [`ccg.modal`](ccg/modal.qvr.md), [`ccg.examples.conformance`](ccg/examples/conformance.qvr.md).
 - Bar-Hillel, Y. (1953). A quasi-arithmetical notation for syntactic description. *Language*, 29(1), 47–58. [doi:10.2307/410452](https://doi.org/10.2307/410452)
   Cited in [`ccg`](ccg.qvr.md).
@@ -13,7 +13,7 @@ is followed by the modules that cite it.
   Cited in [`ccg.semantics`](ccg/semantics.qvr.md).
 - Dowty, D. (1988). Type raising, functional composition, and non-constituent conjunction. In R. T. Oehrle, E. Bach, & D. Wheeler (Eds.), *Categorial grammars and natural language structures* (pp. 153–197). Springer. [doi:10.1007/978-94-015-6878-4_7](https://doi.org/10.1007/978-94-015-6878-4_7)
   Cited in [`ccg`](ccg.qvr.md).
-- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
+- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
   Cited in [`ccg`](ccg.qvr.md), [`ccg.dependencies`](ccg/dependencies.qvr.md), [`ccg.normal_form`](ccg/normal_form.qvr.md), [`ccg.semantics`](ccg/semantics.qvr.md), [`ccg.spines`](ccg/spines.qvr.md), [`ccg.examples.combinators`](ccg/examples/combinators.qvr.md), [`ccg.examples.extensions`](ccg/examples/extensions.qvr.md).
 - Goodman, J. (1999). Semiring parsing. *Computational Linguistics*, 25(4), 573–606. [aclanthology.org/J99-4004](https://aclanthology.org/J99-4004/)
   Cited in [`ccg.examples.extensions`](ccg/examples/extensions.qvr.md).
