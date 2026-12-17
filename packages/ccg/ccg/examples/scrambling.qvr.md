@@ -113,7 +113,7 @@ interpretation, $\mathit{know}\ a\ (\mathit{go}\ b)$, assigns the genitive
 to the embedded predicate. Placing its argument in a nested group blocks the
 derivation, since a nested group is not available for transfer. The nominal
 modification case tests a separate restriction on the intermediate category
-in (8c) of the paper, which here admits only clauses.
+in (8c) of Hoffman (1995), which here admits only clauses.
 
 ```qvr
 define finish_pair(merged : D.Option[M.Predicate], subject : M.Predicate, genitive : M.Predicate) : D.Option[L.Lambda.Term] !{} =

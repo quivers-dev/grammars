@@ -147,7 +147,7 @@ than one.
 
 `All` accepts every other step. `Eisner` imposes the directional
 restriction, $\deg_d(h_1) = 0$, and its extension to substitution in (18) of
-the paper, which requires $\deg_d(h_1) < 2$ of the primary premise of
+Eisner (1996), which requires $\deg_d(h_1) < 2$ of the primary premise of
 $\mathbf{S}_d$.
 
 `Bounded` distinguishes previous steps by degree, implementing constraints
@@ -169,7 +169,7 @@ $\mathbf{B}^n_d$ with $n > 1$, which a degree bound can make the only
 derivation available.
 
 For grammars with type raising, `BoundedRaising` adds constraints 4–6 of
-§4.2 of the paper and the restriction in §2 on crossing into an argument
+Hockenmaier and Bisk (2010, §4.2) and the restriction in their §2 on crossing into an argument
 raised in the opposite direction. In addition to the three conditions above,
 it rejects (i) application whose primary premise was raised in the direction
 of the rule; (ii) a composition whose primary premise was raised in its
@@ -266,10 +266,11 @@ of degree two and the other requires a composition of degree three.
 Excluding the first bracketing would then eliminate the only available
 derivation.
 
-Both chart grammars below bound the degree at two. To retain the derivation
-just described, `BoundedTwo` distinguishes degrees one and two with the
-marks `fc2` and `bc2`, where `GeneralizedNormalForm` records only the
-direction. The [extension example](examples/extensions.qvr.md#changing-the-normal-form-at-a-fixed-degree-bound)
+Both chart grammars below bound the degree at two. To retain the derivation just
+described, `BoundedTwo` distinguishes degrees one and two with the marks `fc2`
+and `bc2`, where `GeneralizedNormalForm` records only the direction. The
+[extension
+example](examples/extensions.qvr.md#changing-the-normal-form-at-a-fixed-degree-bound)
 gives a sequence on which the two charts disagree.
 
 [Eisner (1996, §5)](https://doi.org/10.3115/981863.981874) proposes a parser

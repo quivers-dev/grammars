@@ -1,24 +1,23 @@
 # Slash modalities
 
-A grammar that admits crossed composition for one construction admits it
-for every category that fits the rule. English appears to need backward
-crossed composition for heavy noun phrase shift, for instance, but the
-unrestricted rule also derives orders that English does not allow. One
-response is to
-restrict the rule in the grammar, at the cost of a rule inventory that
-differs from language to language. [Baldridge and Kruijff (2003)](https://doi.org/10.3115/1067807.1067836)
-instead place the restriction in the lexicon. Each slash bears a *modality*
-that states which rules it may take part in, so that the rules themselves
-can be the same for every grammar.
+A grammar that admits crossed composition for one construction admits it for
+every category that fits the rule. English appears to need backward crossed
+composition for heavy noun phrase shift, for instance, but the unrestricted rule
+also derives orders that English does not allow. One response is to restrict the
+rule in the grammar, at the cost of a rule inventory that differs from language
+to language. [Baldridge and Kruijff
+(2003)](https://doi.org/10.3115/1067807.1067836) instead place the restriction
+in the lexicon. Each slash bears a *modality* that states which rules it may
+take part in, so that the rules themselves can be the same for every grammar.
 
 This module provides the four modalities of that proposal and the rules
 relativized to them: application, composition at degrees one and two,
-substitution, the D combinator, and type raising. It also provides the test
-on a single pair of modes that the [category operations](rules.qvr.md) use
-outside a chart. The signatures extend `Modalities` from
+substitution, the D combinator, and type raising. It also provides the test on a
+single pair of modes that the [category operations](rules.qvr.md) use outside a
+chart. The signatures extend `Modalities` from
 [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
-which defines the constructors `ModeFwd(p, X, Y)` and `ModeBwd(p, X, Y)`
-for a slash of mode `p`.
+which defines the constructors `ModeFwd(p, X, Y)` and `ModeBwd(p, X, Y)` for a
+slash of mode `p`.
 
 ## The four modes
 
@@ -126,8 +125,8 @@ argument and the inner slash of the primary. We follow the
 [forward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/ForwardSubstitution.java#L42-L54)
 and
 [backward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/BackwardSubstitution.java#L42-L54)
-substitution rules of OpenCCG, which require both functors to seek the
-shared argument on the same side:
+substitution rules of OpenCCG, which require both functors to seek the shared
+argument on the same side:
 
 $$\frac{(X/_{r} Y)|_{p} Z \qquad Y|_{q} Z}{X|_{p} Z} \qquad\qquad \frac{Y|_{q} Z \qquad (X\backslash_{r} Y)|_{p} Z}{X|_{p} Z}$$
 
@@ -138,17 +137,17 @@ the rule is crossed, and all three must license crossed combination.
 
 As can be seen in the [three checks and the copy of the argument
 stack](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/AbstractSubstitutionRule.java#L65-L85),
-the result retains the mode $p$ of the outer primary slash, even if that
-slash is free. In this respect substitution differs from composition, whose
-result bears the mode of the rule.
+the result retains the mode $p$ of the outer primary slash, even if that slash
+is free. In this respect substitution differs from composition, whose result
+bears the mode of the rule.
 
 We restrict OpenCCG's
 [inventory](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300)
 here to four modes, assuming that the slashes are active and that the two
-occurrences of the argument are syntactically identical. The
-[eight-mode signature](openccg.qvr.md) allows a slash to specify a preferred
-direction and an activity status. The comparison leaves aside variables over
-modes, head selection, and logical forms.
+occurrences of the argument are syntactically identical. The [eight-mode
+signature](openccg.qvr.md) allows a slash to specify a preferred direction and
+an activity status. The comparison leaves aside variables over modes, head
+selection, and logical forms.
 
 ```qvr
 export deduction signature ModalSubstitution

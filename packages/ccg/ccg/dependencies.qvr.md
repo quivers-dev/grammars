@@ -26,15 +26,16 @@ bracketing.
 ## The skeleton of a derivation
 
 Let $w_0 \ldots w_{n-1}$ be the lexical signs that a proof $\delta$ consumes.
-Under the [Curry-Howard reading](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence)
-of the combinatory rules, the interpretation that the
-[proof checker](proof.qvr.md) assigns to $\delta$ is a lambda term built
-from the lexical meanings by the [terms for the rules](semantics.qvr.md#the-combinators-as-lambda-terms).
-We refer to the term $\sigma(\delta)$ obtained by substituting the free variable
-$x_i$ for the meaning of $w_i$ as the *skeleton* of $\delta$. Since
-the checker consults only the categories when it decides whether a rule
-applies, $\delta$ is accepted with the variables exactly when it is accepted
-with the original meanings.
+Under the [Curry-Howard
+reading](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence) of
+the combinatory rules, the interpretation that the [proof checker](proof.qvr.md)
+assigns to $\delta$ is a lambda term built from the lexical meanings by the
+[terms for the rules](semantics.qvr.md#the-combinators-as-lambda-terms). We
+refer to the term $\sigma(\delta)$ obtained by substituting the free variable
+$x_i$ for the meaning of $w_i$ as the *skeleton* of $\delta$. Since the checker
+consults only the categories when it decides whether a rule applies, $\delta$ is
+accepted with the variables exactly when it is accepted with the original
+meanings.
 
 The skeleton abstracts from what the words mean and retains how the
 derivation relates them. Its

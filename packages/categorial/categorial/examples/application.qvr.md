@@ -95,4 +95,4 @@ outcomes could have been predicted from the categories alone.
 
 ## References
 
-- Goodman, J. (1999). Semiring parsing. *Computational Linguistics*, 25(4), 573–605. [aclanthology.org/J99-4004](https://aclanthology.org/J99-4004/)
+- Goodman, J. (1999). Semiring parsing. *Computational Linguistics*, 25(4), 573–606. [aclanthology.org/J99-4004](https://aclanthology.org/J99-4004/)

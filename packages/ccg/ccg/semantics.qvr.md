@@ -124,8 +124,8 @@ the constituent of category `X`. Whether the functor precedes or follows its
 argument, the interpretation of application is `App(F, A)`, where `F` is the
 interpretation of the functor.
 
-If a lexical entry or a combinator introduces a lambda abstraction, the
-grammar also needs `Binding`, which
+If a lexical entry or a combinator introduces a lambda abstraction, the grammar
+also needs `Binding`, which
 [`grammar.sign`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md)
 provides for abstraction in a deduction. In composition, for instance, the
 result binds one variable for each argument transferred from the secondary

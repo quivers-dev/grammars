@@ -163,9 +163,9 @@ test "a conversion contributes a unary judgment and must be in the inventory" =
     expect P.inspect_with_changes(D.Cons(change, D.Nil), R.Innermost, N.All, permit, P.Change(1, P.Word), words) == P.Rejected(P.MissingConversion(1, 0))
 ```
 
-The tree that inspection returns has the type shared by every grammar
-formalism in
+The tree that inspection returns has the type shared by every grammar formalism
+in
 [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md),
 so its leaves can be listed, folded over, and aligned with an input by the
-operations defined there. The [dependency analysis](../dependencies.qvr.md)
-uses the same tree to locate the coordinators of a proof.
+operations defined there. The [dependency analysis](../dependencies.qvr.md) uses
+the same tree to locate the coordinators of a proof.

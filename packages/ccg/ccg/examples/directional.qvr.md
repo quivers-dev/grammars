@@ -1,14 +1,15 @@
 # When does a slash become inert?
 
-In [O-CCG](../openccg.qvr.md#composition), a crossed composition makes all
-of its transferred slashes inert if any slash involved conflicts with the
-direction its type prefers. The condition is not local to a slash. In the
-example of [Kuhlmann, Koller, and Satta (2015, Example 11, (12)–(13))](https://doi.org/10.1162/COLI_a_00219),
-the secondary functor `long`, of category $(B\backslash V)\backslash U$,
-takes both arguments to its left, though the outer slash bears a rightward
-type. This mismatch makes the inner slash inert even though its own
-direction agrees with its type. Removing the outer slash, as in `short`,
-should thus restore the activity of the inner slash in the result.
+In [O-CCG](../openccg.qvr.md#composition), a crossed composition makes all of
+its transferred slashes inert if any slash involved conflicts with the direction
+its type prefers. The condition is not local to a slash. In the example of
+[Kuhlmann, Koller, and Satta (2015, Example 11,
+(12)–(13))](https://doi.org/10.1162/COLI_a_00219), the secondary functor `long`,
+of category $(B\backslash V)\backslash U$, takes both arguments to its left,
+though the outer slash bears a rightward type. This mismatch makes the inner
+slash inert even though its own direction agrees with its type. Removing the
+outer slash, as in `short`, should thus restore the activity of the inner slash
+in the result.
 
 As in the [combinator tests](combinators.qvr.md), a final word selects the
 category we expect. The words `plus` and `minus` seek $A\backslash V$ with

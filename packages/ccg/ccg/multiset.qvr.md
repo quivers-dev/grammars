@@ -86,13 +86,13 @@ export deduction signature Composition
 
 ## Which argument fills which role?
 
-The two arguments of a verb can belong to the same category without filling
-the same semantic role, and a set of categories would conflate them. We thus represent the multiset as a list of
-*slots*, so that an occurrence of a category is identified by its index, and
-a proof specifies which compatible slot an expression fills even if the
-category and permitted direction are the same for both. The index also
-fixes the correspondence with the interpretation: the slot at index $j$ is
-the $j$th argument that the functor's meaning receives. The
+The two arguments of a verb can belong to the same category without filling the
+same semantic role, and a set of categories would conflate them. We thus
+represent the multiset as a list of *slots*, so that an occurrence of a category
+is identified by its index, and a proof specifies which compatible slot an
+expression fills even if the category and permitted direction are the same for
+both. The index also fixes the correspondence with the interpretation: the slot
+at index $j$ is the $j$th argument that the functor's meaning receives. The
 [scrambling examples](examples/scrambling.qvr.md#multiplicity) fill two
 indistinguishable slots in both orders and obtain two interpretations.
 
@@ -173,7 +173,7 @@ since its inner arguments are then not available for transfer.
 
 A grammar can further restrict composition by specifying which intermediate
 categories $Y$ it admits, through the function `can_compose`. The
-restriction in (8c) of the paper, for instance, excludes noun phrases from
+restriction in (8c) of Hoffman (1995), for instance, excludes noun phrases from
 this position in composition while leaving application unrestricted.
 
 ```qvr

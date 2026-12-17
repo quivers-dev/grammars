@@ -153,14 +153,15 @@ export deduction signature LiftedDistribution
     rules seek_right[e in {Fwd, Bwd}], seek_left[e in {Fwd, Bwd}], descend[i in {Fwd, Bwd}], emit[e in {Fwd, Bwd}]
 ```
 
-To generalize the single-argument schemata in (26)–(27) of the paper to
+To generalize the single-argument schemata in (26)–(27) of Hoyt and Baldridge
+(2008) to
 marked slashes, we stipulate that the secondary slash must license each
 lift. We compare its direction first with that of the outer primary slash
 and then with that of each embedded slash. A sequence containing both
 harmonic and crossed steps thus requires a free secondary slash, as it does
 in the [fixed-degree rule](modal.qvr.md#d-and-type-raising). We note that
-this generalization is ours. The paper states the modal conditions for one
-embedded slash only.
+this generalization is ours: Hoyt and Baldridge state the modal conditions
+for one embedded slash only.
 
 ```qvr
 export deduction signature LiftedModalDistribution

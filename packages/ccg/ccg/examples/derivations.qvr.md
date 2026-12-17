@@ -113,17 +113,16 @@ test "binary direction and complete lexical coverage" =
 
 ## Distinguishing a lexical entry from a derived category
 
-A lexical entry and an expression derived by raising can have the same
-category, $S/(S\backslash NP)$, and the same interpretation,
-$\lambda p.\ p\ a$. The
+A lexical entry and an expression derived by raising can have the same category,
+$S/(S\backslash NP)$, and the same interpretation, $\lambda p.\ p\ a$. The
 [history of the premise](../normal_form.qvr.md#tracking-degree-and-origin)
-distinguishes them for purposes of constraint 5 of
-[Hockenmaier and Bisk (2010, §4.2)](https://aclanthology.org/C10-1053/),
-which restricts the use of the result of type raising. Under
-`BoundedRaising`, forward application cannot take a raised subject as its
-primary premise, so the proof with a raised subject is rejected, and the proof in which the same sign is lexical is
-accepted. The last expectation shows the permission function rejecting a
-raising target the grammar does not list.
+distinguishes them for purposes of constraint 5 of [Hockenmaier and Bisk (2010,
+§4.2)](https://aclanthology.org/C10-1053/), which restricts the use of the
+result of type raising. Under `BoundedRaising`, forward application cannot take
+a raised subject as its primary premise, so the proof with a raised subject is
+rejected, and the proof in which the same sign is lexical is accepted. The last
+expectation shows the permission function rejecting a raising target the grammar
+does not list.
 
 ```qvr
 test "the same raised shape can be lexical or derived" =

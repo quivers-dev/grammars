@@ -353,12 +353,12 @@ define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch :
 
 ## Reading the result
 
-`check` returns the sign derived for the whole assignment, or `None` if any
-step fails or any sign is left unread. A proof of a noun phrase can satisfy
-the condition as well as a proof of a sentence can, so use
-`grammar.sign.category` on the result to verify that the conclusion has a
-particular category. To compare interpretations up to normalization, use
-`grammar.sign.normal_meaning`, both from
+`check` returns the sign derived for the whole assignment, or `None` if any step
+fails or any sign is left unread. A proof of a noun phrase can satisfy the
+condition as well as a proof of a sentence can, so use `grammar.sign.category`
+on the result to verify that the conclusion has a particular category. To
+compare interpretations up to normalization, use `grammar.sign.normal_meaning`,
+both from
 [`grammar.sign`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md).
 
 If the grammar allows unary type changes, pass the list of conversions to
@@ -411,17 +411,17 @@ where
 
 ```
 
-`interpretation` runs the same replay through
-[the shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md).
+`interpretation` runs the same replay through [the shared interpretation
+interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md).
 Its evidence is the pair of a proof and its lexical assignment, and it returns
 either the derived sign or the problem that `inspect` reports.
 
 ## Inspecting a proof
 
 To see how a proof derives its conclusion, use `inspect` or pass a list of
-conversions to `inspect_with_changes`. These operations use the same replay
-as `check` and record the judgment at each node, that is, the rule and the
-derived sign, in a tree of the type that
+conversions to `inspect_with_changes`. These operations use the same replay as
+`check` and record the judgment at each node, that is, the rule and the derived
+sign, in a tree of the type that
 [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/derivation.qvr.md)
 provides for every grammar formalism.
 

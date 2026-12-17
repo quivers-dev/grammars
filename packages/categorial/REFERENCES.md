@@ -11,7 +11,7 @@ The works below are cited in the modules and examples of this package. Each entr
 - Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
   Cited in [`categorial`](categorial.qvr.md), [`categorial.notation`](categorial/notation.qvr.md).
 
-- Goodman, J. (1999). Semiring parsing. *Computational Linguistics*, 25(4), 573–605. [aclanthology.org/J99-4004](https://aclanthology.org/J99-4004/)
+- Goodman, J. (1999). Semiring parsing. *Computational Linguistics*, 25(4), 573–606. [aclanthology.org/J99-4004](https://aclanthology.org/J99-4004/)
   Cited in [the application example](categorial/examples/application.qvr.md).
 
 - Kanazawa, M. (1992). The Lambek calculus enriched with additional connectives. *Journal of Logic, Language and Information*, 1(2), 141–171. [doi:10.1007/BF00171695](https://doi.org/10.1007/BF00171695)

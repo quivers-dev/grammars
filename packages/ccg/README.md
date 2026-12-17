@@ -1,21 +1,27 @@
 # Combinatory categorial grammar
 
-`ccg` provides [combinatory categorial grammar](https://ncatlab.org/nlab/show/combinatory+categorial+grammar)
-(CCG) for QVR. In CCG, a lexicon assigns each word a category such as
-$(S\backslash NP)/NP$, and a small inventory of combinatory rules determines
-how adjacent categories combine
-([Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001)). The
-central rules are application, composition ($\mathbf{B}$), type raising
+In [combinatory categorial grammar](https://ncatlab.org/nlab/show/combinatory+categorial+grammar)
+(CCG), a lexicon assigns each word a category such as $(S\backslash NP)/NP$,
+and a small inventory of combinatory rules determines how adjacent categories
+combine ([Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001)).
+The central rules are application, composition ($\mathbf{B}$), type raising
 ($\mathbf{T}$), and substitution ($\mathbf{S}$):
 
 $$\frac{X/Y \qquad Y}{X}\ {>} \qquad \frac{X/Y \qquad Y/Z}{X/Z}\ {>}\mathbf{B} \qquad \frac{X}{T/(T\backslash X)}\ {>}\mathbf{T} \qquad \frac{(X/Y)/Z \qquad Y/Z}{X/Z}\ {>}\mathbf{S}$$
 
 Analyses stated in CCG tend to differ less in their lexicons than in which
-rules they admit, to what degree, and under what restrictions. The package
-thus provides each rule as a deduction signature that a grammar selects and
-bounds independently, so that we can keep a lexicon fixed while varying
-which combinators apply, which normal forms the grammar admits, or how
-derivations are weighted.
+rules they admit, to what degree, and under what restrictions, and so a
+comparison between two analyses is clearest when the lexicon stays fixed.
+
+`ccg` implements CCG in [QVR](https://quivers.dev/reference/qvr/). It provides
+each rule as a deduction signature that a grammar selects and bounds
+independently, so that we can keep a lexicon fixed while varying which
+combinators apply, which normal forms the grammar admits, or how derivations
+are weighted. It also checks explicit derivations, interprets them as lambda
+terms, and reads word-word dependencies off them. The categories come from
+[`categorial`](https://github.com/quivers-dev/grammars/tree/main/packages/categorial),
+which `ccg` shares with the type-logical grammars of
+[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg).
 
 ## Add to a QVR project
 
@@ -61,7 +67,8 @@ grammar.
    to compose the corresponding lambda terms.
 3. **Operations on derivations** check one explicit proof against a
    lexical assignment. The [proof checker](ccg/proof.qvr.md) derives its
-   sign, the [proof inspector](ccg/proof.qvr.md#inspecting-a-proof) recovers
+   sign or, through `ccg.proof.interpretation`, reports why the proof is
+   rejected. The [proof inspector](ccg/proof.qvr.md#inspecting-a-proof) recovers
    the judgment at each step or locates the first rejected inference, and
    the [dependency analysis](ccg/dependencies.qvr.md) lists which word fills
    which argument position of which other word and tests whether two proofs
@@ -94,17 +101,17 @@ grammar.
 
 ## Run the examples and tests
 
-From this repository's root, run the following commands. Quivers reads the
-`.qvr.md` files directly. The examples include the lexical entries they use.
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below links `ccg` to its sibling packages by path, then locks, builds,
+and runs every literate test of the package and the Python checks in
+`checks/`. The second runs one example in place, with the package directories
+as module roots.
 
 ```sh
-qvr lock
-qvr fetch
-qvr build --offline
-qvr test ccg/examples/extensions.qvr.md
-qvr test .
-python -m pip install pytest
-python -m pytest -q checks
+qvr ci source --member ccg
+qvr test --root packages/grammar --root packages/categorial --root packages/ccg packages/ccg/ccg/examples/extensions.qvr.md
 ```
 
 ## License

@@ -140,8 +140,8 @@ maximum degree $k$, extend `Schema` and instantiate `transfer` with
 avoids a second derivation of each application. The first grammar of the
 [directional examples](examples/directional.qvr.md) sets $k = 2$ in this way.
 
-A grammar extending `Unbounded` can compose at any degree, as discussed in
-§4.4 of the paper, though the chart depth still limits the size of
+A grammar extending `Unbounded` can compose at any degree, as discussed by
+Kuhlmann, Koller, and Satta (2015, §4.4), though the chart depth still limits the size of
 intermediate items. Only the initial combination of adjacent spans increases
 the length of a constituent. Each subsequent unary step consumes a slash or
 a stack cell, so a counting grammar can set `tolerance=0.0` for these steps,
@@ -157,13 +157,13 @@ export deduction signature Unbounded
 
 ## Substitution in the OpenCCG implementation
 
-O-CCG as published has no substitution rule. To allow substitution in
-addition to the combinations it considers, extend `Substitution`, which
-follows the [OpenCCG substitution
+O-CCG as published has no substitution rule. To allow substitution in addition
+to the combinations it considers, extend `Substitution`, which follows the
+[OpenCCG substitution
 implementation](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/AbstractSubstitutionRule.java#L65-L85).
-There, only the inner primary slash has to be active. Either slash taking
-the shared argument may be inert, and the result retains both the status and
-the mode of the primary's outer slash:
+There, only the inner primary slash has to be active. Either slash taking the
+shared argument may be inert, and the result retains both the status and the
+mode of the primary's outer slash:
 
 $$\frac{(X/^{+}_{r} Y)|^{s}_{p} Z \qquad Y|^{t}_{q} Z}{X|^{s}_{p} Z}$$
 
@@ -173,17 +173,17 @@ required to license harmonic or crossed combination as the directions
 dictate.
 
 One might expect `CrossLeft` and `CrossRight` to behave alike in crossed
-substitution, since both license crossed composition in the published table.
-But in the [pinned mode
-matcher](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300),
-the branch for `PermutativeLeft` accepts `APLeft` and rejects `Permutative`
-when [the lexical mode is checked against the rule
+substitution, since both license crossed composition in the published table. But
+in the [mode matcher of
+OpenCCG](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300),
+the branch for `PermutativeLeft` accepts `APLeft` and rejects `Permutative` when
+[the lexical mode is checked against the rule
 mode](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/BasicArg.java#L74-L76).
 For crossed substitution we use the implementation's conditions, which admit
-`CrossRight` and exclude `CrossLeft`. For crossed composition both modes
-license the combination, as in the published table. The
-[substitution examples](examples/opensubstitution.qvr.md) vary mode and
-activity independently.
+`CrossRight` and exclude `CrossLeft`. For crossed composition both modes license
+the combination, as in the published table. The [substitution
+examples](examples/opensubstitution.qvr.md) vary mode and activity
+independently.
 
 For either premise, `Eligible` records the combinations licensed by the
 outer slash along with its original marking. Once `RightS` or `LeftS` has

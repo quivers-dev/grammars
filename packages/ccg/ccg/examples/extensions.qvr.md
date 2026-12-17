@@ -1,14 +1,14 @@
 # Adding a lexicon and a local rule
 
-A grammar built on this package makes three choices that the
-[rule signatures](../../ccg.qvr.md) leave open: which rules it admits, what
-its lexicon assigns, and how it weights derivations. We illustrate each with
-a small grammar for bare nouns. To let a bare noun occur where a noun phrase
-is expected, as *dogs* does in *dogs bark*, we extend the signature with a
-rule taking $N$ to $NP$. The lexicon specifies which entries can undergo
-forward or backward [type raising](../../ccg.qvr.md#type-raising-binary-coordination-and-punctuation).
-Two weighted grammars then inherit the same signature and use the same
-lexicon.
+A grammar built on this package makes three choices that the [rule
+signatures](../../ccg.qvr.md) leave open: which rules it admits, what its
+lexicon assigns, and how it weights derivations. We illustrate each with a small
+grammar for bare nouns. To let a bare noun occur where a noun phrase is
+expected, as *dogs* does in *dogs bark*, we extend the signature with a rule
+taking $N$ to $NP$. The lexicon specifies which entries can undergo forward or
+backward [type
+raising](../../ccg.qvr.md#type-raising-binary-coordination-and-punctuation). Two
+weighted grammars then inherit the same signature and use the same lexicon.
 
 In the lexicon, the entry for `a` bears the marker `RaiseRight(NP, S)`, which
 licenses $S/(S\backslash NP)$, and the entry for `b` bears `RaiseLeft(NP, S)`,
