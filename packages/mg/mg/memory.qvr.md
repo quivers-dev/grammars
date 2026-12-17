@@ -338,15 +338,15 @@ export define locate(rules : Rules, lexicon : D.List[T.Entry], start : String, p
 ## The order of a top-down parse
 
 The top-down parser of [Stabler (2013)](https://doi.org/10.1111/tops.12031)
-builds a derivation tree from the root downward, and it differs from
-[recursive descent](https://en.wikipedia.org/wiki/Recursive_descent_parser) for
-a context-free grammar in which daughter it expands first: the daughter that
+builds a derivation tree from the root downward, and it differs from [recursive
+descent](https://en.wikipedia.org/wiki/Recursive_descent_parser) for a
+context-free grammar in which daughter it expands first: the daughter that
 contains the leftmost unscanned word of the string, which may be the right
-daughter when that daughter contains a mover. [Graf, Monette, & Zhang (2017, §2.3)](https://doi.org/10.15398/jlm.v5i1.157)
-abstract away from the parser's items and describe its behavior as an
-annotation of the derivation tree, wherein the *index* of a node is the step at
-which the parser first conjectures it and the *outdex* is the step at which the
-parser has finished working on it.
+daughter when that daughter contains a mover. [Graf, Monette, & Zhang (2017,
+§2.3)](https://doi.org/10.15398/jlm.v5i1.157) abstract away from the parser's
+items and describe its behavior as an annotation of the derivation tree, wherein
+the *index* of a node is the step at which the parser first conjectures it and
+the *outdex* is the step at which the parser has finished working on it.
 
 We compute the annotation by simulating the parser's
 [priority queue](https://en.wikipedia.org/wiki/Priority_queue) over the nodes of

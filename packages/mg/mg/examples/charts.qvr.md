@@ -2,7 +2,8 @@
 
 The [chart signatures](../chart.qvr.md) state rules without a lexicon. A
 grammar is obtained by declaring a deduction that extends the signatures it
-needs, adds its lexical entries, and names a
+needs, adds its lexical entries, declares its goal category with a
+`goal_category` fact, and names a
 [semiring](https://quivers.dev/reference/qvr/semirings/) for the weights. This
 example builds three such grammars. The first counts the derivations of a
 sentence with remnant movement. The second combines most of the signatures,
@@ -270,11 +271,11 @@ With *early*, the verb's own hypothesis has checked case before the embedded
 clause is selected, and so the two hypotheses are identical when the stores
 are pooled and `identify` merges them. With *late*, the verb's hypothesis
 still exposes case at that point, and the two differ. Checking case afterward
-would bring a second wh licensee into the store, and identification is not
-available at Move. The derivation is thus excluded. A grammar that identified hypotheses at an
-intermediate Move would instead accept the string, and it is this difference
-that the test detects.
-The [corresponding test of control](conformance.qvr.md#identifying-hypotheses-at-ordinary-merge)
+would bring a second wh licensee into the store, and since identification is
+not available at Move, the derivation is excluded. A grammar that identified
+hypotheses at an intermediate Move would instead accept the string, and it is
+this difference that the test detects. The
+[test of control](conformance.qvr.md#identifying-hypotheses-at-ordinary-merge)
 gives the corresponding chain derivations.
 
 ```qvr

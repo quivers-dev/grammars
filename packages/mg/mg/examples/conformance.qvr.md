@@ -421,13 +421,14 @@ test "head movement separates the remnant before phrasal movement" =
 
 ## Requirements on an adjunct
 
-A silent focus head attaches to a modified noun and then attracts a phrase
-with the licensee ${-}f$. In its entry, [`Deferred`](../adjunction.qvr.md#requirements-following-the-category)
-marks the licensor as a requirement that follows attachment. The attracted
-phrase can be the adjective or the noun, which yields the two orders. The
-focus head must still be high enough in the partial order to attach, and with
-an ordinary licensor in initial position it cannot attach at all, since the
-licensor would have to be checked first.
+A silent focus head attaches to a modified noun and then attracts a phrase with
+the licensee ${-}f$. In its entry,
+[`Deferred`](../adjunction.qvr.md#requirements-following-the-category) marks the
+licensor as a requirement that follows attachment. The attracted phrase can be
+the adjective or the noun, which yields the two orders. The focus head must
+still be high enough in the partial order to attach, and with an ordinary
+licensor in initial position it cannot attach at all, since the licensor would
+have to be checked first.
 
 The second test follows
 [Fowlie (2013, Definition 5.3 and Figure 10)](https://aclanthology.org/W13-3002/).

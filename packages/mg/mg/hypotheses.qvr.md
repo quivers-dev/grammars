@@ -80,10 +80,11 @@ Identification of two hypotheses happens when stores are combined, under the
 `Transparent` policy of
 [`inherit_movers`](chains.qvr.md#extraction-across-a-boundary) and in
 [coordination](coordination.qvr.md), and only for hypotheses that are equal in
-type and in remaining licensees. The
-[chain tests](examples/conformance.qvr.md#identifying-two-missing-expressions)
-hold the final licensee fixed while varying the earlier history of each gap,
-and the [tests of the analysis of control](examples/conformance.qvr.md#identifying-hypotheses-at-ordinary-merge)
+type and in remaining licensees. The [chain
+tests](examples/conformance.qvr.md#identifying-two-missing-expressions) hold the
+final licensee fixed while varying the earlier history of each gap, and the
+[tests of the analysis of
+control](examples/conformance.qvr.md#identifying-hypotheses-at-ordinary-merge)
 show that a gap and an actual mover never unify.
 
 ```qvr

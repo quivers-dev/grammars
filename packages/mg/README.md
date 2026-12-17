@@ -1,13 +1,24 @@
 # Minimalist grammars
 
-`mg` implements [minimalist grammars](https://en.wikipedia.org/wiki/Minimalist_grammar)
-([Stabler 1997](https://doi.org/10.1007/BFb0052152)) in QVR. In a minimalist
-grammar, a lexical entry pairs a pronunciation with a sequence of features,
-and two operations, Merge and Move, check those features in order: Merge
-combines a head with a phrase of the category it selects, and Move displaces a
-phrase to a position that licenses it. The package states these operations
-once, over chains of strings, and builds its parsers, proof checkers, and
-measures of processing difficulty on that one definition.
+Minimalist syntax derives a sentence with two operations. Merge combines a head
+with a phrase of the category it selects, and Move displaces a phrase to a
+position that licenses it. Analyses in this tradition differ in where a head
+places its arguments, how many phrases may wait to move at once, and what may
+be extracted from what, and such differences are easiest to compare when each
+is a choice within one precise definition of the two operations.
+
+[Minimalist grammars](https://en.wikipedia.org/wiki/Minimalist_grammar)
+([Stabler, 1997](https://doi.org/10.1007/BFb0052152)) give that definition. A
+lexical entry pairs a pronunciation with a sequence of features, and Merge and
+Move check those features in order.
+
+`mg` implements minimalist grammars in
+[QVR](https://quivers.dev/reference/qvr/). It states Merge and Move once, over
+chains of strings, and builds its parsers, proof checkers, and measures of
+processing difficulty on that definition. Its categories are feature sequences
+of its own, so `mg` depends only on
+[`grammar`](https://github.com/quivers-dev/grammars/tree/main/packages/grammar),
+for the chart over input positions, derivation trees, and interpretation.
 
 The package has four parts.
 
@@ -26,11 +37,12 @@ The package has four parts.
    the number of movers and returns a proof.
 3. **Derivations.** [`mg.derivations`](mg/derivations.qvr.md) checks an
    explicit proof against a lexicon and projects it to a tree that can be
-   inspected and aligned with an input. [`mg.memory`](mg/memory.qvr.md)
+   inspected and aligned with an input, and it interprets a checked proof with
+   a semantics that the caller supplies. [`mg.memory`](mg/memory.qvr.md)
    locates the leaves of a proof in the string it derives, computes the order
    in which a top-down parser visits its nodes, and reports the tenure and
    size measures of memory usage
-   ([Graf, Monette, & Zhang 2017](https://doi.org/10.15398/jlm.v5i1.157)).
+   ([Graf, Monette, & Zhang, 2017](https://doi.org/10.15398/jlm.v5i1.157)).
 4. **Extensions.** [`mg.adjunction`](mg/adjunction.qvr.md),
    [`mg.coordination`](mg/coordination.qvr.md),
    [`mg.hypotheses`](mg/hypotheses.qvr.md),
@@ -58,7 +70,8 @@ constraints and lockfiles.
 ## Writing a grammar
 
 A grammar is a deduction that extends one of the signatures, adds lexical
-entries, and names a semiring for its weights. An entry pairs a word with a
+entries, declares its goal category with a `goal_category` fact, and names a
+semiring for its weights. An entry pairs a word with a
 feature sequence, written with constructors or in the
 [feature notation](mg/notation.qvr.md): `[| ="d" +"wh" "c" |]`, for instance,
 describes a head that selects a `d`, attracts a wh phrase, and projects a `c`.
@@ -85,17 +98,17 @@ take up one topic:
 
 ## Run the examples and tests
 
-From this repository's root, run the following commands. Quivers reads the
-`.qvr.md` files directly. The examples include the lexical entries they use.
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below links `mg` to its sibling packages by path, then locks, builds,
+and runs every literate test of the package and the Python checks in
+`checks/`. The second runs one example in place, with the package directories
+as module roots.
 
 ```sh
-qvr lock
-qvr fetch
-qvr build --offline
-qvr test mg/examples/charts.qvr.md
-qvr test .
-python -m pip install pytest
-python -m pytest -q checks
+qvr ci source --member mg
+qvr test --root packages/grammar --root packages/mg packages/mg/mg/examples/charts.qvr.md
 ```
 
 ## License

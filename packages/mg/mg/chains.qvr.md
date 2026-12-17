@@ -786,13 +786,12 @@ each position whose history matters.
 
 In the alternative that the same authors consider in their footnote 33, the
 value persists only until the next Move of the phrase.
-`Temporary("case", "nom", rest)` records the value in the same way, and the
-next step of movement replaces it with `D.None` while retaining the fact that
-case has been checked. A chain with a checked but unvalued feature is
-compatible with either value of that feature. Being selected by a higher head is not a step of movement, and so it leaves
-the value available for comparison, as the
-[temporary valuation tests](examples/agreement.qvr.md#temporary-case-valuation)
-show.
+`Temporary("case", "nom", rest)` records the value in the same way, and the next
+step of movement replaces it with `D.None` while retaining the fact that case
+has been checked. A chain with a checked but unvalued feature is compatible with
+either value of that feature. Being selected by a higher head is not a step of
+movement, and so it leaves the value available for comparison, as the [temporary
+valuation tests](examples/agreement.qvr.md#temporary-case-valuation) show.
 
 The licensor written ${+}\mathit{wh}?$, here `Cycle("wh", rest)`, is
 *nondeleting* in that it attracts a pending mover to an intermediate position

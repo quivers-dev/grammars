@@ -131,12 +131,12 @@ define enqueue(item : D.Option[Expression], proof : T.Tree, todo : D.List[Eviden
 ## Narrow yields
 
 Harkema's recognizer relies on the fact that, in a successful derivation, the
-narrow yield of every chain (the string it spans once its moving subparts
-have left) is a substring of the input. The
-[chart](chart.qvr.md) enforces this by construction, since its items are
-intervals. Here we enforce it as a filter: for an input $w$ with code
-$\mathrm{code}(w)$, an item $\langle s \cdot \gamma,\ t_1 : \delta_1, \ldots, t_k : \delta_k \rangle$
-is *viable* just in case
+narrow yield of every chain (the string it spans once its moving subparts have
+left) is a substring of the input. The [chart](chart.qvr.md) enforces this by
+construction, since its items are intervals. Here we enforce it as a filter: for
+an input $w$ with code $\mathrm{code}(w)$, an item
+$\langle s \cdot \gamma,\ t_1 : \delta_1, \ldots, t_k : \delta_k \rangle$ is
+*viable* just in case
 
 $$
 s \in \mathrm{Sub}(w) \quad \text{and} \quad t_i \in \mathrm{Sub}(w) \text{ for every } i,

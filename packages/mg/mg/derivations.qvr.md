@@ -112,10 +112,11 @@ export define realize(rules : Rules, lexicon : D.List[Entry], start : String, pr
 A semantic analysis of a minimalist derivation may depend on more than the
 expression derived, for instance on the order of the premises of Merge or on
 which chain Move selects. `interpretation` thus passes both the proof and its
-checked expression to the analysis. The [shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md)
-leaves the type of meanings to that analysis, and a proof with a lexical,
-Merge, or Move step that the grammar does not license is rejected with
-`InvalidProof` before the analysis is consulted.
+checked expression to the analysis. The [shared interpretation
+interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md)
+leaves the type of meanings to that analysis, and a proof with a lexical, Merge,
+or Move step that the grammar does not license is rejected with `InvalidProof`
+before the analysis is consulted.
 
 ```qvr
 export family InterpretationProblem : Type deriving (Eq, Show)

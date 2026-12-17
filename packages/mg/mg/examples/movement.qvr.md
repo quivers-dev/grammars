@@ -51,7 +51,7 @@ The deduction is evaluated under the counting
 of the goal is the number of derivations. Since the compiler conservatively
 treats the movement rule as potentially recursive, even though each
 application consumes a feature, we set the tolerance to zero to obtain exact
-counts.
+counts. The rule `requested_goal` declares $S$ as the goal category.
 
 ```qvr
 object Word : FinSet 16

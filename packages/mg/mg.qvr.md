@@ -138,14 +138,15 @@ meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
 
 The signatures extend the `Chart` signature of the
 [`grammar`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar.qvr.md)
-package and its
-[two-interval items](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/yield.qvr.md),
+package and its [two-interval
+items](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/yield.qvr.md),
 and their items are judgments about intervals of the input. Writing
 $[i, j : \gamma]$ for `span(I, J, γ)`, the claim that the words from position
 $i$ to position $j$ form an expression with feature sequence $\gamma$ and no
-mover, and $[i, j : \gamma;\ k, l : \delta]$ for `pair(I, J, K, L, chains(γ, δ))`,
-the claim that the head occupies $[i, j]$ while a mover with licensees $\delta$
-occupies $[k, l]$, the `Merge` signature has the rules
+mover, and $[i, j : \gamma;\ k, l : \delta]$ for
+`pair(I, J, K, L, chains(γ, δ))`, the claim that the head occupies $[i, j]$
+while a mover with licensees $\delta$ occupies $[k, l]$, the `Merge` signature
+has the rules
 
 $$
 \frac{[i, k : {=}f\,\gamma] \qquad [k, j : f]}{[i, j : \gamma]}\ \texttt{merge\_one}
@@ -156,7 +157,7 @@ $$
 $$
 \frac{[i, j : {=}f\,\gamma] \qquad [k, l : f\ {-}g\,\delta]}{[i, j : \gamma;\ k, l : {-}g\,\delta]}\ \texttt{merge\_three}
 \qquad
-\frac{[i, j : c]}{\mathrm{span}(i, j, c)}\ \texttt{complete}
+\frac{[i, j : c] \qquad \mathrm{goal\_category}(c)}{\mathrm{span}(i, j, c)}\ \texttt{complete}
 $$
 
 where ${\Leftarrow}f$ is the leftward selector `LeftSel(F)`. A saturated
@@ -165,7 +166,8 @@ left of `LeftSel`. An argument that still has a licensee to check imposes no
 adjacency: its interval is recorded in the second half of the item, to be
 related to the head's interval only when it lands. The `complete` rule turns an
 expression whose only remaining feature is a category into a `span` labeled
-with that category, which is the form of the goal.
+with that category, which is the form of the goal, provided that a
+`goal_category` fact declares the category.
 
 The `Move` signature adds the two rules of movement:
 
@@ -178,8 +180,7 @@ $$
 A mover that checks its last licensee must end where the head begins, and the
 result spans both. A mover with a further licensee keeps its interval and
 exposes the next feature. Since `complete` applies only to a `span`, an
-outstanding mover prevents convergence. A caller declares the result
-category with a `goal_category` fact. The
+outstanding mover prevents convergence. The
 [introductory grammar](mg/examples/movement.qvr.md#order-and-the-last-licensee)
 tests each of these conditions.
 

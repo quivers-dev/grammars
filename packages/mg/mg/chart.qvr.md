@@ -76,8 +76,11 @@ The two remaining rules connect states to the `span` items of the
 $$
 \frac{\mathrm{span}(i, j, \gamma)}{[\,i, j \mid \varnothing \mid \varnothing\,]^{\mathrm{simple}}\ \gamma;\ \epsilon}\ \texttt{seed}
 \qquad
-\frac{[\,i, j \mid \varnothing \mid \varnothing\,]^{\tau}\ c;\ \epsilon}{\mathrm{span}(i, j, c)}\ \texttt{accept}
+\frac{[\,i, j \mid \varnothing \mid \varnothing\,]^{\tau}\ c;\ \epsilon \qquad \mathrm{goal\_category}(c)}{\mathrm{span}(i, j, c)}\ \texttt{accept}
 $$
+
+The premise $\mathrm{goal\_category}(c)$ is a fact that the grammar supplies,
+and so only a completed state of a declared goal category becomes a `span`.
 
 ```qvr
 #! Disjoint union admits at most two movers and checks for matching exposed

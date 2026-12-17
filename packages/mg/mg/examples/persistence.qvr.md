@@ -42,10 +42,11 @@ test "a persistent licensee can check successive licensors of the same type" =
 ## Closing an extension
 
 A mover with a persistent ${-}f$ followed by ${-}g$ can be attracted by two
-licensors for $f$ and then by one for $g$. Once $g$ has been checked, the
-mover is no longer active for $f$, and a higher licensor for $f$ finds nothing
-to attract. If no licensor checks $g$, the tree is rejected at the root (see
-[occurrences and extended occurrences](../dependencies.qvr.md#occurrences-and-extended-occurrences)).
+licensors for $f$ and then by one for $g$. Once $g$ has been checked, the mover
+is no longer active for $f$, and a higher licensor for $f$ finds nothing to
+attract. If no licensor checks $g$, the tree is rejected at the root (see
+[occurrences and extended
+occurrences](../dependencies.qvr.md#occurrences-and-extended-occurrences)).
 
 ```qvr
 test "a subsequent occurrence on another tier closes an earlier extension" =
@@ -215,8 +216,9 @@ test "a remnant precedes its own submover only under the corresponding order" =
 ```
 
 For repeated attraction within the chain operations, where an intermediate
-landing site is marked on the licensor instead of the licensee, see
-[movement through an intermediate position](recognition.qvr.md#movement-through-an-intermediate-position).
+landing site is marked on the licensor instead of the licensee, see [movement
+through an intermediate
+position](recognition.qvr.md#movement-through-an-intermediate-position).
 
 ## References
 

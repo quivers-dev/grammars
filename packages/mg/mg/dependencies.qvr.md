@@ -99,13 +99,14 @@ define waiting(tail : Tail, active : D.Option[String], phrase : Phrase, xs : D.L
 ## Occurrences and extended occurrences
 
 The well-formedness condition is stated in terms of which items a licensor
-finds, in the terms of Graf & Kostyszyn (2021, §2). An item with remaining licensees ${-}f\,\delta$ has its next *ordinary
-occurrence* at the closest licensor for $f$ above it. If the licensee just
-checked was persistent, the item also remains *active* for $f$: a later
-licensor for $f$ can attract it again, which is an *extended occurrence*. An
-extension ends in one of two ways: the item reaches the next ordinary
-occurrence of its own, or some item has an ordinary occurrence at the same
-licensor, in which case the active item is attracted this one last time.
+finds, in the terms of Graf & Kostyszyn (2021, §2). An item with remaining
+licensees ${-}f\,\delta$ has its next *ordinary occurrence* at the closest
+licensor for $f$ above it. If the licensee just checked was persistent, the item
+also remains *active* for $f$: a later licensor for $f$ can attract it again,
+which is an *extended occurrence*. An extension ends in one of two ways: the
+item reaches the next ordinary occurrence of its own, or some item has an
+ordinary occurrence at the same licensor, in which case the active item is
+attracted this one last time.
 
 For a licensor for $f$ with store $\mu$, let $m$ be the number of items of
 $\mu$ that have an ordinary or an extended occurrence at it. The licensor is
