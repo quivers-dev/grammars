@@ -103,6 +103,7 @@ def test_native_charts_match_three_leaf_oracle(tmp_path: Path) -> None:
             "deduction Grammar[W = std.semiring.Boolean] : Token -> Token "
             "[start=S, depth=16]",
             f"    extends H.{name}",
+            "    rule requested_goal : |- goal_category(S)",
             "    atoms a, b, c, word",
             "    lexicon",
             '        "abc" : Lex(Times(Times(a, b), c)) = word',
