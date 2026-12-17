@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-- Add `grammar.interpretation` for typed interpretation of native grammatical evidence, with operations that compose meanings and keep the original diagnostics.
+- Add `grammar.interpretation`, whose interpreters take a grammar's evidence for a reading to a meaning or a typed diagnostic, with operations that transform and compose interpreters while keeping the original diagnostics.
 - Add `grammar.Goals` so a chart can declare the categories it seeks.
 
 The Grammars workspace publishes this version.

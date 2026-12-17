@@ -7,7 +7,14 @@ categories and meanings, and derivations that can be inspected after
 parsing. `grammar` provides these representations for
 [QVR](https://quivers.dev/reference/qvr/), together with the operations that
 their mathematics supports, so that packages for particular formalisms can
-share them.
+share them. The formalisms built on it are combinatory categorial grammar in
+[`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg),
+minimalist grammar in
+[`mg`](https://github.com/quivers-dev/grammars/tree/main/packages/mg), and
+type-logical grammar in
+[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg). The
+feature structures follow the typed feature logic of unification-based
+grammars, but no package implements HPSG or LFG as a formalism.
 
 Each module is a [literate
 program](https://quivers.dev/reference/qvr/literate-modules/): it states a
@@ -45,6 +52,7 @@ constraints and lockfiles.
 | [`grammar.sign`](grammar/sign.qvr.md) | category–meaning pairs | lambda terms compared by normal form |
 | [`grammar.derivation`](grammar/derivation.qvr.md) | derivation trees, folds, and alignment with an input | catamorphisms; alignment as a bijection between leaves and tokens |
 | [`grammar.address`](grammar/address.qvr.md) | subtrees, replacement, size, depth, and structural relations | tree domains; dominance, precedence, and c-command |
+| [`grammar.interpretation`](grammar/interpretation.qvr.md) | interpreters from evidence to a meaning or a diagnostic, and their composition | partial functions composed with the failing stage recorded |
 
 ## Representing constituents and features
 
@@ -87,17 +95,24 @@ between two nodes. The [binding example](grammar/examples/command.qvr.md)
 uses c-command to find the noun phrases that can serve as the antecedent of
 a reflexive.
 
+Use [`grammar.interpretation`](grammar/interpretation.qvr.md) to read a
+meaning off a derivation. An interpreter takes the evidence a grammar
+supplies, such as a proof and its lexical meanings, and returns a meaning or a
+diagnostic, and `compose` chains two interpreters while recording which of
+them failed.
+
 ## Run the examples and tests
 
-From this repository's root, run the following commands. Quivers reads the
-`.qvr.md` files directly. The examples include the lexical entries they use.
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below locks, builds, and runs every literate test of the package. The
+second runs one example in place, with the package directory as its module
+root.
 
 ```sh
-qvr lock
-qvr fetch
-qvr build --offline
-qvr test grammar/examples/attributes.qvr.md
-qvr test .
+qvr ci source --member grammar
+qvr test --root packages/grammar packages/grammar/grammar/examples/attributes.qvr.md
 ```
 
 ## References

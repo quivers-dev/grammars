@@ -1,22 +1,25 @@
 # Interpreting grammatical evidence
 
-An interpretation assigns a meaning to evidence from a grammar. The grammar
-determines what counts as evidence and why an interpretation can fail. A
-consumer determines what meaning representation it needs. Both choices
-appear in the type of the interpreter.
+A package that reads meanings off derivations has to fix three things: the
+evidence it takes, the meaning it returns, and the reasons it can fail to
+return one. The grammar determines the evidence and the reasons, and the
+consumer determines the meaning representation it needs. This module gives
+that arrangement a type, `Interpreter[Evidence, Problem, Meaning]`, a function
+from evidence to either a meaning or a diagnostic of type `Problem`. The
+interpreters of `ccg.proof`, `mg.derivations`, and `tlg.semantics` have this
+type.
 
 Evidence can include a derivation and a lexical assignment, a derivation
 together with the derived tree, or several structures and the
-correspondences between them. A grammar can use a feature graph or a
-derivation with open hypotheses directly. To inspect the shape of an
-ordinary derivation tree, use [derivations](derivation.qvr.md).
+correspondences between them. To inspect the shape of a derivation tree
+without interpreting it, use [derivations](derivation.qvr.md).
 
 `map_meaning` composes an interpretation with a total operation on the
 resulting meaning. `compose` composes it with a second, potentially partial
 interpretation. If either step fails, `compose` reports the stage and
 retains its diagnostic. The two operations work with any evidence and
-meaning types. A meaning can itself be a function from contexts or a law
-over responses.
+meaning types, and a meaning can itself be a function, for instance from
+contexts to truth values.
 
 ```qvr
 import std.data as D
@@ -66,9 +69,10 @@ where
                         return D.Err(MeaningRejected(problem))
 ```
 
-The evidence pairs a requested argument occurrence with a record that
-associates an occurrence with a value. Both diagnostics travel through
-the same composition.
+In the example below, the evidence pairs a requested occurrence with a record
+that assigns a value to one occurrence. The first stage returns the value or
+fails with the requested occurrence, and the second rejects an empty value.
+The result of `compose` says which stage failed and carries its diagnostic.
 
 ```qvr
 family Assignment : Type = {occurrence : Int, value : String}
