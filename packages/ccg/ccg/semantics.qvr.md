@@ -1,4 +1,7 @@
-# Meanings for a categorial grammar
+---
+title: "Meanings for a categorial grammar"
+description: "Pairs each combinatory rule with its lambda-term combinator, in chart signatures that build meanings and as operations on terms."
+---
 
 What does a derivation mean? In a categorial grammar the answer is fixed by
 the derivation itself. Each category corresponds to a semantic type, each

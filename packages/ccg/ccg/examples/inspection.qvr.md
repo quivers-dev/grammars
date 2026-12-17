@@ -1,4 +1,7 @@
-# Inspecting explicit CCG proofs
+---
+title: "Inspecting explicit CCG proofs"
+description: "Walks through the proof inspector's tree, reading intermediate judgments, coordinators, and type changes and locating the first failure."
+---
 
 An explicit proof fixes the rules that are to combine a sequence of lexical
 signs, and [`check`](../proof.qvr.md#reading-the-result) reports only the

@@ -1,4 +1,7 @@
-# Interpreting grammatical evidence
+---
+title: "Interpreting grammatical evidence"
+description: "Types an interpreter as a function from grammatical evidence to a meaning or a diagnostic, and composes interpreters in stages."
+---
 
 A package that reads meanings off derivations has to fix three things: the
 evidence it takes, the meaning it returns, and the reasons it can fail to

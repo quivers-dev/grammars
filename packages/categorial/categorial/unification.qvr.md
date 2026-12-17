@@ -1,4 +1,7 @@
-# Application over feature structures
+---
+title: "Application over feature structures"
+description: "Applies a functor encoded as a feature structure to its argument, letting argument and result share values such as number."
+---
 
 If a modifier combines with a plural noun, how do we ensure that the resulting
 phrase is plural? The [unification of

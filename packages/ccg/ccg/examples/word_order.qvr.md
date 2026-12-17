@@ -1,4 +1,7 @@
-# A shared lexicon for two Multiset-CCG grammars
+---
+title: "A shared lexicon for two Multiset-CCG grammars"
+description: "Counts Multiset-CCG analyses of several word orders with and without composition to find which scrambling needs composition."
+---
 
 In [Multiset-CCG](../multiset.qvr.md), a predicate can combine with its
 arguments in different orders because the application rules can discharge

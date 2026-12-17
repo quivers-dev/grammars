@@ -1,4 +1,7 @@
-# Composing over a variable number of slashes
+---
+title: "Composing over a variable number of slashes"
+description: "Decomposes composition into unary and binary chart steps, so that a grammar can compose at any degree, modal or plain."
+---
 
 In a composition of degree $n$, each of the $n$ transferred slashes can
 point in either direction ([Eisner, 1996, §2, (4)](https://doi.org/10.3115/981863.981874)).

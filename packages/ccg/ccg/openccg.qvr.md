@@ -1,4 +1,7 @@
-# Directional slash types and inertness
+---
+title: "Directional slash types and inertness"
+description: "Gives O-CCG chart signatures with eight modes and slash activity, for checking derivations against the OpenCCG rules."
+---
 
 The [four slash modes](modal.qvr.md) state which rules a slash may take part
 in. They do not state where the result of a crossed composition may go

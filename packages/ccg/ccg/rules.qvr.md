@@ -1,4 +1,7 @@
-# Operations on categories
+---
+title: "Operations on categories"
+description: "States composition, substitution, D, and type raising as partial functions on categories, parameterized by degree, direction, and mode."
+---
 
 Does a particular rule apply to a particular pair of categories, and if so,
 what category does it derive? A [chart](../ccg.qvr.md) answers the question

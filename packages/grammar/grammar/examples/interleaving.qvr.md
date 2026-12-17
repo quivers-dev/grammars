@@ -1,4 +1,7 @@
-# Interleaving two constituents
+---
+title: "Interleaving two constituents"
+description: "Adds a lexicon and one rule to the two-interval chart so that only the cross-serial order a b a b is derived."
+---
 
 Suppose that the two occurrences of *a* in *a b a b* constitute a single
 expression, as do the two occurrences of *b*. This is the pattern of

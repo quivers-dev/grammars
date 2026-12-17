@@ -1,4 +1,7 @@
-# When do two descriptions agree?
+---
+title: "When do two descriptions agree?"
+description: "Unifies, compares, and generalizes feature bundles with atomic values, using a canonical form to decide agreement."
+---
 
 A noun phrase specified for number may be underspecified for person. If we
 require this noun phrase to agree with an expression specified for person but

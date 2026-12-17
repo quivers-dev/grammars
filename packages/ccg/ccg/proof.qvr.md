@@ -1,4 +1,7 @@
-# Checking a derivation
+---
+title: "Checking a derivation"
+description: "Replays an explicit CCG proof against a lexical assignment, returning the derived sign, each intermediate judgment, or the first failure."
+---
 
 A chart tells us how many derivations a grammar licenses for a string and
 what the best of them weighs. It does not tell us whether one particular

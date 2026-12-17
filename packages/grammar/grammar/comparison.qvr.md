@@ -1,4 +1,7 @@
-# What information do two descriptions share?
+---
+title: "What information do two descriptions share?"
+description: "Decides subsumption between two feature structures and computes their generalization, the most informative graph that subsumes both."
+---
 
 Consider two descriptions of *Jo persuaded Bo to leave*. Both specify a matrix
 object and an embedded subject, but only the second requires that the object

@@ -1,4 +1,7 @@
-# Derivation trees and input positions
+---
+title: "Derivation trees and input positions"
+description: "Gives derivations from any grammar one tree type, with a fold over nodes and a check aligning leaves with input tokens."
+---
 
 A chart item records that a constituent can be derived, not how. To ask which
 lexical entries a derivation used, in what configuration, and where each one

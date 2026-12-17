@@ -1,4 +1,7 @@
-# Result first on a leftward slash
+---
+title: "Result first on a leftward slash"
+description: "Parses five formulas in the CCG notation to fix operator precedence, the slash a mode marks, and the backward slash's result."
+---
 
 Once a transitive verb combines with its object, the resulting verb phrase still
 requires a subject. Writing the result first, we thus obtain

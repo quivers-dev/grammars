@@ -1,4 +1,7 @@
-# Composing across four mixed slashes
+---
+title: "Composing across four mixed slashes"
+description: "Derives a degree-four composition with the recursive chart, lifts D twice, and checks which slash modes license each step."
+---
 
 The last word, `check`, requires a functor with four arguments whose slashes
 alternate in direction, $(((A/U)\backslash V)/U)\backslash V$. To derive

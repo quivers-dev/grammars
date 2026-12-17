@@ -1,4 +1,7 @@
-# Which node of a derivation is which?
+---
+title: "Which node of a derivation is which?"
+description: "Names derivation tree nodes by Gorn address, with subtree selection and replacement, dominance, precedence, and c-command."
+---
 
 Generalizations about binding, scope, and agreement are often stated over the
 positions of a tree and not over its labels. In *Jo saw herself*, for instance,

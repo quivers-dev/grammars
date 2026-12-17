@@ -1,4 +1,7 @@
-# Which combinations reach the chart goal?
+---
+title: "Which combinations reach the chart goal?"
+description: "Adds a selecting third word to check the exact category that each combinator yields in the unmarked and four-mode charts."
+---
 
 A chart reports a weight for its goal, not the categories it derives along
 the way. To check the category that a combinator yields, we thus add a third

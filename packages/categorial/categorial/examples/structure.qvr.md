@@ -1,4 +1,7 @@
-# Structural measures of lexical categories
+---
+title: "Structural measures of lexical categories"
+description: "Computes spines, order, polarity, and atom counts for four lexical categories and relates count balance to derivability."
+---
 
 A lexical category already limits what a word can do in a sentence. The
 category of *likes* fixes how many arguments the verb takes and on which sides,

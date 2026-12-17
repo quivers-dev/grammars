@@ -1,4 +1,7 @@
-# What does a successful unification preserve?
+---
+title: "What does a successful unification preserve?"
+description: "Tests eight properties of feature structures, from sharing across the roots of a rule to inherited appropriateness and unbounded paths."
+---
 
 Two daughters may agree without sharing a head. In *the dog barks*, the
 subject and the predicate have the same value for agreement, but the head of

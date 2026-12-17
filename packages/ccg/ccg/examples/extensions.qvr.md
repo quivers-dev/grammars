@@ -1,4 +1,7 @@
-# Adding a lexicon and a local rule
+---
+title: "Adding a lexicon and a local rule"
+description: "Builds a bare-noun grammar with a local rule and raising markers, then varies its semiring and its normal form."
+---
 
 A grammar built on this package makes three choices that the [rule
 signatures](../../ccg.qvr.md) leave open: which rules it admits, what its

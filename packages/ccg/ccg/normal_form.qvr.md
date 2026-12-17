@@ -1,4 +1,7 @@
-# Which derivations does a normal form retain?
+---
+title: "Which derivations does a normal form retain?"
+description: "Implements the Eisner normal form and the Hockenmaier and Bisk extensions, for charts and for checking explicit proofs."
+---
 
 Composition makes derivations plentiful. There are two ways to derive $X$
 from the sequence $X/Y$, $Y/Z$, $Z$: we can compose the first two functors

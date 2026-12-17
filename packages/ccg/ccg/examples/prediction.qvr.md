@@ -1,4 +1,7 @@
-# Which pair combines first?
+---
+title: "Which pair combines first?"
+description: "Tests predictive composition for subjects and several arguments, finding one analysis per string without ordinary composition and two with it."
+---
 
 In the sequence $X/(Y/Z)$, $Y/W$, $W/Z$, ordinary composition combines the
 last two expressions, yielding the $Y/Z$ that the first one seeks. With

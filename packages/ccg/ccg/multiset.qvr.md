@@ -1,4 +1,7 @@
-# Multiset-CCG
+---
+title: "Multiset-CCG"
+description: "Implements Hoffman's Multiset-CCG for free word order, as chart signatures and as operations computing meaning and information structure."
+---
 
 In a language with [scrambling](https://en.wikipedia.org/wiki/Scrambling_(linguistics)),
 the arguments of a verb can occur in several orders without a change in who

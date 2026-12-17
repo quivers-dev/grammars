@@ -1,4 +1,7 @@
-# The argument structure of a category
+---
+title: "The argument structure of a category"
+description: "Summarizes a category by its shape, spine, arity, order, polarity, and atom counts, independently of any deduction."
+---
 
 A [category](../categorial.qvr.md) is a tree of connectives, but many of the
 questions a grammar asks about it concern only a summary of that tree. How many

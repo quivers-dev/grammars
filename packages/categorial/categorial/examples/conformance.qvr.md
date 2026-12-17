@@ -1,4 +1,7 @@
-# A modifier that agrees with its argument
+---
+title: "A modifier that agrees with its argument"
+description: "Builds a modifier whose argument and result share a number value, then checks that application recovers that number."
+---
 
 The phrase formed by modifying a noun may differ from that noun in many respects
 while agreeing with it in number. In *small dogs*, for instance, the phrase is

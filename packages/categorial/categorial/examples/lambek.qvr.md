@@ -1,4 +1,7 @@
-# Argument first on a leftward slash
+---
+title: "Argument first on a leftward slash"
+description: "Reads a transitive verb in the Lambek notation and confirms that its backward slash yields S from NP."
+---
 
 In the convention of [Lambek
 (1958)](https://doi.org/10.1080/00029890.1958.11989160), $NP \backslash S$ takes

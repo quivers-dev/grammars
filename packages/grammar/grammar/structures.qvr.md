@@ -1,4 +1,7 @@
-# Which paths have the same value?
+---
+title: "Which paths have the same value?"
+description: "Solves descriptions of sorts, arcs, and path identities into rooted feature structures, and unifies them at a root or path."
+---
 
 Suppose that the object of a matrix predicate also serves as the subject of an
 embedded predicate, as in *Jo persuaded Bo to leave*. Specifying that both

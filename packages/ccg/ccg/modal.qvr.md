@@ -1,4 +1,7 @@
-# Slash modalities
+---
+title: "Slash modalities"
+description: "Provides the four slash modes of Baldridge and Kruijff, with application, composition, substitution, D, and raising relativized to them."
+---
 
 A grammar that admits crossed composition for one construction admits it for
 every category that fits the rule. English appears to need backward crossed

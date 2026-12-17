@@ -1,4 +1,7 @@
-# How far away can an object be?
+---
+title: "How far away can an object be?"
+description: "Evaluates regular path expressions on solved feature structures to state functional uncertainty, such as a topic embedded at any depth."
+---
 
 In *the song, Jo sang*, the topic is the object of the matrix predicate. In
 *the song, Bo thinks Jo sang*, it is the object of the complement, and in

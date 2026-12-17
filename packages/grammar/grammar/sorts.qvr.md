@@ -1,4 +1,7 @@
-# Which refinements are compatible?
+---
+title: "Which refinements are compatible?"
+description: "Represents sort hierarchies with multiple inheritance, with subtype tests, an acyclicity check, and the meet and join of sorts."
+---
 
 Can a sign be both nominal and verbal? An English gerund such as *Jo's
 singing the song* suggests that it can, since the phrase has the external

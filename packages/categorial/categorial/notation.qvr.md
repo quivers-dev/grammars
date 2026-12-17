@@ -1,4 +1,7 @@
-# Two conventions for the backward slash
+---
+title: "Two conventions for the backward slash"
+description: "Declares a formula language with CCG and Lambek notations, which write the backward slash in opposite argument orders."
+---
 
 In *Kim likes Sandy*, *likes* takes *Sandy* to its right to form a verb phrase,
 which in turn takes *Kim* to its left to form a sentence. The category of this

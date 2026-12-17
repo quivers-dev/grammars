@@ -1,4 +1,7 @@
-# Combinatory categorial grammar
+---
+title: "Combinatory categorial grammar"
+description: "Offers the combinatory rules of CCG as chart signatures that a grammar selects and bounds independently of its lexicon."
+---
 
 A [combinatory categorial grammar](https://ncatlab.org/nlab/show/combinatory+categorial+grammar)
 (CCG) locates nearly all of what distinguishes one language from another in

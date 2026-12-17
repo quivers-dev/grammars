@@ -1,4 +1,7 @@
-# Aligning repeated entries and silent leaves
+---
+title: "Aligning repeated entries and silent leaves"
+description: "Aligns a proof that reuses one lexical entry around a silent head with its input, and checks each alignment error."
+---
 
 Consider a proof whose first and last leaves both use the lexical entry
 `noun`, with a silent head between them. Because the leaves occur in reverse

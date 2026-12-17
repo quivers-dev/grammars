@@ -1,4 +1,7 @@
-# Diagnostics for failed unification
+---
+title: "Diagnostics for failed unification"
+description: "Checks that the unifier reports each feature, direction, mode, atom, or connective conflict at the path where it arises."
+---
 
 When a functor does not combine with the expression next to it, the cause may
 lie anywhere in their categories: in a feature of an atom, in the direction or

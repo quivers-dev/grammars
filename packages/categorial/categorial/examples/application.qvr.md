@@ -1,4 +1,7 @@
-# Directions of application
+---
+title: "Directions of application"
+description: "Counts derivations of two short sentences when a grammar admits backward application alone or both directions, over one lexicon."
+---
 
 In *Kim sleeps*, the expression to the left of *sleeps* already has the category
 the verb requires of its subject. In *the dog sleeps*, we need to derive an

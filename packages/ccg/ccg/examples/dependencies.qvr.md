@@ -1,4 +1,7 @@
-# Which word fills which argument?
+---
+title: "Which word fills which argument?"
+description: "Checks the dependency analysis on raising, coordination, substitution, and ambiguous phrases against dependencies expected on linguistic grounds."
+---
 
 The [dependency analysis](../dependencies.qvr.md) relates the words of a
 derivation by the argument positions they fill. To check it, we give each

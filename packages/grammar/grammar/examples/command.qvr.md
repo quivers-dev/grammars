@@ -1,4 +1,7 @@
-# Which noun phrases can bind a reflexive?
+---
+title: "Which noun phrases can bind a reflexive?"
+description: "Finds the noun phrases that c-command a reflexive in a derivation tree and builds a minimal pair by replacing the subject."
+---
 
 Consider the contrast between (1) and (2), where the intended antecedent of
 the reflexive is *Jo* in both.

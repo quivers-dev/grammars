@@ -1,4 +1,7 @@
-# How many intervals does a constituent occupy?
+---
+title: "How many intervals does a constituent occupy?"
+description: "Extends the chart signature with constituents that occupy two intervals, for discontinuous patterns such as Dutch cross-serial dependencies."
+---
 
 In Dutch embedded clauses such as *dat Jo Bo Mo zag helpen zwemmen* 'that Jo
 saw Bo help Mo swim', each verb is separated from its own subject by the

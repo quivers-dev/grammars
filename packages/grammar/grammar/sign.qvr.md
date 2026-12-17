@@ -1,4 +1,7 @@
-# Pairing a category with a meaning
+---
+title: "Pairing a category with a meaning"
+description: "Defines signs pairing a category with an untyped lambda term, compares meanings by normal form, and declares lambda abstraction a binder."
+---
 
 Two derivations of an expression may assign it the same syntactic category and
 distinct interpretations. In *everyone saw someone*, for instance, both

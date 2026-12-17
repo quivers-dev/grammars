@@ -1,4 +1,7 @@
-# Minimal pairs for category operations
+---
+title: "Minimal pairs for category operations"
+description: "Compares calls to the category operations that differ in one direction, mode, degree, or crossing policy."
+---
 
 The [category operations](../rules.qvr.md) return the category that a rule
 derives from a pair of premises, or `None` when the rule does not apply. To

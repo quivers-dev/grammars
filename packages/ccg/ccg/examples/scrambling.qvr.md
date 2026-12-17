@@ -1,4 +1,7 @@
-# Checking argument and information structure
+---
+title: "Checking argument and information structure"
+description: "Replays each order of a scrambled transitive clause with Multiset-CCG operations and confirms that all yield one meaning."
+---
 
 The [Multiset-CCG charts](word_order.qvr.md) can assign different numbers of
 proofs to different orders of the same three words. Does word order also

@@ -1,4 +1,7 @@
-# What does a proof establish?
+---
+title: "What does a proof establish?"
+description: "Pairs accepted CCG proofs with minimally different rejected ones to isolate the assignment, policy, or restriction each relies on."
+---
 
 Given a derivation and a lexical assignment, the
 [proof checker](../proof.qvr.md) determines whether the rules apply to the

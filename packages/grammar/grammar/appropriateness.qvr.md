@@ -1,4 +1,7 @@
-# Which attributes can a sign have?
+---
+title: "Which attributes can a sign have?"
+description: "Declares which attributes each sort bears and with what value sorts, and checks feature structures against the declarations."
+---
 
 A feature structure that assigns a tense to a noun, or a case to a number
 value, is a well-formed graph but not a plausible description of any

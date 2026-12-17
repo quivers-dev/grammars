@@ -1,4 +1,7 @@
-# When does a slash become inert?
+---
+title: "When does a slash become inert?"
+description: "Tests when crossed composition in O-CCG makes transferred slashes inert, starting from a published example and varying the degree bound."
+---
 
 In [O-CCG](../openccg.qvr.md#composition), a crossed composition makes all of
 its transferred slashes inert if any slash involved conflicts with the direction

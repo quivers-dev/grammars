@@ -1,4 +1,7 @@
-# Categorial grammars
+---
+title: "Categorial grammars"
+description: "Defines categories with slashes, products, and modalities, their unification with diagnostics, and deduction signatures for grammars to extend."
+---
 
 In a [categorial grammar](https://en.wikipedia.org/wiki/Categorial_grammar), the
 category of an expression records which expressions it combines with and what

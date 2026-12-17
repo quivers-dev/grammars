@@ -1,4 +1,7 @@
-# Agreement with partial information
+---
+title: "Agreement with partial information"
+description: "Unifies a person description with a number description in both orders and checks that the result rejects a conflicting plural."
+---
 
 In *the dog barks*, the verb form tells us that the subject is third person
 and the determiner and noun tell us that it is singular. Neither source

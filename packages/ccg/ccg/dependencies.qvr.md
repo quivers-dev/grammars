@@ -1,4 +1,7 @@
-# Predicate-argument dependencies
+---
+title: "Predicate-argument dependencies"
+description: "Reads word-to-word dependencies off the normalized skeleton of a CCG proof and tests whether two proofs differ only in bracketing."
+---
 
 Which word fills which argument position of which other word in a derivation?
 In a grammar restricted to application, the answer can be read directly off

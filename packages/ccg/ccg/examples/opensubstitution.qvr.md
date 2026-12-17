@@ -1,4 +1,7 @@
-# Substitution with directional slashes
+---
+title: "Substitution with directional slashes"
+description: "Probes OpenCCG substitution with words that vary slash activity and mode, then checks that composition leaves the judgments unchanged."
+---
 
 In [OpenCCG substitution](../openccg.qvr.md#substitution-in-the-openccg-implementation),
 the rule checks the activity of the primary's inner slash and the modes of

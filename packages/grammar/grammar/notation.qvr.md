@@ -1,4 +1,7 @@
-# Writing a feature description
+---
+title: "Writing a feature description"
+description: "Provides a notation for writing feature descriptions as attribute and value pairs, and interprets each description as a feature bundle."
+---
 
 We can describe an expression as third person without specifying its number
 and as singular without specifying its person. To ask whether the two

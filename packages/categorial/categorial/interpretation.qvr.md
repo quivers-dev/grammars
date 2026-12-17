@@ -1,4 +1,7 @@
-# Interpreting categorial signs
+---
+title: "Interpreting categorial signs"
+description: "Turns a CCG or type-logical interpreter of signs into one returning a meaning computed from category and term."
+---
 
 The interpreters of `ccg.proof` and `tlg.semantics` return a
 [sign](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md):
