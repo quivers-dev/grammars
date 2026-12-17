@@ -1,10 +1,13 @@
 # Interpreting categorial signs
 
-A categorial interpretation can return a category and a meaning together
-in a [sign](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md).
-A consumer can compile the meaning using both fields, for instance to
-choose the type of a resulting term from the category. The input evidence
-and diagnostic still belong to the grammar that produced the sign.
+The interpreters of `ccg.proof` and `tlg.semantics` return a
+[sign](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md):
+the category that a proof derives, paired with the lambda term that the proof
+determines. A consumer that needs another meaning representation, for instance
+a typed term whose type is computed from the category, needs both fields.
+`map_sign` turns such an interpreter into one that applies a function of the
+category and the term to each successful result, while the evidence and the
+diagnostic remain those of the grammar that produced the sign.
 
 ```qvr
 import categorial as C
@@ -24,6 +27,6 @@ where
         translate((category, term))
 ```
 
-CCG and type-logical grammars both produce signs through this interface.
-The constructor of the interpreter determines how each grammar licenses
-its proof and assigns meanings to its hypotheses.
+The function that constructs each interpreter, `ccg.proof.interpretation` or
+`tlg.semantics.interpretation`, determines how the grammar checks its proof
+and assigns meanings to its hypotheses.

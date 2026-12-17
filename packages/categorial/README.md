@@ -1,19 +1,29 @@
 # Categorial grammars
 
-`categorial` defines the categories and deduction signatures shared by
-[categorial grammars](https://en.wikipedia.org/wiki/Categorial_grammar) in QVR.
-In such a grammar, the category of an expression records what the expression
-combines with and what results: a verb phrase of category $S \backslash NP$
-takes a noun phrase on its left to yield a sentence. Frameworks in this
-tradition largely agree on what a category is and differ in which rules relate
-categories ([Bar-Hillel, 1953](https://doi.org/10.2307/410452); [Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160);
-[Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)). This package thus separates categories from rules: a grammar can use the same category
-constructors with different rules for application and composition, and it can
-choose a semiring independently of its lexicon.
+In a [categorial grammar](https://en.wikipedia.org/wiki/Categorial_grammar),
+the category of an expression records what the expression combines with and
+what results: a verb phrase of category $S \backslash NP$ takes a noun phrase
+on its left to yield a sentence. Frameworks in this tradition largely agree on
+what a category is and differ in which rules relate categories
+([Bar-Hillel, 1953](https://doi.org/10.2307/410452); [Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160);
+[Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)),
+so a comparison between two of them is clearest when the categories stay fixed
+and only the rules change.
+
+`categorial` defines the categories and deduction signatures that these
+frameworks share in [QVR](https://quivers.dev/reference/qvr/). It separates
+categories from rules: a grammar can use the same category constructors with
+different rules for application and composition, and it can choose a semiring
+independently of its lexicon. The two formalisms built on it are combinatory
+categorial grammar in
+[`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) and
+type-logical grammar in
+[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg).
 
 ## What the package provides
 
-The package has four public modules and an example for each.
+The package has five public modules. Each module but the last has its own
+examples, and the last is used by the interpreters of `ccg` and `tlg`.
 
 | Module | Provides | Examples |
 |---|---|---|
@@ -21,6 +31,7 @@ The package has four public modules and an example for each.
 | [`categorial.notation`](categorial/notation.qvr.md) | Two notations for writing categories, which differ in the order of the operands of the backward slash | [result first](categorial/examples/notation.qvr.md), [argument first](categorial/examples/lambek.qvr.md) |
 | [`categorial.structure`](categorial/structure.qvr.md) | The spine, arity, and order of a category, the polarity of its atomic categories, and the count that every derivation preserves | [structure](categorial/examples/structure.qvr.md) |
 | [`categorial.unification`](categorial/unification.qvr.md) | Application over feature structures, in which a functor can share values between its argument and result | [agreement](categorial/examples/conformance.qvr.md) |
+| [`categorial.interpretation`](categorial/interpretation.qvr.md) | `map_sign`, which turns an interpreter returning a category paired with a lambda term into one returning another meaning computed from both | |
 
 The rules that the root module states follow from the residuation laws of
 [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160), together with the associativity of the product in
@@ -32,10 +43,9 @@ A \bullet B \le C \iff A \le C / B \iff B \le C \backslash A.
 $$
 
 Here and throughout the package, the result of a slash is written before its
-argument. The packages [`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) and
-[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg) extend the signatures with the
-rules of combinatory categorial grammar and type-logical grammar,
-respectively, and the feature bundles and feature structures come from
+argument. The packages `ccg` and `tlg` extend the signatures with the rules of
+combinatory categorial grammar and type-logical grammar, respectively, and the
+feature bundles and feature structures come from
 [`grammar`](https://github.com/quivers-dev/grammars/tree/main/packages/grammar).
 
 ## Add to a QVR project
@@ -80,15 +90,16 @@ noun unaccounted for.
 
 ## Run the examples and tests
 
-From this repository's root, run the following commands. Quivers reads the
-`.qvr.md` files directly. The examples include the lexical entries they use.
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below links `categorial` to `grammar` by path, then locks, builds, and
+runs every literate test of the package. The second runs one example in place,
+with the package directories as module roots.
 
 ```sh
-qvr lock
-qvr fetch
-qvr build --offline
-qvr test categorial/examples/application.qvr.md
-qvr test .
+qvr ci source --member categorial
+qvr test --root packages/grammar --root packages/categorial packages/categorial/categorial/examples/application.qvr.md
 ```
 
 ## References

@@ -1,7 +1,8 @@
 # Argument first on a leftward slash
 
-In the convention of [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160), $NP \backslash S$ takes a
-noun phrase to its left to form a sentence. We should thus obtain the same
+In the convention of [Lambek
+(1958)](https://doi.org/10.1080/00029890.1958.11989160), $NP \backslash S$ takes
+a noun phrase to its left to form a sentence. We should thus obtain the same
 category for a transitive verb here as we do in the [result-first
 convention](notation.qvr.md), where we write $S \backslash NP$ for the category
 of the verb phrase.

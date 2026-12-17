@@ -7,26 +7,26 @@ functor as its argument, as a relative pronoun takes a clause that is missing a
 noun phrase? Could the categories of the words in a sentence combine into a
 sentence at all, whatever the rules?
 
-This module answers such questions without reference to any deduction. We
-define (i) the *shape* of a category, which classifies its outermost connective
-apart from direction and mode; (ii) its *spine*, which lists the arguments a
-functor seeks and the target it yields; (iii) its *order*, which measures how
-deeply arguments are nested inside arguments; (iv) the *polarity* of each
-occurrence of an atomic category; and (v) the *count* of each atomic category,
-which every derivation in the Lambek calculus preserves
-([van Benthem, 1991](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)). As in the root module, we write the
-result of either slash before its argument, and we write $X \mid Y$ for a slash
-of either direction and any mode.
+This module answers such questions without reference to any deduction. We define
+(i) the *shape* of a category, which classifies its outermost connective apart
+from direction and mode; (ii) its *spine*, which lists the arguments a functor
+seeks and the target it yields; (iii) its *order*, which measures how deeply
+arguments are nested inside arguments; (iv) the *polarity* of each occurrence of
+an atomic category; and (v) the *count* of each atomic category, which every
+derivation in the Lambek calculus preserves ([van Benthem,
+1991](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)). As in the root
+module, we write the result of either slash before its argument, and we write
+$X \mid Y$ for a slash of either direction and any mode.
 
 ## Shapes
 
 Order, polarity, and count are insensitive to the direction and mode of a
-connective, and they treat the two constructors for a plain connective alike.
-We thus define these three measures over six shapes: an atomic category with or without features, the
-unit, a unary operator applied to its body, a slash with its result and
-argument, a product, and an additive connective. Since `shape` is total and has
-one clause for each constructor of `Category`, an operation defined by cases on
-shapes is defined for every category.
+connective, and they treat the two constructors for a plain connective alike. We
+thus define these three measures over six shapes: an atomic category with or
+without features, the unit, a unary operator applied to its body, a slash with
+its result and argument, a product, and an additive connective. Since `shape` is
+total and has one clause for each constructor of `Category`, an operation
+defined by cases on shapes is defined for every category.
 
 ```qvr
 import std.data as D
@@ -203,11 +203,11 @@ $$
 
 An intransitive or transitive verb thus has order one, while the relative
 pronoun above has order two, as does the category $S / (S \backslash NP)$ that
-[type raising](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar#Type-raising_combinators)
-assigns to a subject. Categories of order two or more tend to be
-those involved in extraction and in quantifier scope, since these
-constructions require a functor to bind an argument position inside its
-own argument.
+[type
+raising](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar#Type-raising_combinators)
+assigns to a subject. Categories of order two or more tend to be those involved
+in extraction and in quantifier scope, since these constructions require a
+functor to bind an argument position inside its own argument.
 
 ```qvr
 define larger(a : Int, b : Int) : Int !{} =
@@ -325,8 +325,9 @@ export define occurrences(c : C.Category) : D.List[Polarity * String] !{} =
 
 We can see that *the sleeps* is not a sentence without trying any rule, since
 the determiner $NP / N$ requires a noun and the input contains none. We make
-this reasoning general with the count of [van Benthem (1991)](https://doi.org/10.1016/S0049-237X%2809%29X7024-2).
-For an atomic category $p$, the count $\mathrm{count}_p(X)$ is the number of positive
+this reasoning general with the count of [van Benthem
+(1991)](https://doi.org/10.1016/S0049-237X%2809%29X7024-2). For an atomic
+category $p$, the count $\mathrm{count}_p(X)$ is the number of positive
 occurrences of $p$ in $X$ minus the number of negative ones, or equivalently
 
 $$
@@ -346,15 +347,16 @@ $$
 \sum_{i = 1}^{n} \mathrm{count}_p(X_i) = \mathrm{count}_p(Y) \quad \text{for every atomic category } p. \tag{6}
 $$
 
-Every sequent derivable in the Lambek calculus is balanced, since each
-inference preserves (6). For application, for instance,
-$\mathrm{count}_p(X / Y) + \mathrm{count}_p(Y) = \mathrm{count}_p(X)$ by the clause for the slash. The same holds of
-every rule in the signatures of the [root module](../categorial.qvr.md):
-composition cancels the counts of the shared category $Y$, forming a product
-adds the counts of its factors, and currying replaces
-$\mathrm{count}_p(X) - (\mathrm{count}_p(A) + \mathrm{count}_p(B))$ with an equal difference. A sentence can thus be
-derived by those rules only if the categories of its words balance against the
-category of the sentence.
+Every sequent derivable in the Lambek calculus is balanced, since each inference
+preserves (6). For application, for instance,
+$\mathrm{count}_p(X / Y) + \mathrm{count}_p(Y) = \mathrm{count}_p(X)$ by the
+clause for the slash. The same holds of every rule in the signatures of the
+[root module](../categorial.qvr.md): composition cancels the counts of the
+shared category $Y$, forming a product adds the counts of its factors, and
+currying replaces
+$\mathrm{count}_p(X) - (\mathrm{count}_p(A) + \mathrm{count}_p(B))$ with an
+equal difference. A sentence can thus be derived by those rules only if the
+categories of its words balance against the category of the sentence.
 
 `counts` returns the count of every atomic category at once as a finite map
 that omits the atomic categories whose count is zero. Two categories thus have

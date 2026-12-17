@@ -89,9 +89,9 @@ test "only the determiner needs forward application" [numbers=float64] =
     expect both(sentence=["sleeps", "Kim"]) == 0 within 1e-9
 ```
 
-The two deductions differ only in the signatures they extend. The [structure examples](structure.qvr.md) return to this lexicon to
-ask which of these outcomes could have been predicted from the categories
-alone.
+The two deductions differ only in the signatures they extend. The [structure
+examples](structure.qvr.md) return to this lexicon to ask which of these
+outcomes could have been predicted from the categories alone.
 
 ## References
 

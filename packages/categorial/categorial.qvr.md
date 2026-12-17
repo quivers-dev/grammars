@@ -2,15 +2,15 @@
 
 In a [categorial grammar](https://en.wikipedia.org/wiki/Categorial_grammar), the
 category of an expression records which expressions it combines with and what
-results. In the bidirectional notation of [Bar-Hillel (1953)](https://doi.org/10.2307/410452),
-a transitive verb like *likes* is assigned a category that seeks a noun phrase
-on its right and then one on its left, and [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160) shows
+results. In the bidirectional notation of [Bar-Hillel
+(1953)](https://doi.org/10.2307/410452), a transitive verb like *likes* is
+assigned a category that seeks a noun phrase on its right and then one on its
+left, and [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160) shows
 that categories of this kind form a calculus in which the two slashes are the
-residuals of a product. Consider
-two grammars that assign *likes* the same category. Both might allow us to
-combine *likes* with *Sandy* to form a verb phrase, but only one might allow us
-to combine *likes* with an expression that still requires an argument. Where in
-the grammar do we state this difference?
+residuals of a product. Consider two grammars that assign *likes* the same
+category. Both might allow us to combine *likes* with *Sandy* to form a verb
+phrase, but only one might allow us to combine *likes* with an expression that
+still requires an argument. Where in the grammar do we state this difference?
 
 We distinguish (i) the categories we can assign to expressions from (ii) the
 rules by which we can derive an expression of one category from expressions of
@@ -33,8 +33,8 @@ products, and modalities.
 
 Let $\mathcal{A}$ be a set of atomic categories and let a *mode* $m$ be either
 plain or a name $i$. The categories over $\mathcal{A}$ are given by the grammar
-in (1), where $p \in \mathcal{A}$ and $\phi$ is a
-[feature bundle](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/features.qvr.md),
+in (1), where $p \in \mathcal{A}$ and $\phi$ is a [feature
+bundle](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/features.qvr.md),
 that is, a finite assignment of values to attributes.
 
 $$
@@ -49,13 +49,16 @@ category $X \backslash Y$ takes a $Y$ on its left to yield an $X$. The
 in which we write the argument and result of the backward slash.
 
 The remaining connectives are those of the Lambek calculus and its extensions:
-(i) the product $X \bullet Y$ and its unit $I$ ([Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160));
-(ii) the additive conjunction $X \wedge Y$ and disjunction $X \vee Y$
-([Kanazawa, 1992](https://doi.org/10.1007/BF00171695)); and (iii) the unary operators $\Diamond_m X$
-and $\Box_m X$, which along with the modes on the binary connectives make up the
-multimodal systems that [Moortgat (1997)](https://doi.org/10.1016/B978-044481714-3/50005-9) surveys. A mode
-distinguishes, for instance, a slash that admits composition from one
-restricted to application ([Baldridge & Kruijff, 2003](https://doi.org/10.3115/1067807.1067836)).
+(i) the product $X \bullet Y$ and its unit $I$ ([Lambek,
+1958](https://doi.org/10.1080/00029890.1958.11989160)); (ii) the additive
+conjunction $X \wedge Y$ and disjunction $X \vee Y$ ([Kanazawa,
+1992](https://doi.org/10.1007/BF00171695)); and (iii) the unary operators
+$\Diamond_m X$ and $\Box_m X$, which along with the modes on the binary
+connectives make up the multimodal systems that [Moortgat
+(1997)](https://doi.org/10.1016/B978-044481714-3/50005-9) surveys. A mode
+distinguishes, for instance, a slash that admits composition from one restricted
+to application ([Baldridge & Kruijff,
+2003](https://doi.org/10.3115/1067807.1067836)).
 
 Table 1 pairs each constructor with the notation in (1). A plain slash or
 product has a constructor of its own, and so a category with a plain connective
@@ -112,7 +115,8 @@ resulting expression has. We can recover all three pieces of information, along
 with the mode, by applying `unslash` to the category of the verb phrase.
 
 The operation `slash` builds a category from these four components, and it is
-inverse to `unslash` up to the choice of constructor for a plain slash. For a direction $d$, mode $m$, and categories $X$ and $Y$,
+inverse to `unslash` up to the choice of constructor for a plain slash. For a
+direction $d$, mode $m$, and categories $X$ and $Y$,
 
 $$
 \mathrm{unslash}(\mathrm{slash}(d, m, X, Y)) = (d, m, X, Y),
@@ -163,7 +167,8 @@ export define unslash(category : Category) : D.Option[Direction * Mode * Categor
 
 The order of the factors in a product matters even though neither factor takes
 the other as its argument, since this order relates the product to the two
-slashes. In the calculus of [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160), derivability $\le$
+slashes. In the calculus of [Lambek
+(1958)](https://doi.org/10.1080/00029890.1958.11989160), derivability $\le$
 satisfies the residuation laws in (2), which make the categories a
 [residuated](https://ncatlab.org/nlab/show/residuated+lattice) ordered
 structure.
@@ -175,12 +180,12 @@ $$
 In a multimodal system, (2) holds separately for each mode, with $\bullet_m$,
 $/_m$, and $\backslash_m$ in place of the plain connectives. A grammar might
 thus allow us to exchange the two factors of a product bearing one mode while
-requiring that we preserve their order in a product bearing another
-([Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)). This module does not itself define $\le$.
-The laws in (2) are the standard against which we state the rules for
-[application](#selecting-the-directions-of-application),
-[composition](#composition), and [products](#currying-a-product) below, and
-each grammar chooses which of their consequences to admit.
+requiring that we preserve their order in a product bearing another ([Moortgat,
+1997](https://doi.org/10.1016/B978-044481714-3/50005-9)). This module does not
+itself define $\le$. The laws in (2) are the standard against which we state the
+rules for [application](#selecting-the-directions-of-application),
+[composition](#composition), and [products](#currying-a-product) below, and each
+grammar chooses which of their consequences to admit.
 
 ```qvr
 export define product(mode : Mode, left : Category, right : Category) : Category !{} =
@@ -348,13 +353,14 @@ including when the two categories differ in several places.
 
 A potential worry about this diagnostic is that a single position may
 misrepresent a failure with several causes. This worry is warranted for
-unification over terms with variables ([Robinson, 1965](https://doi.org/10.1145/321250.321253)), where
-a failure can arise from the interaction of bindings made at distinct
-positions. But since the clauses in (3) share no information across positions,
-$X \sqcup Y$ is defined just in case every pair of corresponding components is
-compatible, and so each incompatible position is by itself sufficient for the
-failure. The first mismatch does not tell us how many others there are,
-though, since repairing it may reveal a second. See the [failed argument
+unification over terms with variables ([Robinson,
+1965](https://doi.org/10.1145/321250.321253)), where a failure can arise from
+the interaction of bindings made at distinct positions. But since the clauses in
+(3) share no information across positions, $X \sqcup Y$ is defined just in case
+every pair of corresponding components is compatible, and so each incompatible
+position is by itself sufficient for the failure. The first mismatch does not
+tell us how many others there are, though, since repairing it may reveal a
+second. See the [failed argument
 examples](categorial/examples/diagnostics.qvr.md).
 
 ```qvr
@@ -658,11 +664,11 @@ export meta define product_clause : MorphClause !{} =
 Two grammars might distinguish the same modes but differ in which of those modes
 admit composition. A deduction extending `Modalities` inherits the constructors
 for marking categories: `ModeFwd` and `ModeBwd` for slashes that bear a mode,
-and `Dia` and `Box` for the unary operators. In the systems that
-[Moortgat (1997)](https://doi.org/10.1016/B978-044481714-3/50005-9) surveys, the unary operators are themselves a
-residuated pair, with $\Diamond_m A \le B$ just in case $A \le \Box_m B$. But this
-signature states no rules, and so the rules of the extending deduction
-determine which combinations each marking licenses.
+and `Dia` and `Box` for the unary operators. In the systems that [Moortgat
+(1997)](https://doi.org/10.1016/B978-044481714-3/50005-9) surveys, the unary
+operators are themselves a residuated pair, with $\Diamond_m A \le B$ just in
+case $A \le \Box_m B$. But this signature states no rules, and so the rules of
+the extending deduction determine which combinations each marking licenses.
 
 ```qvr
 export deduction signature Modalities
@@ -671,12 +677,13 @@ export deduction signature Modalities
 ```
 
 The categories and signatures above are the common ground of the packages that
-extend them: [`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) adds the combinators
-of combinatory categorial grammar, and
-[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg) adds the logical and structural
-rules of type-logical grammar. Within this package,
-[`categorial.notation`](categorial/notation.qvr.md) provides two conventions
-for writing categories, [`categorial.structure`](categorial/structure.qvr.md)
+extend them:
+[`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg) adds the
+combinators of combinatory categorial grammar, and
+[`tlg`](https://github.com/quivers-dev/grammars/tree/main/packages/tlg) adds the
+logical and structural rules of type-logical grammar. Within this package,
+[`categorial.notation`](categorial/notation.qvr.md) provides two conventions for
+writing categories, [`categorial.structure`](categorial/structure.qvr.md)
 measures their argument structure, and
 [`categorial.unification`](categorial/unification.qvr.md) uses feature
 structures to relate the argument and result of a functor, allowing a modifier,

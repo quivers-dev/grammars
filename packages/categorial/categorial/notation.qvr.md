@@ -1,12 +1,14 @@
 # Two conventions for the backward slash
 
 In *Kim likes Sandy*, *likes* takes *Sandy* to its right to form a verb phrase,
-which in turn takes *Kim* to its left to form a sentence. The category of this verb is written in two ways in the literature, which
-differ in the category of the verb phrase. In the convention that
-[Eisner (1996, §2)](https://doi.org/10.3115/981863.981874) adopts for
-[combinatory categorial grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar)
-(CCG), we write $(S \backslash NP) / NP$ for the verb, with the result of each
-slash on its left. In the convention of [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160), we write
+which in turn takes *Kim* to its left to form a sentence. The category of this
+verb is written in two ways in the literature, which differ in the category of
+the verb phrase. In the convention that [Eisner (1996,
+§2)](https://doi.org/10.3115/981863.981874) adopts for [combinatory categorial
+grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar) (CCG), we
+write $(S \backslash NP) / NP$ for the verb, with the result of each slash on
+its left. In the convention of [Lambek
+(1958)](https://doi.org/10.1080/00029890.1958.11989160), we write
 $(NP \backslash S) / NP$, with the argument of the backward slash on its left.
 
 We can localize this difference to the interpretation of the backward slash.

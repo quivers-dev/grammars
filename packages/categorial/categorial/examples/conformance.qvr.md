@@ -1,9 +1,11 @@
 # A modifier that agrees with its argument
 
-The phrase formed by modifying a noun may differ from that noun in many respects while agreeing with it in number. In *small dogs*, for instance, the
-phrase is plural because the noun is. We test whether [application over feature
+The phrase formed by modifying a noun may differ from that noun in many respects
+while agreeing with it in number. In *small dogs*, for instance, the phrase is
+plural because the noun is. We test whether [application over feature
 structures](../unification.qvr.md) derives this agreement, following the
-representation of functors in [Uszkoreit (1986)](https://doi.org/10.3115/991365.991422).
+representation of functors in [Uszkoreit
+(1986)](https://doi.org/10.3115/991365.991422).
 
 ## A functor with a shared value
 
@@ -88,10 +90,11 @@ test "argument information reaches a distinct result through a shared feature" =
     expect U.apply(S.Flat, U.Direct, C.Right, modifier(U.Nested, "right", S.AnySort), noun("sg")) == D.None
 ```
 
-The first failure arises at the check on `dir` and the second at the
-unification at `arg`, while the third arises because the paths that the
-`Direct` layout assumes are undefined at the root of a `Nested` functor. For mismatches between categories that carry
-no shared structure, see the [diagnostic examples](diagnostics.qvr.md).
+The first failure arises at the check on `dir` and the second at the unification
+at `arg`, while the third arises because the paths that the `Direct` layout
+assumes are undefined at the root of a `Nested` functor. For mismatches between
+categories that carry no shared structure, see the [diagnostic
+examples](diagnostics.qvr.md).
 
 ## References
 
