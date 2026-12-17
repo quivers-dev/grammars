@@ -51,7 +51,7 @@ subject to the conditions on $\rho$ given in the next section. A proof is
 accepted if it derives a judgment over $[0, n)$, that is, if it consumes the
 entire assignment.
 
-A grammar specifies four things besides the proof. (i) a list of
+A grammar specifies four things besides the proof: (i) a list of
 conversions; (ii) a [`Spine`](rules.qvr.md#harmonic-and-crossed-steps),
 which fixes how a composition is classified as harmonic or crossed; (iii) a
 [normal-form policy](normal_form.qvr.md#local-restrictions); and (iv) a
@@ -411,10 +411,10 @@ where
 
 ```
 
-The `interpretation` function exposes the same proof replay through
+`interpretation` runs the same replay through
 [the shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md).
-Its evidence pairs the native proof with its lexical assignment. The success
-value is the derived categorial sign.
+Its evidence is the pair of a proof and its lexical assignment, and it returns
+either the derived sign or the problem that `inspect` reports.
 
 ## Inspecting a proof
 

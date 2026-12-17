@@ -72,7 +72,9 @@ individual steps instead of a chart, call `merge` and `move` from
 [minimal pairs](mg/examples/conformance.qvr.md) do, or write a proof and check
 it with [`realize`](mg/derivations.qvr.md#one-grammar-for-the-entire-tree).
 
-The remaining examples each take up one topic:
+The examples share three [rule profiles](mg/examples/rule_profiles.qvr.md), each
+following a published definition of Merge and Move. The remaining examples each
+take up one topic:
 [recognition](mg/examples/recognition.qvr.md) with more than two movers,
 [agreement and case](mg/examples/agreement.qvr.md),
 [persistent features](mg/examples/persistence.qvr.md),

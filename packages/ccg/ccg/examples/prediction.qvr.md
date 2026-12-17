@@ -54,14 +54,16 @@ test "each prediction provides exactly one analysis without ordinary B" [numbers
 In the subject example from (13), `topic` has the category $S/(S/NP)$ and
 seeks a sentence missing a noun phrase. Once it combines with `subject`, the
 expression it seeks is a transitive verb, $(S\backslash NP)/NP$. The second
-grammar derives this category because `subject_categories(S, NP)`
-configures `SubjectPrediction` for this lexicon. Give that pair to the
-goal query as a fact of weight one. A configuration rule reads this fact
-as `subject_categories`. It has no span, and every rule that derives a
-span combines two nonempty adjacent constituents. Each premise
-span is thus shorter than its conclusion, so there are finitely many
-derivations to count. Generating predictions for arbitrary sequences of
-combinators would require a separate procedure.
+grammar derives this category because it extends `SubjectPrediction`, with
+$S$ and $NP$ as its sentence and subject categories. The query states that
+choice as the fact `requested_subject(S, NP)`, with weight one, and the rule
+`configure_subject` derives `subject_categories(S, NP)` from it.
+
+Since neither item has a span, the configuration adds no words to a
+constituent. Every rule that derives a span combines two nonempty adjacent
+constituents, and so each premise span is shorter than the conclusion and
+there are finitely many derivations to count. Generating predictions for
+arbitrary sequences of combinators would require a separate procedure.
 
 ```qvr
 deduction Subject[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]

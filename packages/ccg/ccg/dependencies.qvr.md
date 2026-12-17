@@ -445,7 +445,8 @@ noun is headed by its modifier and a clause containing an adverb by the
 adverb. While a head-driven convention would instead pass the head of a
 modifier's argument through the modifier, as the lexical annotations of
 [CCGbank](https://doi.org/10.1162/coli.2007.33.3.355) do, such a convention
-requires information about each lexical entry absent from the category. The functor convention needs only the derivation. It does mean that
+requires information about each lexical entry that its category does not
+contain. The functor convention needs only the derivation, though it does mean that
 the dependent in a triple should be read as the functor of the argument, and
 not as its head in the sense of
 [X-bar theory](https://en.wikipedia.org/wiki/X-bar_theory).

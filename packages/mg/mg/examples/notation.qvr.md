@@ -43,7 +43,7 @@ test "the notation preserves feature order and polarity" =
 
 ## Running a rule
 
-A quoted item can be used wherever a stack can. Under the `directional()`
+A quoted item can be used wherever a stack can. Under the [`directional()`](rule_profiles.qvr.md)
 rules, the arrow on a selector determines the order of a head and its
 argument, so `←"d" "s"` yields *d v* and `→"d" "s"` yields *v d*. Replacing
 the selector with a licensor of the same name leaves the argument's category

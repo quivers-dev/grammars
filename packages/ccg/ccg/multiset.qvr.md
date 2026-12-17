@@ -314,8 +314,8 @@ the ordering categories, the step is one of two operations. `Attach` applies
 an ordering functor to a constituent whose own ordering category is
 complete, provided that the constituent occurs on the side the functor's
 next position names and has the category it seeks. `Identity` combines two
-complete ordering categories that unify, applying a grammar-defined operator to their
-interpretations.
+complete ordering categories that unify, applying an operator that the
+grammar defines to their interpretations.
 
 In the [ordering examples](examples/scrambling.qvr.md#ordering-categories),
 placing the subject on the wrong side blocks attachment even when its

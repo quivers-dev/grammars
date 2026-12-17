@@ -137,8 +137,8 @@ though that slash agrees with its own type
 A grammar restricted to application extends `Application`. For a finite
 maximum degree $k$, extend `Schema` and instantiate `transfer` with
 `rules transfer[n <= k] where n > 0`. Excluding degree zero from `transfer`
-avoids a second derivation of each application. The directional example
-chooses its bound where it defines the grammar.
+avoids a second derivation of each application. The first grammar of the
+[directional examples](examples/directional.qvr.md) sets $k = 2$ in this way.
 
 A grammar extending `Unbounded` can compose at any degree, as discussed in
 §4.4 of the paper, though the chart depth still limits the size of

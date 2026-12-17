@@ -8,7 +8,8 @@ single property of the grammar or the lexicon and does not. The strings are
 schematic, with *s*, *v*, and *o* standing for a subject, a verb, and an
 object, and the lexical entries determine everything else.
 
-The baseline is a verb that selects two nominals under the `standard()` rules.
+The baseline is a verb that selects two nominals under the
+[`standard()`](rule_profiles.qvr.md) rules.
 As a lexical head it takes its first argument, the complement, on the right,
 and as a derived head it takes the second, the specifier, on the left.
 

@@ -251,8 +251,9 @@ export define order(c : C.Category) : Int !{} =
 
 ## Polarity
 
-In $(N \backslash N) / (S / NP)$, the relative pronoun selects a clause with a noun-phrase gap. The pronoun
-fills that gap. The polarity of an occurrence records this
+In $(N \backslash N) / (S / NP)$, the relative pronoun seeks not a noun
+phrase but a clause that seeks one, and so it must itself fill the position
+that the clause leaves open. The polarity of an occurrence records this
 difference. An occurrence of an atomic category is
 *positive* if it lies in the argument of an even number of slashes and
 *negative* otherwise, a distinction that corresponds to the one between
@@ -267,7 +268,7 @@ connective.
 the order of the constructors, that is, with the result of a slash before its
 argument. For the relative pronoun, it returns $N^{+}$, $N^{-}$, $S^{-}$, and
 $NP^{+}$: the pronoun yields a noun modifier, consumes a noun and a clause, and
-fills the gap with a noun phrase. A featured atom is listed
+provides the noun phrase that corresponds to the gap. A featured atom is listed
 under its name.
 
 ```qvr

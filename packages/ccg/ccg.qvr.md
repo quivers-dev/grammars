@@ -245,8 +245,9 @@ finite verb phrase $S\backslash NP$ that lacks the same $Z$:
 $$\frac{X/(S/Z) \qquad NP}{X/((S\backslash NP)/Z)}$$
 
 The [chart tests](ccg/examples/prediction.qvr.md) compare two grammars with
-a common lexicon. The grammar that uses `SubjectPrediction` identifies its
-sentence and subject categories with a `subject_categories` fact.
+a common lexicon. Only the grammar that extends `SubjectPrediction` allows
+this inference, and it identifies $S$ and $NP$ as its sentence and subject
+categories with the fact `subject_categories(S, NP)`.
 
 ```qvr
 export deduction signature PredictionSchema
