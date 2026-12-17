@@ -118,7 +118,7 @@ $A$ premise fail. Its path $[0]$ precedes $[1, 0]$ in the parent-first,
 left-to-right traversal, and so it is the one reported.
 
 The second test holds the sequent fixed and varies the kind of error. Closing a
-product sequent directly yields `CannotClose`, and supplying the premises of
+product sequent directly yields `CannotClose`, and passing the premises of
 the product rule in the wrong order yields `UnlicensedStep`, since the reversed
 instance is not among those available at the root.
 
@@ -227,8 +227,7 @@ test "a caller can locate equal hypotheses by proof address" =
     expect align_two()
 ```
 
-The alignment here is supplied by the caller because the sequent calculus does
-not determine it. A [chart grammar](../chart.qvr.md) fixes the correspondence
+The caller determines the alignment in this example. A [chart grammar](../chart.qvr.md) fixes the correspondence
 between hypotheses and tokens through its lexical rules, and the
 [semantic interpretation](../semantics.qvr.md) relies on the left-to-right order
 of hypotheses for the same purpose.

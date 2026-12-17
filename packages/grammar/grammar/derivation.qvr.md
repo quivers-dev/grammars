@@ -85,7 +85,7 @@ export define leaves[A : Type](tree : Tree[A]) : D.List[Occurrence[A]] !{} =
 Many measures and transformations of a derivation are defined by structural
 recursion: the value at a branch depends only on its label and the values at
 its daughters. The operation `fold` captures this pattern once, as a
-[catamorphism](https://en.wikipedia.org/wiki/Catamorphism) that also supplies
+[catamorphism](https://en.wikipedia.org/wiki/Catamorphism) that also passes
 the address $u$ of each node.
 
 $$

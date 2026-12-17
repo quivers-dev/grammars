@@ -55,7 +55,7 @@ The test compares two orders of the same occurrences. `leaves` returns them in
 proof order, with the silent head first, and `align` returns the pronounced
 occurrences in input order and the silent ones separately. A projected proof
 starts with every location unspecified, and aligning it before any location
-has been supplied reports the address of the first unlocated leaf.
+has been set reports the address of the first unlocated leaf.
 
 ```qvr
 define locate(occurrence : V.Occurrence[T.ProofStep]) : V.Location !{} =
@@ -136,7 +136,7 @@ test "projection retains operation choices without requiring successful realizat
 
 ## Computing the alignment
 
-The locations supplied by hand above are determined by the proof and the
+The locations set by hand above are determined by the proof and the
 lexicon, and `mg.memory.locate` computes them. For the proof of *who it it*,
 the computed tree has the same leaves, with the same locations, as the tree
 located by hand, and so the two align identically with an input of three

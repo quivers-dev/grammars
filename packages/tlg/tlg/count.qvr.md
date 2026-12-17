@@ -3,7 +3,7 @@
 A [sequent](https://ncatlab.org/nlab/show/sequent+calculus) of the
 [Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus) uses each
 hypothesis once, so a derivation can neither lose an argument that a functor
-seeks nor supply one that no functor seeks. [van Benthem
+seeks nor introduce one that no functor seeks. [van Benthem
 (1991)](https://doi.org/10.1016/S0049-237X(09)X7024-2) turns this observation
 into a numerical test: assign each atom an integer *count* in every formula, and
 a derivable sequent has the same count on both sides. Since derivability in the
@@ -202,7 +202,7 @@ they generate consists of subformulas of the conclusion (the
 [subformula property](https://ncatlab.org/nlab/show/subformula+property)). A
 sequent without additives thus has only additive-free proofs, and (2) applies to
 it in any calculus that lacks the three resource laws. This argument does not
-extend to proofs supplied from outside with a cut rule, which the
+extend to externally constructed proofs that use a cut rule, which the
 [sequent checker](proof.qvr.md#certificates) does not accept.
 
 ## Order

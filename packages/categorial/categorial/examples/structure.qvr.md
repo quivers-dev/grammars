@@ -126,7 +126,7 @@ test "a modality or a product adds no depth of its own" =
 ## Polarity and counts
 
 In the category of *who*, the noun phrase occurs positively: the pronoun
-supplies the noun phrase that its clause lacks. In the category of *likes*,
+fills the noun-phrase gap in its clause. In the category of *likes*,
 both noun phrases occur negatively, and so the count of `NP` is $-2$.
 
 ```qvr

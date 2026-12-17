@@ -149,7 +149,7 @@ define requirements(stack : Stack, host : String) : D.Option[String * Tail * Sta
 
 ## The partial order
 
-The grammar supplies two relations: $\mathrm{eligible}(w, y)$, which holds
+The grammar defines two relations. $\mathrm{eligible}(w, y)$, which holds
 when a modifier of category $w$ can modify a host of category $y$, and a
 reflexive [partial order](https://en.wikipedia.org/wiki/Partially_ordered_set)
 $\geq$ on modifier categories, passed as the function `above`. For a modifier

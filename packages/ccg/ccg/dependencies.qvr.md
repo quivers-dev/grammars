@@ -30,8 +30,8 @@ Under the [Curry-Howard reading](https://en.wikipedia.org/wiki/Curry%E2%80%93How
 of the combinatory rules, the interpretation that the
 [proof checker](proof.qvr.md) assigns to $\delta$ is a lambda term built
 from the lexical meanings by the [terms for the rules](semantics.qvr.md#the-combinators-as-lambda-terms).
-We refer to the term $\sigma(\delta)$ obtained by supplying the free variable
-$x_i$ in place of the meaning of $w_i$ as the *skeleton* of $\delta$. Since
+We refer to the term $\sigma(\delta)$ obtained by substituting the free variable
+$x_i$ for the meaning of $w_i$ as the *skeleton* of $\delta$. Since
 the checker consults only the categories when it decides whether a rule
 applies, $\delta$ is accepted with the variables exactly when it is accepted
 with the original meanings.
@@ -445,8 +445,7 @@ noun is headed by its modifier and a clause containing an adverb by the
 adverb. While a head-driven convention would instead pass the head of a
 modifier's argument through the modifier, as the lexical annotations of
 [CCGbank](https://doi.org/10.1162/coli.2007.33.3.355) do, such a convention
-requires information about each lexical entry that a category does not
-supply. The functor convention needs only the derivation. It does mean that
+requires information about each lexical entry absent from the category. The functor convention needs only the derivation. It does mean that
 the dependent in a triple should be read as the functor of the argument, and
 not as its head in the sense of
 [X-bar theory](https://en.wikipedia.org/wiki/X-bar_theory).

@@ -251,9 +251,8 @@ export define order(c : C.Category) : Int !{} =
 
 ## Polarity
 
-In $(N \backslash N) / (S / NP)$, the relative pronoun seeks not a noun
-phrase but a clause that seeks one, and so it must supply the noun phrase that
-the clause is missing. The polarity of an occurrence records this
+In $(N \backslash N) / (S / NP)$, the relative pronoun selects a clause with a noun-phrase gap. The pronoun
+fills that gap. The polarity of an occurrence records this
 difference. An occurrence of an atomic category is
 *positive* if it lies in the argument of an even number of slashes and
 *negative* otherwise, a distinction that corresponds to the one between
@@ -268,7 +267,7 @@ connective.
 the order of the constructors, that is, with the result of a slash before its
 argument. For the relative pronoun, it returns $N^{+}$, $N^{-}$, $S^{-}$, and
 $NP^{+}$: the pronoun yields a noun modifier, consumes a noun and a clause, and
-supplies the noun phrase corresponding to the gap. A featured atom is listed
+fills the gap with a noun phrase. A featured atom is listed
 under its name.
 
 ```qvr
@@ -324,7 +323,7 @@ export define occurrences(c : C.Category) : D.List[Polarity * String] !{} =
 ## Counting atoms
 
 We can see that *the sleeps* is not a sentence without trying any rule, since
-the determiner $NP / N$ consumes a noun that nothing supplies. We make
+the determiner $NP / N$ requires a noun and the input contains none. We make
 this reasoning general with the count of [van Benthem (1991)](https://doi.org/10.1016/S0049-237X%2809%29X7024-2).
 For an atomic category $p$, the count $\mathrm{count}_p(X)$ is the number of positive
 occurrences of $p$ in $X$ minus the number of negative ones, or equivalently

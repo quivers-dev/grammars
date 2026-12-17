@@ -58,8 +58,8 @@ In the transitive verb category $(np \backslash s)/np$, both occurrences of $np$
 are negative and the occurrence of $s$ is positive, so that
 $\sharp_{np} = -2$ and $\sharp_{s} = 1$. The argument of the relative pronoun is itself
 a functor, and its own argument thus counts positively: the pronoun has
-$\sharp_{np} = 1$, which is the formal reflex of its supplying the missing noun
-phrase.
+$\sharp_{np} = 1$, which is the formal reflex of its filling the noun-phrase
+gap.
 
 ```qvr
 test "an argument of an argument occurs positively" =

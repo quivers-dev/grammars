@@ -156,8 +156,8 @@ test "mixed D needs both capabilities on its secondary slash" =
 ```
 
 The [derivation tests](derivations.qvr.md) call the same operations through
-the proof checker, where a grammar's permission function supplies the
-admitted crossing.
+the proof checker, where the grammar's permission function determines
+which crossings are admitted.
 
 ## References
 

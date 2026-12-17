@@ -143,5 +143,5 @@ export define instantiate(conclusion : Pattern, premise : Pattern, x : Structure
 
 The [structural rule](rules.qvr.md#structural-rules) calls `instantiate` at each
 subtree of an antecedent, and a calculus built with
-[`marked_exchange`](structure.qvr.md#presets) supplies the two postulates of
+[`marked_exchange`](structure.qvr.md#presets) includes the two postulates of
 controlled movement.

@@ -51,7 +51,7 @@ subject to the conditions on $\rho$ given in the next section. A proof is
 accepted if it derives a judgment over $[0, n)$, that is, if it consumes the
 entire assignment.
 
-A grammar supplies four things besides the proof: (i) a list of
+A grammar specifies four things besides the proof. (i) a list of
 conversions; (ii) a [`Spine`](rules.qvr.md#harmonic-and-crossed-steps),
 which fixes how a composition is classified as harmonic or crossed; (iii) a
 [normal-form policy](normal_form.qvr.md#local-restrictions); and (iv) a
@@ -428,7 +428,7 @@ provides for every grammar formalism.
 There are three aspects of this tree to note. First, the children of a node
 are in surface order, so the primary functor of a backward rule follows its
 argument. Second, a conjunction has three children, including a lexical leaf
-for the coordinator. Finally, leaf positions count from zero in the supplied
+for the coordinator. Finally, leaf positions count from zero in the input
 assignment. When the assignment corresponds to part of a larger input, use
 `grammar.derivation.map_locations` to change the alignment.
 

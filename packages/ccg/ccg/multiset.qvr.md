@@ -249,8 +249,8 @@ To represent the latter, Hoffman pairs each constituent with an *ordering
 category*, which specifies a sequence of positions, distinguishing, for
 instance, topic, focus, and ground. Each position names a direction and a
 category. A feature on a position can require an evoked referent, and an
-optional position can carry a default interpretation, which `skip` supplies
-when the position is passed over.
+optional position can carry a default interpretation, which `skip` returns
+when it passes over the position.
 
 ```qvr
 #! The ordering category specifies the order of the positions and, for each
@@ -314,8 +314,8 @@ the ordering categories, the step is one of two operations. `Attach` applies
 an ordering functor to a constituent whose own ordering category is
 complete, provided that the constituent occurs on the side the functor's
 next position names and has the category it seeks. `Identity` combines two
-complete ordering categories that unify, applying an operator supplied by
-the grammar to their interpretations.
+complete ordering categories that unify, applying a grammar-defined operator to their
+interpretations.
 
 In the [ordering examples](examples/scrambling.qvr.md#ordering-categories),
 placing the subject on the wrong side blocks attachment even when its

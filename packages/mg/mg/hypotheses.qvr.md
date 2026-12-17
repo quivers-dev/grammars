@@ -24,7 +24,7 @@ can be identified with another gap.
 ## Introducing a hypothesis
 
 Writing $[d, \upsilon]\,\delta$ for the tail of a hypothesis, `assume` checks a
-selector against a category that nothing overt supplies:
+selector against a category with no overt expression:
 
 $$
 \frac{\langle s \cdot {=}d\,\gamma,\ \mu \rangle}
@@ -61,7 +61,7 @@ export define assume(rules : Rules, selector : D.Option[Expression], category : 
 ## Discharging a hypothesis
 
 An intermediate Move shortens $\delta$ and leaves the type $[d, \upsilon]$
-intact. When the hypothesis exposes its last licensee, `discharge` supplies
+intact. When the hypothesis exposes its last licensee, `discharge` inserts
 the filler:
 
 $$

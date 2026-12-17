@@ -66,7 +66,7 @@ $$
 $$
 
 The requirements on the checking feature are thus interpreted conjunctively,
-and `Either` supplies inclusive disjunction. The test is asymmetric:
+and `Either` expresses inclusive disjunction. The test is asymmetric:
 properties on the positive feature and requirements on the negative feature do
 not enter into it. A selector with no requirements checks any category of the
 right name, and so an unannotated grammar behaves exactly as it would without

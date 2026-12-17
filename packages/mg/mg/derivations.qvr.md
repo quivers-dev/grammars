@@ -152,7 +152,7 @@ projected proof initially has the location `Unlocated`. The projection does not
 check the proof, and so it also applies to a tree that `derive` rejects.
 
 There are two ways to locate the tips. A caller that has an alignment from
-another source can supply it with `grammar.derivation.map_locations`, as the
+another source can pass it to `grammar.derivation.map_locations`, as the
 [example on repeated and silent leaves](examples/proof.qvr.md) does by hand.
 For a proof that converges, [`mg.memory.locate`](memory.qvr.md#locating-tips-in-the-input)
 computes the location of every tip from the proof itself, placing each
