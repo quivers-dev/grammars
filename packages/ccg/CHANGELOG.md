@@ -5,7 +5,6 @@
 - Interpret a checked CCG proof and its lexical assignment through `ccg.proof.interpretation`, which returns the derived sign or the problem that the proof inspector reports.
 - Replace `PredictiveInventory` and `PredictiveSubject` with `SubjectPrediction`, which takes the sentence and subject categories from a `subject_categories` fact. It no longer includes `PredictiveComposition` or declares `NP`, so a grammar extends both signatures and declares its own atoms.
 - Remove `ccg.openccg.Composition`. For finite O-CCG composition, extend `ccg.openccg.Schema` and instantiate `rules transfer[n <= k] where n > 0`.
-- See the [migration notes](https://github.com/quivers-dev/grammars/blob/main/MIGRATION.md) for the changes a grammar written against 0.3 needs.
 
 The Grammars workspace publishes this version.
 

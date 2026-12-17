@@ -36,9 +36,6 @@ the project that uses it. To depend on the five members together, use the
 [`grammars` workspace](https://quivers.dev/packages/). Each workspace release
 pins the member versions tested together.
 
-The [migration notes](MIGRATION.md) list the changes that a grammar written
-against the separately released 0.3 packages needs.
-
 ## Check the source
 
 With Quivers 0.90.0 installed, run `qvr ci layout`, then run

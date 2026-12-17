@@ -7,7 +7,6 @@
 - Remove the bundled signatures `mg.chart.Standard` and `mg.chart.DirectionalMG`, so that a grammar extends the selection and extraction signatures it needs.
 - Remove `mg.chains.standard()`, `mg.chains.head_initial()`, and `mg.chains.directional()`. A caller constructs the `Rules` record directly, and the worked profiles are in the example module `mg.examples.rule_profiles`.
 - Take a `Rules` record as the first argument of `mg.third.combine`, `mg.third.reconnect`, and `mg.third.raise_chain`, so that Third Merge uses the same Merge and Move settings as the rest of a grammar.
-- See the [migration notes](https://github.com/quivers-dev/grammars/blob/main/MIGRATION.md) for the changes a grammar written against 0.3 needs.
 
 The Grammars workspace publishes this version.
 
