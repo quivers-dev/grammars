@@ -166,4 +166,4 @@ proofs at sort two, where the index of the separator matters, with the
 
 ## References
 
-- Morrill, G., & Valentín, O. (2010). On calculus of displacement. In *Proceedings of the 10th International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+10)* (pp. 45-52). Linguistic Department, Yale University. <https://aclanthology.org/W10-4406/>
+- Morrill, G., & Valentín, O. (2010). On calculus of displacement. In *Proceedings of the 10th International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+10)* (pp. 45–52). Linguistic Department, Yale University. [aclanthology.org/W10-4406](https://aclanthology.org/W10-4406/)

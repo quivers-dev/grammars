@@ -62,7 +62,9 @@ extending $\mathbf{NL}$ and `Sequence` adding association. Since a series of
 rotations can return us to a previous tree, several paths through the chart may
 lead to the same sequent. We thus use
 [Boolean saturation](../chart.qvr.md#saturation) in both grammars and encode
-this Boolean result numerically in `tree`.
+this Boolean result numerically in `tree`. A third grammar, `Nouns`, declares
+$N$ in place of $S$ as its goal category, so that *Kim* alone is accepted by
+`Nouns` and not by `Tree`, while *Kim runs* shows the opposite pattern.
 
 ```qvr
 deduction Tree[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]

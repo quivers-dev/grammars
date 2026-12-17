@@ -227,7 +227,8 @@ test "a caller can locate equal hypotheses by proof address" =
     expect align_two()
 ```
 
-The caller determines the alignment in this example. A [chart grammar](../chart.qvr.md) fixes the correspondence
-between hypotheses and tokens through its lexical rules, and the
+The caller determines the alignment in this example. A
+[chart grammar](../chart.qvr.md) fixes the correspondence between hypotheses
+and tokens through its lexical rules, and the
 [semantic interpretation](../semantics.qvr.md) relies on the left-to-right order
 of hypotheses for the same purpose.

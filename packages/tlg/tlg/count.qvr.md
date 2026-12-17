@@ -469,6 +469,6 @@ them would need its own clauses.
 
 ## References
 
-- Pentus, M. (2006). Lambek calculus is NP-complete. *Theoretical Computer Science*, 357(1-3), 186-201. [doi:10.1016/j.tcs.2006.03.018](https://doi.org/10.1016/j.tcs.2006.03.018)
-- Valentín, O., Serret, D., & Morrill, G. (2013). A count invariant for Lambek calculus with additives and bracket modalities. In G. Morrill & M.-J. Nederhof (Eds.), *Formal grammar* (Lecture Notes in Computer Science, pp. 263-276). Springer. [doi:10.1007/978-3-642-39998-5_17](https://doi.org/10.1007/978-3-642-39998-5_17)
+- Pentus, M. (2006). Lambek calculus is NP-complete. *Theoretical Computer Science*, 357(1–3), 186–201. [doi:10.1016/j.tcs.2006.03.018](https://doi.org/10.1016/j.tcs.2006.03.018)
+- Valentín, O., Serret, D., & Morrill, G. (2013). A count invariant for Lambek calculus with additives and bracket modalities. In G. Morrill & M.-J. Nederhof (Eds.), *Formal grammar* (Lecture Notes in Computer Science, pp. 263–276). Springer. [doi:10.1007/978-3-642-39998-5_17](https://doi.org/10.1007/978-3-642-39998-5_17)
 - van Benthem, J. (1991). *Language in action: Categories, lambdas and dynamic logic* (Studies in Logic and the Foundations of Mathematics, Vol. 130). North-Holland. [doi:10.1016/S0049-237X(09)X7024-2](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)

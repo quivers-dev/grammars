@@ -58,8 +58,7 @@ generality of the postulates they follow from. While the rules do cover only
 these three configurations, each use of structural control then counts as one
 weighted step, which is what a grammar that scores derivations requires. A
 grammar that needs the postulates in full generality gives up that property. To
-specify which
-constituents may move in the sequent chart instead, extend
+specify which constituents may move in the sequent chart instead, extend
 [`Brackets`](chart.qvr.md#unary-adjoints) and declare a `rewrite` rule for the
 mode that marks the constituent, or state the movement as a
 [postulate](structure.qvr.md#presets) for the proof checker.
@@ -74,4 +73,4 @@ export deduction signature Control
 
 ## References
 
-- Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3-4), 349-385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)
+- Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3–4), 349–385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)

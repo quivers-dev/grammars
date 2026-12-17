@@ -24,8 +24,9 @@ application in one mode only.
 
 A structured antecedent is a binary tree whose leaves are formulas, built by
 $\mathsf{hyp}(A)$, $\mathsf{fork}(m, X, Y)$ for a mode $m$, and
-$\mathsf{bracket}(m, X)$. The chart uses six kinds of item beyond the lexical
-`span(I, J, Lex(A))`:
+$\mathsf{bracket}(m, X)$. Beyond the lexical `span(I, J, Lex(A))`, the chart
+uses the following six kinds of item, together with the auxiliary items
+$\mathsf{node}$ and $\mathsf{argument}$ introduced below:
 
 - $\mathsf{input}(i, j, X)$: the tree $X$ is a bracketing of the words in
   $[i, j)$;
@@ -111,10 +112,13 @@ export deduction signature Sequents
 
 ## Goal selection
 
-`Goals` requests each category that the caller declares through a
-`goal_category` fact. It attaches a completed proof to the endpoints
-of the antecedent. The [lexicon examples](examples/lexicons.qvr.md)
-request `S`.
+`Goals` requests a proof of each category that the grammar declares through a
+`goal_category` fact, for every bracketing of every interval of the input. Once
+the sequent $X \vdash A$ is proved for a bracketing $X$ of $[i, j)$, the chart
+records $\mathsf{span}(i, j, A)$, which keeps both endpoints so that a proper
+substring with category $A$ is not mistaken for the whole input. The
+[lexicon examples](examples/lexicons.qvr.md) declare $S$ with the rule
+`rule requested_goal : |- goal_category(S)`.
 
 ```qvr
 export deduction signature Goals
@@ -243,8 +247,8 @@ conditions under which a fork can bear that label. The
 allows a premise in one mode to establish a conclusion in the plain mode.
 Licensing the reverse inference would require a second rule.
 
-The order of the words is given in the input to this chart. Recovering that
-order from a hybrid proof term would require a further computation.
+The chart takes the order of the words from its input and does not compute an
+order from the proof.
 
 ```qvr
 #! The grammar must construct a fork of the appropriate mode or declare a link
@@ -400,9 +404,9 @@ antecedents are single formulas.
 ## References
 
 - Hepple, M. (1995). Mixing modes of linguistic description in categorial grammar. In *Seventh Conference of the European Chapter of the Association for Computational Linguistics*. Association for Computational Linguistics. [doi:10.3115/976973.976992](https://doi.org/10.3115/976973.976992)
-- Jäger, G. (2002). Residuation, structural rules and context freeness. In *Proceedings of the Sixth International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+6)* (pp. 151-158). Association for Computational Linguistics. <https://aclanthology.org/W02-2221/>
+- Jäger, G. (2002). Residuation, structural rules and context freeness. In *Proceedings of the Sixth International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+6)* (pp. 151–158). Association for Computational Linguistics. [aclanthology.org/W02-2221](https://aclanthology.org/W02-2221/)
 - Kuznetsov, S. (2017). Eliminating the unit constant in the Lambek calculus with brackets. *arXiv*. [doi:10.48550/arXiv.1711.06361](https://doi.org/10.48550/arXiv.1711.06361)
-- Kuznetsov, S., & Okhotin, A. (2017). Conjunctive categorial grammars. In *Proceedings of the 15th Meeting on the Mathematics of Language* (pp. 140-151). Association for Computational Linguistics. [doi:10.18653/v1/W17-3414](https://doi.org/10.18653/v1/W17-3414)
-- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154-170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
-- Lambek, J. (1961). On the calculus of syntactic types. In *Structure of language and its mathematical aspects* (Proceedings of Symposia in Applied Mathematics, Vol. 12, pp. 166-178). American Mathematical Society. [doi:10.1090/psapm/012/9972](https://doi.org/10.1090/psapm/012/9972)
-- Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3-4), 349-385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)
+- Kuznetsov, S., & Okhotin, A. (2017). Conjunctive categorial grammars. In *Proceedings of the 15th Meeting on the Mathematics of Language* (pp. 140–151). Association for Computational Linguistics. [doi:10.18653/v1/W17-3414](https://doi.org/10.18653/v1/W17-3414)
+- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154–170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
+- Lambek, J. (1961). On the calculus of syntactic types. In *Structure of language and its mathematical aspects* (Proceedings of Symposia in Applied Mathematics, Vol. 12, pp. 166–178). American Mathematical Society. [doi:10.1090/psapm/012/9972](https://doi.org/10.1090/psapm/012/9972)
+- Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3–4), 349–385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)

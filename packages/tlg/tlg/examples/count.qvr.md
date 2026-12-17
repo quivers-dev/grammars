@@ -175,9 +175,10 @@ test "the count is blind to word order" =
     expect agree(lp, sov)
 ```
 
-Lifting is balanced in both directions, though only the two harmonic liftings
-are derivable in the nonassociative calculus $\mathbf{NL}$. A lifting whose
-inner argument is the wrong category fails the count.
+Every lifting of $np$ over $s$ is balanced, though in the nonassociative
+calculus $\mathbf{NL}$ the order-preserving lifting $s/(np \backslash s)$ is
+derivable and $s/(s/np)$ is not. A lifting whose inner argument is the wrong
+category fails the count.
 
 ```qvr
 test "type lifting preserves the count" =

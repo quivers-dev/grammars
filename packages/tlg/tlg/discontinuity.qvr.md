@@ -370,9 +370,9 @@ directional proof terms, as discussed by
 [medial-gap proof](examples/conformance.qvr.md#a-medial-gap) illustrates when
 abstraction gives a label consisting entirely of tokens.
 
-Hypotheses are restricted to atoms, products, and the four implications, so a
-deduction over a modal, additive, or unit formula is rejected at its
-assumption.
+Hypotheses are restricted to atoms (with or without features), products, and
+the four implications, so a deduction over a modal, additive, or unit formula
+is rejected at its assumption.
 
 ```qvr
 #! A labeled natural deduction may establish a type while leaving the internal

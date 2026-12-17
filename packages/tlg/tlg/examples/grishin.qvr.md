@@ -137,7 +137,9 @@ define full(x : String, y : String) : Bool !{} =
 In changing from a right to a left difference, we also change which side of the
 coproduct contains the subtrahend. Reversing the coproduct alone should thus
 fail, and it does: $P \otimes Q \vdash R \oplus ((P \otimes Q) \oslash R)$ is
-not derivable. We can also ask whether adding interaction in `Full` licenses
+not derivable. The left difference is tested the same way, since
+$P \vdash Q \oplus (Q\thinspace ⦸\thinspace P)$ follows by the first
+coresiduation law. We can also ask whether adding interaction in `Full` licenses
 free exchange of the factors of a product. It does not, since
 $P \otimes Q \vdash Q \otimes P$ remains underivable.
 

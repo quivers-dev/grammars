@@ -28,8 +28,8 @@ A, B ::= p \mid A \slash_m B \mid B \backslash_m A \mid A \bullet_m B \mid \Diam
 $$
 
 A calculus is $\mathbf{NL}$, which admits only the plain binary mode, or a
-calculus extended by one law, written `With(law, calc)`. The laws fall into
-three groups.
+calculus extended by one law, written `With(law, calc)`. The table lists the
+laws.
 
 | Law | Effect |
 |---|---|
@@ -457,5 +457,5 @@ they preserve the multiset of hypotheses.
 
 ## References
 
-- Jäger, G. (2002). Residuation, structural rules and context freeness. In *Proceedings of the Sixth International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+6)* (pp. 151-158). Association for Computational Linguistics. <https://aclanthology.org/W02-2221/>
-- Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3-4), 349-385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)
+- Jäger, G. (2002). Residuation, structural rules and context freeness. In *Proceedings of the Sixth International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+6)* (pp. 151–158). Association for Computational Linguistics. [aclanthology.org/W02-2221](https://aclanthology.org/W02-2221/)
+- Moortgat, M. (1996). Multimodal linguistic inference. *Journal of Logic, Language and Information*, 5(3–4), 349–385. [doi:10.1007/BF00159344](https://doi.org/10.1007/BF00159344)

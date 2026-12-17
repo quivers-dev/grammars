@@ -142,8 +142,8 @@ For each binary bracketing of the input, the chart asks whether the product of
 the categories assigned by the lexicon entails a declared goal. To use both
 families of connectives with interaction, extend `LG`, assign words
 categories of the form `Lex(A)`, and declare a `goal_category` fact.
-`Goals` provides the residuated family. Extending `Goals` and
-`Coresiduation` makes both families available independently.
+Extending `Goals` alone gives the residuated family, and extending `Goals` and
+`Coresiduation` gives both families without interaction.
 
 Set a term depth that accommodates the intermediate formulas in a proof and use
 Boolean saturation. Residuation can return the chart to a previous request, so
@@ -176,4 +176,4 @@ scope readings the continuation translation of
 ## References
 
 - Kokke, W. (2017). Formalising type-logical grammars in Agda. *arXiv*. [doi:10.48550/arXiv.1709.00728](https://doi.org/10.48550/arXiv.1709.00728)
-- Moortgat, M. (2009). Symmetric categorial grammar. *Journal of Philosophical Logic*, 38(6), 681-710. [doi:10.1007/s10992-009-9118-6](https://doi.org/10.1007/s10992-009-9118-6)
+- Moortgat, M. (2009). Symmetric categorial grammar. *Journal of Philosophical Logic*, 38(6), 681–710. [doi:10.1007/s10992-009-9118-6](https://doi.org/10.1007/s10992-009-9118-6)

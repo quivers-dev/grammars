@@ -14,8 +14,10 @@ separators. Concatenation combines two constituents end to end, and wrap
 inserts one constituent at the $k$th separator of another. Each operation gives
 rise to a residuated triple ([Morrill & Valentín, 2010, §2, (2)–(4) and Fig.
 1](https://aclanthology.org/W10-4406/)). A certificate can use either triple at any well-formed sort, and
-a proof can test the choice of separator independently of the sort, as in the
-[indexed displacement examples](examples/conformance.qvr.md#sorted-displacement).
+the checker rejects a proof that wraps at the wrong separator even when the
+sorts agree, as the
+[indexed displacement examples](examples/conformance.qvr.md#sorted-displacement)
+show.
 
 ## Sorts and residuals
 
@@ -354,8 +356,6 @@ compares that conclusion with a specified hyperconfiguration and goal. The
 checker accepts cut, so a certificate may be assembled from lemmas. Since cut is
 admissible in the displacement calculus ([Morrill, Valentín, & Fadda,
 2011](https://doi.org/10.1007/s10849-010-9129-2)), accepting it does not enlarge the set of derivable sequents.
-For a worked proof using first-order predicates over positions, see the [Dutch
-verb cluster](examples/first_order.qvr.md#a-dutch-verb-cluster).
 
 ```qvr
 #! The conclusion of a finite proof depends on the validity of every premise,
@@ -447,7 +447,8 @@ export define check(p : Proof, x : Configuration, a : Formula) : Bool !{} =
 
 Wrapping a category of sort two around $I$ removes one of its two separators.
 Either separator can be selected, but selecting a third yields an ill-formed
-formula.
+formula. The last line checks the axiom that proves $J$ from a bare
+separator.
 
 ```qvr example
 let x = Atom("x", 2)
@@ -457,10 +458,11 @@ expect check(p=UnitR(J), x=Gap, a=J)
 ```
 
 The [first-order checker](first_order.qvr.md) encodes the same discontinuous
-dependencies with position arguments in place of separators, and the
-[labeled calculus](discontinuity.qvr.md) with string labels.
+dependencies with position arguments in place of separators, as in its
+[Dutch verb cluster](examples/first_order.qvr.md#a-dutch-verb-cluster), and the
+[labeled calculus](discontinuity.qvr.md) encodes them with string labels.
 
 ## References
 
-- Morrill, G., & Valentín, O. (2010). On calculus of displacement. In *Proceedings of the 10th International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+10)* (pp. 45-52). Linguistic Department, Yale University. <https://aclanthology.org/W10-4406/>
-- Morrill, G., Valentín, O., & Fadda, M. (2011). The displacement calculus. *Journal of Logic, Language and Information*, 20(1), 1-48. [doi:10.1007/s10849-010-9129-2](https://doi.org/10.1007/s10849-010-9129-2)
+- Morrill, G., & Valentín, O. (2010). On calculus of displacement. In *Proceedings of the 10th International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+10)* (pp. 45–52). Linguistic Department, Yale University. [aclanthology.org/W10-4406](https://aclanthology.org/W10-4406/)
+- Morrill, G., Valentín, O., & Fadda, M. (2011). The displacement calculus. *Journal of Logic, Language and Information*, 20(1), 1–48. [doi:10.1007/s10849-010-9129-2](https://doi.org/10.1007/s10849-010-9129-2)

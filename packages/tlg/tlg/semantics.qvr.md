@@ -447,10 +447,12 @@ where
 
 ```
 
-The [shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md)
-keeps the sequent, native proof, and assignment of hypothesis meanings
-together. Its successful value uses the same categorial sign representation
-as CCG.
+`interpretation` returns the same reading as an interpreter in the sense of
+the [shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/interpretation.qvr.md),
+which takes the sequent, its proof, and the hypothesis meanings together and
+reports why a reading is undefined. A successful result is a sign of
+[`grammar.sign`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/sign.qvr.md),
+the representation that the CCG package also returns.
 
 The [conformance tests](examples/conformance.qvr.md#from-a-proof-to-a-lambda-term)
 read terms off proofs of lifting and composition, and

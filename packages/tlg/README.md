@@ -1,13 +1,24 @@
 # Type-logical grammar
 
-`tlg` provides deduction signatures and proof checkers for
-[type-logical grammar](tlg.qvr.md) in QVR. A type-logical grammar assigns each
-word a formula and takes a string to be grammatical just in case a sequent built
-from those formulas is derivable, so that a grammar is the pairing of a lexicon
-with a logic ([Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)).
-The package keeps the two apart. Lexical assignments are separate from the
-logical and structural rules, so we can hold a lexicon fixed while asking which
-sequents a change to the calculus licenses.
+A claim that a construction requires a structural rule, such as association or
+exchange, is hard to test when the lexicon and the rules of combination are
+stated together, since a change to either can change which strings a grammar
+derives. [Type-logical grammar](tlg.qvr.md) separates the two. Each word is
+assigned a formula, and a string is grammatical just in case a sequent built
+from those formulas is derivable in a substructural logic, so that a grammar is
+the pairing of a lexicon with a logic
+([Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)).
+
+`tlg` implements type-logical grammar in [QVR](https://quivers.dev/reference/qvr/).
+It provides chart signatures that a grammar extends with its lexicon, a prover
+and a checker for explicit sequent proofs, the lambda term that a checked proof
+determines, and several calculi for discontinuous dependencies. Since lexical
+assignments are kept apart from the logical and structural rules, we can hold a
+lexicon fixed and ask which strings or sequents a change to the calculus
+licenses. The categories come from
+[`categorial`](https://github.com/quivers-dev/grammars/tree/main/packages/categorial),
+which `tlg` shares with the combinatory categorial grammars of
+[`ccg`](https://github.com/quivers-dev/grammars/tree/main/packages/ccg).
 
 The residuation laws tie the three connectives of the base logic together,
 
@@ -48,13 +59,16 @@ The modules fall into four groups, according to the question being asked.
 
 Start with [one lexicon under several calculi](tlg/examples/lexicons.qvr.md).
 This example extends different signatures from [`tlg.chart`](tlg/chart.qvr.md)
-with the same lexical assignments, then varies association and exchange. The
-sequent and [Lambek–Grishin](tlg/grishin.qvr.md) charts use Boolean weights,
-since reversible structural steps can give several paths to the same sequent.
+with the same lexical assignments, then varies association and exchange. Each
+grammar names the category it seeks with a `goal_category` fact, such as
+`rule requested_goal : |- goal_category(S)`. The sequent and
+[Lambek–Grishin](tlg/grishin.qvr.md) charts use Boolean weights, since
+reversible structural steps can give several paths to the same sequent.
 
-Use the [application fragments](tlg.qvr.md#application-and-composition) to work
-with weighted deduction, or [`tlg.multimodal`](tlg/multimodal.qvr.md) to
-distinguish which modes license a structural step. The
+To count or score derivations, use the
+[application fragments](tlg.qvr.md#application-and-composition) or
+[`tlg.multimodal`](tlg/multimodal.qvr.md), whose forward rules each count as
+one weighted step. The
 [proof checker](tlg/proof.qvr.md) also accepts
 [structural postulates](tlg/postulate.qvr.md) over explicitly represented
 antecedents, and the [semantic interpretation](tlg/semantics.qvr.md) reads a
@@ -87,23 +101,24 @@ For discontinuous expressions, the package includes a
 [bounded displacement chart](tlg/displacement.qvr.md), and a
 [checker for explicit displacement proofs](tlg/hypersequent.qvr.md). The
 [first-order module](tlg/first_order.qvr.md) checks natural deductions in which
-predicates can take string endpoints as arguments. Proof search is bounded
-where specified by the calculus, and the explicit checkers require the proof as
-input.
+predicates can take string endpoints as arguments. The
+[labeled calculus](tlg/discontinuity.qvr.md), the displacement checker, and the
+first-order checker do not search: each takes an explicit proof and returns its
+conclusion or rejects it.
 
 ## Run the examples and tests
 
-From this repository's root, run the following commands. Quivers reads the
-`.qvr.md` files directly. The examples include the lexical entries they use.
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below links `tlg` to its sibling packages by path, then locks, builds,
+and runs every literate test of the package and the Python checks in
+`checks/`. The second runs one example in place, with the package directories
+as module roots.
 
 ```sh
-qvr lock
-qvr fetch
-qvr build --offline
-qvr test tlg/examples/lexicons.qvr.md
-qvr test .
-python -m pip install pytest
-python -m pytest -q checks
+qvr ci source --member tlg
+qvr test --root packages/grammar --root packages/categorial --root packages/tlg packages/tlg/tlg/examples/lexicons.qvr.md
 ```
 
 ## References
@@ -111,7 +126,7 @@ python -m pytest -q checks
 The works cited across the modules are collected in
 [REFERENCES.md](REFERENCES.md).
 
-- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154-170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
+- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154–170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
 - Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of logic and language* (pp. 93–177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
 
 ## License

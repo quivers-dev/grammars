@@ -138,14 +138,16 @@ $$
 $$
 
 Both are derivable in $\mathbf{NL}$, which also permits abstraction over an
-argument. The identifier `NonAssociative` retains its meaning from the grammar
-bundled with Quivers, where it denotes $\mathbf{AB}$, the fragment of
-$\mathbf{NL}$ without division introduction. The
+argument. Despite its name, the signature `NonAssociative` is $\mathbf{AB}$,
+the fragment of $\mathbf{NL}$ without division introduction, and not
+$\mathbf{NL}$ itself. The
 [lifting test](tlg/examples/lexicons.qvr.md#hypothetical-reasoning) compares
 the two calculi on a string that needs the introduction rule.
 
-`Associative` adds harmonic composition, the forward instance of which is (1b)
-generalized to a secondary functor with $n$ arguments:
+`Associative` adds the harmonic composition rules of
+[`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
+the forward instance of which is (1b) generalized to a secondary functor with
+$n$ arguments, for $1 \leq n \leq 3$:
 
 $$
 \frac{[i,k) : A/B \qquad [k,j) : (\cdots(B/C_n)\cdots)/C_1}{[i,j) : (\cdots(A/C_n)\cdots)/C_1}
@@ -201,9 +203,9 @@ each rule of the sequent calculus.
 
 ## References
 
-- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154-170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
-- Lambek, J. (1961). On the calculus of syntactic types. In *Structure of language and its mathematical aspects* (Proceedings of Symposia in Applied Mathematics, Vol. 12, pp. 166-178). American Mathematical Society. [doi:10.1090/psapm/012/9972](https://doi.org/10.1090/psapm/012/9972)
+- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154–170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
+- Lambek, J. (1961). On the calculus of syntactic types. In *Structure of language and its mathematical aspects* (Proceedings of Symposia in Applied Mathematics, Vol. 12, pp. 166–178). American Mathematical Society. [doi:10.1090/psapm/012/9972](https://doi.org/10.1090/psapm/012/9972)
 - Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of logic and language* (pp. 93–177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
-- Pentus, M. (1993). Lambek grammars are context free. In *Proceedings of the Eighth Annual IEEE Symposium on Logic in Computer Science* (pp. 429-433). IEEE. [doi:10.1109/LICS.1993.287565](https://doi.org/10.1109/LICS.1993.287565)
-- Pentus, M. (1995). Models for the Lambek calculus. *Annals of Pure and Applied Logic*, 75(1-2), 179-213. [doi:10.1016/0168-0072(94)00063-9](https://doi.org/10.1016/0168-0072(94)00063-9)
-- Pentus, M. (2006). Lambek calculus is NP-complete. *Theoretical Computer Science*, 357(1-3), 186-201. [doi:10.1016/j.tcs.2006.03.018](https://doi.org/10.1016/j.tcs.2006.03.018)
+- Pentus, M. (1993). Lambek grammars are context free. In *Proceedings of the Eighth Annual IEEE Symposium on Logic in Computer Science* (pp. 429–433). IEEE. [doi:10.1109/LICS.1993.287565](https://doi.org/10.1109/LICS.1993.287565)
+- Pentus, M. (1995). Models for the Lambek calculus. *Annals of Pure and Applied Logic*, 75(1–2), 179–213. [doi:10.1016/0168-0072(94)00063-9](https://doi.org/10.1016/0168-0072(94)00063-9)
+- Pentus, M. (2006). Lambek calculus is NP-complete. *Theoretical Computer Science*, 357(1–3), 186–201. [doi:10.1016/j.tcs.2006.03.018](https://doi.org/10.1016/j.tcs.2006.03.018)

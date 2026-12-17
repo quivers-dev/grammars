@@ -194,9 +194,10 @@ export deduction signature PermutationClosure
 
 ## Saturation
 
-Use Boolean saturation for both charts, since the chart can derive the same gap
-from a boundary and from a longer interval containing that boundary. The number
-of ways of obtaining that gap need not correspond to the number of proofs.
+Use Boolean saturation for both charts. `interval_union` derives the same
+interval once for each way of splitting it, and an empty interval at a boundary
+follows from the token on either side, so the number of ways of obtaining a
+separator need not correspond to the number of proofs.
 
 The [labeled calculus](discontinuity.qvr.md) treats the same two discontinuous
 implications by natural deduction over string labels, and the
@@ -205,5 +206,5 @@ discontinuous constituent as arguments of a predicate.
 
 ## References
 
-- Morrill, G., & Valentín, O. (2010). On calculus of displacement. In *Proceedings of the 10th International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+10)* (pp. 45-52). Linguistic Department, Yale University. <https://aclanthology.org/W10-4406/>
-- Morrill, G., Valentín, O., & Fadda, M. (2011). The displacement calculus. *Journal of Logic, Language and Information*, 20(1), 1-48. [doi:10.1007/s10849-010-9129-2](https://doi.org/10.1007/s10849-010-9129-2)
+- Morrill, G., & Valentín, O. (2010). On calculus of displacement. In *Proceedings of the 10th International Workshop on Tree Adjoining Grammar and Related Frameworks (TAG+10)* (pp. 45–52). Linguistic Department, Yale University. [aclanthology.org/W10-4406](https://aclanthology.org/W10-4406/)
+- Morrill, G., Valentín, O., & Fadda, M. (2011). The displacement calculus. *Journal of Logic, Language and Information*, 20(1), 1–48. [doi:10.1007/s10849-010-9129-2](https://doi.org/10.1007/s10849-010-9129-2)
