@@ -1,15 +1,25 @@
 # Grammars
 
-The packages in this workspace define grammars, check derivations, and compute with
-the structures those derivations return. The shared packages define signs, features,
-categories, and derivation trees. The formalism-specific packages add the rules and
-operations that act on those representations.
+Grammar formalisms differ in what they take a derivation to be. In
+[combinatory categorial grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar)
+(CCG; [Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001)), it is a
+tree of combinator applications; in type-logical grammar
+([Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)), a proof in
+a substructural logic; and in
+[minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar)
+([Stabler, 1997](https://doi.org/10.1007/BFb0052152)), a sequence of Merge and
+Move steps that check features. But a parser, a semantics, or a measure of
+processing difficulty asks similar questions of all three: which strings are
+derived and with what weight, whether a given derivation is well formed, and
+what structure it has.
 
-[`grammar.interpretation`](packages/grammar/grammar/interpretation.qvr.md)
-lets a grammar choose the evidence for an interpretation and lets a
-consumer choose how to use its meaning. CCG and type-logical grammars
-produce categorial signs. Minimalist grammars can interpret a native
-proof and its checked expression using a caller-defined semantics.
+This workspace contains [QVR](https://quivers.dev) packages for these three
+formalisms, together with the two packages they share. `grammar` defines chart
+items, feature structures, signs, and derivation trees without reference to any
+formalism, and `categorial` defines the slash categories that CCG and
+type-logical grammar have in common. Each formalism's package then adds its own
+rules, a checker for explicit derivations, and an interpretation of the
+derivations that the checker accepts.
 
 | Package | Provides |
 | --- | --- |
@@ -34,3 +44,9 @@ check links siblings by path and runs the member's literate tests.
 
 [Releasing](RELEASING.md) describes the publication checks. The
 [changelog](CHANGELOG.md) lists the member versions for each workspace release.
+
+## References
+
+- Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of Logic and Language*, 93–177. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
+- Stabler, E. (1997). Derivational minimalism. *Logical Aspects of Computational Linguistics*, 68–95. [doi:10.1007/BFb0052152](https://doi.org/10.1007/BFb0052152)
+- Steedman, M. (2000). *The Syntactic Process*. MIT Press. [doi:10.7551/mitpress/6591.001.0001](https://doi.org/10.7551/mitpress/6591.001.0001)
