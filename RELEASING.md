@@ -51,3 +51,14 @@ Set `QVR_ATPROTO_APP_PASSWORD` as a secret in the `package-index`
 environment using a dedicated app password for `quivers.dev`. Configure the
 environment to require a maintainer's review and permit only version tags.
 Only the publishing step receives the password. [Package publication and grants](https://quivers.dev/reference/qvr/packages/#publish-and-grant-a-name)
+
+## How do I record where the packages come from?
+
+[Workspace provenance](https://quivers.dev/reference/qvr/packages/#workspace-provenance) records that the workspace gathers packages that were first published separately. The claim names published releases, so write it after the first workspace release is verified. Check it with `--dry-run`, then run the command again without that option.
+
+```sh
+qvr provenance workspace --kind gathered \
+  --from @quivers.dev/grammar@0.3.0 --from @quivers.dev/categorial@0.3.0 \
+  --from @quivers.dev/ccg@0.3.0 --from @quivers.dev/mg@0.3.0 --from @quivers.dev/tlg@0.3.0 \
+  --to @quivers.dev/grammars@0.1.0 --dry-run
+```
