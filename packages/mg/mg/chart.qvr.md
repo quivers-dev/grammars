@@ -74,10 +74,12 @@ $$
 \ \text{for every } f ,
 $$
 
-and $\mu \sqcup \nu$ is undefined otherwise. The rules compute the
-concatenation in two passes. The first reverses $\mu$ into an accumulator, and
-the second moves each entry of the accumulator onto the front of $\nu$, after a
-`probe` has compared its exposed licensee with every entry already there. A
+and $\mu \sqcup \nu$ is undefined otherwise. When $\mu$ is empty, the
+result is $\nu$, which already satisfies the bound, and `direct` returns it.
+Otherwise the rules compute the concatenation in two passes. The first
+reverses $\mu$ into an accumulator, and the second moves each entry of the
+accumulator onto the front of $\nu$, after a `probe` has compared its exposed
+licensee with every entry already there. A
 probe starts with the budget $N$, spends one unit on each entry that exposes the
 same licensee, and admits the new entry only if a unit remains. Each step is
 determined by the store it reads, and so every combination of two stores has
@@ -109,7 +111,8 @@ export deduction signature Stores deriving (Eq)
     constructor hold : Int * Int * Item * Item * Item * Item -> Item
     rule seed : span(I, J, next(F, R)) |- state(I, J, simple, next(F, R), nil)
     rule accept : state(I, J, Kind, next(Cat(Goal), end), nil), goal_category(Goal) |- span(I, J, Goal)
-    rule gather : pool(I, J, R, M, Xs, Ys) |- rev(I, J, R, M, Xs, nil, Ys)
+    rule direct : pool(I, J, R, M, nil, Ys) |- state(I, J, derived, R, Ys)
+    rule gather : pool(I, J, R, M, hold(K, L, P, F, T, Xs), Ys) |- rev(I, J, R, M, Xs, hold(K, L, P, F, T, nil), Ys)
     rule reverse : rev(I, J, R, M, hold(K, L, P, F, T, Xs), Acc, Ys) |- rev(I, J, R, M, Xs, hold(K, L, P, F, T, Acc), Ys)
     rule reversed : rev(I, J, R, M, nil, Acc, Ys) |- push(I, J, R, M, Acc, Ys)
     rule settle : push(I, J, R, M, nil, Ys) |- state(I, J, derived, R, Ys)

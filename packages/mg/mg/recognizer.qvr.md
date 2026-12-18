@@ -176,7 +176,9 @@ export define project(p : F.Search.Certificate) : D.Option[T.Tree] !{} =
             project(c)
         F.Search.Certificate.rule.accept(_, _, _, _, _, c, _) =>
             project(c)
-        F.Search.Certificate.rule.gather(_, _, _, _, _, _, _, c) =>
+        F.Search.Certificate.rule.direct(_, _, _, _, _, _, c) =>
+            project(c)
+        F.Search.Certificate.rule.gather(_, _, _, _, _, _, _, _, _, _, _, _, c) =>
             project(c)
         F.Search.Certificate.rule.reverse(_, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
             project(c)
@@ -267,16 +269,12 @@ define incorporates(stack : Stack) : Bool !{} =
             return false
 
 define incorporating(lexicon : D.List[T.Entry]) : Bool !{} =
-    case lexicon
-        D.Nil =>
-            return false
-        D.Cons(T.Item(_, stack), rest) =>
-            let here <- incorporates(stack)
-            if here then
-                return true
-            else
-                incorporating(rest)
-
+    D.any[T.Entry](entry_incorporates, lexicon)
+where
+    define entry_incorporates(entry : T.Entry) : Bool !{} =
+        case entry
+            T.Item(_, stack) =>
+                incorporates(stack)
 
 export define recognize_within(rules : Rules, lexicon : D.List[T.Entry], start : String, tokens : D.List[String], items : Int, work : Int) : Recognition !{} =
     let capacity <- F.bound(rules.locality)
@@ -289,9 +287,9 @@ export define recognize_within(rules : Rules, lexicon : D.List[T.Entry], start :
             if capacity <= 0 || empty || (rules.heads && heads) then
                 return Unsupported
             else
-                let names <- F.names_of(lexicon, D.Cons(start, D.Nil))
+                let names <- F.names_of(lexicon, start)
                 let n <- D.length[String](tokens)
-                let lexical <- F.words(names, lexicon, tokens, n, 0, F.Search.weighted_nil)
+                let lexical <- F.words(names, lexicon, tokens, F.Search.weighted_nil)
                 let goal_name <- F.code(names, start)
                 case lexical
                     D.Some(facts) =>

@@ -81,6 +81,10 @@ export define spelled(lexicon : D.List[T.Entry], used : D.List[Int], position : 
 
 export record Setting {rules : Rules, lexicon : D.List[T.Entry], start : String, proof : T.Tree, used : D.List[Int], size : Int}
 
+#! The address of the daughter `which` of the node at `address`.
+export define child(address : D.List[Int], which : Int) : D.List[Int] !{} =
+    D.append[Int](address, D.Cons(which, D.Nil))
+
 export define setting(rules : Rules, lexicon : D.List[T.Entry], start : String, proof : T.Tree) : Setting !{} =
     let numbered <- relabel(proof, 0)
     let used <- uses(proof, (D.Nil : D.List[Int]))

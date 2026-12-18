@@ -164,9 +164,6 @@ define least(first : Prediction, rest : D.List[Prediction]) : Prediction * D.Lis
                 let found <- least(other, more)
                 return (found[0], D.Cons(first, found[1]))
 
-define child(address : D.List[Int], which : Int) : D.List[Int] !{} =
-    D.append[Int](address, D.Cons(which, D.Nil))
-
 define descend(used : D.List[Int], order : D.List[Int], queue : D.List[Prediction], clock : Int) : D.Option[D.List[Visit]] !{} =
     case queue
         D.Nil =>
