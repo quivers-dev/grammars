@@ -52,16 +52,6 @@ define anchor(words : D.List[G.Sign[C.Category]], position : Int) : D.List[G.Sig
         D.Cons(G.Paired(c, _), rest) =>
             let tail <- anchor(rest, position + 1)
             return D.Cons(G.Paired(c, L.Lambda.Term.var(position)), tail)
-
-# The variable with de Bruijn index i outside every binder stands for the
-# meaning of the word at position i.
-define anchor(words : D.List[G.Sign[C.Category]], position : Int) : D.List[G.Sign[C.Category]] !{} =
-    case words
-        D.Nil =>
-            return D.Nil
-        D.Cons(G.Paired(c, _), rest) =>
-            let tail <- anchor(rest, position + 1)
-            return D.Cons(G.Paired(c, L.Lambda.Term.var(position)), tail)
 ```
 
 ## Analyzing a proof

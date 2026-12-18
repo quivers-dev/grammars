@@ -22,6 +22,7 @@ the raised subject composed with the verb. The constants are typed: *Jo* and
 
 ```qvr
 import categorial as C
+import ccg as H
 import ccg.raising as G
 import ccg.readings as R
 import ccg.skeletons as K
@@ -30,7 +31,7 @@ import std.data as D
 import std.semiring
 import std.syntax.lambda as L
 
-object Token : FinSet 6
+object Token : FinSet 8
 object Result : Real 1
 
 deduction Raised[W = std.semiring.LogProb] : Token -> Token [start=S]
@@ -121,13 +122,13 @@ fills the first argument position of *likes* and *Jo* the second.
 
 ```qvr
 define entity_word() : K.Skeleton(R.Entity) !{} =
-    K.word[R.Entity](K.EntityShape)
+    K.word[R.Entity](0)
 
 define raisable_word() : K.Skeleton(R.Raising(R.Entity, R.Truth)) !{} =
-    K.word[R.Raising(R.Entity, R.Truth)](K.RaisingShape(K.EntityShape, K.TruthShape))
+    K.word[R.Raising(R.Entity, R.Truth)](0)
 
 define transitive_word() : K.Skeleton(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))) !{} =
-    K.word[R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))](K.ArrowShape(K.EntityShape, K.ArrowShape(K.EntityShape, K.TruthShape)))
+    K.word[R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))](2)
 
 interpret skeleton [reindex=RaisedTypes, mapped=t] : Raised -> K.Skeleton(t)
     rule forward_application = K.forward_apply
@@ -163,4 +164,79 @@ program likes_dependencies : Token -> Result
 
 test "every proof of jo likes mo has the same dependencies" [numbers=float64] =
     expect likes_dependencies(sentence=["jo", "likes", "mo"]) == 3.0 within 1e-9
+```
+
+## Arguments shared under coordination
+
+In *Jo likes and Mo hates beans*, the two raised subjects compose with
+their verbs, the coordinator conjoins the two results of category $S/NP$,
+and *beans* is the argument of the coordinate structure. The skeleton gives
+the coordinator its pointwise interpretation at arity one, so *beans* fills
+the object position of both verbs. These are the dependencies that the
+[analysis of the supplied proof](dependencies.qvr.md#arguments-shared-under-coordination)
+returns for the same sentence.
+
+```qvr
+deduction Shared[W = std.semiring.LogProb] : Token -> Token [start=S]
+    extends C.Application, C.HarmonicComposition[n <= 1], G.TypeRaising, H.Coordination
+    atoms NP
+    lexicon
+        "jo" : RaiseRight(NP, S) #[entry=jo]
+        "mo" : RaiseRight(NP, S) #[entry=mo]
+        "likes" : Fwd(Bwd(S, NP), NP) #[entry=likes]
+        "hates" : Fwd(Bwd(S, NP), NP) #[entry=hates]
+        "and" : Conj #[entry=and]
+        "beans" : NP #[entry=beans]
+
+index map SharedTypes : Shared.Term -> R.Ty
+    NP => R.Entity
+    S => R.Truth
+    Conj => R.Conjunction
+    Fwd(x, y) => R.Arrow(y, x)
+    Bwd(x, y) => R.Arrow(y, x)
+    RaiseRight(x, t) => R.Raising(x, t)
+    RaiseLeft(x, t) => R.Raising(x, t)
+
+define coordinator_word() : K.Skeleton(R.Conjunction) !{} =
+    K.word[R.Conjunction](0)
+
+interpret coordinated [reindex=SharedTypes, mapped=t] : Shared -> K.Skeleton(t)
+    rule forward_application = K.forward_apply
+    rule backward_application = K.backward_apply
+    rule forward_harmonic_1_Fwd = K.forward_compose_1
+    rule backward_harmonic_1_Bwd = K.backward_compose_1
+    rule raise_forward = K.raise
+    rule raise_backward = K.raise
+    rule coordinate = K.coordinate
+    axiom jo = raisable_word
+    axiom mo = raisable_word
+    axiom likes = transitive_word
+    axiom hates = transitive_word
+    axiom and = coordinator_word
+    axiom beans = entity_word
+
+define shared_dependencies(rows : coordinated.Proofs, want : D.List[T.Dependency]) : Real !{} =
+    case rows
+        coordinated.proof_end =>
+            return 0.0
+        coordinated.proof_entry[i, j, cat, t](proof, w, tail) =>
+            let value <- coordinated[i, j, cat, t](proof)
+            let m <- K.skeleton_term[t](value)
+            let found <- T.dependencies(m)
+            let rest <- shared_dependencies(tail, want)
+            if found == want then
+                return rest + 1.0
+            else
+                return rest - 100.0
+
+program right_node_raising : Token -> Result
+    let rows = parse_proofs(Shared, sentence, 8, coordinated)
+    let verbs = D.Cons(T.Depends(4, 0, 5), D.Cons(T.Depends(4, 1, 3), D.Nil))
+    let coordinator = D.Cons(T.Depends(2, 0, 1), D.Cons(T.Depends(2, 1, 4), verbs))
+    let want = D.Cons(T.Depends(1, 0, 5), D.Cons(T.Depends(1, 1, 0), coordinator))
+    let n <- shared_dependencies(rows, want)
+    return n
+
+test "the shared object fills the object position of both verbs" [numbers=float64] =
+    expect right_node_raising(sentence=["jo", "likes", "and", "mo", "hates", "beans"]) == 1.0 within 1e-9
 ```
