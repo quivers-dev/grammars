@@ -150,8 +150,9 @@ define with_dependencies(rows : skeleton.Proofs, want : D.List[T.Dependency]) : 
             let value <- skeleton[i, j, cat, t](proof)
             let m <- K.skeleton_term[t](value)
             let found <- T.dependencies(m)
+            let same <- D.List.eq[T.Dependency](T.Dependency.eq, found, want)
             let rest <- with_dependencies(tail, want)
-            if found == want then
+            if same then
                 return rest + 1.0
             else
                 return rest
@@ -223,8 +224,9 @@ define shared_dependencies(rows : coordinated.Proofs, want : D.List[T.Dependency
             let value <- coordinated[i, j, cat, t](proof)
             let m <- K.skeleton_term[t](value)
             let found <- T.dependencies(m)
+            let same <- D.List.eq[T.Dependency](T.Dependency.eq, found, want)
             let rest <- shared_dependencies(tail, want)
-            if found == want then
+            if same then
                 return rest + 1.0
             else
                 return rest - 100.0

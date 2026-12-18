@@ -80,7 +80,7 @@ In degree-two composition, a star on the outer slash of the secondary functor
 survives in the result. Moving the star to the inner slash rules out
 composition while still allowing application, as predicted by
 [Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836).
-A mode name outside the [four](../modal.qvr.md#testing-a-single-pair-of-modes)
+A mode name outside the [four](../permissions.qvr.md#the-test-on-one-pair)
 blocks even application, and raising gives both of its new slashes the mode
 requested.
 

@@ -59,7 +59,9 @@ grammar.
    in a combinator, and [Multiset-CCG](ccg/multiset.qvr.md) to allow a
    functor to select from its outstanding arguments. The
    [normal-form signatures](ccg/normal_form.qvr.md) remove derivations that
-   differ only in bracketing.
+   differ only in bracketing, and their
+   [bounded variants](ccg/bounded_normal_form.qvr.md) do so for composition
+   of fixed degree.
 2. **Interpretations of proofs** assign each proof that a chart finds a
    value, computed by a checked operation for each rule instance. The
    [typed readings](ccg/readings.qvr.md) give the lambda term of the
@@ -73,8 +75,9 @@ grammar.
    policy and a list of type changes. The [proof checker](ccg/proof.qvr.md)
    derives its sign or, through `ccg.proof.interpretation`, reports why the
    proof is rejected, using the [category operations](ccg/rules.qvr.md),
-   the [conditions on a binary step](ccg/licensing.qvr.md) and the
-   [operations on terms](ccg/semantics.qvr.md). The
+   the [conditions on a binary step](ccg/licensing.qvr.md), the
+   [permission test](ccg/permissions.qvr.md) that it reads off the modal
+   chart, and the [operations on terms](ccg/semantics.qvr.md). The
    [proof inspector](ccg/proof.qvr.md#inspecting-a-proof) recovers the
    judgment at each step or locates the first rejected inference, and the
    [proof analysis](ccg/analysis.qvr.md) reads the dependencies of the

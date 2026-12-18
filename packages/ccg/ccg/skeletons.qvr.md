@@ -12,7 +12,7 @@ assigns the skeleton by a checked interpretation, in the same way that the
 [typed readings](readings.qvr.md) assign meanings.
 
 An interpretation assigns a lexical entry its value without knowing where
-the word occurs. We therefore give each word the variable $x_0$ and let a
+the word occurs. We thus give each word the variable $x_0$ and let a
 skeleton record its *width*, the number of words it spans. When two
 skeletons combine, the variables of the right operand are shifted by the
 width of the left one. Since a skeleton over $[i, j)$ uses the variables
@@ -22,7 +22,7 @@ uses $x_i$ for the word at position $i$.
 Coordination follows the
 [pointwise interpretation](dependencies.qvr.md#coordination) $\Phi_n$, whose
 index $n$ is the number of arguments the conjuncts take. A skeleton
-therefore also records the *arity* of its semantic type, the number of
+also records the *arity* of its semantic type, the number of
 arrows on the right spine of the type, so that $e \to (e \to t)$ has arity
 two. Each operation computes the arity of its result from those of its
 premises, and each lexical entry states its own.

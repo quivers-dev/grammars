@@ -15,9 +15,7 @@ take part in, so that the rules themselves can be the same for every grammar.
 
 This module provides the four modalities of that proposal and the rules
 relativized to them: application, composition at degrees one and two,
-substitution, the D combinator, and type raising. It also provides the test on a
-single pair of modes that the [category operations](rules.qvr.md) use outside a
-chart. The signatures extend `Modalities` from
+substitution, the D combinator, and type raising. The signatures extend `Modalities` from
 [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md),
 which defines the constructors `ModeFwd(p, X, Y)` and `ModeBwd(p, X, Y)` for a
 slash of mode `p`.
@@ -64,7 +62,6 @@ vary the mode on one premise and check the mode on the result.
 # rule that combined them.
 
 import categorial as C
-import std.data as D
 
 export index Permission = Star | Harmonic | Crossed | Free
 
@@ -204,68 +201,11 @@ export deduction signature ModalRaising
     rules lift_right[p in Permission], lift_left[p in Permission]
 ```
 
-## Testing a single pair of modes
-
-In a reified category, the mode names `"*"`, `"diamond"`, `"cross"`, and
-`"."` represent `Star`, `Harmonic`, `Crossed`, and `Free`, respectively. The
-unmarked calculus uses plain slashes throughout.
-
-`licenses` computes membership in $\mathcal{L}$, treating a plain slash as
-licensing every rule, and `result_mode` implements the condition
-$k \in \mathcal{L}(p) \cap \mathcal{L}(q)$ for a single pair. It requires
-the two participating slashes to be both plain or both marked, and it
-returns the mode of the rule when they admit the step. A grammar with
-additional restrictions on other slashes must enforce those restrictions
-separately.
-
-```qvr example
-let free = C.Restricted(".")
-expect result_mode(free, C.Restricted("*"), false) == D.None
-expect result_mode(free, free, true) == D.Some(C.Restricted("cross"))
-```
-
-```qvr
-#! Recognize the four mode names and C.Plain, which belongs to the unmarked
-#! calculus. An unrecognized name fails this check.
-export define known(mode : C.Mode) : Bool !{} =
-    case mode
-        C.Plain =>
-            return true
-        C.Restricted(m) =>
-            return m == "*" || m == "diamond" || m == "cross" || m == "."
-
-export define licenses(mode : C.Mode, crossed : Bool) : Bool !{} =
-    case mode
-        C.Plain =>
-            return true
-        C.Restricted(m) =>
-            return m == "." || (m == "diamond" && not crossed) || (m == "cross" && crossed)
-
-#! The structural rule determines the mode of the result. Its two input
-#! slashes must either both be plain or both bear modes compatible with the
-#! rule.
-export define result_mode(primary : C.Mode, secondary : C.Mode, crossed : Bool) : D.Option[C.Mode] !{} =
-    case (primary, secondary)
-        (C.Plain, C.Plain) =>
-            return D.Some(C.Plain)
-        (C.Restricted(_), C.Restricted(_)) =>
-            let first <- licenses(primary, crossed)
-            let second <- licenses(secondary, crossed)
-            if first && second then
-                if crossed then
-                    return D.Some(C.Restricted("cross"))
-                else
-                    return D.Some(C.Restricted("diamond"))
-            else
-                return D.None
-        _ =>
-            return D.None
-```
-
-For derivations in which a slash also prefers a direction or can become
-inert, see the [O-CCG signatures](openccg.qvr.md). The
-[conformance tests](examples/conformance.qvr.md#retaining-the-outer-mode)
-check the category operations against the rules stated here.
+The [permission test](permissions.qvr.md) reads the test on a single pair of
+modes off the composition rules above, for use by the
+[category operations](rules.qvr.md) outside a chart. For derivations in
+which a slash also prefers a direction or can become inert, see the
+[O-CCG signatures](openccg.qvr.md).
 
 ## References
 

@@ -2,7 +2,7 @@
 name = "ccg"
 version = "0.4.0"
 quivers = ">=0.91"
-modules = ["ccg", "ccg.prediction", "ccg.raising", "ccg.semantics", "ccg.readings", "ccg.skeletons", "ccg.normal_form", "ccg.bounded_normal_form", "ccg.modal", "ccg.rules", "ccg.licensing", "ccg.proof", "ccg.dependencies", "ccg.analysis", "ccg.multiset", "ccg.spines", "ccg.openccg"]
+modules = ["ccg", "ccg.prediction", "ccg.raising", "ccg.semantics", "ccg.readings", "ccg.skeletons", "ccg.normal_form", "ccg.bounded_normal_form", "ccg.modal", "ccg.permissions", "ccg.rules", "ccg.licensing", "ccg.proof", "ccg.dependencies", "ccg.analysis", "ccg.multiset", "ccg.spines", "ccg.openccg"]
 
 [dependencies]
 categorial = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/categorial" }

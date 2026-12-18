@@ -68,7 +68,7 @@ a bound on arity limits the set of categories that a grammar can derive.
 # The operations on categories can be checked independently of the meanings
 # assigned to the premises.
 import categorial as C
-import ccg.modal as M
+import ccg.permissions as M
 import std.data as D
 
 #! A grammar specifies which of the transferred slashes determine whether
@@ -133,7 +133,7 @@ The operation fails if the primary slash does not point in direction $d$,
 if $n$ is negative, if the secondary has fewer than $n$ arguments, if the
 grammar's `Crossing` excludes the classification that its `Spine` assigns,
 or if the modes of the primary slash and the innermost transferred slash do
-not jointly [license](modal.qvr.md#testing-a-single-pair-of-modes) the step.
+not jointly [license](permissions.qvr.md#the-test-on-one-pair) the step.
 When they do, the innermost slash of the result bears the mode of the rule.
 At degree zero the operation reduces to application, which requires only a
 known mode on the primary slash.
