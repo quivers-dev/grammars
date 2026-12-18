@@ -3,9 +3,11 @@ name = "mg"
 version = "0.4.0"
 quivers = ">=0.87"
 modules = [
-    "mg", "mg.chart", "mg.chains", "mg.selection", "mg.derivations", "mg.recognizer",
+    "mg", "mg.chart", "mg.chart.attachment", "mg.chart.spellout",
+    "mg.chains", "mg.locality", "mg.operations", "mg.selection", "mg.derivations",
+    "mg.recognizer", "mg.recognizer.facts",
     "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation",
-    "mg.hypotheses", "mg.memory",
+    "mg.hypotheses", "mg.memory", "mg.memory.leaves", "mg.memory.movement",
 ]
 
 [dependencies]
