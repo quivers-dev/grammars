@@ -92,66 +92,77 @@ export define backward_apply[a : R.Ty, b : R.Ty](y : Skeleton(a), f : Skeleton(R
     let k <- arity_of[R.Arrow(a, b)](f)
     joined[a, R.Arrow(a, b), b](y, f, L.App(p, s), k - 1)
 
+family SkeletonBuilder : Type
+    constructor ComposeSkeleton : SkeletonBuilder
+    constructor SubstituteSkeleton : SkeletonBuilder
+    constructor DistributeSkeleton : SkeletonBuilder
+
+define build_term(builder : SkeletonBuilder, k : R.Degree, f : L.Lambda.Term, g : L.Lambda.Term) : L.Lambda.Term !{} =
+    case builder
+        ComposeSkeleton =>
+            R.composed(k, f, g)
+        SubstituteSkeleton =>
+            R.shared(f, g)
+        DistributeSkeleton =>
+            R.lifted(k, f, g)
+
 # The primary functor f precedes the secondary g.
-define forward_by[c : R.Ty, d : R.Ty, e : R.Ty](f : Skeleton(c), g : Skeleton(d), k : R.Degree, added : Int, build : R.Degree * L.Lambda.Term * L.Lambda.Term -> L.Lambda.Term !{}) : Skeleton(e) !{} =
+define forward_by[c : R.Ty, d : R.Ty, e : R.Ty](f : Skeleton(c), g : Skeleton(d), k : R.Degree, added : Int, builder : SkeletonBuilder) : Skeleton(e) !{} =
     let p <- skeleton_term[c](f)
     let s <- after[c, d](f, g)
-    let t <- build(k, p, s)
+    let t <- build_term(builder, k, p, s)
     let arity <- arity_of[c](f)
     joined[c, d, e](f, g, t, arity + added)
 
 # The secondary functor g precedes the primary f.
-define backward_by[c : R.Ty, d : R.Ty, e : R.Ty](g : Skeleton(d), f : Skeleton(c), k : R.Degree, added : Int, build : R.Degree * L.Lambda.Term * L.Lambda.Term -> L.Lambda.Term !{}) : Skeleton(e) !{} =
+define backward_by[c : R.Ty, d : R.Ty, e : R.Ty](g : Skeleton(d), f : Skeleton(c), k : R.Degree, added : Int, builder : SkeletonBuilder) : Skeleton(e) !{} =
     let s <- skeleton_term[d](g)
     let p <- after[d, c](g, f)
-    let t <- build(k, p, s)
+    let t <- build_term(builder, k, p, s)
     let arity <- arity_of[c](f)
     joined[d, c, e](g, f, t, arity + added)
 
-define shared_by(k : R.Degree, f : L.Lambda.Term, g : L.Lambda.Term) : L.Lambda.Term !{} =
-    R.shared(f, g)
-
 export define forward_compose_1[a : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a, b))) : Skeleton(R.Arrow(a, c)) !{} =
-    forward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](f, g, R.One, 0, R.composed)
+    forward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](f, g, R.One, 0, ComposeSkeleton)
 
 export define backward_compose_1[a : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a, b)), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a, c)) !{} =
-    backward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](g, f, R.One, 0, R.composed)
+    backward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](g, f, R.One, 0, ComposeSkeleton)
 
 export define forward_compose_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a2, R.Arrow(a1, b)))) : Skeleton(R.Arrow(a2, R.Arrow(a1, c))) !{} =
-    forward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](f, g, R.Two, 1, R.composed)
+    forward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](f, g, R.Two, 1, ComposeSkeleton)
 
 export define backward_compose_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a2, R.Arrow(a1, b))), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a2, R.Arrow(a1, c))) !{} =
-    backward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](g, f, R.Two, 1, R.composed)
+    backward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](g, f, R.Two, 1, ComposeSkeleton)
 
 export define forward_compose_3[a1 : R.Ty, a2 : R.Ty, a3 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))))) : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))) !{} =
-    forward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](f, g, R.Three, 2, R.composed)
+    forward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](f, g, R.Three, 2, ComposeSkeleton)
 
 export define backward_compose_3[a1 : R.Ty, a2 : R.Ty, a3 : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b)))), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))) !{} =
-    backward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](g, f, R.Three, 2, R.composed)
+    backward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](g, f, R.Three, 2, ComposeSkeleton)
 
 export define forward_substitute[z : R.Ty, y : R.Ty, r : R.Ty](f : Skeleton(R.Arrow(z, R.Arrow(y, r))), g : Skeleton(R.Arrow(z, y))) : Skeleton(R.Arrow(z, r)) !{} =
-    forward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](f, g, R.One, -1, shared_by)
+    forward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](f, g, R.One, -1, SubstituteSkeleton)
 
 export define backward_substitute[z : R.Ty, y : R.Ty, r : R.Ty](g : Skeleton(R.Arrow(z, y)), f : Skeleton(R.Arrow(z, R.Arrow(y, r)))) : Skeleton(R.Arrow(z, r)) !{} =
-    backward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](g, f, R.One, -1, shared_by)
+    backward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](g, f, R.One, -1, SubstituteSkeleton)
 
 export define forward_distribute_1[z : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z, y), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z, w), r)) !{} =
-    forward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](f, g, R.One, 0, R.lifted)
+    forward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](f, g, R.One, 0, DistributeSkeleton)
 
 export define backward_distribute_1[z : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z, y), r))) : Skeleton(R.Arrow(R.Arrow(z, w), r)) !{} =
-    backward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](g, f, R.One, 0, R.lifted)
+    backward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](g, f, R.One, 0, DistributeSkeleton)
 
 export define forward_distribute_2[z1 : R.Ty, z2 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)) !{} =
-    forward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](f, g, R.Two, 0, R.lifted)
+    forward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](f, g, R.Two, 0, DistributeSkeleton)
 
 export define backward_distribute_2[z1 : R.Ty, z2 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r))) : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)) !{} =
-    backward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](g, f, R.Two, 0, R.lifted)
+    backward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](g, f, R.Two, 0, DistributeSkeleton)
 
 export define forward_distribute_3[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)) !{} =
-    forward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](f, g, R.Three, 0, R.lifted)
+    forward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](f, g, R.Three, 0, DistributeSkeleton)
 
 export define backward_distribute_3[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r))) : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)) !{} =
-    backward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](g, f, R.Three, 0, R.lifted)
+    backward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](g, f, R.Three, 0, DistributeSkeleton)
 ```
 
 ## Raising, coordination and punctuation

@@ -100,11 +100,14 @@ define agreeing(rows : meaning.Proofs, want : L.Lambda.Term) : Real !{} =
             else
                 return rest
 
+define expected_reading(relation_type : L.Lambda.Type, entity : L.Lambda.Type) : L.Lambda.Term !{} =
+    return L.App(L.App(L.Const("likes", relation_type), L.Const("mo", entity)), L.Const("jo", entity))
+
 program likes_reading : Token -> Result
     let rows = parse_proofs(Raised, sentence, 8, meaning)
     let relation_type <- relation()
     let entity <- e()
-    let want = L.App(L.App(L.Const("likes", relation_type), L.Const("mo", entity)), L.Const("jo", entity))
+    let want <- expected_reading(relation_type, entity)
     let n <- agreeing(rows, want)
     return n
 
@@ -157,9 +160,12 @@ define with_dependencies(rows : skeleton.Proofs, want : D.List[T.Dependency]) : 
             else
                 return rest
 
+define expected_dependencies() : D.List[T.Dependency] !{} =
+    return D.Cons(T.Depends(1, 0, 2), D.Cons(T.Depends(1, 1, 0), D.Nil))
+
 program likes_dependencies : Token -> Result
     let rows = parse_proofs(Raised, sentence, 8, skeleton)
-    let want = D.Cons(T.Depends(1, 0, 2), D.Cons(T.Depends(1, 1, 0), D.Nil))
+    let want <- expected_dependencies()
     let n <- with_dependencies(rows, want)
     return n
 
@@ -231,11 +237,14 @@ define shared_dependencies(rows : coordinated.Proofs, want : D.List[T.Dependency
             else
                 return rest - 100.0
 
-program right_node_raising : Token -> Result
-    let rows = parse_proofs(Shared, sentence, 8, coordinated)
+define expected_shared_dependencies() : D.List[T.Dependency] !{} =
     let verbs = D.Cons(T.Depends(4, 0, 5), D.Cons(T.Depends(4, 1, 3), D.Nil))
     let coordinator = D.Cons(T.Depends(2, 0, 1), D.Cons(T.Depends(2, 1, 4), verbs))
-    let want = D.Cons(T.Depends(1, 0, 5), D.Cons(T.Depends(1, 1, 0), coordinator))
+    return D.Cons(T.Depends(1, 0, 5), D.Cons(T.Depends(1, 1, 0), coordinator))
+
+program right_node_raising : Token -> Result
+    let rows = parse_proofs(Shared, sentence, 8, coordinated)
+    let want <- expected_shared_dependencies()
     let n <- shared_dependencies(rows, want)
     return n
 
