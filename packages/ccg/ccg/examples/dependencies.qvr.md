@@ -3,7 +3,7 @@ title: "Which word fills which argument?"
 description: "Checks the dependency analysis on raising, coordination, substitution, and ambiguous phrases against dependencies expected on linguistic grounds."
 ---
 
-The [dependency analysis](../dependencies.qvr.md) relates the words of a
+The [dependency analysis](../analysis.qvr.md) relates the words of a
 derivation by the argument positions they fill. To check it, we give each
 proof below the dependencies we expect on linguistic grounds and compare
 them with the ones the analysis returns. We also vary the proof while
@@ -19,7 +19,8 @@ themselves or to the [normal-form policy](../normal_form.qvr.md#local-restrictio
 ```qvr
 import grammar.sign as G
 import categorial as C
-import ccg.dependencies as A
+import ccg.analysis as A
+import ccg.dependencies as T
 import ccg.normal_form as N
 import ccg.proof as P
 import ccg.rules as R
@@ -37,10 +38,10 @@ define word(c : C.Category) : G.Sign[C.Category] !{} =
 define signs(words : D.List[G.Sign[C.Category]]) : D.List[G.Sign[C.Category]] !{} =
     return words
 
-define listed(found : D.List[A.Dependency]) : D.List[A.Dependency] !{} =
+define listed(found : D.List[T.Dependency]) : D.List[T.Dependency] !{} =
     return found
 
-define found(analysis : A.Analysis) : D.Option[D.List[A.Dependency]] !{} =
+define found(analysis : A.Analysis) : D.Option[D.List[T.Dependency]] !{} =
     case analysis
         A.Resolved(_, dependencies) =>
             return D.Some(dependencies)
@@ -75,7 +76,7 @@ test "application and raising with composition yield one skeleton" =
     let prefix = P.Join(N.B(C.Right, 1), P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
     let last = N.B(C.Right, 0)
     let raised = P.Join(last, prefix, P.Word)
-    let expected = listed(D.Cons(A.Depends(1, 0, 2), D.Cons(A.Depends(1, 1, 0), D.Nil)))
+    let expected = listed(D.Cons(T.Depends(1, 0, 2), D.Cons(T.Depends(1, 1, 0), D.Nil)))
     let first = A.analyze(R.Innermost, N.All, permit, plain, words)
     let second = A.analyze(R.Innermost, N.All, permit, raised, words)
     expect first == A.Resolved(G.Paired(s, L.App(L.App(x(1), x(2)), x(0))), expected)
@@ -90,7 +91,7 @@ test "an incomplete constituent leaves the open position without a dependency" =
     let words = signs(D.Cons(word(np), D.Cons(word(C.Over(C.Under(s, np), np)), D.Nil)))
     let prefix = P.Join(N.B(C.Right, 1), P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
     let skeleton = L.Lam(L.App(L.App(x(2), x(0)), x(1)))
-    let expected = listed(D.Cons(A.Depends(1, 1, 0), D.Nil))
+    let expected = listed(D.Cons(T.Depends(1, 1, 0), D.Nil))
     expect A.analyze(R.Innermost, N.All, permit, prefix, words) == A.Resolved(G.Paired(C.Over(s, np), skeleton), expected)
 ```
 
@@ -98,7 +99,7 @@ test "an incomplete constituent leaves the open position without a dependency" =
 
 In *Jo likes and Mo hates beans*, each conjunct has the category $S/NP$, and
 the object combines with the coordinate structure as a whole. Since the
-coordinator is interpreted [pointwise](../dependencies.qvr.md#coordination),
+coordinator is interpreted [pointwise](../analysis.qvr.md#coordination),
 *beans* fills the object position of both verbs. The coordinator itself
 takes the two conjuncts as its arguments, each headed by its verb.
 
@@ -115,9 +116,9 @@ test "right-node raising relates the object to both verbs" =
     let words = signs(D.Cons(word(np), D.Cons(word(verb), D.Cons(word(C.Atom("conj")), rest))))
     let clause = P.Join(N.B(C.Right, 1), P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
     let proof = P.Join(N.B(C.Right, 0), P.Conjoin(clause, clause), P.Word)
-    let verbs = listed(D.Cons(A.Depends(4, 0, 5), D.Cons(A.Depends(4, 1, 3), D.Nil)))
-    let coordinator = listed(D.Cons(A.Depends(2, 0, 1), D.Cons(A.Depends(2, 1, 4), verbs)))
-    let expected = listed(D.Cons(A.Depends(1, 0, 5), D.Cons(A.Depends(1, 1, 0), coordinator)))
+    let verbs = listed(D.Cons(T.Depends(4, 0, 5), D.Cons(T.Depends(4, 1, 3), D.Nil)))
+    let coordinator = listed(D.Cons(T.Depends(2, 0, 1), D.Cons(T.Depends(2, 1, 4), verbs)))
+    let expected = listed(D.Cons(T.Depends(1, 0, 5), D.Cons(T.Depends(1, 1, 0), coordinator)))
     expect found(A.analyze(R.Innermost, N.All, permit, proof, words)) == D.Some(expected)
 
 test "coordinated transitive verbs share both of their arguments" =
@@ -128,9 +129,9 @@ test "coordinated transitive verbs share both of their arguments" =
     let words = signs(D.Cons(word(np), D.Cons(word(verb), rest)))
     let predicate = P.Join(N.B(C.Right, 0), P.Conjoin(P.Word, P.Word), P.Word)
     let proof = P.Join(N.B(C.Left, 0), P.Word, predicate)
-    let second = listed(D.Cons(A.Depends(3, 0, 4), D.Cons(A.Depends(3, 1, 0), D.Nil)))
-    let coordinator = listed(D.Cons(A.Depends(2, 0, 1), D.Cons(A.Depends(2, 1, 3), second)))
-    let expected = listed(D.Cons(A.Depends(1, 0, 4), D.Cons(A.Depends(1, 1, 0), coordinator)))
+    let second = listed(D.Cons(T.Depends(3, 0, 4), D.Cons(T.Depends(3, 1, 0), D.Nil)))
+    let coordinator = listed(D.Cons(T.Depends(2, 0, 1), D.Cons(T.Depends(2, 1, 3), second)))
+    let expected = listed(D.Cons(T.Depends(1, 0, 4), D.Cons(T.Depends(1, 1, 0), coordinator)))
     let both = L.App(L.App(x(2), L.App(L.App(x(1), x(4)), x(0))), L.App(L.App(x(3), x(4)), x(0)))
     expect A.analyze(R.Innermost, N.All, permit, proof, words) == A.Resolved(G.Paired(s, both), expected)
 ```
@@ -154,8 +155,8 @@ test "substitution gives the shared object two dependencies" =
     let words = signs(D.Cons(filed, D.Cons(without, D.Cons(word(np), D.Nil))))
     let shared = P.Join(N.Substituted(C.Left), P.Word, P.Word)
     let proof = P.Join(N.B(C.Right, 0), shared, P.Word)
-    let modifier = listed(D.Cons(A.Depends(1, 0, 2), D.Cons(A.Depends(1, 1, 0), D.Nil)))
-    let expected = listed(D.Cons(A.Depends(0, 0, 2), modifier))
+    let modifier = listed(D.Cons(T.Depends(1, 0, 2), D.Cons(T.Depends(1, 1, 0), D.Nil)))
+    let expected = listed(D.Cons(T.Depends(0, 0, 2), modifier))
     let skeleton = L.App(L.App(x(1), x(2)), L.App(x(0), x(2)))
     expect A.analyze(R.Innermost, N.All, permit, proof, words) == A.Resolved(G.Paired(vp, skeleton), expected)
 ```
@@ -178,9 +179,9 @@ test "an attachment ambiguity yields distinct dependencies" =
     let wide = P.Join(N.B(C.Right, 0), P.Word, P.Conjoin(P.Word, P.Word))
     let first = A.analyze(R.Innermost, N.All, permit, narrow, words)
     let second = A.analyze(R.Innermost, N.All, permit, wide, words)
-    let right = listed(D.Cons(A.Depends(2, 1, 3), D.Nil))
-    expect found(first) == D.Some(listed(D.Cons(A.Depends(0, 0, 1), D.Cons(A.Depends(2, 0, 0), right))))
-    expect found(second) == D.Some(listed(D.Cons(A.Depends(0, 0, 2), D.Cons(A.Depends(2, 0, 1), right))))
+    let right = listed(D.Cons(T.Depends(2, 1, 3), D.Nil))
+    expect found(first) == D.Some(listed(D.Cons(T.Depends(0, 0, 1), D.Cons(T.Depends(2, 0, 0), right))))
+    expect found(second) == D.Some(listed(D.Cons(T.Depends(0, 0, 2), D.Cons(T.Depends(2, 0, 1), right))))
     expect not A.equivalent(first, second)
     expect A.equivalent(first, first)
 ```
@@ -208,8 +209,8 @@ test "the direction of a dependency follows the lexical category" =
     let quantifier = word(C.Over(s, C.Under(s, np)))
     let plain = signs(D.Cons(word(np), D.Cons(verb, D.Nil)))
     let raised = signs(D.Cons(quantifier, D.Cons(verb, D.Nil)))
-    expect found(A.analyze(R.Innermost, N.All, permit, derived, plain)) == D.Some(listed(D.Cons(A.Depends(1, 0, 0), D.Nil)))
-    expect found(A.analyze(R.Innermost, N.All, permit, lexical, raised)) == D.Some(listed(D.Cons(A.Depends(0, 0, 1), D.Nil)))
+    expect found(A.analyze(R.Innermost, N.All, permit, derived, plain)) == D.Some(listed(D.Cons(T.Depends(1, 0, 0), D.Nil)))
+    expect found(A.analyze(R.Innermost, N.All, permit, lexical, raised)) == D.Some(listed(D.Cons(T.Depends(0, 0, 1), D.Nil)))
     expect A.analyze(R.Innermost, N.All, permit, lexical, plain) == A.Unresolved(P.RuleFailed(apply, 0, 2))
 
 test "a type change is transparent to the dependency it mediates" =
@@ -220,7 +221,7 @@ test "a type change is transparent to the dependency it mediates" =
     let change = P.Convert(n, np, op)
     let words = signs(D.Cons(word(n), D.Cons(word(C.Under(s, np)), D.Nil)))
     let proof = P.Join(N.B(C.Left, 0), P.Change(0, P.Word), P.Word)
-    let expected = listed(D.Cons(A.Depends(1, 0, 0), D.Nil))
+    let expected = listed(D.Cons(T.Depends(1, 0, 0), D.Nil))
     expect A.analyze_with_changes(D.Cons(change, D.Nil), R.Innermost, N.All, permit, proof, words) == A.Resolved(G.Paired(s, L.App(x(1), L.App(op, x(0)))), expected)
     expect A.analyze(R.Innermost, N.All, permit, proof, words) == A.Unresolved(P.MissingConversion(0, 0))
 ```
@@ -241,7 +242,7 @@ test "an unresolved analysis reports the first problem and is equivalent to noth
     let good = A.analyze(R.Innermost, N.All, permit, proof, words)
     let short = A.analyze(R.Innermost, N.All, permit, proof, signs(D.Cons(word(np), D.Nil)))
     let unread = A.analyze(R.Innermost, N.All, permit, P.Word, words)
-    expect found(good) == D.Some(listed(D.Cons(A.Depends(1, 0, 0), D.Nil)))
+    expect found(good) == D.Some(listed(D.Cons(T.Depends(1, 0, 0), D.Nil)))
     expect short == A.Unresolved(P.MissingWord(1))
     expect unread == A.Unresolved(P.UnusedWord(1))
     expect not A.equivalent(short, short)

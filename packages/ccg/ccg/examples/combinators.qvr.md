@@ -22,6 +22,7 @@ case composing the first two at degree two yields $(A/U)\backslash V$.
 ```qvr
 # The last word selects the category that the first two words should derive.
 import ccg as C
+import ccg.raising as R
 import ccg.modal as M
 import std.semiring
 
@@ -186,7 +187,7 @@ leaves the second without a match.
 
 ```qvr
 deduction Two[W = std.semiring.Counting] : Word -> Word [start=S, depth=6]
-    extends C.BinaryCoordination
+    extends R.BinaryCoordination
     atoms X, a, b, c
     lexicon
         "s" : S = a

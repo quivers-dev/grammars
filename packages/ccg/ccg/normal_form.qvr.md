@@ -86,7 +86,7 @@ categories.
 
 We thus record a *history* for each constituent, which names the last rule
 used to derive it together with that rule's direction and degree. The
-[proof checker](proof.qvr.md#licensing-a-binary-step) passes the histories
+[proof checker](licensing.qvr.md#the-four-conditions) passes the histories
 of the two premises, along with the step being attempted, to the predicate
 defined in the next section. For a history $h$ and a direction $d$, we write
 
@@ -319,7 +319,7 @@ export deduction signature BoundedTwo
 The histories defined here label the nodes of the trees that the
 [proof inspector](proof.qvr.md#inspecting-a-proof) returns. To test whether
 two particular derivations fall in the same equivalence class, compare their
-skeletons with the [dependency analysis](dependencies.qvr.md#equivalent-derivations).
+skeletons with the [dependency analysis](analysis.qvr.md#equivalent-derivations).
 
 ## References
 

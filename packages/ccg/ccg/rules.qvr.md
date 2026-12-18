@@ -360,7 +360,7 @@ export define raise_to(d : C.Direction, mode : C.Mode, x : C.Category, t : C.Cat
         return D.None
 ```
 
-The [proof checker](proof.qvr.md#licensing-a-binary-step) calls these
+The [proof checker](licensing.qvr.md#the-four-conditions) calls these
 operations with the choice returned by a grammar's permission function, and
 the [derivation tests](examples/derivations.qvr.md#restricting-a-rule-instance)
 show a grammar vetoing particular instances. For the same rules stated as

@@ -20,7 +20,7 @@ the arguments they fill, see the [dependency examples](dependencies.qvr.md).
 ## The local grammar
 
 A grammar enters the checker as a
-[permission function](../proof.qvr.md#licensing-a-binary-step) from a rule
+[permission function](../licensing.qvr.md#the-four-conditions) from a rule
 and the categories of its premises to the kinds of crossing it admits. For
 this grammar we bound composition at degree two and allow only harmonic
 instances in the forward direction. Backward crossed composition is possible

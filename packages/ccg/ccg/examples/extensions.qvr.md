@@ -10,7 +10,7 @@ grammar for bare nouns. To let a bare noun occur where a noun phrase is
 expected, as *dogs* does in *dogs bark*, we extend the signature with a rule
 taking $N$ to $NP$. The lexicon specifies which entries can undergo forward or
 backward [type
-raising](../../ccg.qvr.md#type-raising-binary-coordination-and-punctuation). Two
+raising](../raising.qvr.md#type-raising). Two
 weighted grammars then inherit the same signature and use the same lexicon.
 
 In the lexicon, the entry for `a` bears the marker `RaiseRight(NP, S)`, which
@@ -21,6 +21,7 @@ categories by application.
 
 ```qvr
 import ccg as C
+import ccg.raising as R
 import categorial as K
 import ccg.normal_form as N
 import std.semiring
@@ -31,7 +32,7 @@ object Count : Real 1
 # The local type change applies to nouns. The lexical entries for a and b
 # specify the two directions of raising.
 deduction signature Nominals
-    extends C.TypeRaising, C.Coordination, C.Punctuation, K.HarmonicComposition[n <= 1]
+    extends R.TypeRaising, C.Coordination, R.Punctuation, K.HarmonicComposition[n <= 1]
     atoms NP, N
     rule bare_noun : span(I, J, N) |- span(I, J, NP)
 

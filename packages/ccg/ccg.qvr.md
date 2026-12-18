@@ -13,16 +13,19 @@ what the word combines with and on which side, and a small inventory of
 Two analyses of the same construction may thus share a lexicon and differ
 only in which rules they admit, to what degree, and under what restrictions.
 
-This module provides the rules as chart signatures that a grammar selects and
-bounds independently of its lexicon. It defines application, harmonic and
-crossed composition, substitution, the D combinator, predictive composition,
-type raising, coordination, and punctuation over the plain slashes of
+This module provides the binary rules as chart signatures that a grammar
+selects and bounds independently of its lexicon. It defines application,
+harmonic and crossed composition, substitution, the D combinator, and
+coordination over the plain slashes of
 [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/categorial.qvr.md).
-We first fix the notation for categories and state the rules, and we then give
-each family of signatures in turn. The final section relates the choices a
-grammar makes among them to what is known about the generative capacity and
-parsing complexity of CCG. To write a grammar with a lexicon of its own, begin
-with the [worked extension](ccg/examples/extensions.qvr.md).
+[Predictive composition](ccg/prediction.qvr.md) and
+[type raising, binary coordination, and punctuation](ccg/raising.qvr.md)
+have modules of their own. We first fix the notation for categories and
+state the rules, and we then give each family of signatures in turn. The
+final section relates the choices a grammar makes among them to what is
+known about the generative capacity and parsing complexity of CCG. To write
+a grammar with a lexicon of its own, begin with the
+[worked extension](ccg/examples/extensions.qvr.md).
 
 ## Categories and rules
 
@@ -201,7 +204,8 @@ primary functor, independently choosing $i$ and $e$ yields four instances.
 [Hoyt and Baldridge (2008)](https://aclanthology.org/P08-1038/) derive the
 rule within categorial type logic, and the
 [modal rules](ccg/modal.qvr.md#d-and-type-raising) impose their conditions
-on which slashes license each instance.
+on which slashes license each instance. The
+[predictive rules](ccg/prediction.qvr.md) reuse the forward D schema.
 
 ```qvr
 #! In crossed substitution, the shared argument occurs on the side opposite
@@ -222,143 +226,6 @@ export deduction signature DistributionSchema
 export deduction signature Distribution
     extends DistributionSchema
     rules forward_distribution[n == 1], backward_distribution[n == 1]
-```
-
-## Predictive composition
-
-[Wittenburg (1987)](https://doi.org/10.3115/981175.981186) proposes to
-avoid the semantically equivalent derivations that composition introduces by
-replacing it with specialized *predictive* combinators, which apply only
-where the result of a composition is sought. Suppose $Y/W$ and $W/Z$ occur
-next to one another, and a third expression seeks the category $Y/Z$ that
-ordinary composition would derive from the pair. Wittenburg's (9) and (11)
-let that expression combine with one member of the pair directly:
-
-$$\frac{X/(Y/Z) \qquad Y/W}{X/(W/Z)} \qquad\qquad \frac{W/Z \qquad X\backslash(Y/Z)}{X\backslash(Y/W)}$$
-
-The first is the all-forward instance of D. The second is not the mirror
-image of the first, since simply reversing the slashes would change the
-category sought by the last word. It instead combines the functor with the
-second member of the pair and leaves it seeking the first.
-
-Wittenburg's rule (13) applies to a functor seeking a sentence that lacks an
-argument $Z$. Combining the functor with a subject $NP$ leaves it seeking a
-finite verb phrase $S\backslash NP$ that lacks the same $Z$:
-
-$$\frac{X/(S/Z) \qquad NP}{X/((S\backslash NP)/Z)}$$
-
-The [chart tests](ccg/examples/prediction.qvr.md) compare two grammars with
-a common lexicon. Only the grammar that extends `SubjectPrediction` allows
-this inference, and it identifies $S$ and $NP$ as its sentence and subject
-categories with the fact `subject_categories(S, NP)`.
-
-```qvr
-export deduction signature PredictionSchema
-    extends DistributionSchema
-    rule predict_backward[n : Nat, i : C.Dir] : span(I, K, W |i Z ... n), span(K, J, Bwd(X, Y |i Z ... n)) |- span(I, J, Bwd(X, Fwd(Y, W)))
-    rule predict_forward[n : Nat, i : C.Dir] : span(I, K, Fwd(X, Y |i Z ... n)), span(K, J, W |i Z ... n) |- span(I, J, Fwd(X, Bwd(Y, W)))
-
-export deduction signature PredictiveComposition
-    extends PredictionSchema
-    rules forward_distribution[n == 1, i in {Fwd}, e in {Fwd}], predict_backward[n == 1, i in {Fwd}]
-
-export deduction signature SubjectPrediction
-    extends C.Categorial
-    atoms subject_categories
-    rule predict_subject : subject_categories(Sentence, Subject), span(I, K, Fwd(X, Fwd(Sentence, Z))), span(K, J, Subject) |- span(I, J, Fwd(X, Fwd(Bwd(Sentence, Subject), Z)))
-```
-
-## Predicting generalized composition
-
-Wittenburg (1987, p. 78) considers prediction for forward composition of
-degree one. We generalize the analysis to both directions of composition,
-allowing the secondary functor to take a nonempty sequence Γ of arguments
-whose slashes all point the same way.
-
-Each row of the table specifies a pair that would compose to yield `YΓ`. The
-two columns give the predictions made by a functor that seeks `YΓ` from the
-left and from the right, respectively.
-
-| Missing constituent | Prefix predicts | Suffix predicts |
-| --- | --- | --- |
-| `Y/W WΓ` | `X/(YΓ) Y/W ⇒ X/(WΓ)` | `WΓ X\(YΓ) ⇒ X\(Y/W)` |
-| `WΓ Y\W` | `X/(YΓ) WΓ ⇒ X/(Y\W)` | `Y\W X\(YΓ) ⇒ X\(WΓ)` |
-
-Each prediction rebrackets a particular instance of composition followed by
-application. A grammar admitting both the prediction and ordinary
-$\mathbf{B}$ can thus assign two analyses to the same sequence, as the
-[proof counts](ccg/examples/prediction.qvr.md#reintroducing-ordinary-composition)
-show. Whether a grammar selects a single analysis depends on its
-restrictions on other rules as well.
-
-`GeneralizedPrediction` allows Γ to contain one to three arguments. To change
-this bound or restrict the direction of the slashes, extend
-`PredictionSchema` and instantiate the relevant rows directly.
-
-```qvr
-export deduction signature GeneralizedPrediction
-    extends PredictionSchema
-    rules forward_distribution[n <= 3, e in {Fwd}] where n > 0, predict_backward[n <= 3] where n > 0
-    rules backward_distribution[n <= 3, e in {Bwd}] where n > 0, predict_forward[n <= 3] where n > 0
-```
-
-## Type raising, binary coordination, and punctuation
-
-Type raising ($\mathbf{T}$) turns an argument into a functor over the
-functors that seek it:
-
-$$\frac{X}{T/(T\backslash X)}\ {>}\mathbf{T} \qquad\qquad \frac{X}{T\backslash(T/X)}\ {<}\mathbf{T}$$
-
-Raising a subject $NP$ to $S/(S\backslash NP)$ lets it compose with a
-transitive verb before the object arrives
-([Dowty, 1988](https://doi.org/10.1007/978-94-015-6878-4_7)). Since the
-rule applies to any $X$ and any target $T$, an unrestricted chart would
-never finish raising. The signature thus makes raising conditional on a
-marker `RaiseRight(X, T)` or `RaiseLeft(X, T)`, which names the source and
-the target. The marker can occur in a lexical entry, or a grammar can
-introduce it with a local rule that takes into account the features of the
-source or the categories the grammar makes available.
-
-For coordination, a grammar chooses between two analyses. The ternary rule
-above combines all three expressions in a single step. In the binary
-analysis of [Hockenmaier and Bisk (2010, §2)](https://aclanthology.org/C10-1053/),
-the coordinator first combines with the right conjunct to form a
-constituent, which `Pending` marks as still requiring a left conjunct:
-
-$$\frac{\mathit{conj} \qquad X}{X[\mathit{conj}]} \qquad\qquad \frac{X \qquad X[\mathit{conj}]}{X}$$
-
-A grammar that admitted both analyses would derive every coordination
-twice.
-
-For punctuation, the position of the mark determines which expression it
-attaches to. An initial mark combines with the expression on its right and
-a final mark with the one on its left, and in both cases the category of
-that expression is unchanged.
-
-```qvr
-#! Give X conj X the binary analysis X (conj X). Use this signature in
-#! grammars that omit the ternary Coordination rule.
-export deduction signature BinaryCoordination
-    extends C.Categorial
-    atoms Conj, Pending
-    rule mark_conjunct : span(I, K, Conj), span(K, J, X) |- span(I, J, Pending(X))
-    rule finish_conjunction : span(I, K, X), span(K, J, Pending(X)) |- span(I, J, X)
-
-#! A marker licenses raising from X to a particular target T. It can occur in
-#! a lexical entry or be introduced by a local chart rule.
-export deduction signature TypeRaising
-    extends C.Categorial
-    atoms RaiseRight, RaiseLeft
-    rule raise_forward : span(I, J, RaiseRight(X, T)) |- span(I, J, Fwd(T, Bwd(T, X)))
-    rule raise_backward : span(I, J, RaiseLeft(X, T)) |- span(I, J, Bwd(T, Fwd(T, X)))
-
-#! Attaching a punctuation mark preserves the category of the adjacent
-#! constituent.
-export deduction signature Punctuation
-    extends C.Categorial
-    atoms Initial, Final
-    rule initial : span(I, K, Initial), span(K, J, X) |- span(I, J, X)
-    rule final : span(I, K, X), span(K, J, Final) |- span(I, J, X)
 ```
 
 ## Generative capacity and parsing complexity
@@ -389,7 +256,7 @@ signatures here thus leave three choices to the grammar: (i) the maximum
 degree, through a bound such as `Composition[n <= 2]`; (ii) the directions
 of the transferred slashes; and (iii) restrictions on the premises, through
 the modes of the [modal rules](ccg/modal.qvr.md) or the permission function
-of the [proof checker](ccg/proof.qvr.md#licensing-a-binary-step). The
+of the [proof checker](ccg/licensing.qvr.md#the-four-conditions). The
 [derivation tests](ccg/examples/derivations.qvr.md#restricting-the-secondary-premise)
 give a pair of strings over $\lbrace a, b, c \rbrace$ that a restriction on
 the secondary premise separates.
@@ -420,9 +287,7 @@ types that prefer a direction.
 ## References
 
 - Bar-Hillel, Y. (1953). A quasi-arithmetical notation for syntactic description. *Language*, 29(1), 47–58. [doi:10.2307/410452](https://doi.org/10.2307/410452)
-- Dowty, D. (1988). Type raising, functional composition, and non-constituent conjunction. In R. T. Oehrle, E. Bach, & D. Wheeler (Eds.), *Categorial grammars and natural language structures* (pp. 153–197). Springer. [doi:10.1007/978-94-015-6878-4_7](https://doi.org/10.1007/978-94-015-6878-4_7)
 - Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
-- Hockenmaier, J., & Bisk, Y. (2010). Normal-form parsing for combinatory categorial grammars with generalized composition and type-raising. *Proceedings of the 23rd International Conference on Computational Linguistics (Coling 2010)*, 465–473. [aclanthology.org/C10-1053](https://aclanthology.org/C10-1053/)
 - Hoyt, F., & Baldridge, J. (2008). A logical basis for the D combinator and normal form in CCG. *Proceedings of ACL-08: HLT*, 326–334. [aclanthology.org/P08-1038](https://aclanthology.org/P08-1038/)
 - Joshi, A. K. (1985). Tree adjoining grammars: How much context-sensitivity is required to provide reasonable structural descriptions? In D. R. Dowty, L. Karttunen, & A. M. Zwicky (Eds.), *Natural language parsing* (pp. 206–250). Cambridge University Press. [doi:10.1017/CBO9780511597855.007](https://doi.org/10.1017/CBO9780511597855.007)
 - Kuhlmann, M., Koller, A., & Satta, G. (2010). The importance of rule restrictions in CCG. *Proceedings of the 48th Annual Meeting of the Association for Computational Linguistics*, 534–543. [aclanthology.org/P10-1055](https://aclanthology.org/P10-1055/)
@@ -436,4 +301,3 @@ types that prefer a direction.
 - Steedman, M. (2000). *The syntactic process*. MIT Press. [doi:10.7551/mitpress/6591.001.0001](https://doi.org/10.7551/mitpress/6591.001.0001)
 - Steedman, M., & Baldridge, J. (2011). Combinatory categorial grammar. In R. D. Borsley & K. Börjars (Eds.), *Non-transformational syntax: Formal and explicit models of grammar* (pp. 181–224). Wiley-Blackwell. [doi:10.1002/9781444395037.ch5](https://doi.org/10.1002/9781444395037.ch5)
 - Vijay-Shanker, K., & Weir, D. J. (1994). The equivalence of four extensions of context-free grammars. *Mathematical Systems Theory*, 27(6), 511–546. [doi:10.1007/BF01191624](https://doi.org/10.1007/BF01191624)
-- Wittenburg, K. (1987). Predictive combinators: A method for efficient processing of combinatory categorial grammars. *25th Annual Meeting of the Association for Computational Linguistics*, 73–80. [doi:10.3115/981175.981186](https://doi.org/10.3115/981175.981186)

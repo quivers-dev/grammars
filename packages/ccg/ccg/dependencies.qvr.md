@@ -1,6 +1,6 @@
 ---
 title: "Predicate-argument dependencies"
-description: "Reads word-to-word dependencies off the normalized skeleton of a CCG proof and tests whether two proofs differ only in bracketing."
+description: "Reads word-to-word dependencies off the normalized skeleton of a CCG proof."
 ---
 
 Which word fills which argument position of which other word in a derivation?
@@ -17,14 +17,15 @@ This module makes that relation explicit. Following the practice of reading
 word-word dependencies off the predicate-argument structure that a CCG
 derivation builds ([Clark, Hockenmaier, & Steedman, 2002](https://doi.org/10.3115/1073083.1073138);
 [Hockenmaier & Steedman, 2007](https://doi.org/10.1162/coli.2007.33.3.355)),
-we (i) replay a proof with a distinct variable standing for the meaning of
-each word, (ii) normalize the resulting term, and (iii) list every triple of
-a functor, one of its argument positions, and the word heading the argument
-that fills it. Two derivations with the same normal term are instances of
-what is often termed *spurious ambiguity*
-([Eisner, 1996](https://doi.org/10.3115/981863.981874)), and so the same
-term also gives a test for whether two proofs differ in more than their
-bracketing.
+we (i) interpret a proof with a distinct variable standing for the meaning
+of each word, (ii) normalize the resulting term, and (iii) list every triple
+of a functor, one of its argument positions, and the word heading the
+argument that fills it. The interpretation itself can come from either of
+two places. A [skeleton interpretation](readings.qvr.md#skeletons) assigns
+it to every proof that a chart finds, and the
+[proof analysis](analysis.qvr.md) assigns it to one proof that is supplied
+with its lexical assignment. This module concerns the last step, which is
+common to both.
 
 ## The skeleton of a derivation
 
@@ -57,12 +58,6 @@ with the outermost slash of the functor's category, which is the first
 argument that the functor's meaning receives.
 
 ```qvr
-import grammar.sign as G
-import grammar.derivation as V
-import categorial as C
-import ccg.rules as R
-import ccg.normal_form as N
-import ccg.proof as P
 import std.data as D
 import std.syntax.lambda as L
 
@@ -72,30 +67,12 @@ import std.syntax.lambda as L
 #! outermost slash.
 export family Dependency : Type deriving (Eq, Ord, Show)
     constructor Depends : Int * Int * Int -> Dependency
-
-#! A resolved analysis pairs the derived category with the normal form of
-#! the skeleton and lists the dependencies in increasing order without
-#! repetition. An unresolved analysis reports the problem that the proof
-#! inspector found.
-export family Analysis : Type
-    constructor Resolved : G.Sign[C.Category] * D.List[Dependency] -> Analysis
-    constructor Unresolved : P.Problem -> Analysis
-
-# The variable with de Bruijn index i outside every binder stands for the
-# meaning of the word at position i.
-define anchor(words : D.List[G.Sign[C.Category]], position : Int) : D.List[G.Sign[C.Category]] !{} =
-    case words
-        D.Nil =>
-            return D.Nil
-        D.Cons(G.Paired(c, _), rest) =>
-            let tail <- anchor(rest, position + 1)
-            return D.Cons(G.Paired(c, L.Lambda.Term.var(position)), tail)
 ```
 
 ## Coordination
 
-The checker interprets a coordination of two constituents with meanings $f$
-and $g$ as the coordinator applied to $f$ and then to $g$. If the coordinator
+A proof interprets a coordination of two constituents with meanings $f$ and
+$g$ as the coordinator applied to $f$ and then to $g$. If the coordinator
 were a bare variable $x_c$, the skeleton of *Jo likes and Mo hates beans*
 would apply $x_c\ f\ g$ to $x_{\textit{beans}}$, and the object would be
 recorded as a third argument of *and* without being related to either verb.
@@ -111,8 +88,10 @@ so that each argument of the coordinate structure is passed to both
 conjuncts. At $n = 0$ this is $x_c$ itself up to
 [η-conversion](https://en.wikipedia.org/wiki/Lambda_calculus#%CE%B7-reduction).
 The number $n$ is the [arity](rules.qvr.md#targets-and-arities) of the
-category that the two conjuncts share, which the inspector's tree records at
-the node for the coordination along with the position of the coordinator.
+category that the two conjuncts share. The
+[proof analysis](analysis.qvr.md#analyzing-a-proof) reads it from the
+inspector's tree, and a [skeleton interpretation](readings.qvr.md#skeletons)
+reads it from the semantic type of the conjuncts.
 
 ```qvr example
 let c = L.Lambda.Term.var(0)
@@ -137,9 +116,9 @@ define abstract(k : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
     else
         abstract(k - 1, L.Lam(term))
 
-# For n >= 0, build Φ_n(c). Shifting c keeps its free variables free beneath
-# the n + 2 binders.
-define conjunction(n : Int, c : L.Lambda.Term) : L.Lambda.Term !{} =
+#! For n >= 0, build Φ_n(c). Shifting c keeps its free variables free beneath
+#! the n + 2 binders.
+export define conjunction(n : Int, c : L.Lambda.Term) : L.Lambda.Term !{} =
     let operator <- L.Lambda.Term.shift(c, 0, n + 2)
     let left <- saturate(n, n, L.Lambda.Term.var(n + 1))
     let right <- saturate(n, n, L.Lambda.Term.var(n))
@@ -153,42 +132,6 @@ export define pointwise(n : Int, c : L.Lambda.Term) : D.Option[L.Lambda.Term] !{
     else
         let term <- conjunction(n, c)
         return D.Some(term)
-
-# Each coordination in the inspected tree has three children, the second of
-# which is the leaf for the coordinator. Pair the coordinator's position with
-# its pointwise interpretation at the arity of the conjoined category.
-define coordinators(tree : V.Tree[P.Judgment]) : D.List[Int * L.Lambda.Term] !{} =
-    case tree
-        V.Tip(_, _) =>
-            return D.Nil
-        V.DerivationBranch(P.Judged(step, G.Paired(c, _)), children) =>
-            let nested <- among(children)
-            case (step, children)
-                (N.Coordinated, D.Cons(_, D.Cons(V.Tip(_, V.AtToken(p)), _))) =>
-                    let n <- R.arity(c)
-                    let term <- conjunction(n, L.Lambda.Term.var(p))
-                    return D.Cons((p, term), nested)
-                _ =>
-                    return nested
-
-define among(children : D.List[V.Tree[P.Judgment]]) : D.List[Int * L.Lambda.Term] !{} =
-    case children
-        D.Nil =>
-            return D.Nil
-        D.Cons(child, rest) =>
-            let first <- coordinators(child)
-            let others <- among(rest)
-            D.append[Int * L.Lambda.Term](first, others)
-
-define distribute(words : D.List[G.Sign[C.Category]], sites : D.List[Int * L.Lambda.Term], position : Int) : D.List[G.Sign[C.Category]] !{} =
-    case words
-        D.Nil =>
-            return D.Nil
-        D.Cons(G.Paired(c, m), rest) =>
-            let tail <- distribute(rest, sites, position + 1)
-            let site <- D.lookup[Int, L.Lambda.Term](D.eq_int, position, sites)
-            let meaning <- D.option_get_or[L.Lambda.Term](site, m)
-            return D.Cons(G.Paired(c, meaning), tail)
 ```
 
 ## Reading the dependencies off a normal form
@@ -366,81 +309,6 @@ export define dependencies(skeleton : L.Lambda.Term) : D.List[Dependency] !{} =
     distinct(sorted)
 ```
 
-## Analyzing a proof
-
-To analyze a proof, we inspect it twice. The first inspection uses the bare
-variables and locates each coordinator together with the category it
-conjoins. The second replaces the meaning of each coordinator with
-$\Phi_n(x_c)$ and yields the skeleton. Since neither replacement changes a
-category, the two inspections accept or reject the proof together, and a
-rejection reports the same [problem](proof.qvr.md#inspecting-a-proof) that
-the inspector reports for the original assignment.
-
-`analyze` takes the arguments of [`check`](proof.qvr.md#reading-the-result),
-and `analyze_with_changes` also takes the grammar's list of
-conversions. The meanings in the assignment are ignored, so the same call
-serves a grammar whose lexical meanings are placeholders.
-
-```qvr
-#! Replay the proof over the categories of the assignment and report the
-#! derived category, the normal skeleton, and the dependencies. The
-#! permission function has the interpretation it has for `ccg.proof.check`.
-export define analyze_with_changes(changes : D.List[P.Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : P.Proof, words : D.List[G.Sign[C.Category]]) : Analysis !{} =
-    let anchored <- anchor(words, 0)
-    let first <- P.inspect_with_changes(changes, spine, policy, permit, proof, anchored)
-    case first
-        P.Rejected(problem) =>
-            return Unresolved(problem)
-        P.Accepted(_, tree) =>
-            let sites <- coordinators(tree)
-            let lifted <- distribute(anchored, sites, 0)
-            let second <- P.inspect_with_changes(changes, spine, policy, permit, proof, lifted)
-            case second
-                P.Rejected(problem) =>
-                    return Unresolved(problem)
-                P.Accepted(G.Paired(c, m), _) =>
-                    let normal <- L.Lambda.Term.normalize(m)
-                    let found <- dependencies(normal)
-                    return Resolved(G.Paired(c, normal), found)
-
-#! Analyze a proof in a grammar without unary type changes.
-export define analyze(spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : P.Proof, words : D.List[G.Sign[C.Category]]) : Analysis !{} =
-    analyze_with_changes(D.Nil, spine, policy, permit, proof, words)
-```
-
-## Equivalent derivations
-
-We say that two proofs over the same assignment are *equivalent* if they
-derive the same category and their skeletons have the same β-normal form.
-Since β-equality is preserved by substitution, equivalent proofs receive
-β-equal interpretations under every choice of lexical meanings, provided
-that coordinators are interpreted pointwise. Equivalent proofs thus have the
-same dependencies. The converse can fail, since two skeletons that apply a
-bound variable to the same words in different orders are distinct terms that
-relate no word to another.
-
-This is the relation that a [normal form](normal_form.qvr.md) is meant to
-cut down. The [`Eisner`](normal_form.qvr.md#local-restrictions)
-policy, for instance, rejects the derivation of *Jo likes Mo* that raises
-the subject and composes it with the verb, and it accepts the equivalent
-derivation by two applications. The [dependency
-examples](examples/dependencies.qvr.md#one-reading-two-derivations) check
-both facts against the same assignment.
-
-```qvr
-#! Two resolved analyses are equivalent when their categories are equal and
-#! their normal skeletons are equal up to the names of bound variables. An
-#! unresolved analysis is equivalent to nothing.
-export define equivalent(first : Analysis, second : Analysis) : Bool !{} =
-    case (first, second)
-        (Resolved(G.Paired(c, m), _), Resolved(G.Paired(d, n), _)) =>
-            let same_category <- C.Category.eq(c, d)
-            let same_skeleton <- L.Lambda.Term.eq(m, n)
-            return same_category && same_skeleton
-        _ =>
-            return false
-```
-
 ## What the dependencies do not record
 
 A potential worry about this definition is that it identifies the head of an
@@ -469,20 +337,13 @@ dependency would require a skeleton that expands selected lexical meanings
 instead of replacing them, which remains a live possibility for extending
 the analysis.
 
-Finally, the test for equivalence compares β-normal forms and does not
-η-reduce them. Two proofs of a functional category whose skeletons differ
-only by η-conversion are thus reported as inequivalent, so `equivalent` is
-sound as a test for spurious ambiguity and may be incomplete.
-
-The [dependency examples](examples/dependencies.qvr.md) work through
-right-node raising, coordination of transitive verbs, a shared object under
-substitution, an attachment ambiguity, and a type change. For the
-intermediate signs of the same proofs, see the
-[inspection examples](examples/inspection.qvr.md).
+The [reading examples](examples/readings.qvr.md#dependencies-of-every-proof)
+read the dependencies off every proof of a sentence, and the
+[analysis examples](examples/dependencies.qvr.md) read them off supplied
+proofs.
 
 ## References
 
 - Clark, S., Hockenmaier, J., & Steedman, M. (2002). Building deep dependency structures with a wide-coverage CCG parser. *Proceedings of the 40th Annual Meeting of the Association for Computational Linguistics*, 327–334. [doi:10.3115/1073083.1073138](https://doi.org/10.3115/1073083.1073138)
-- Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
 - Hockenmaier, J., & Steedman, M. (2007). CCGbank: A corpus of CCG derivations and dependency structures extracted from the Penn Treebank. *Computational Linguistics*, 33(3), 355–396. [doi:10.1162/coli.2007.33.3.355](https://doi.org/10.1162/coli.2007.33.3.355)
 - Partee, B., & Rooth, M. (1983). Generalized conjunction and type ambiguity. In R. Bäuerle, C. Schwarze, & A. von Stechow (Eds.), *Meaning, use, and interpretation of language* (pp. 361–383). De Gruyter. [doi:10.1515/9783110852820.361](https://doi.org/10.1515/9783110852820.361)

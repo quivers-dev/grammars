@@ -16,10 +16,10 @@ sequence or locates the first step that fails. Changing the category
 assigned to a single word can thus prevent a rule in the proof from
 applying, and holding the assignment fixed while varying the grammar's
 restrictions shows which restriction a derivation depends on. We describe
-the proof terms, the conditions on a binary step, the replay of a proof
-against its assignment, and the two ways of reading the result: `check`,
-which returns the derived sign, and `inspect`, which returns the judgment at
-every node.
+the proof terms, the replay of a proof against its assignment, and the two
+ways of reading the result: `check`, which returns the derived sign, and
+`inspect`, which returns the judgment at every node. The conditions on a
+single binary step are stated in [their own module](licensing.qvr.md).
 
 ## Proofs and judgments
 
@@ -50,7 +50,8 @@ and a binary step has the form
 
 $$\frac{\delta_1 \rhd [i, k) : X_1 : m_1 \qquad \delta_2 \rhd [k, j) : X_2 : m_2}{\mathsf{Join}(\rho, \delta_1, \delta_2) \rhd [i, j) : X : m}$$
 
-subject to the conditions on $\rho$ given in the next section. A proof is
+subject to the conditions on $\rho$ that [licensing](licensing.qvr.md)
+states. A proof is
 accepted if it derives a judgment over $[0, n)$, that is, if it consumes the
 entire assignment.
 
@@ -69,6 +70,7 @@ import grammar.sign as G
 import grammar.interpretation as I
 import grammar.derivation as V
 import categorial as C
+import ccg.licensing as K
 import ccg.rules as R
 import ccg.semantics as S
 import ccg.normal_form as N
@@ -87,9 +89,6 @@ export family Proof : Type
 #! a proof.
 export family Conversion : Type
     constructor Convert : C.Category * C.Category * L.Lambda.Term -> Conversion
-
-family Item : Type
-    constructor ItemAt : C.Category * L.Lambda.Term * N.History -> Item
 
 #! A proof step and the sign derived at that step.
 export family Judgment : Type
@@ -110,113 +109,8 @@ family Settings : Type
     constructor Config : D.List[Conversion] * R.Spine * N.Policy * (N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}) -> Settings
 
 family Result[A : Type] : Type
-    constructor Done : Item * A * D.List[G.Sign[C.Category]] * Int -> Result[A]
+    constructor Done : K.Item * A * D.List[G.Sign[C.Category]] * Int -> Result[A]
     constructor Fail : Problem -> Result[A]
-```
-
-## Licensing a binary step
-
-A step $\mathsf{Join}(\rho, \delta_1, \delta_2)$ succeeds if four conditions
-hold:
-
-1. the permission function accepts $\rho$ for the categories of the two
-   premises, returning the kinds of crossing it admits;
-2. the normal-form policy [allows](normal_form.qvr.md#local-restrictions)
-   $\rho$ given the histories of the two premises;
-3. the [category operation](rules.qvr.md) for $\rho$ is defined on the two
-   categories under the grammar's spine and the admitted crossing; and
-4. the [operation on terms](semantics.qvr.md#applying-a-rule-directly-to-terms)
-   for $\rho$ is defined at the degree that $\rho$ names.
-
-The conclusion then pairs the category from (3) with the term from (4) and
-records $\rho$ as its history.
-
-In a backward combination, the primary functor occurs to the right of its
-argument. To state restrictions on the primary functor independently of
-where it occurs, we pass its category first to the permission function and
-its history first to the policy. In the
-[local grammar](examples/derivations.qvr.md#the-local-grammar), for
-instance, the permission function allows backward crossed composition if
-the targets of the two premises agree. The permission function can inspect
-only the rule and the categories, while the policy can further distinguish
-two premises of the same category by how they were derived.
-
-With punctuation, the function receives the category of the expression to
-which the mark attaches, followed by the category of the mark itself. The
-direction specifies which side of the expression the mark occurs on, and the
-conclusion keeps the category and the interpretation of the expression.
-
-```qvr
-# The direction of a binary rule tells us which premise to pass first.
-define forwards(step : N.History) : D.Option[C.Direction] !{} =
-    case step
-        N.B(d, _) =>
-            return D.Some(d)
-        N.Substituted(d) =>
-            return D.Some(d)
-        N.Distributed(d, _) =>
-            return D.Some(d)
-        N.Punctuated(d) =>
-            return D.Some(d)
-        _ =>
-            return D.None
-
-define combine(spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, step : N.History, primary : Item, secondary : Item) : D.Option[Item] !{} =
-    let ItemAt(a, f, h) = primary
-    let ItemAt(b, g, k) = secondary
-    let admitted <- permit(step, a, b)
-    let ok <- N.allows(policy, step, h, k)
-    case admitted
-        D.Some(choice) if ok =>
-            case step
-                N.B(d, n) =>
-                    let result <- R.compose(d, n, spine, choice, a, b)
-                    case result
-                        D.Some(x) =>
-                            let meaning <- S.compose_term(n, f, g)
-                            case meaning
-                                D.Some(t) =>
-                                    return D.Some(ItemAt(x, t, step))
-                                D.None =>
-                                    return D.None
-                        D.None =>
-                            return D.None
-                N.Substituted(d) =>
-                    let result <- R.substitute(d, choice, a, b)
-                    case result
-                        D.Some(x) =>
-                            let meaning <- S.substitute_term(f, g)
-                            return D.Some(ItemAt(x, meaning, step))
-                        D.None =>
-                            return D.None
-                N.Distributed(d, n) =>
-                    let result <- R.lifted(d, n, a, b)
-                    case result
-                        D.Some(x) =>
-                            let meaning <- S.lifted_term(n, f, g)
-                            case meaning
-                                D.Some(t) =>
-                                    return D.Some(ItemAt(x, t, step))
-                                D.None =>
-                                    return D.None
-                        D.None =>
-                            return D.None
-                N.Punctuated(_) =>
-                    return D.Some(ItemAt(a, f, step))
-                _ =>
-                    return D.None
-        _ =>
-            return D.None
-
-define combine_in_order(spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, step : N.History, left : Item, right : Item) : D.Option[Item] !{} =
-    let side <- forwards(step)
-    case side
-        D.Some(C.Right) =>
-            combine(spine, policy, permit, step, left, right)
-        D.Some(C.Left) =>
-            combine(spine, policy, permit, step, right, left)
-        D.None =>
-            return D.None
 ```
 
 ## Consuming the lexical assignment
@@ -255,13 +149,13 @@ condition, a pair of conversions between two categories would license proofs
 of unbounded size over a single word.
 
 ```qvr
-define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch : Item * D.List[A] -> A !{}, proof : Proof, words : D.List[G.Sign[C.Category]], start : Int) : Result[A] !{} =
+define replay[A : Type](settings : Settings, tip : K.Item * Int -> A !{}, branch : K.Item * D.List[A] -> A !{}, proof : Proof, words : D.List[G.Sign[C.Category]], start : Int) : Result[A] !{} =
     let Config(changes, spine, policy, permit) = settings
     case proof
         Word =>
             case words
                 D.Cons(G.Paired(c, m), rest) =>
-                    let item = ItemAt(c, m, N.Lexical)
+                    let item = K.ItemAt(c, m, N.Lexical)
                     let value <- tip(item, start)
                     return Done(item, value, rest, start + 1)
                 D.Nil =>
@@ -277,7 +171,7 @@ define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch :
                         Fail(problem) =>
                             return Fail(problem)
                         Done(b, right_value, rest, end) =>
-                            let combined <- combine_in_order(spine, policy, permit, step, a, b)
+                            let combined <- K.combine_in_order(spine, policy, permit, step, a, b)
                             case combined
                                 D.Some(item) =>
                                     let value <- branch(item, D.Cons(left_value, D.Cons(right_value, D.Nil)))
@@ -290,11 +184,11 @@ define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch :
                 D.Some(Convert(source, target, op)) =>
                     let premise <- replay[A](settings, tip, branch, child, words, start)
                     case premise
-                        Done(ItemAt(c, m, h), child_value, rest, end) =>
+                        Done(K.ItemAt(c, m, h), child_value, rest, end) =>
                             let compatible <- C.matches(c, source)
                             let previous <- N.History.eq(h, N.Changed)
                             if compatible && not previous then
-                                let item = ItemAt(target, L.App(op, m), N.Changed)
+                                let item = K.ItemAt(target, L.App(op, m), N.Changed)
                                 let value <- branch(item, D.Cons(child_value, D.Nil))
                                 return Done(item, value, rest, end)
                             else
@@ -306,7 +200,7 @@ define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch :
         Raise(d, mode, t, child) =>
             let premise <- replay[A](settings, tip, branch, child, words, start)
             case premise
-                Done(ItemAt(x, m, h), child_value, rest, end) =>
+                Done(K.ItemAt(x, m, h), child_value, rest, end) =>
                     let step = N.Raised(d)
                     let ok <- N.allows(policy, step, h, N.Lexical)
                     let raised <- R.raise_to(d, mode, x, t)
@@ -316,7 +210,7 @@ define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch :
                             case admitted
                                 D.Some(_) =>
                                     let term <- S.raise_term(m)
-                                    let item = ItemAt(out, term, step)
+                                    let item = K.ItemAt(out, term, step)
                                     let value <- branch(item, D.Cons(child_value, D.Nil))
                                     return Done(item, value, rest, end)
                                 D.None =>
@@ -328,18 +222,18 @@ define replay[A : Type](settings : Settings, tip : Item * Int -> A !{}, branch :
         Conjoin(left, right) =>
             let first <- replay[A](settings, tip, branch, left, words, start)
             case first
-                Done(ItemAt(x, f, _), left_value, D.Cons(G.Paired(conj, op), remaining), middle) =>
+                Done(K.ItemAt(x, f, _), left_value, D.Cons(G.Paired(conj, op), remaining), middle) =>
                     let second <- replay[A](settings, tip, branch, right, remaining, middle + 1)
                     case second
-                        Done(ItemAt(y, g, _), right_value, rest, end) =>
+                        Done(K.ItemAt(y, g, _), right_value, rest, end) =>
                             let agreement <- C.unify(x, y)
                             case agreement
                                 D.Some(shared) =>
                                     let admitted <- permit(N.Coordinated, shared, conj)
                                     case admitted
                                         D.Some(_) =>
-                                            let item = ItemAt(shared, L.App(L.App(op, f), g), N.Coordinated)
-                                            let coordinator <- tip(ItemAt(conj, op, N.Lexical), middle)
+                                            let item = K.ItemAt(shared, L.App(L.App(op, f), g), N.Coordinated)
+                                            let coordinator <- tip(K.ItemAt(conj, op, N.Lexical), middle)
                                             let value <- branch(item, D.Cons(left_value, D.Cons(coordinator, D.Cons(right_value, D.Nil))))
                                             return Done(item, value, rest, end)
                                         D.None =>
@@ -369,10 +263,10 @@ If the grammar allows unary type changes, pass the list of conversions to
 empty.
 
 ```qvr
-define omit_tip(item : Item, position : Int) : Bool !{} =
+define omit_tip(item : K.Item, position : Int) : Bool !{} =
     return false
 
-define omit_branch(item : Item, children : D.List[Bool]) : Bool !{} =
+define omit_branch(item : K.Item, children : D.List[Bool]) : Bool !{} =
     return false
 
 #! Check the proof against the lexical signs in their order of occurrence.
@@ -405,7 +299,7 @@ where
         let (proof, words) = evidence
         let result <- replay[Bool](Config(changes, spine, policy, permit), omit_tip, omit_branch, proof, words, 0)
         case result
-            Done(ItemAt(c, m, _), _, D.Nil, _) =>
+            Done(K.ItemAt(c, m, _), _, D.Nil, _) =>
                 return D.Ok(G.Paired(c, m))
             Done(_, _, D.Cons(_, _), end) =>
                 return D.Err(UnusedWord(end))
@@ -446,22 +340,22 @@ gives the position of the first one. The
 [inspection examples](examples/inspection.qvr.md) contrast these outcomes.
 
 ```qvr
-define judgment(item : Item) : Judgment !{} =
-    let ItemAt(c, m, step) = item
+define judgment(item : K.Item) : Judgment !{} =
+    let K.ItemAt(c, m, step) = item
     return Judged(step, G.Paired(c, m))
 
-define record_word(item : Item, position : Int) : V.Tree[Judgment] !{} =
+define record_word(item : K.Item, position : Int) : V.Tree[Judgment] !{} =
     let label <- judgment(item)
     return V.Tip(label, V.AtToken(position))
 
-define record_step(item : Item, children : D.List[V.Tree[Judgment]]) : V.Tree[Judgment] !{} =
+define record_step(item : K.Item, children : D.List[V.Tree[Judgment]]) : V.Tree[Judgment] !{} =
     let label <- judgment(item)
     return V.DerivationBranch(label, children)
 
 export define inspect_with_changes(changes : D.List[Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : Proof, words : D.List[G.Sign[C.Category]]) : Inspection !{} =
     let result <- replay[V.Tree[Judgment]](Config(changes, spine, policy, permit), record_word, record_step, proof, words, 0)
     case result
-        Done(ItemAt(c, m, _), tree, D.Nil, _) =>
+        Done(K.ItemAt(c, m, _), tree, D.Nil, _) =>
             return Accepted(G.Paired(c, m), tree)
         Done(_, _, D.Cons(_, _), end) =>
             return Rejected(UnusedWord(end))

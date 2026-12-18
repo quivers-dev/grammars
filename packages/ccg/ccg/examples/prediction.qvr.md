@@ -5,7 +5,7 @@ description: "Tests predictive composition for subjects and several arguments, f
 
 In the sequence $X/(Y/Z)$, $Y/W$, $W/Z$, ordinary composition combines the
 last two expressions, yielding the $Y/Z$ that the first one seeks. With
-[predictive composition](../../ccg.qvr.md#predictive-composition), the first
+[predictive composition](../prediction.qvr.md), the first
 two can combine first, deriving the category $X/(W/Z)$
 ([Wittenburg, 1987, (9)](https://doi.org/10.3115/981175.981186)). If we
 place a functor of category $X\backslash(Y/Z)$ after the pair $Y/W$, $W/Z$,
@@ -18,7 +18,7 @@ grammar below tests this, and it also checks that prediction does not
 license the pair in the wrong order.
 
 ```qvr
-import ccg as C
+import ccg.prediction as C
 import std.semiring
 
 object Token : FinSet 12
@@ -102,7 +102,7 @@ $Y/W\ \ (W/U)/V \Rightarrow (Y/U)/V$ and
 $(W/U)/V\ \ Y\backslash W \Rightarrow (Y/U)/V$. A functor seeking the
 resulting category may occur to the left or to the right of the pair, giving
 the four cases of
-[generalized prediction](../../ccg.qvr.md#predicting-generalized-composition).
+[generalized prediction](../prediction.qvr.md#predicting-generalized-composition).
 
 When a rule eliminates both lists of arguments in a single step, their order
 and the directions of their slashes must agree. The entries for `swap` and
