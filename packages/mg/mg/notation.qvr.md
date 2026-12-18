@@ -55,7 +55,7 @@ An equals sign leaves the direction of selection to the
 points to the side that the selected phrase occupies. A question mark after a
 licensor, as in `+"wh"?`, marks a position through which a phrase moves
 without checking its licensee (see
-[case valuation](chains.qvr.md#case-valuation)). A licensee binds more tightly
+[case valuation](operations.qvr.md#case-valuation)). A licensee binds more tightly
 than any positive feature, so `="d" "v" -"f"` is a selector followed by the
 category `"v" -"f"`, and not a licensee attached to a selector.
 
@@ -93,7 +93,7 @@ licensees are pending, since accepting that order would require moving a
 feature across another. A category can bear any number of licensees.
 
 A quotation that passes the check yields a `Stack` that can be given directly
-to the [chain operations](chains.qvr.md#merge), and `lexical` wraps
+to the [chain operations](operations.qvr.md#merge), and `lexical` wraps
 `mg.chains.lexical` so that a lexical expression can be built from a
 pronunciation and a quotation in one step.
 

@@ -8,7 +8,7 @@ and this is not enough to say where the leaf is pronounced. The same entry can
 be used twice, in which case two leaves have one label, and a silent head is
 not pronounced at all. This example works through a proof with both
 properties and aligns its leaves with the input, first by hand and then with
-[`mg.memory.locate`](../memory.qvr.md#locating-tips-in-the-input).
+[`mg.memory.leaves.locate`](../memory/leaves.qvr.md#locating-tips-in-the-input).
 
 ## A proof with a repeated entry
 
@@ -24,7 +24,7 @@ import grammar.derivation as V
 import mg.chains as M
 import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
-import mg.memory as S
+import mg.memory.leaves as S
 import std.data as D
 open M
 

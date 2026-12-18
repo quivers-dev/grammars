@@ -33,8 +33,12 @@ reconnection.
 
 ```qvr
 import mg.chains as M
+import mg.locality as L
+import mg.operations as O
 import std.data as D
 open M
+open O
+open L
 
 #! A grammar designates one nominal category and one clausal start category.
 export family Domain : Type
@@ -226,9 +230,9 @@ the first licensee of a bound pivot and the pivot has a further licensee,
 can complete its movement only once its host has reconnected and it has become
 an ordinary mover. A free chain that matches the same licensor as the bound
 pivot gives rise to a
-[shortest-move violation](chains.qvr.md#locality), and the operation is
+[shortest-move violation](locality.qvr.md#locality), and the operation is
 undefined. In every other case `raise_chain` is ordinary
-[`move`](chains.qvr.md#move).
+[`move`](operations.qvr.md#move).
 
 The interpreter allows one hidden pivot and at most one outstanding pair per
 expression, so two pairs cannot combine. This is a limit of the

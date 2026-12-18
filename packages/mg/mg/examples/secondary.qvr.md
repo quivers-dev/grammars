@@ -217,7 +217,7 @@ test "a moving host and its pivot enter the matrix mover store independently" =
 The operations used here are defined in [`mg.third`](../third.qvr.md). For
 gaps that are shared without a secondary root, by identifying the movers of
 two conjuncts, see
-[across-the-board extraction](conformance.qvr.md#across-the-board-extraction).
+[across-the-board extraction](conformance/extensions.qvr.md#across-the-board-extraction).
 
 ## References
 

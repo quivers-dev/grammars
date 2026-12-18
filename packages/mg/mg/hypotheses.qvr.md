@@ -16,7 +16,7 @@ discharged later by an expression that is. Two assumptions of the same type
 can then be identified, so that a single phrase fills both gaps.
 
 This module provides the two operations on such assumptions for the
-[chain operations](chains.qvr.md): `assume` introduces a hypothesis and
+[chain operations](operations.qvr.md): `assume` introduces a hypothesis and
 `discharge` replaces it with a filler. A *hypothesis* is a chain with an empty
 string whose `Tail` is `Hypothesis(d, υ, δ)`, recording the category $d$ that
 was selected, the licensees $\upsilon$ that the missing expression had when it
@@ -35,7 +35,7 @@ $$
 \quad (\upsilon \neq \epsilon)
 $$
 
-The rule is ordinary [Merge](chains.qvr.md#merge) with a silent expression of
+The rule is ordinary [Merge](operations.qvr.md#merge) with a silent expression of
 category $d$, and so it is subject to the direction of selection and to the
 extraction policy of the selector. Since the selected phrase is missing, it
 has no head to incorporate, and a selector marked for incorporation is
@@ -49,8 +49,12 @@ be identified only with another gap.
 
 ```qvr
 import mg.chains as M
+import mg.locality as L
+import mg.operations as O
 import std.data as D
 open M
+open O
+open L
 
 export define assume(rules : Rules, selector : D.Option[Expression], category : String, initial : Tail) : D.Option[Expression] !{} =
     case (rules.locality, selector, initial)
@@ -77,17 +81,17 @@ licensees $\upsilon$, including any that the hypothesis has already checked by
 intermediate movement. It is the hypothesis, and not the filler, that has
 moved through those positions. Internally, `discharge` replaces the hypothesis
 with an overt chain bearing the last licensee and applies
-[`move`](chains.qvr.md#move), so the filler lands where any mover would.
+[`move`](operations.qvr.md#move), so the filler lands where any mover would.
 
 Identification of two hypotheses happens when stores are combined, under the
 `Transparent` policy of
-[`inherit_movers`](chains.qvr.md#extraction-across-a-boundary) and in
+[`inherit_movers`](locality.qvr.md#extraction-across-a-boundary) and in
 [coordination](coordination.qvr.md), and only for hypotheses that are equal in
 type and in remaining licensees. The [chain
-tests](examples/conformance.qvr.md#identifying-two-missing-expressions) hold the
+tests](examples/conformance/extensions.qvr.md#identifying-two-missing-expressions) hold the
 final licensee fixed while varying the earlier history of each gap, and the
 [tests of the analysis of
-control](examples/conformance.qvr.md#identifying-hypotheses-at-ordinary-merge)
+control](examples/conformance/extensions.qvr.md#identifying-hypotheses-at-ordinary-merge)
 show that a gap and an actual mover never unify.
 
 ```qvr
@@ -110,7 +114,7 @@ export define discharge(rules : Rules, tree : D.Option[Expression], filler : D.O
 ```
 
 For the same analysis stated over input positions, see
-[slash features in the chart](chart.qvr.md#slash-features). Hypotheses are
+[slash features in the chart](chart/attachment.qvr.md#slash-features). Hypotheses are
 introduced by `assume` and not by a lexical entry, and so they fall outside
 the [`Tree`](derivations.qvr.md) type of explicit proofs.
 

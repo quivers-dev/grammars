@@ -10,7 +10,7 @@ edge of the clause hosts every wh phrase, as in (1).
 
 A standard minimalist grammar has no direct counterpart of this configuration.
 A licensor checks one licensee and is then gone, and the
-[Shortest Move Constraint](chains.qvr.md#locality) prohibits two phrases from
+[Shortest Move Constraint](locality.qvr.md#locality) prohibits two phrases from
 waiting for the same licensor in the first place.
 [Graf & Kostyszyn (2021, §2 and Figures 2–4)](https://doi.org/10.7275/2dfv-v219)
 study grammars in which features can be *persistent*: a persistent licensor
@@ -397,7 +397,7 @@ hypotheses on a verb whose three arguments all move to one position. An
 independent comparison in `checks/test_mg_formalisms.py` covers every
 assignment of three ranks to those arguments. For persistent movement to an
 intermediate position within the chain operations, see the
-[nondeleting licensor](chains.qvr.md#case-valuation).
+[nondeleting licensor](operations.qvr.md#case-valuation).
 
 ## References
 

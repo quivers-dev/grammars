@@ -1,6 +1,6 @@
 ---
 title: "Minimalist grammars"
-description: "Deduction signatures for Merge and Move over a one-mover chart, and a generator of typed slots for licensees."
+description: "The formalism, the feature notation shared by the chart signatures, and a generator of typed slots for licensees."
 ---
 
 A [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) (MG)
@@ -17,9 +17,9 @@ over positions in an input, which a chart parser can run under any
 [semiring](https://quivers.dev/reference/qvr/semirings/); (ii) as functions on
 expressions, which apply one rule at a time and expose every condition on it;
 and (iii) as an interpreter and a recognizer for explicit derivation trees over
-a finite lexicon. This module gives the smallest instance of the first, a chart
-that tracks one mover, and the sections below say where the rest of the package
-extends it.
+a finite lexicon. This module gives the feature notation that every chart
+grammar shares, and the sections below say where the rest of the package
+states each of the three.
 
 ## The formalism
 
@@ -52,21 +52,26 @@ languages of MGs are exactly those of the multiple context-free grammars of
 [mildly context-sensitive](https://en.wikipedia.org/wiki/Mildly_context-sensitive_grammar_formalism)
 and can be recognized in polynomial time by a chart parser whose items record
 one interval per chain
-([Harkema, 2000](https://aclanthology.org/2000.iwpt-1.13/)). The charts in this
-module and in [`mg.chart`](mg/chart.qvr.md) are of that kind.
+([Harkema, 2000](https://aclanthology.org/2000.iwpt-1.13/)). The chart of
+[`mg.chart`](mg/chart.qvr.md) is of that kind.
 
 ## A map of the package
 
 The package is organized around the three statements of Merge and Move.
 
-- **Charts.** The `Merge` and `Move` signatures below track one mover.
-  [`mg.chart`](mg/chart.qvr.md) tracks two and adds signatures for selection
-  order, specifier islands, covert and rightward movement, adjunction,
+- **Charts.** [`mg.chart`](mg/chart.qvr.md) states Merge and Move over a
+  store that holds any number of movers, bounded by the Shortest Move
+  Constraint, with signatures for selection order and specifier islands.
+  [`mg.chart.spellout`](mg/chart/spellout.qvr.md) adds covert, rightward, and
+  successive-cyclic movement, and
+  [`mg.chart.attachment`](mg/chart/attachment.qvr.md) adjunction,
   coordination, head movement, and slash features. The
   [worked grammars](mg/examples/charts.qvr.md) show how to extend a signature
   with a lexicon, a local rule, or a different semiring.
 - **Chain operations.** [`mg.chains`](mg/chains.qvr.md) defines expressions and
-  the functions `merge` and `move_at`, parameterized by a `Rules` record.
+  a `Rules` record, [`mg.locality`](mg/locality.qvr.md) the conditions on
+  stores, and [`mg.operations`](mg/operations.qvr.md) the functions `merge`
+  and `move_at`.
   [`mg.selection`](mg/selection.qvr.md) adds agreement and lexical selection,
   [`mg.adjunction`](mg/adjunction.qvr.md) ordered and unordered adjunction,
   [`mg.coordination`](mg/coordination.qvr.md) across-the-board movement,
@@ -76,7 +81,8 @@ The package is organized around the three statements of Merge and Move.
   `[| ="d" +"wh" "c" |]` instead of with constructors.
 - **Derivations.** [`mg.derivations`](mg/derivations.qvr.md) checks an explicit
   proof against a lexicon and projects it to a shared tree,
-  [`mg.recognizer`](mg/recognizer.qvr.md) searches for a proof of a token list,
+  [`mg.recognizer`](mg/recognizer.qvr.md) finds a checked proof of a token
+  list with the chart rules,
   [`mg.memory`](mg/memory.qvr.md) locates the leaves of a proof in the string
   and measures the memory that a top-down parser would need to build it, and
   [`mg.dependencies`](mg/dependencies.qvr.md) interprets dependency trees with
@@ -84,7 +90,6 @@ The package is organized around the three statements of Merge and Move.
 
 ```qvr
 import grammar as G
-import grammar.yield as Y
 ```
 
 ## A typed inventory of movers
@@ -137,87 +142,33 @@ meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
             return SeqCons(TypeName("Slot" + name), rest)
 ```
 
-## Selection and movement
+## Features in the chart
 
-The signatures extend the `Chart` signature of the
+The [chart signatures](mg/chart.qvr.md) extend the `Chart` signature of the
 [`grammar`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar.qvr.md)
-package and its [two-interval
-items](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/grammar/yield.qvr.md),
-and their items are judgments about intervals of the input. Writing
-$[i, j : \gamma]$ for `span(I, J, γ)`, the claim that the words from position
-$i$ to position $j$ form an expression with feature sequence $\gamma$ and no
-mover, and $[i, j : \gamma;\ k, l : \delta]$ for
-`pair(I, J, K, L, chains(γ, δ))`, the claim that the head occupies $[i, j]$
-while a mover with licensees $\delta$ occupies $[k, l]$, the `Merge` signature
-has the rules
+package, and their items are judgments about intervals of the input. A lexical
+entry of a chart grammar is a `span` whose category is a feature sequence built
+from the atoms below: `next(f, rest)` and `end` form the sequence, `Cat(f)` is a
+category, `Lce(f)` a licensee, `Lic(f)` a licensor, and `Sel(f)`, `LeftSel(f)`,
+and `RightSel(f)` are selectors. A `Sel` selector takes its argument on the side
+that the status of its head determines, while `LeftSel` and `RightSel` state
+the side themselves. In this notation, the entry for *who* is
 
 $$
-\frac{[i, k : {=}f\,\gamma] \qquad [k, j : f]}{[i, j : \gamma]}\ \texttt{merge\_one}
-\qquad
-\frac{[i, k : f] \qquad [k, j : {\Leftarrow}f\,\gamma]}{[i, j : \gamma]}\ \texttt{merge\_two}
+\mathrm{span}(i, i{+}1,\ \texttt{next(Cat(d), next(Lce(wh), end))}).
 $$
 
-$$
-\frac{[i, j : {=}f\,\gamma] \qquad [k, l : f\ {-}g\,\delta]}{[i, j : \gamma;\ k, l : {-}g\,\delta]}\ \texttt{merge\_three}
-\qquad
-\frac{[i, j : c] \qquad \mathrm{goal\_category}(c)}{\mathrm{span}(i, j, c)}\ \texttt{complete}
-$$
-
-where ${\Leftarrow}f$ is the leftward selector `LeftSel(F)`. A saturated
-argument must be adjacent to its selector, on the right of `Sel` and on the
-left of `LeftSel`. An argument that still has a licensee to check imposes no
-adjacency: its interval is recorded in the second half of the item, to be
-related to the head's interval only when it lands. The `complete` rule turns an
-expression whose only remaining feature is a category into a `span` labeled
-with that category, which is the form of the goal, provided that a
-`goal_category` fact declares the category.
-
-The `Move` signature adds the two rules of movement:
-
-$$
-\frac{[k, j : {+}f\,\gamma;\ i, k : {-}f]}{[i, j : \gamma]}\ \texttt{move\_one}
-\qquad
-\frac{[i, j : {+}f\,\gamma;\ k, l : {-}f\ {-}g\,\delta]}{[i, j : \gamma;\ k, l : {-}g\,\delta]}\ \texttt{move\_two}
-$$
-
-A mover that checks its last licensee must end where the head begins, and the
-result spans both. A mover with a further licensee keeps its interval and
-exposes the next feature. Since `complete` applies only to a `span`, an
-outstanding mover prevents convergence. The
-[introductory grammar](mg/examples/movement.qvr.md#order-and-the-last-licensee)
-tests each of these conditions.
+[`mg.chart`](mg/chart.qvr.md) states Merge and Move over these sequences, with
+a store that holds any number of movers, and the
+[introductory grammar](mg/examples/movement.qvr.md) uses them to count the
+derivations of a grammar with one mover at a time.
 
 ```qvr
-#! Use the same lexical feature notation in the compact and multi-mover charts.
+#! Use the same lexical feature notation in every chart grammar.
 export deduction signature Features
     extends G.Chart
-    atoms Cat, Sel, LeftSel, Lic, Lce, next, end
-
-#! A saturated argument can merge on either side. An argument selected on the
-#! right with further licensees occupies the second span.
-export deduction signature Merge
-    extends Features, Y.TwoSpans, G.Goals
-    atoms chains
-    rule merge_one : span(I, K, next(Sel(F), R)), span(K, J, next(Cat(F), end)) |- span(I, J, R)
-    rule merge_two : span(I, K, next(Cat(F), end)), span(K, J, next(LeftSel(F), R)) |- span(I, J, R)
-    rule merge_three : span(I, J, next(Sel(F), R)), span(K, L, next(Cat(F), next(Lce(G), T))) |- pair(I, J, K, L, chains(R, next(Lce(G), T)))
-    rule complete : span(I, J, next(Cat(Goal), end)), goal_category(Goal) |- span(I, J, Goal)
-
-#! After Move checks the first matching licensee, the mover remains in its slot
-#! just in case it has another licensee to check.
-export deduction signature Move
-    extends Merge
-    rule move_one : pair(K, J, I, K, chains(next(Lic(F), R), next(Lce(F), end))) |- span(I, J, R)
-    rule move_two : pair(I, J, K, L, chains(next(Lic(F), R), next(Lce(F), next(Lce(G), T)))) |- pair(I, J, K, L, chains(R, next(Lce(G), T)))
+    atoms Cat, Sel, LeftSel, RightSel, Lic, Lce, next, end
 ```
-
-These two signatures suffice for a grammar in which no two phrases are ever
-waiting to move at once, e.g. one with
-successive-cyclic movement of a single phrase. Remnant movement, and a clause
-in which both the subject and a wh phrase move, need the two-mover
-[`mg.chart`](mg/chart.qvr.md) or, beyond two, the
-[recognizer](mg/recognizer.qvr.md), whose rules generalize the ones given
-here.
 
 ## References
 

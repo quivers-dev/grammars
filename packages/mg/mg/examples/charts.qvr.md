@@ -16,6 +16,8 @@ two hypotheses can be identified.
 
 ```qvr
 import mg.chart as C
+import mg.chart.spellout as Spellout
+import mg.chart.attachment as Attachment
 import std.semiring
 
 object Word : FinSet 24
@@ -42,9 +44,9 @@ Item *1* selects *2*, and both still have a licensee when *3* selects the
 phrase they form, so two chains are waiting at once. Moving *2* to the
 specifier of *3* yields *2 3* and leaves *1*, a phrase out of which *2* has
 moved, in the store. Once *4* has selected the result, moving that remnant
-yields *1 4 2 3*. In the chart, the item for the phrase headed by *1* is built
-by `store_remnant`, which keeps the interval of *1* and the interval of *2*
-apart.
+yields *1 4 2 3*. In the chart, *3* selects the phrase headed by *1* with
+`merge_moving`, which places an entry for *1* in front of the entry for *2*,
+and so the store of the result records the two intervals apart.
 
 The test counts one derivation of *1 4 2 3*. The controls interchange the
 middle two tokens, which violates the adjacency that `move_final` requires,
@@ -56,8 +58,8 @@ permutations of the four words.
 ```qvr
 # In Harkema’s derivation, moving the remnant strands the material extracted at
 # the first step, separating the two original categories.
-deduction Remnant[W = std.semiring.Counting] : Word -> Word [start=S, depth=22, tolerance=0.0]
-    extends C.Structural, C.Transparent, C.Movement
+deduction Remnant[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends C.Structural, C.Transparent, C.Shortest, C.Movement
     rule requested_goal : |- goal_category(S)
     atoms A, B, D, P, Q, one, two, three, four
     lexicon
@@ -100,8 +102,8 @@ introduce spurious ambiguity, that is, several chart derivations of one
 analysis.
 
 ```qvr
-deduction Consumer[W = std.semiring.Boolean] : Word -> Word [start=S, depth=25]
-    extends C.Directional, C.SpecifierIsland, C.Movement, C.Covert, C.Rightward, C.AdjunctIsland, C.Hypotheses, C.Incorporation
+deduction Consumer[W = std.semiring.Boolean] : Word -> Word [start=S]
+    extends C.Directional, C.SpecifierIsland, C.Shortest, C.Movement, Spellout.Covert, Spellout.Rightward, Attachment.AdjunctIsland, Attachment.Hypotheses, Attachment.Incorporation
     rule requested_goal : |- goal_category(S)
     atoms D, V, Case, Wh, Pronoun, lexeme
     rule pronoun : span(I, J, Pronoun) |- span(I, J, next(Cat(D), end))
@@ -109,24 +111,24 @@ deduction Consumer[W = std.semiring.Boolean] : Word -> Word [start=S, depth=25]
         "d" : Pronoun = lexeme
         "left" : next(LeftSel(D), next(Cat(S), end)) = lexeme
         "object" : next(Cat(D), next(Lce(Case), end)) = lexeme
-        "weak" : next(Sel(D), next(Weak(Case), next(Cat(S), end))) = lexeme
-        "strong" : next(Sel(D), next(Lic(Case), next(Cat(S), end))) = lexeme
+        "weak" : next(RightSel(D), next(Weak(Case), next(Cat(S), end))) = lexeme
+        "strong" : next(RightSel(D), next(Lic(Case), next(Cat(S), end))) = lexeme
         "wh" : next(Cat(D), next(Lce(Case), next(Lce(Wh), end))) = lexeme
-        "raise" : next(Sel(D), next(Lic(Case), next(Weak(Wh), next(Cat(S), end)))) = lexeme
+        "raise" : next(RightSel(D), next(Lic(Case), next(Weak(Wh), next(Cat(S), end)))) = lexeme
         "post" : next(Cat(D), next(Lce(Post(S)), end)) = lexeme
         "adv" : next(AdjRight(S), end) = lexeme
         "clause" : next(Cat(S), end) = lexeme
         "and" : Conj(S) = lexeme
         "prefix" : next(Prefix(V), next(Cat(S), end)) = lexeme
         "suffix" : next(Suffix(V), next(Cat(S), end)) = lexeme
-        "v" : next(Sel(D), next(Cat(V), end)) = lexeme
+        "v" : next(RightSel(D), next(Cat(V), end)) = lexeme
         "which" : next(Cat(D), next(Lce(Wh), end)) = lexeme
-        "both" : next(Sel(D), next(LeftSel(D), next(Lic(Case), next(Lic(Wh), next(Cat(S), end))))) = lexeme
+        "both" : next(RightSel(D), next(LeftSel(D), next(Lic(Case), next(Lic(Wh), next(Cat(S), end))))) = lexeme
         "andv" : Conj(V) = lexeme
         "gap" : next(Gap(D, next(Lce(Case), next(Lce(Wh), end))), next(Lic(Case), next(Cat(V), end))) = lexeme
         "bare" : next(Gap(D, next(Lce(Wh), end)), next(Cat(V), end)) = lexeme
-        "c" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = lexeme
-        "dup" : next(Sel(D), next(LeftSel(D), next(Lic(Case), next(Lic(Case), next(Cat(S), end))))) = lexeme
+        "c" : next(RightSel(V), next(Lic(Wh), next(Cat(S), end))) = lexeme
+        "dup" : next(RightSel(D), next(LeftSel(D), next(Lic(Case), next(Lic(Case), next(Cat(S), end))))) = lexeme
 ```
 
 ## Reading the Boolean goals
@@ -164,7 +166,7 @@ position: *raise* checks its case overtly and its wh feature covertly.
 The entry *post* bears a rightward licensee for the start category. It is
 pronounced to the right of the clause that *left* projects, and the clause is
 still accepted as a sentence, which shows that the category targeted by
-[rightward movement](../chart.qvr.md#where-a-mover-is-pronounced) is not
+[rightward movement](../chart/spellout.qvr.md#rightward-movement) is not
 consumed.
 
 ```qvr
@@ -193,7 +195,7 @@ still a clause; two saturated clauses coordinate. When *v* incorporates into
 in which the complement precedes the incorporating head is rejected.
 
 The last pair isolates the contribution of the exposed features to the
-[disjoint union](../chart.qvr.md#items-and-stores) of stores. Both strings
+[combination](../chart.qvr.md#items-and-stores) of stores. Both strings
 have two movers. In *which object both*, the movers expose different
 licensees, and the head attracts each in turn. In *object object dup*, both
 expose case, and no state with both in its store can be built.
@@ -222,7 +224,7 @@ occurrence of *v* selects the same overt occurrence of *which*.
 1. *which c v andv v*
 
 Each conjunct has a store with one wh chain whose interval is that of *which*,
-and [coordination](../chart.qvr.md#adjuncts-and-conjuncts) keeps one copy of
+and [coordination](../chart/attachment.qvr.md#conjuncts) keeps one copy of
 the chain because the two intervals coincide. The clausal head thus attracts
 *which* once. Pooling the two stores instead would require two chains that
 expose the same licensee, in violation of the Shortest Move Constraint.
@@ -239,7 +241,7 @@ test "one overt wh phrase discharges a gap in each conjunct" [fuel=30000000] =
 ## Requiring the same history at both gaps
 
 The entries *gap* and *bare* both introduce a
-[hypothesis](../chart.qvr.md#slash-features). By the time coordination
+[hypothesis](../chart/attachment.qvr.md#slash-features). By the time coordination
 applies, both expose ${-}\mathit{wh}$, but they differ in type: *gap* assumed
 an argument with ${-}\mathit{case}\ {-}\mathit{wh}$ and has checked its case,
 while *bare* assumed an argument with ${-}\mathit{wh}$ alone.
@@ -248,7 +250,7 @@ The test first varies the filler. The phrase *wh*, which has both licensees,
 discharges two *gap* hypotheses, and *which*, which lacks case, does not. It
 then pairs a *gap* conjunct with a *bare* one, whose hypotheses cannot be
 identified since their marks differ. The
-[chain derivations](conformance.qvr.md#identifying-two-missing-expressions)
+[chain derivations](conformance/extensions.qvr.md#identifying-two-missing-expressions)
 make the same contrasts over strings.
 
 ```qvr
@@ -278,12 +280,12 @@ would bring a second wh licensee into the store, and since identification is
 not available at Move, the derivation is excluded. A grammar that identified
 hypotheses at an intermediate Move would instead accept the string, and it is
 this difference that the test detects. The
-[test of control](conformance.qvr.md#identifying-hypotheses-at-ordinary-merge)
+[test of control](conformance/extensions.qvr.md#identifying-hypotheses-at-ordinary-merge)
 gives the corresponding chain derivations.
 
 ```qvr
-deduction Control[W = std.semiring.Boolean] : Word -> Word [start=S, depth=18]
-    extends C.HeadInitial, C.Transparent, C.Hypotheses
+deduction Control[W = std.semiring.Boolean] : Word -> Word [start=S]
+    extends C.HeadInitial, C.Transparent, C.Shortest, Attachment.Hypotheses
     rule requested_goal : |- goal_category(S)
     atoms D, V, Case, Wh, lexeme
     lexicon

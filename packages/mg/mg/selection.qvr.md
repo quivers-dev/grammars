@@ -15,9 +15,9 @@ Following [Torr (2018, §§3.1–3.3)](https://doi.org/10.18653/v1/P18-1055), we
 instead treat case, agreement, and lexical selection as *subcategories* of a
 structure-building feature. A subcategory constrains whether two features can
 check each other while leaving the base feature, and thus
-[locality](chains.qvr.md#locality), unchanged. This module defines the marks
+[locality](locality.qvr.md#locality), unchanged. This module defines the marks
 that a feature can bear and the two operations on them that
-[`merge`](chains.qvr.md#merge) and [`move_at`](chains.qvr.md#move) call:
+[`merge`](operations.qvr.md#merge) and [`move_at`](operations.qvr.md#move) call:
 `allows`, which tests a requirement, and `percolate`, which passes checked
 information up the feature sequence of a head.
 
@@ -195,7 +195,7 @@ different steps, and show that a subject and an object with different case
 values still compete under
 [shortest move](examples/agreement.qvr.md#agreement-and-locality). For the way
 in which a checked case value restricts across-the-board movement, see
-[case valuation](chains.qvr.md#case-valuation).
+[case valuation](operations.qvr.md#case-valuation).
 
 ## References
 

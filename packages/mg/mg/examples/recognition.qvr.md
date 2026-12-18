@@ -3,19 +3,22 @@ title: "Searching the same grammar"
 description: "Runs the recognizer on remnant movement, silent cycles, token boundaries, copying, and stores holding more than two movers."
 ---
 
-The [recognizer](../recognizer.qvr.md) and the [chart](../chart.qvr.md) are two
-procedures for one formalism, and they should agree wherever both apply. This
-example runs the recognizer on the remnant-movement grammar that the
+The [recognizer](../recognizer.qvr.md) runs the rules of the
+[chart](../chart.qvr.md) on a lexicon supplied at run time, and the two
+should agree wherever both apply. This example runs the recognizer on the
+remnant-movement grammar that the
 [chart example](charts.qvr.md#remnant-movement) counts, and then on grammars
-that probe the conditions under which the search terminates, the encoding of
-tokens, and stores with more than two movers.
+that probe the domain of the search, the treatment of tokens, and stores with
+more than two movers.
 
 In every test, a proof that the recognizer returns is replayed with
 [`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree) against the
 original lexicon and rules. A success thus establishes both that the search
 found a proof and that the interpreter accepts it. The helper `replay`
-reports a rejected string as `D.None` and a request outside the domain of the
-search as the string `unsupported`.
+reports a rejected string as `D.None`, a request outside the domain of the
+search as the string `unsupported`, and a search stopped by its bounds or a
+certificate that fails its check by a string that begins with `incomplete` or
+`invalid`.
 
 ## Remnant movement again
 
@@ -42,6 +45,10 @@ define replay(rules : Rules, lexicon : D.List[Entry], start : String, tokens : D
             return D.None
         R.Unsupported =>
             return D.Some("unsupported")
+        R.Incomplete(reason) =>
+            return D.Some("incomplete " + reason)
+        R.Invalid(reason) =>
+            return D.Some("invalid " + reason)
 
 export define remnant(tokens : D.List[String]) : D.Option[String] !{} =
     let rules <- Profiles.standard()
@@ -62,9 +69,9 @@ test "recover and replay a proof with two remnant chains" =
 A silent lexical entry of the start category derives the empty string, so
 recognition of an empty token list can succeed. The lexicon here also has a
 silent head ${=}c\ c$ that selects a clause and projects a clause. That head
-can apply any number of times, and every application yields an expression
-with the same features and the same string as before. Since the chart keeps
-one proof per expression, the search adds nothing new after the first
+can apply any number of times, and every application yields an item with
+the same interval and the same features as before. Since the closure of the
+deduction contains each item once, the search adds nothing new after the first
 application and stops, whether or not a goal is reachable: asking for a start
 category that the lexicon cannot project, or for the empty string when the
 only clause is overt, is rejected and does not loop.
@@ -83,6 +90,10 @@ define nullable(start : String, token : String) : String !{} =
             return "rejected"
         R.Unsupported =>
             return "unsupported"
+        R.Incomplete(reason) =>
+            return "incomplete " + reason
+        R.Invalid(reason) =>
+            return "invalid " + reason
 
 test "a lexical goal is possible and an unproductive silent cycle saturates" =
     expect nullable(start="c", token="") == "parsed"
@@ -95,9 +106,9 @@ test "a lexical goal is possible and an unproductive silent cycle saturates" =
 The head is spelled *ab* and its argument *c*. The token lists
 *ab*, *c* and *a*, *bc* concatenate to the same characters, and only the first
 consists of words of the lexicon. The search accepts the first and rejects the
-second because it compares
-[prefix codes](../recognizer.qvr.md#the-input-alphabet) of whole tokens and
-never the characters within them.
+second because it
+[compares whole tokens](../recognizer/facts.qvr.md#words-and-options) with
+the pronunciations of entries and never the characters within them.
 
 ```qvr
 define ambiguous_spelling(first : String, second : String) : Bool !{} =
@@ -125,8 +136,8 @@ Two arguments that both bear ${-}\mathit{case}$ are in the store at once. Under
 `Capacity(2)`, either can move first, and the search finds whichever choice
 derives the requested order. Under a setting with no bound on the number of
 movers per licensee, the search does not attempt the string and reports it as
-unsupported, in accordance with the
-[termination argument](../recognizer.qvr.md#what-guarantees-a-finite-chart).
+unsupported, since it lies outside the
+[domain of the search](../recognizer.qvr.md#the-domain-of-the-search).
 
 ```qvr
 define duplicate(limit : Locality, first : String, second : String) : D.Option[String] !{} =
@@ -155,8 +166,8 @@ $$
 v :: {=}x\ {=}y\ {=}z\ {+}p\ {+}q\ {+}r\ s
 $$
 
-After the third application of Merge, three chains are in the store at once,
-which is one more than a `state` of the two-mover chart can hold. Each Move
+After the third application of Merge, three chains are in the store at once.
+Each Move
 places a phrase to the left of everything pronounced so far, and so the
 surface order of the arguments is the reverse of the order in which their
 licensors are checked: *c b a v*.
@@ -231,7 +242,7 @@ establishes that reaching the intermediate position does not resolve the wh
 dependency: the phrase still bears its licensee, and without a final licensor
 the derivation does not converge. The last derivation combines the
 intermediate position with a
-[temporary case value](../chains.qvr.md#case-valuation).
+[temporary case value](../operations.qvr.md#case-valuation).
 
 ```qvr
 define through_cycle(tail : Tail, requirements : Stack, first : String, last : String) : D.Option[String] !{} =

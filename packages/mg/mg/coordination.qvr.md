@@ -11,20 +11,22 @@ in each conjunct, as with *who* in (1).
 Each conjunct is a clause from which a wh phrase is moving, and so each has a
 wh chain in its store. Combining the two stores unchanged would produce two
 chains that compete for one licensor, in violation of the
-[Shortest Move Constraint](chains.qvr.md#locality), and would pronounce the
+[Shortest Move Constraint](locality.qvr.md#locality), and would pronounce the
 wh phrase twice. Following
 [Torr & Stabler (2016, §4.1 and Appendix B)](https://aclanthology.org/W16-3301/),
 coordination instead identifies the chains of the two conjuncts with one
 another and keeps one copy of each.
 
-This module provides that operation for the [chain operations](chains.qvr.md),
+This module provides that operation for the [chain operations](operations.qvr.md),
 in a phrasal form and in a form that also coordinates under head movement,
 together with coordination of unsaturated lexical heads.
 
 ```qvr
 import mg.chains as M
+import mg.locality as L
 import std.data as D
 open M
+open L
 
 export family Coordination : Type
     constructor Phrasal : Coordination
@@ -38,7 +40,7 @@ $\langle t \cdot f,\ \nu \rangle$, each of category $f$ with no licensees of
 its own, and let $\mu \cong \nu$ hold when there is a bijection between the
 chains of $\mu$ and those of $\nu$ that pairs each chain with one having the
 same remaining licensees and a
-[compatible record of case valuation](chains.qvr.md#case-valuation). Phrasal
+[compatible record of case valuation](operations.qvr.md#case-valuation). Phrasal
 coordination with the coordinator $\kappa$ is then
 
 $$
@@ -51,13 +53,13 @@ where $g$ is the category that the coordinator projects. The conjuncts
 themselves cannot move, since neither has a licensee, and the stores must
 match in full: a specifier can share a subset of its governor's chains under
 the `Shared` policy of
-[`inherit_movers`](chains.qvr.md#extraction-across-a-boundary), but a conjunct
+[`inherit_movers`](locality.qvr.md#extraction-across-a-boundary), but a conjunct
 cannot contain a mover that its partner lacks. A chain of the left conjunct
 whose pronunciation is already fixed has made its contribution to the string
 and cannot be identified with another.
 
 The comparison here uses features and valuations, since the chain operations
-have no positions to compare. The [chart](chart.qvr.md#adjuncts-and-conjuncts)
+have no positions to compare. The [chart](chart/attachment.qvr.md#conjuncts)
 instead requires the two gaps to share an interval of the input.
 
 Under `Excorporating`, which requires head movement to be enabled and both
@@ -72,7 +74,7 @@ $$
 
 so that one head stands for both conjuncts just as one phrase does under ATB
 phrasal movement. The
-[extraction tests](examples/conformance.qvr.md#across-the-board-extraction)
+[extraction tests](examples/conformance/extensions.qvr.md#across-the-board-extraction)
 remove a gap, change an exposed feature, and add a licensee to show that each
 blocks identification.
 
@@ -121,7 +123,7 @@ different directions.
 The coordinated verb is a derived expression. Under structural selection its
 next argument thus merges on the left, and to place an object on the
 right the grammar needs `Flexible` order with a rightward selector, as in the
-[shared-frame tests](examples/conformance.qvr.md#a-shared-subcategorization-frame).
+[shared-frame tests](examples/conformance/extensions.qvr.md#a-shared-subcategorization-frame).
 
 ```qvr
 #! Saturating the types of both lexical heads while checking the coordinator’s

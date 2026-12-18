@@ -3,7 +3,7 @@ title: "Checking a derivation"
 description: "Explicit proof trees over a finite lexicon, an interpreter that checks them, and their projection to shared derivation trees."
 ---
 
-The [chain operations](chains.qvr.md) apply one step of Merge or Move to
+The [chain operations](operations.qvr.md) apply one step of Merge or Move to
 expressions that the caller has already built. A complete analysis of a
 sentence is a tree of such steps, and to compare analyses, replay the output
 of a parser, or compute a measure over a derivation, we need that tree as a
@@ -16,8 +16,10 @@ grammar packages share.
 import grammar.derivation as V
 import grammar.interpretation as I
 import mg.chains as M
+import mg.operations as O
 import std.data as D
 open M
+open O
 
 export family Entry : Type
     constructor Item : String * Stack -> Entry
@@ -69,7 +71,7 @@ same order, locality, and extraction conditions at every node. The function
 check, and `realize` returns its string just in case it
 [converges](chains.qvr.md#convergence) at the designated start category.
 
-Since [`merge`](chains.qvr.md#merge) and [`move_at`](chains.qvr.md#move) are
+Since [`merge`](operations.qvr.md#merge) and [`move_at`](operations.qvr.md#move) are
 functions, `derive` is a deterministic bottom-up evaluation, and under
 `Capacity(k)` the feature component of the expression it assigns to a subtree
 ranges over a finite set: the head's features derive from a suffix of a lexical
@@ -83,7 +85,7 @@ not prove this for every setting of the rules.
 
 `Tree` derives a fold, so other interpretations of the same proof can be
 defined without writing the recursion again. The
-[proof-checking tests](examples/conformance.qvr.md#proof-checking) replay a wh
+[proof-checking tests](examples/conformance/extensions.qvr.md#proof-checking) replay a wh
 question and vary the start category, the features left unchecked, and the
 lexical indices.
 
@@ -160,7 +162,7 @@ check the proof, and so it also applies to a tree that `derive` rejects.
 There are two ways to locate the tips. A caller that has an alignment from
 another source can pass it to `grammar.derivation.map_locations`, as the
 [example on repeated and silent leaves](examples/proof.qvr.md) does by hand.
-For a proof that converges, [`mg.memory.locate`](memory.qvr.md#locating-tips-in-the-input)
+For a proof that converges, [`mg.memory.leaves.locate`](memory/leaves.qvr.md#locating-tips-in-the-input)
 computes the location of every tip from the proof itself, placing each
 pronounced occurrence at a token and each silent occurrence at a boundary.
 

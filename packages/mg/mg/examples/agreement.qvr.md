@@ -22,11 +22,15 @@ the licensor on tense, where it is tested against the subject.
 
 ```qvr
 import mg.chains as M
+import mg.locality as L
+import mg.operations as O
 import mg.examples.rule_profiles as Profiles
 import mg.selection as P
 import mg.coordination as C
 import std.data as D
 open M
+open O
+open L
 open P
 
 define pronoun(word : String, marks : Marks) : D.Option[Expression] !{} =
@@ -123,7 +127,7 @@ test "a null complementizer passes finiteness only to coindexed positions" =
 
 Marks refine a feature without changing its name. A nominative subject and an
 accusative object both bear the licensee `case`, and under the
-[Shortest Move Constraint](../chains.qvr.md#locality) they compete for the
+[Shortest Move Constraint](../locality.qvr.md#locality) they compete for the
 same position in the store: a verb that selects both before checking either
 cannot be built. This is why the clause above checks the object's case before
 the subject is merged.
@@ -168,7 +172,7 @@ In the test, each conjunct checks case and then a second feature `q` before
 the conjuncts are coordinated, so the value has to persist across more than
 one step. Two accusative gaps are identified, and an accusative and a
 nominative gap are not. The last assertion marks the contrast with
-[`matches`](../chains.qvr.md#case-valuation), which compares only the features
+[`matches`](../operations.qvr.md#case-valuation), which compares only the features
 that remain: the two chains match as movers though they cannot be identified.
 
 ```qvr
@@ -215,7 +219,7 @@ The test contrasts three configurations for a nominative gap coordinated with
 an accusative one. Two local gaps cannot be identified. Embedding one gap
 under a head *e* that merely selects the clause does not help, since the chain
 has not moved. If *e* instead attracts the wh phrase to an intermediate
-position with a [nondeleting licensor](../chains.qvr.md#case-valuation), the
+position with a [nondeleting licensor](../operations.qvr.md#case-valuation), the
 value is erased, and identification succeeds whichever conjunct contains the
 embedding. The intermediate step leaves the wh licensee unchecked, so the
 final licensor still has to find the phrase and pronounce it once. With a
@@ -273,7 +277,7 @@ with an accusative chain. But it is not compatible with a chain that never
 checked case, or with one that checked a different feature at that point:
 erasure removes the value and keeps the fact that a feature of that name was
 checked there (see
-[extraction across a boundary](../chains.qvr.md#extraction-across-a-boundary)).
+[extraction across a boundary](../locality.qvr.md#extraction-across-a-boundary)).
 
 The function `bijection` concerns stores with two movers per licensee. An
 unvalued chain is compatible with both an accusative and a nominative chain,

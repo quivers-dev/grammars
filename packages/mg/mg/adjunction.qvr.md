@@ -9,7 +9,7 @@ unchanged, so a noun modified by an adjective is still selected as a noun.
 Merge provides neither property: every application of Merge checks a selector
 on the head and changes what the head will do next.
 
-This module adds adjunction to the [chain operations](chains.qvr.md) in two
+This module adds adjunction to the [chain operations](operations.qvr.md) in two
 forms. The operation `adjoin` is asymmetric adjunction in the sense of
 [Torr & Stabler (2016, §§2.3.1 and 4.1)](https://aclanthology.org/W16-3301/):
 the modifier checks its own adjunction feature and the host is unaffected. The
@@ -33,7 +33,7 @@ $$
 with $t$ on the side that the feature names, here the left. The host keeps its
 category and its licensees. A modifier that has licensees of its own is stored
 as a mover instead of being pronounced, exactly as a moving argument is by
-[`link`](chains.qvr.md#merge).
+[`link`](operations.qvr.md#merge).
 
 The word *transparent* is used of adjuncts in two senses, and the operation
 separates them. In one sense, selection can still target the host category
@@ -41,14 +41,18 @@ after adjunction, which holds of every application of `adjoin`. In the other,
 a licensor outside the adjunct can attract a mover inside it, which depends on
 how the stores are combined. The `policy` argument sets the second property
 independently, using the
-[extraction policies](chains.qvr.md#extraction-across-a-boundary) of Merge:
+[extraction policies](locality.qvr.md#extraction-across-a-boundary) of Merge:
 under `Island`, an adjunct with a nonempty store cannot attach, though it can
 itself move.
 
 ```qvr
 import mg.chains as M
+import mg.locality as L
+import mg.operations as O
 import std.data as D
 open M
+open O
+open L
 
 #! The modifier checks its adjunction feature, leaving the category and
 #! licensees of the host intact. Even a modifier that is an island can move.
@@ -112,7 +116,7 @@ category still identifies the modifier for the purposes of ordering.
 
 On attachment, the modifier's category is replaced by the host's, so that the
 resulting phrase has the deferred requirements followed by the host category.
-The [focus tests](examples/conformance.qvr.md#requirements-on-an-adjunct)
+The [focus tests](examples/conformance/extensions.qvr.md#requirements-on-an-adjunct)
 contrast a deferred licensor with an ordinary one.
 
 ```qvr
@@ -275,7 +279,7 @@ check the order of two adjectives and a prepositional phrase, and
 distinguishes extraction out of an adjunct from movement of the adjunct
 itself. For
 adjunction over input positions, with adjuncts as islands, see
-[adjuncts in the chart](chart.qvr.md#adjuncts-and-conjuncts).
+[adjuncts in the chart](chart/attachment.qvr.md#adjuncts).
 
 ## References
 

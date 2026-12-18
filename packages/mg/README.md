@@ -22,19 +22,21 @@ for the chart over input positions, derivation trees, and interpretation.
 
 The package has four parts.
 
-1. **Operations.** [`mg.chains`](mg/chains.qvr.md) defines features,
-   expressions, Merge, and Move, with the choices among published variants of
-   the formalism collected in one record of rules.
+1. **Operations.** [`mg.chains`](mg/chains.qvr.md) defines features and
+   expressions, with the choices among published variants of the formalism
+   collected in one record of rules. [`mg.locality`](mg/locality.qvr.md)
+   states the conditions on stores of movers, and
+   [`mg.operations`](mg/operations.qvr.md) states Merge and Move.
    [`mg.notation`](mg/notation.qvr.md) is a compact way to write feature
    sequences, and [`mg.selection`](mg/selection.qvr.md) adds agreement and
    fine-grained selection.
-2. **Parsing.** The root module [`mg`](mg.qvr.md) and
-   [`mg.chart`](mg/chart.qvr.md) provide
+2. **Parsing.** [`mg.chart`](mg/chart.qvr.md) and its submodules provide
    [deduction signatures](https://quivers.dev/reference/qvr/composable-deductions/)
-   over input positions, for grammars with one or two simultaneous movers,
-   under any [semiring](https://quivers.dev/reference/qvr/semirings/).
-   [`mg.recognizer`](mg/recognizer.qvr.md) searches without a fixed bound on
-   the number of movers and returns a proof.
+   over input positions, with a store that holds any number of movers under
+   the Shortest Move Constraint, for use under any
+   [semiring](https://quivers.dev/reference/qvr/semirings/).
+   [`mg.recognizer`](mg/recognizer.qvr.md) runs the same rules on a lexicon
+   supplied at run time and returns a checked proof.
 3. **Derivations.** [`mg.derivations`](mg/derivations.qvr.md) checks an
    explicit proof against a lexicon and projects it to a tree that can be
    inspected and aligned with an input, and it interprets a checked proof with
@@ -78,10 +80,10 @@ describes a head that selects a `d`, attracts a wh phrase, and projects a `c`.
 
 The [movement example](mg/examples/movement.qvr.md) develops a grammar of this
 kind and counts its derivations, and the
-[chart examples](mg/examples/charts.qvr.md) extend the two-mover signatures
-with remnant movement, covert movement, and coordination. To work with
-individual steps instead of a chart, call `merge` and `move` from
-[`mg.chains`](mg/chains.qvr.md) directly, as the
+[chart examples](mg/examples/charts.qvr.md) extend the signatures with
+remnant movement, covert movement, and coordination. To work with individual
+steps instead of a chart, call `merge` and `move` from
+[`mg.operations`](mg/operations.qvr.md) directly, as the
 [minimal pairs](mg/examples/conformance.qvr.md) do, or write a proof and check
 it with [`realize`](mg/derivations.qvr.md#one-grammar-for-the-entire-tree).
 
