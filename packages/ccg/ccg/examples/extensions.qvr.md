@@ -23,7 +23,7 @@ categories by application.
 import ccg as C
 import ccg.raising as R
 import categorial as K
-import ccg.normal_form as N
+import ccg.bounded_normal_form as B
 import std.semiring
 
 object Token : FinSet 24
@@ -115,7 +115,7 @@ When the degree is bounded at two, the only available analysis thus uses the
 result of a forward composition as the primary premise of another forward
 composition, which the directional restriction of
 [Eisner (1996)](https://doi.org/10.3115/981863.981874) excludes. The
-[degree-sensitive normal form](../normal_form.qvr.md#comparing-charts)
+[degree-sensitive normal form](../bounded_normal_form.qvr.md#comparing-charts)
 retains that derivation because both compositions have degree two.
 
 To isolate the effect of this restriction in
@@ -126,7 +126,7 @@ derivation, and the chart `Bounded` finds one.
 
 ```qvr
 deduction signature Inventory
-    extends N.DegreeTwo
+    extends B.DegreeTwo
     atoms A, B, D, E, F, H
 
 lexicon Chain for Inventory
@@ -136,11 +136,11 @@ lexicon Chain for Inventory
     "s" : Bwd(S, Fwd(Fwd(Fwd(A, H), E), F)) = ot
 
 deduction Strict[W = std.semiring.Counting] : Token -> Token [start=S, depth=10]
-    extends Inventory, N.GeneralizedNormalForm[n <= 2]
+    extends Inventory, B.GeneralizedNormalForm[n <= 2]
     lexicon Chain
 
 deduction Bounded[W = std.semiring.Counting] : Token -> Token [start=S, depth=10]
-    extends Inventory, N.BoundedTwo
+    extends Inventory, B.BoundedTwo
     lexicon Chain
 
 program strict : Token -> Count

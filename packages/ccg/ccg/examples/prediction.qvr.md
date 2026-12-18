@@ -18,6 +18,7 @@ grammar below tests this, and it also checks that prediction does not
 license the pair in the wrong order.
 
 ```qvr
+import ccg as G
 import ccg.prediction as C
 import std.semiring
 
@@ -153,7 +154,7 @@ inventories and not both, or else apply a
 
 ```qvr
 deduction Both[W = std.semiring.Counting] : Token -> Token [start=S, depth=10]
-    extends Context, C.Composition[n <= 2]
+    extends Context, G.Composition[n <= 2]
     lexicon Pairs
 
 program both : Token -> Count

@@ -29,7 +29,7 @@ Install Quivers with the `layers` extra using Python 3.14 or later. Run
 `qvr add` from the directory containing your project's `qvr.toml`.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.87'
+python -m pip install 'quivers[layers]>=0.91'
 qvr add ccg
 ```
 
@@ -50,29 +50,35 @@ grammar.
 
 1. **Chart signatures** determine which strings a grammar derives and with
    what weight. The [main chart](ccg.qvr.md) includes application,
-   composition, substitution, the D combinator, and rules for type raising,
-   coordination, and punctuation. Choose
-   [recursive composition](ccg/spines.qvr.md) for longer argument spines,
-   the [four-mode calculus](ccg/modal.qvr.md) or the
+   composition, substitution, the D combinator, and coordination, and
+   separate modules give [predictive composition](ccg/prediction.qvr.md)
+   and [type raising, binary coordination, and punctuation](ccg/raising.qvr.md).
+   Choose [recursive composition](ccg/spines.qvr.md) for longer argument
+   spines, the [four-mode calculus](ccg/modal.qvr.md) or the
    [O-CCG rules](ccg/openccg.qvr.md) to restrict which slashes participate
    in a combinator, and [Multiset-CCG](ccg/multiset.qvr.md) to allow a
    functor to select from its outstanding arguments. The
-   [semantic signatures](ccg/semantics.qvr.md) build a lambda term alongside
-   each category, and the [normal-form signatures](ccg/normal_form.qvr.md)
-   remove derivations that differ only in bracketing.
-2. **Operations on categories and terms** check a single combination
-   outside a chart. Use the [category operations](ccg/rules.qvr.md) to
-   compute what a rule derives from two categories and the
-   [semantic operations](ccg/semantics.qvr.md#applying-a-rule-directly-to-terms)
-   to compose the corresponding lambda terms.
-3. **Operations on derivations** check one explicit proof against a
-   lexical assignment. The [proof checker](ccg/proof.qvr.md) derives its
-   sign or, through `ccg.proof.interpretation`, reports why the proof is
-   rejected. The [proof inspector](ccg/proof.qvr.md#inspecting-a-proof) recovers
-   the judgment at each step or locates the first rejected inference, and
-   the [dependency analysis](ccg/dependencies.qvr.md) lists which word fills
-   which argument position of which other word and tests whether two proofs
-   are spuriously ambiguous.
+   [normal-form signatures](ccg/normal_form.qvr.md) remove derivations that
+   differ only in bracketing.
+2. **Interpretations of proofs** assign each proof that a chart finds a
+   value, computed by a checked operation for each rule instance. The
+   [typed readings](ccg/readings.qvr.md) give the lambda term of the
+   semantic type of the category, and the [skeletons](ccg/skeletons.qvr.md)
+   give the term from which the [dependency relation](ccg/dependencies.qvr.md)
+   lists which word fills which argument position of which other word. A
+   Boolean chart can also find and check a
+   [certificate](ccg/examples/certificates.qvr.md) for a sentence.
+3. **Operations on one explicit derivation** check a proof against a
+   lexical assignment under a run-time permission function, a normal-form
+   policy and a list of type changes. The [proof checker](ccg/proof.qvr.md)
+   derives its sign or, through `ccg.proof.interpretation`, reports why the
+   proof is rejected, using the [category operations](ccg/rules.qvr.md),
+   the [conditions on a binary step](ccg/licensing.qvr.md) and the
+   [operations on terms](ccg/semantics.qvr.md). The
+   [proof inspector](ccg/proof.qvr.md#inspecting-a-proof) recovers the
+   judgment at each step or locates the first rejected inference, and the
+   [proof analysis](ccg/analysis.qvr.md) reads the dependencies of the
+   proof and tests whether two proofs are spuriously ambiguous.
 
 The [root module](ccg.qvr.md#generative-capacity-and-parsing-complexity)
 relates the choice of rules and bounds to the generative capacity of the
@@ -91,6 +97,8 @@ grammar.
 | [conformance](ccg/examples/conformance.qvr.md) | Which single change to a pair of categories blocks a rule? |
 | [deeper](ccg/examples/deeper.qvr.md) | How do we compose at a degree beyond the finite schemata? |
 | [prediction](ccg/examples/prediction.qvr.md) | Which pair combines first under predictive composition? |
+| [readings](ccg/examples/readings.qvr.md) | Do all proofs of a sentence share a reading and its dependencies? |
+| [certificates](ccg/examples/certificates.qvr.md) | How does a chart find and check one proof? |
 | [derivations](ccg/examples/derivations.qvr.md) | What does an explicit proof establish? |
 | [inspection](ccg/examples/inspection.qvr.md) | What is derived at each step, and where does a proof fail? |
 | [dependencies](ccg/examples/dependencies.qvr.md) | Which word fills which argument? |

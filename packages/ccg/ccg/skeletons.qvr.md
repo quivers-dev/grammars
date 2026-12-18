@@ -144,6 +144,89 @@ export define raise[a : R.Ty, t : R.Ty](m : Skeleton(R.Raising(a, t))) : Skeleto
     return Skeletal(n, u, ArrowShape(ArrowShape(sa, st), st))
 ```
 
+## Composition at higher degrees, substitution and D
+
+The remaining binary rules follow the same pattern. Each operation takes the
+shapes of the arguments that the result keeps from the secondary premise
+and the shape of the result from the primary one.
+
+```qvr
+export define forward_compose_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a2, R.Arrow(a1, b)))) : Skeleton(R.Arrow(a2, R.Arrow(a1, c))) !{} =
+    let Skeletal(_, p, fs) = f
+    let Skeletal(_, _, gs) = g
+    let s <- after[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b))](f, g)
+    let n <- total[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b))](f, g)
+    let s2 <- domain[a2, R.Arrow(a1, b)](gs)
+    let inner <- codomain[a2, R.Arrow(a1, b)](gs)
+    let s1 <- domain[a1, b](inner)
+    let sc <- codomain[b, c](fs)
+    let t <- R.composed(R.Two, p, s)
+    return Skeletal(n, t, ArrowShape(s2, ArrowShape(s1, sc)))
+
+export define backward_compose_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a2, R.Arrow(a1, b))), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a2, R.Arrow(a1, c))) !{} =
+    let Skeletal(_, s, gs) = g
+    let Skeletal(_, _, fs) = f
+    let p <- after[R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(b, c)](g, f)
+    let n <- total[R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(b, c)](g, f)
+    let s2 <- domain[a2, R.Arrow(a1, b)](gs)
+    let inner <- codomain[a2, R.Arrow(a1, b)](gs)
+    let s1 <- domain[a1, b](inner)
+    let sc <- codomain[b, c](fs)
+    let t <- R.composed(R.Two, p, s)
+    return Skeletal(n, t, ArrowShape(s2, ArrowShape(s1, sc)))
+
+export define forward_substitute[z : R.Ty, y : R.Ty, r : R.Ty](f : Skeleton(R.Arrow(z, R.Arrow(y, r))), g : Skeleton(R.Arrow(z, y))) : Skeleton(R.Arrow(z, r)) !{} =
+    let Skeletal(_, p, fs) = f
+    let s <- after[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y)](f, g)
+    let n <- total[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y)](f, g)
+    let sz <- domain[z, R.Arrow(y, r)](fs)
+    let rest <- codomain[z, R.Arrow(y, r)](fs)
+    let sr <- codomain[y, r](rest)
+    let t <- R.shared(p, s)
+    return Skeletal(n, t, ArrowShape(sz, sr))
+
+export define backward_substitute[z : R.Ty, y : R.Ty, r : R.Ty](g : Skeleton(R.Arrow(z, y)), f : Skeleton(R.Arrow(z, R.Arrow(y, r)))) : Skeleton(R.Arrow(z, r)) !{} =
+    let Skeletal(_, s, _) = g
+    let Skeletal(_, _, fs) = f
+    let p <- after[R.Arrow(z, y), R.Arrow(z, R.Arrow(y, r))](g, f)
+    let n <- total[R.Arrow(z, y), R.Arrow(z, R.Arrow(y, r))](g, f)
+    let sz <- domain[z, R.Arrow(y, r)](fs)
+    let rest <- codomain[z, R.Arrow(y, r)](fs)
+    let sr <- codomain[y, r](rest)
+    let t <- R.shared(p, s)
+    return Skeletal(n, t, ArrowShape(sz, sr))
+
+export define forward_distribute_1[z : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z, y), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z, w), r)) !{} =
+    let Skeletal(_, p, fs) = f
+    let Skeletal(_, _, gs) = g
+    let s <- after[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y)](f, g)
+    let n <- total[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y)](f, g)
+    let embedded <- domain[R.Arrow(z, y), r](fs)
+    let sz <- domain[z, y](embedded)
+    let sr <- codomain[R.Arrow(z, y), r](fs)
+    let sw <- domain[w, y](gs)
+    let t <- R.lifted(R.One, p, s)
+    return Skeletal(n, t, ArrowShape(ArrowShape(sz, sw), sr))
+
+export define backward_distribute_1[z : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z, y), r))) : Skeleton(R.Arrow(R.Arrow(z, w), r)) !{} =
+    let Skeletal(_, s, gs) = g
+    let Skeletal(_, _, fs) = f
+    let p <- after[R.Arrow(w, y), R.Arrow(R.Arrow(z, y), r)](g, f)
+    let n <- total[R.Arrow(w, y), R.Arrow(R.Arrow(z, y), r)](g, f)
+    let embedded <- domain[R.Arrow(z, y), r](fs)
+    let sz <- domain[z, y](embedded)
+    let sr <- codomain[R.Arrow(z, y), r](fs)
+    let sw <- domain[w, y](gs)
+    let t <- R.lifted(R.One, p, s)
+    return Skeletal(n, t, ArrowShape(ArrowShape(sz, sw), sr))
+```
+
+Composition of degree three and D of degrees two and three have the same
+form with one or two more arguments carried over. A grammar that uses them
+adds the corresponding operations in the same way; the
+[typed readings](readings.qvr.md#substitution-and-d) already provide the
+terms.
+
 ## Pointwise coordination
 
 The coordinator of a ternary coordination stands between its conjuncts.

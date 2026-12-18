@@ -45,6 +45,7 @@ categories with the fact `subject_categories(S, NP)`.
 # Prediction reuses the forward D schema of the root module for rule (9).
 import categorial as C
 import ccg as G
+import ccg.readings as R
 
 export deduction signature PredictionSchema
     extends G.DistributionSchema
@@ -95,10 +96,58 @@ export deduction signature GeneralizedPrediction
     rules backward_distribution[n <= 3, e in {Bwd}] where n > 0, predict_forward[n <= 3] where n > 0
 ```
 
-The [meanings of these rules](readings.qvr.md#prediction) follow from the
-same Curry-Howard reading as composition: a predicted functor applies the
-expression it eventually receives to the result of the member it has
-already combined with.
+The meanings of these rules follow from the same Curry-Howard reading as
+composition, as the next section shows.
+
+## Readings of the predictive rules
+
+A predictive rule combines a functor seeking $Y\Gamma$
+with one member of the pair that would compose to $Y\Gamma$, and it leaves
+the functor seeking the other member $h$. The reading applies $f$ to the
+composition of $h$ with the member $g$ already found. For Wittenburg's
+subject rule, the member found is the subject $a$, and the verb phrase $h$
+receives it after its own argument $z$.
+
+```qvr
+export define predict_1[z : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](f : R.Reading(R.Arrow(R.Arrow(z, y), r)), g : R.Reading(R.Arrow(z, w))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
+    let R.Read(t_f) = f
+    let R.Read(t_g) = g
+    let t <- R.predicted(R.One, t_f, t_g)
+    return R.Read(t)
+
+export define predict_1_left[z : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](g : R.Reading(R.Arrow(z, w)), f : R.Reading(R.Arrow(R.Arrow(z, y), r))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
+    predict_1[z, w, y, r](f, g)
+
+export define predict_2[z1 : R.Ty, z2 : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](f : R.Reading(R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r)), g : R.Reading(R.Arrow(z2, R.Arrow(z1, w)))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
+    let R.Read(t_f) = f
+    let R.Read(t_g) = g
+    let t <- R.predicted(R.Two, t_f, t_g)
+    return R.Read(t)
+
+export define predict_2_left[z1 : R.Ty, z2 : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](g : R.Reading(R.Arrow(z2, R.Arrow(z1, w))), f : R.Reading(R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
+    predict_2[z1, z2, w, y, r](f, g)
+
+export define predict_3[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](f : R.Reading(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r)), g : R.Reading(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
+    let R.Read(t_f) = f
+    let R.Read(t_g) = g
+    let t <- R.predicted(R.Three, t_f, t_g)
+    return R.Read(t)
+
+export define predict_3_left[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](g : R.Reading(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w)))), f : R.Reading(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
+    predict_3[z1, z2, z3, w, y, r](f, g)
+
+export define predict_subject[z : R.Ty, s : R.Ty, n : R.Ty, r : R.Ty](f : R.Reading(R.Arrow(R.Arrow(z, s), r)), a : R.Reading(n)) : R.Reading(R.Arrow(R.Arrow(z, R.Arrow(n, s)), r)) !{} =
+    let R.Read(t_f) = f
+    let R.Read(t_a) = a
+    let t <- R.subject_predicted(t_f, t_a)
+    return R.Read(t)
+```
+
+The subject rule has a premise that is not a span, the fact
+`subject_categories(S, NP)`. A proof query cannot yet interpret a rule with
+such a premise, so `predict_subject` applies to proofs that a grammar
+builds without that fact, and the [chart tests](examples/prediction.qvr.md)
+count the derivations without reading them.
 
 ## References
 

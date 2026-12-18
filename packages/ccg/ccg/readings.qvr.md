@@ -19,7 +19,8 @@ and `parse_proofs` returns the reading of each proof alongside it.
 
 We first give the semantic types and the readings indexed by them, then the
 term builders shared by the operations, and finally the operations for each
-family of rules. The [examples](examples/readings.qvr.md) attach them to
+family of rules. The readings of the [predictive rules](prediction.qvr.md#readings-of-the-predictive-rules)
+use the same builders. The [examples](examples/readings.qvr.md) attach them to
 grammars, and the [skeleton interpretation](skeletons.qvr.md) uses the same
 builders to read dependencies off every proof.
 
@@ -282,50 +283,6 @@ export define forward_distribute_3[z1 : Ty, z2 : Ty, z3 : Ty, y : Ty, r : Ty, w 
 
 export define backward_distribute_3[z1 : Ty, z2 : Ty, z3 : Ty, y : Ty, r : Ty, w : Ty](g : Reading(Arrow(w, y)), f : Reading(Arrow(Arrow(z3, Arrow(z2, Arrow(z1, y))), r))) : Reading(Arrow(Arrow(z3, Arrow(z2, Arrow(z1, w))), r)) !{} =
     forward_distribute_3[z1, z2, z3, y, r, w](f, g)
-```
-
-## Prediction
-
-A [predictive rule](prediction.qvr.md) combines a functor seeking $Y\Gamma$
-with one member of the pair that would compose to $Y\Gamma$, and it leaves
-the functor seeking the other member $h$. The reading applies $f$ to the
-composition of $h$ with the member $g$ already found. For Wittenburg's
-subject rule, the member found is the subject $a$, and the verb phrase $h$
-receives it after its own argument $z$.
-
-```qvr
-export define predict_1[z : Ty, w : Ty, y : Ty, r : Ty](f : Reading(Arrow(Arrow(z, y), r)), g : Reading(Arrow(z, w))) : Reading(Arrow(Arrow(w, y), r)) !{} =
-    let Read(t_f) = f
-    let Read(t_g) = g
-    let t <- predicted(One, t_f, t_g)
-    return Read(t)
-
-export define predict_1_left[z : Ty, w : Ty, y : Ty, r : Ty](g : Reading(Arrow(z, w)), f : Reading(Arrow(Arrow(z, y), r))) : Reading(Arrow(Arrow(w, y), r)) !{} =
-    predict_1[z, w, y, r](f, g)
-
-export define predict_2[z1 : Ty, z2 : Ty, w : Ty, y : Ty, r : Ty](f : Reading(Arrow(Arrow(z2, Arrow(z1, y)), r)), g : Reading(Arrow(z2, Arrow(z1, w)))) : Reading(Arrow(Arrow(w, y), r)) !{} =
-    let Read(t_f) = f
-    let Read(t_g) = g
-    let t <- predicted(Two, t_f, t_g)
-    return Read(t)
-
-export define predict_2_left[z1 : Ty, z2 : Ty, w : Ty, y : Ty, r : Ty](g : Reading(Arrow(z2, Arrow(z1, w))), f : Reading(Arrow(Arrow(z2, Arrow(z1, y)), r))) : Reading(Arrow(Arrow(w, y), r)) !{} =
-    predict_2[z1, z2, w, y, r](f, g)
-
-export define predict_3[z1 : Ty, z2 : Ty, z3 : Ty, w : Ty, y : Ty, r : Ty](f : Reading(Arrow(Arrow(z3, Arrow(z2, Arrow(z1, y))), r)), g : Reading(Arrow(z3, Arrow(z2, Arrow(z1, w))))) : Reading(Arrow(Arrow(w, y), r)) !{} =
-    let Read(t_f) = f
-    let Read(t_g) = g
-    let t <- predicted(Three, t_f, t_g)
-    return Read(t)
-
-export define predict_3_left[z1 : Ty, z2 : Ty, z3 : Ty, w : Ty, y : Ty, r : Ty](g : Reading(Arrow(z3, Arrow(z2, Arrow(z1, w)))), f : Reading(Arrow(Arrow(z3, Arrow(z2, Arrow(z1, y))), r))) : Reading(Arrow(Arrow(w, y), r)) !{} =
-    predict_3[z1, z2, z3, w, y, r](f, g)
-
-export define predict_subject[z : Ty, s : Ty, n : Ty, r : Ty](f : Reading(Arrow(Arrow(z, s), r)), a : Reading(n)) : Reading(Arrow(Arrow(z, Arrow(n, s)), r)) !{} =
-    let Read(t_f) = f
-    let Read(t_a) = a
-    let t <- subject_predicted(t_f, t_a)
-    return Read(t)
 ```
 
 ## Raising, coordination and punctuation
