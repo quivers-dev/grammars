@@ -296,6 +296,9 @@ where
 #! state of the fold is the index of the next entry and the facts so far.
 export define words(names : D.List[String], lexicon : D.List[T.Entry], tokens : D.List[String], facts : Search.WeightedItems) : D.Option[Search.WeightedItems] !{} =
     let last <- D.length[String](tokens)
+    words_at(names, lexicon, tokens, facts, last)
+
+define words_at(names : D.List[String], lexicon : D.List[T.Entry], tokens : D.List[String], facts : Search.WeightedItems, last : Int) : D.Option[Search.WeightedItems] !{} =
     let state <- D.fold_left[T.Entry, Int * D.Option[Search.WeightedItems]](add_entry, (0, D.Some(facts)), lexicon)
     return state[1]
 where
