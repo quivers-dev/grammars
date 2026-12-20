@@ -301,10 +301,10 @@ In each converging case the determiner selects the modified noun as an $n$,
 since the order constrains adjunction and is invisible to Merge.
 
 ```qvr
-define type_allowed(w : String, y : String) : Bool !{} =
+export define type_allowed(w : String, y : String) : Bool !{} =
     return (w == "small" || w == "green" || w == "pp") && y == "n"
 
-define above(w : String, z : String) : Bool !{} =
+export define above(w : String, z : String) : Bool !{} =
     return w == z || (w == "small" && (z == "n" || z == "green")) || (w == "green" && z == "n")
 
 define ranked(first : String, second : String, side : Side) : D.Option[String] !{} =
