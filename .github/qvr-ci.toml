@@ -32,3 +32,6 @@ path = "packages/substructural_logic"
 repository = "quivers-dev/logics"
 commit = "c40f91289746620d58b843305eb9c7aa2099326d"
 path = "packages/lambda_calculus"
+
+[source]
+packages = ["examples/linear_proof"]
