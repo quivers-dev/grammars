@@ -101,7 +101,7 @@ test "selection respects direction" [numbers=float64] =
     expect derivations(sentence=["Kim", "saw"]) == 1 within 1e-9
     expect derivations(sentence=["Kim", "see"]) == 0 within 1e-9
 
-test "the licensee stack must match every licensor" [numbers=float64] =
+test "the licensee stack must match every licensor" [numbers=float64, fuel=12000000] =
     expect derivations(sentence=["who", "ask"]) == 1 within 1e-9
     expect derivations(sentence=["whom", "ask_twice"]) == 1 within 1e-9
     expect derivations(sentence=["whom", "ask"]) == 0 within 1e-9

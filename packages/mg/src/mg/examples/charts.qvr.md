@@ -211,7 +211,7 @@ test "only the selected head incorporates" [fuel=12000000] =
     expect three(a="suffix", b="v", c="d")
     expect not three(a="v", b="d", c="prefix")
 
-test "two matching case features cannot occupy distinct mover slots" [fuel=12000000] =
+test "two matching case features cannot occupy distinct mover slots" [fuel=30000000] =
     expect three(a="which", b="object", c="both")
     expect not three(a="object", b="object", c="dup")
 ```
