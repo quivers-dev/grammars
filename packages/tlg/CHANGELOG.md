@@ -2,8 +2,9 @@
 
 ## 0.4.0
 
-- Interpret a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign.
-- Declare a `goal_category` fact when using the sequent, Grishin, or permutation chart to recognize a category.
+- Interpret a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign through `tlg.semantics.interpretation`, which reports why a reading is undefined.
+- Replace `tlg.chart.Sentences` and `tlg.grishin.Sentences` with `Goals`, which proves each category that a grammar declares with a `goal_category` fact. `tlg.grishin.Phrases` holds the lexical rules of the Lambek–Grishin chart without a goal.
+- Complete `tlg.displacement.PermutationClosure` at the categories declared by `goal_category` facts in place of `S`.
 
 The Grammars workspace publishes this version.
 

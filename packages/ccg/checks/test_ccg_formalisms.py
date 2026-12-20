@@ -82,7 +82,7 @@ def test_ccg_multimodal_rule_tables(tmp_path: Path) -> None:
             [
                 "```qvr",
                 "import categorial as C",
-                "import ccg.modal as M",
+                "import ccg.permissions as M",
                 "import ccg.rules as R",
                 "import std.data as D",
                 "",

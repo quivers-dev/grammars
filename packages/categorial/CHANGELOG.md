@@ -3,6 +3,7 @@
 ## 0.4.0
 
 - Add `categorial.interpretation.map_sign` to interpret a categorial sign using its category and term.
+
 The Grammars workspace publishes this version.
 
 ## 0.3.0

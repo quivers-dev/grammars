@@ -1,0 +1,11 @@
+[package]
+name = "linear_proof"
+version = "0.1.0"
+quivers = ">=0.92"
+source = "src"
+modules = ["linear_proof"]
+
+[dependencies]
+tlg = { path = "../../packages/tlg" }
+linear_logic = { version = "0.1.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/linear_logic" }
+categorial = { path = "../../packages/categorial" }

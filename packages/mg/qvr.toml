@@ -1,12 +1,11 @@
 [package]
 name = "mg"
 version = "0.4.0"
-quivers = ">=0.87"
-modules = [
-    "mg", "mg.chart", "mg.chains", "mg.selection", "mg.derivations", "mg.recognizer",
-    "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation",
-    "mg.hypotheses", "mg.memory",
-]
+quivers = ">=0.91"
+modules = ["mg", "mg.chart", "mg.chart.attachment", "mg.chart.spellout", "mg.chains", "mg.locality", "mg.operations", "mg.selection", "mg.derivations", "mg.recognizer", "mg.recognizer.facts", "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation", "mg.hypotheses", "mg.memory", "mg.memory.leaves", "mg.memory.movement"]
+description = "The formalism, the feature notation shared by the chart signatures, and a generator of typed slots for licensees."
+source = "src"
+examples = ["agreement", "charts", "conformance_extensions", "conformance", "memory_variants", "memory", "movement", "notation", "persistence", "proof", "recognition", "rule_profiles", "secondary"]
 
 [dependencies]
 grammar = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }
