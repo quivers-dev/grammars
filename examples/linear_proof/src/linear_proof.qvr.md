@@ -17,7 +17,11 @@ define noun() : L.Logic.Formula !{} =
 
 test "the shared proof checks a one-word grammar analysis" =
     let evidence = identity()
+    let left = T.boundary(0)
+    let right = T.boundary(1)
+    let lexical = L.span("n", left, right)
     expect T.check_sentence(D.Cons(C.Atom("n"), D.Nil), evidence, C.Atom("n"))
+    expect M.MILL1.check(D.Cons(lexical, D.Nil), evidence, lexical)
     expect not T.check_sentence(D.Cons(C.Atom("n"), D.Nil), evidence, C.Atom("s"))
 
 test "the kernel refuses a duplicate lexical hypothesis" =

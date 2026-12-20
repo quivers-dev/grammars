@@ -28,6 +28,7 @@ applies to the hypotheses introduced when we eliminate a tensor.
 ```qvr
 import std.data as D
 import categorial as C
+import grammar.features as F
 import tlg.first_order as M
 open M
 
@@ -93,7 +94,7 @@ test "a quantifier cannot capture an older parameter" =
 
 ## Existential elimination
 
-The continuation can use the [fresh witness](../first_order.qvr.md#quantifiers)
+The continuation can use the [fresh witness](https://github.com/quivers-dev/logics/blob/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic/src/linear_logic/first_order.qvr.md#natural-deductions)
 from existential elimination to introduce another existential or to apply a
 universally quantified implication. Identifying the witness with a parameter
 from another hypothesis would violate freshness, and allowing it to remain free
@@ -116,6 +117,32 @@ test "the eigenvariable is fresh and local to the continuation" =
     expect infer(xs=one, p=Open(Hyp(0), Hyp(0)), parameters=0) == D.None
     expect infer(xs=one, p=Open(Hyp(0), Generalize(Hyp(0))), parameters=0) == D.None
     expect infer(xs=specific, p=Open(Hyp(0), Apply(Hyp(2), Hyp(0))), parameters=1) == D.None
+```
+
+## The category adapter
+
+A plain mode can use either spelling of the same connective. An annotated atom
+or a named connective inside an otherwise translatable category makes the
+whole translation fail.
+
+```qvr
+test "plain category spellings translate alike and unsupported subcategories are refused" =
+    let n = C.Atom("n")
+    let s = C.Atom("s")
+    let first = boundary(0)
+    let last = boundary(2)
+    let needed = translate(C.Over(s, n), first, last, 0)
+    let explicit = translate(C.Forward(C.Plain, s, n), first, last, 0)
+    let product = translate(C.Times(n, n), first, last, 0)
+    let tensor = translate(C.Tensor(C.Plain, n, n), first, last, 0)
+    let feature = C.Featured("n", F.Feature("number", "plural", F.Empty))
+    let restricted = C.Forward(C.Restricted("m"), s, n)
+    expect needed != D.None
+    expect explicit == needed
+    expect product != D.None
+    expect tensor == product
+    expect translate(C.Over(s, feature), first, last, 0) == D.None
+    expect translate(C.Times(n, restricted), first, last, 0) == D.None
 ```
 
 ## Order of quantification
@@ -180,7 +207,7 @@ test "a complex witness is compared structurally" =
 
 The determiner and noun occupy positions 4–5 and 5–6 in the example of
 [Moot (2013, §3.2)](https://doi.org/10.48550/arXiv.1305.6238). By the
-[translation](../first_order.qvr.md#from-a-lambek-category-to-a-formula), a
+[translation](../first_order.qvr.md#position-formulas), a
 determiner $np/n$ spanning 4–5 becomes
 
 $$

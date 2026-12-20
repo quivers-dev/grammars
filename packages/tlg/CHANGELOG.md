@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- Use the Logics position translation and proof checker in `tlg.first_order`.
 - Interpret a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign through `tlg.semantics.interpretation`, which reports why a reading is undefined.
 - Replace `tlg.chart.Sentences` and `tlg.grishin.Sentences` with `Goals`, which proves each category that a grammar declares with a `goal_category` fact. `tlg.grishin.Phrases` holds the lexical rules of the Lambek–Grishin chart without a goal.
 - Complete `tlg.displacement.PermutationClosure` at the categories declared by `goal_category` facts in place of `S`.

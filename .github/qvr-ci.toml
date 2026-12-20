@@ -15,22 +15,22 @@ systems = ["ubuntu-latest", "macos-15"]
 
 [bootstrap.linear_logic]
 repository = "quivers-dev/logics"
-commit = "c40f91289746620d58b843305eb9c7aa2099326d"
+commit = "f2ab7dd01c23710729c9506b6008c8c4764c8613"
 path = "packages/linear_logic"
 
 [bootstrap.logic]
 repository = "quivers-dev/logics"
-commit = "c40f91289746620d58b843305eb9c7aa2099326d"
+commit = "f2ab7dd01c23710729c9506b6008c8c4764c8613"
 path = "packages/logic"
 
 [bootstrap.substructural_logic]
 repository = "quivers-dev/logics"
-commit = "c40f91289746620d58b843305eb9c7aa2099326d"
+commit = "f2ab7dd01c23710729c9506b6008c8c4764c8613"
 path = "packages/substructural_logic"
 
 [bootstrap.lambda_calculus]
 repository = "quivers-dev/logics"
-commit = "c40f91289746620d58b843305eb9c7aa2099326d"
+commit = "f2ab7dd01c23710729c9506b6008c8c4764c8613"
 path = "packages/lambda_calculus"
 
 [source]

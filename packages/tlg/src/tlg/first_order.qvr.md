@@ -3,19 +3,21 @@ title: First-order analyses of Lambek categories
 description: Translate Lambek categories into position formulas and check their proofs with the shared linear-logic kernel.
 ---
 
-A lexical entry assigns a category to an occurrence in a string. The first-order translation records that occurrence's left and right boundaries in the predicate arguments. The [linear-logic kernel](https://github.com/quivers-dev/logics/tree/main/packages/linear_logic) checks the arguments of each inference and accounts for each hypothesis occurrence separately.
+A lexical entry assigns a category to an occurrence in a string. The first-order translation records that occurrence's left and right boundaries in the predicate arguments. The [linear-logic kernel](https://github.com/quivers-dev/logics/tree/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic) checks the arguments of each inference and accounts for each hypothesis occurrence separately.
 
 `Logic` and `Proof` denote the shared types. The constructors and checking operations are re-exported here so that a TLG analysis can construct a proof and check a sentence through the same import. Grammars that start with first-order predicates can call `check` directly.
 
 ```qvr
 import std.data as D
 import categorial as C
+import substructural_logic as S
+import linear_logic.lambek as P
 export import linear_logic (Logic, Fun, End, Arg, Pred, Tensor, Implies, All, Exists, constant, span, scoped)
 import linear_logic as M
 export import linear_logic.first_order (Proof, Hyp, Abstract, Apply, Pair, Unpack, Generalize, Specialize, Pack, Open, infer, check)
 ```
 
-## From a Lambek category to a formula
+## Position formulas
 
 A Lambek category that spans the string from position $l$ to position $r$ is
 translated into a formula $\lVert A\rVert^{l,r}$ by the sort-zero case of
@@ -36,50 +38,80 @@ universally quantify over the far endpoint of the argument to either slash.
 Each clause thus introduces one binder, requiring us to shift both existing
 endpoints past it.
 
-Given one of the shared
-[categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md),
-`translate` returns `None` if a connective falls outside the ordinary Lambek
-signature. For instance, to preserve a feature annotation we would need to
-specify how the corresponding predicate takes that feature as an argument.
+The category adapter implements `substructural_logic.Formulas` for the shared
+[categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md). The Logics `Positions`
+functor handles the connective clauses and binding. TLG provides a predicate
+name for each unannotated atom. `translate` returns `None` when the translation
+refuses the category or an endpoint is out of scope.
 
 ```qvr
-define place(a : C.Category, l : Logic.Term, r : Logic.Term) : D.Option[Logic.Formula] !{} =
-    case a
-        C.Atom(name) =>
-            let atom <- span(name, l, r)
-            return D.Some(atom)
-        _ =>
-            let x = Logic.Term.var(0)
-            let i <- Logic.Term.shift(l, 0, 1)
-            let j <- Logic.Term.shift(r, 0, 1)
-            let op <- C.binary(a)
-            case op
-                D.Some((C.Multiply(C.Plain), left, right)) =>
-                    let one <- place(left, i, x)
-                    let two <- place(right, x, j)
-                    case (one, two)
-                        (D.Some(p), D.Some(q)) =>
-                            return D.Some(Exists(Tensor(p, q)))
-                        _ =>
-                            return D.None
-                D.Some((C.Divide(dir, C.Plain), result, arg)) =>
-                    if dir == C.Right then
-                        let right <- division(arg, result, j, x, i, x)
-                        return right
-                    else
-                        let left <- division(arg, result, x, i, x, j)
-                        return left
-                _ =>
-                    return D.None
-where
-    define division(arg : C.Category, result : C.Category, start : Logic.Term, end : Logic.Term, out_l : Logic.Term, out_r : Logic.Term) : D.Option[Logic.Formula] !{} =
-        let first <- place(arg, start, end)
-        let second <- place(result, out_l, out_r)
-        case (first, second)
-            (D.Some(p), D.Some(q)) =>
-                return D.Some(All(Implies(p, q)))
+module Categories : S.Formulas
+    export family Formula : Type = C.Category
+    export family Mode : Type = C.Mode
+    export family Direction : Type = C.Direction
+
+    export define same_formula(a : Formula, b : Formula) : Bool !{} =
+        return a == b
+
+    export define same_mode(a : Mode, b : Mode) : Bool !{} =
+        return a == b
+
+    export define same_direction(a : Direction, b : Direction) : Bool !{} =
+        return a == b
+
+    export define plain() : Mode !{} =
+        return C.Plain
+
+    export define leftward() : Direction !{} =
+        return C.Left
+
+    export define rightward() : Direction !{} =
+        return C.Right
+
+    export define canonical(a : Formula) : D.Option[Formula] !{} =
+        C.canonical(a)
+
+    export define view(a : Formula) : S.Shape[Formula, Mode, Direction] !{} =
+        let shape <- C.binary(a)
+        case shape
+            D.Some((C.Divide(d, m), result, argument)) =>
+                return S.Residual(d, m, result, argument)
+            D.Some((C.Multiply(m), left, right)) =>
+                return S.Product(m, left, right)
+            D.Some((C.Both, left, right)) =>
+                return S.Meet(left, right)
+            D.Some((C.Either, left, right)) =>
+                return S.Join(left, right)
+            D.None =>
+                case a
+                    C.Diamond(m, child) =>
+                        return S.Diamond(m, child)
+                    C.Boxed(m, child) =>
+                        return S.Box(m, child)
+                    C.One =>
+                        return S.Unit
+                    _ =>
+                        return S.Atomic
+
+module AtomNames : P.AtomPredicates
+    export family Formula : Type = C.Category
+
+    export define predicate(a : Formula) : D.Option[String] !{} =
+        case a
+            C.Atom(name) =>
+                return D.Some(name)
             _ =>
                 return D.None
+
+module Positions = P.Positions(Categories, AtomNames)
+
+define place(a : C.Category, l : Logic.Term, r : Logic.Term) : D.Option[Logic.Formula] !{} =
+    let translated <- Positions.place(a, l, r)
+    case translated
+        D.Ok(f) =>
+            return D.Some(f)
+        D.Err(_) =>
+            return D.None
 
 export define translate(a : C.Category, l : Logic.Term, r : Logic.Term, parameters : Int) : D.Option[Logic.Formula] !{} =
     let left <- M.term_ok(l, parameters)
