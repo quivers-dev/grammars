@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- Use the generated `Tree.fold` to check and project explicit Merge and Move proofs in the order of their premises.
 - Interpret a checked Merge and Move proof through `mg.derivations.interpretation`, which passes the proof and its derived expression to a semantics that the caller supplies and rejects an unlicensed proof with `InvalidProof`.
 - Complete a chart item as a goal only at a category that a `goal_category` fact declares. The `complete` rule of `mg` and the `accept` rule of `mg.chart` take this premise in place of a fixed start category, and a grammar adds the fact itself.
 - Remove the bundled signatures `mg.chart.Standard` and `mg.chart.DirectionalMG`, so that a grammar extends the selection and extraction signatures it needs.

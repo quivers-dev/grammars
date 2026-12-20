@@ -26,7 +26,7 @@ export family Entry : Type
 
 #! Leaves index the lexicon, and internal nodes record whatever the rule
 #! requires beyond the information recoverable from its daughters. Tree.fold
-#! allows independent interpretations of a single proof.
+#! traverses the proof in the order of the constructor's recursive fields.
 export family Tree : Type deriving (Eq, Fold)
     constructor Leaf : Int -> Tree
     constructor Join : Pronunciation * Tree * Tree -> Tree
@@ -83,29 +83,34 @@ proofs that `realize` accepts for a given lexicon form a
 though the strings they derive need not form a context-free language. We do
 not prove this for every setting of the rules.
 
-`Tree` derives a fold, so other interpretations of the same proof can be
-defined without writing the recursion again. The
-[proof-checking tests](examples/conformance/extensions.qvr.md#proof-checking) replay a wh
-question and vary the start category, the features left unchecked, and the
-lexical indices.
+The generated `Tree.fold` traverses the proof for both `derive` and
+[`project`](#inspecting-a-proof). For `derive`, each handler evaluates one step
+under the rules and lexicon above. In particular, the Merge handler receives
+the selector's result first, even when the rule pronounces the selected
+expression first.
+The [proof-checking tests](examples/conformance/extensions.qvr.md#proof-checking)
+replay a wh question and vary the start category, the features left unchecked,
+and the lexical indices.
 
 ```qvr
 export define derive(rules : Rules, lexicon : D.List[Entry], proof : Tree) : D.Option[Expression] !{} =
-    case proof
-        Leaf(index) =>
-            let found <- D.nth[Entry](lexicon, index)
-            case found
-                D.Some(Item(text, features)) =>
-                    lexical(text, features)
-                _ =>
-                    return D.None
-        Join(spell, selector, selected) =>
-            let head <- derive(rules, lexicon, selector)
-            let arg <- derive(rules, lexicon, selected)
-            merge(rules, spell, head, arg)
-        Attract(which, spell, subtree) =>
-            let phrase <- derive(rules, lexicon, subtree)
-            move_at(rules, phrase, which, spell)
+    Tree.fold[D.Option[Expression]](read_entry, merge_step, move_step, proof)
+where
+    define read_entry(index : Int) : D.Option[Expression] !{} =
+        let found <- D.nth[Entry](lexicon, index)
+        case found
+            D.Some(Item(text, features)) =>
+                lexical(text, features)
+            D.None =>
+                return D.None
+
+    define merge_step(step : Pronunciation * D.Option[Expression] * D.Option[Expression]) : D.Option[Expression] !{} =
+        let (spell, selector, selected) = step
+        merge(rules, spell, selector, selected)
+
+    define move_step(step : Int * Pronunciation * D.Option[Expression]) : D.Option[Expression] !{} =
+        let (which, spell, phrase) = step
+        move_at(rules, phrase, which, spell)
 
 export define realize(rules : Rules, lexicon : D.List[Entry], start : String, proof : Tree) : D.Option[String] !{} =
     let result <- derive(rules, lexicon, proof)
@@ -173,16 +178,18 @@ export family ProofStep : Type deriving (Eq)
     constructor MoveStep : Int * Pronunciation -> ProofStep
 
 export define project(proof : Tree) : V.Tree[ProofStep] !{} =
-    case proof
-        Leaf(index) =>
-            return V.Tip(LexicalEntry(index), V.Unlocated)
-        Join(spell, selector, selected) =>
-            let head <- project(selector)
-            let argument <- project(selected)
-            return V.DerivationBranch(MergeStep(spell), D.Cons(head, D.Cons(argument, D.Nil)))
-        Attract(which, spell, subtree) =>
-            let child <- project(subtree)
-            return V.DerivationBranch(MoveStep(which, spell), D.Cons(child, D.Nil))
+    Tree.fold[V.Tree[ProofStep]](tip, merge_step, move_step, proof)
+where
+    define tip(index : Int) : V.Tree[ProofStep] !{} =
+        return V.Tip(LexicalEntry(index), V.Unlocated)
+
+    define merge_step(step : Pronunciation * V.Tree[ProofStep] * V.Tree[ProofStep]) : V.Tree[ProofStep] !{} =
+        let (spell, selector, selected) = step
+        return V.DerivationBranch(MergeStep(spell), D.Cons(selector, D.Cons(selected, D.Nil)))
+
+    define move_step(step : Int * Pronunciation * V.Tree[ProofStep]) : V.Tree[ProofStep] !{} =
+        let (which, spell, child) = step
+        return V.DerivationBranch(MoveStep(which, spell), D.Cons(child, D.Nil))
 ```
 
 A proof to check can be written directly or returned by
