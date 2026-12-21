@@ -3,22 +3,24 @@ title: "Lambek–Grishin calculus"
 description: "States the Lambek–Grishin calculus as a chart, with residuation, coresiduation, and the four interaction rules relating them."
 ---
 
-The Lambek calculus is asymmetric: an antecedent is a structure built by a
-product, and a succedent is a single formula. The Lambek–Grishin calculus
-$\mathbf{LG}$ ([Moortgat, 2009](https://doi.org/10.1007/s10992-009-9118-6)) restores the symmetry by adding
-a coproduct $\oplus$ with its own two residuals, the differences $\oslash$ and
-$⦸$, dual to the product $\otimes$ and its divisions. Taken separately, the
-two families are mirror images of one another, and what the calculus adds comes
-from four *interaction* rules that relate them.
+What does a grammar derive when the succedent of a sequent has as much
+structure as the antecedent? The Lambek calculus is asymmetric: an antecedent
+is a structure built by a product, and a succedent is a single formula. The
+Lambek–Grishin calculus $\mathbf{LG}$
+([Moortgat, 2009](https://doi.org/10.1007/s10992-009-9118-6)) restores the symmetry by adding a coproduct
+$\oplus$ with its own two residuals, the differences $\oslash$ and $⦸$, dual to
+the product $\otimes$ and its divisions. Taken separately, the two families are
+mirror images of one another, and the additional derivations of the calculus
+come from four *interaction* rules that relate them.
 
 This module states $\mathbf{LG}$ as a chart. Sequents relate one formula to
 another, so residuation and monotonicity are rules on pairs of formulas. In the
 notation of [the common chart rules](chart.qvr.md#chart-items), `need(A, B)`
-asks whether $A \vdash B$ and `done(A, B)` records a proof of it. The
-presentation follows the residuation-monotonicity system formalized by
-[Kokke (2017, §2)](https://doi.org/10.48550/arXiv.1709.00728). We state the residuated family, then the
-coresiduated family, then the interaction rules, and finally the rules that
-connect the chart to a lexicon.
+asks whether $A \vdash B$ and `done(A, B)` records a proof of it. I follow the
+residuation-monotonicity system formalized by
+[Kokke (2017, §2)](https://doi.org/10.48550/arXiv.1709.00728). The sections below state the residuated
+family, then the coresiduated family, then the interaction rules, and finally
+the rules that connect the chart to a lexicon.
 
 ## Residuation
 
@@ -32,7 +34,8 @@ where `Times(A, B)` is $A \otimes B$, `Bwd(C, A)` is $A \backslash C$, and
 `Fwd(C, B)` is $C / B$. Each direction of each equivalence is a one-premise
 rule. In addition, every connective is monotone in each argument up to
 polarity: the product preserves the order in both arguments, and a division
-preserves it in the result and reverses it in the argument.
+preserves it in the result and reverses it in the argument, as in the following
+three rules.
 
 $$
 \frac{A \vdash B \qquad C \vdash D}{A \otimes C \vdash B \otimes D}
@@ -44,7 +47,9 @@ $$
 
 The axiom $A \vdash A$ is stated for an arbitrary formula. For a compound
 formula it is derivable from atomic identities by monotonicity, the derived
-identity that [Kokke (2017, §2)](https://doi.org/10.48550/arXiv.1709.00728) calls ax′.
+identity that [Kokke (2017, §2)](https://doi.org/10.48550/arXiv.1709.00728) calls ax′. `Residuation`
+extends the `Obligations` signature of [`tlg.chart`](chart.qvr.md#chart-items)
+with the axiom, the four residuation steps, and the three monotonicity rules.
 
 ```qvr
 import tlg.chart as H
@@ -75,7 +80,7 @@ where `Plus(B, A)` is $B \oplus A$, `MinusLeft(C, B)` is $B\thinspace ⦸\thinsp
 `MinusRight(C, A)` is $C \oslash A$. In both difference constructors the
 minuend $C$ thus occurs first. The coproduct preserves the order in both
 arguments, and a difference preserves it in the minuend and reverses it in the
-subtrahend:
+subtrahend, as in the following three rules.
 
 $$
 \frac{A \vdash B \qquad C \vdash D}{A \oplus C \vdash B \oplus D}
@@ -87,6 +92,8 @@ $$
 
 The coproduct here is multiplicative, whereas `Join` in
 [the sequent chart](chart.qvr.md#additives) represents additive disjunction.
+`Coresiduation` extends `Residuation` with the dual of each of its rules other
+than the axiom.
 
 ```qvr
 export deduction signature Coresiduation
@@ -106,7 +113,7 @@ export deduction signature Coresiduation
 The four interaction rules share the premise
 $A \otimes B \vdash C \oplus D$. Each moves one factor of the product and one
 summand of the coproduct across the turnstile, leaving a difference on the left
-and a division on the right:
+and a division on the right.
 
 $$
 \frac{A \otimes B \vdash C \oplus D}{C\thinspace ⦸\thinspace A \vdash D / B}
@@ -121,14 +128,16 @@ $$
 Their conclusions differ in which factor of the product occurs in the difference
 and which summand of the coproduct occurs in the division. These are the
 distributivity laws by which [Moortgat (2009)](https://doi.org/10.1007/s10992-009-9118-6) links the two
-families. Unlike association or exchange, they leave the product itself nonassociative and
-noncommutative: adding them does not make $P \otimes Q \vdash Q \otimes P$
-derivable, as the [direction test](examples/grishin.qvr.md#direction-and-order)
-confirms. Since `via` records the step from the
-conclusion to the premise needed to prove it, the shared premise occurs last in
-each clause. The [four derivation
-tests](examples/grishin.qvr.md#four-contrasts) compare the grammars with and
-without interaction.
+families. Unlike association or exchange, they leave the product itself
+nonassociative and noncommutative. The
+[direction test](examples/grishin.qvr.md#direction-and-order) checks one
+instance of this, namely that $P \otimes Q \vdash Q \otimes P$ is not derived
+for the atoms it names.
+
+Since `via` records the step from the conclusion to the premise needed to prove
+it, the shared premise occurs last in each clause of `Interaction`. The [four
+derivation tests](examples/grishin.qvr.md#four-contrasts) compare the grammars
+with and without interaction.
 
 ```qvr
 export deduction signature Interaction
@@ -146,13 +155,15 @@ the categories assigned by the lexicon entails a declared goal. To use both
 families of connectives with interaction, extend `LG`, assign words
 categories of the form `Lex(A)`, and declare a `goal_category` fact.
 Extending `Goals` alone gives the residuated family, and extending `Goals` and
-`Coresiduation` gives both families without interaction.
+`Coresiduation` gives both families without interaction. `Phrases` contains the
+lexical rules without a goal.
 
 Set a term depth that accommodates the intermediate formulas in a proof and use
 Boolean saturation. Residuation can return the chart to a previous request, so
 the number of paths depends on how often the chart revisits it. The same
 restriction applies to reversible steps in
-[the sequent chart](chart.qvr.md#saturation).
+[the sequent chart](chart.qvr.md#saturation). If the term depth excludes a
+proof, the absence of a goal span leaves derivability unresolved.
 
 ```qvr
 export deduction signature Phrases
@@ -174,7 +185,8 @@ export deduction signature LG
 transitive sentence with two quantified arguments need not test any of the four
 interaction schemata. The chart establishes derivability, leaving open how many
 scope readings the continuation translation of
-[Kokke (2017, §§4–5)](https://doi.org/10.48550/arXiv.1709.00728) would yield.
+[Kokke (2017, §§4–5)](https://doi.org/10.48550/arXiv.1709.00728) would yield. This module contains no test of
+its own.
 
 ## References
 

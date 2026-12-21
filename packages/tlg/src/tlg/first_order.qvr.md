@@ -3,9 +3,30 @@ title: First-order analyses of Lambek categories
 description: Translate Lambek categories into position formulas and check their proofs with the shared linear-logic kernel.
 ---
 
-A lexical entry assigns a category to an occurrence in a string. The first-order translation records that occurrence's left and right boundaries in the predicate arguments. The [linear-logic kernel](https://github.com/quivers-dev/logics/tree/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic) checks the arguments of each inference and accounts for each hypothesis occurrence separately.
+How can a categorial analysis be checked when its constituents are not
+contiguous? A lexical entry assigns a category to an occurrence in a string,
+and the first-order translation of [Moot & Piazza (2001)](https://doi.org/10.1023/A:1008399708659)
+records the left and right boundaries of that occurrence as arguments of a
+predicate. A proof in first-order multiplicative intuitionistic linear logic
+(MILL1) over the translated formulas then accounts for each hypothesis
+occurrence separately, and a predicate with more than two position arguments
+can describe a discontinuous constituent.
 
-`Logic` and `Proof` denote the shared types. The constructors and checking operations are re-exported here so that a TLG analysis can construct a proof and check a sentence through the same import. Grammars that start with first-order predicates can call `check` directly.
+This module defines the translation of the `categorial` categories and a check
+of a sentence against a proof. It defines neither the logic nor the proof
+checker. The formula language `Logic`, its constructors `Fun`, `End`, `Arg`,
+`Pred`, `Tensor`, `Implies`, `All`, and `Exists`, and the functions `constant`,
+`span`, and `scoped` are defined in
+[`linear_logic`](https://github.com/quivers-dev/logics/blob/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic/src/linear_logic.qvr.md).
+The family `Proof`, its nine constructors (`Hyp`, `Abstract`, `Apply`, `Pair`,
+`Unpack`, `Generalize`, `Specialize`, `Pack`, `Open`), and the functions `infer`
+and `check` are defined in
+[`linear_logic.first_order`](https://github.com/quivers-dev/logics/blob/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic/src/linear_logic/first_order.qvr.md).
+Their contracts are stated there.
+
+The import block re-exports all of these names, so that a TLG analysis can
+construct a proof and check a sentence through one import. A grammar that
+starts from first-order predicates can call `check` directly.
 
 ```qvr
 import std.data as D
@@ -21,7 +42,8 @@ export import linear_logic.first_order (Proof, Hyp, Abstract, Apply, Pair, Unpac
 
 A Lambek category that spans the string from position $l$ to position $r$ is
 translated into a formula $\lVert A\rVert^{l,r}$ by the sort-zero case of
-[Moot (2013, Table 5, equations (1)–(3))](https://doi.org/10.48550/arXiv.1305.6238):
+[Moot (2013, Table 5, equations (1)–(3))](https://doi.org/10.48550/arXiv.1305.6238), whose clauses are
+the following.
 
 $$
 \lVert p\rVert^{l,r} = p(l, r), \qquad
@@ -33,16 +55,28 @@ $$
 \lVert B \backslash A\rVert^{l,r} = \forall x.\ \lVert B\rVert^{x,l} \multimap \lVert A\rVert^{x,r}.
 $$
 
-We existentially quantify over the interior boundary of a product and
-universally quantify over the far endpoint of the argument to either slash.
-Each clause thus introduces one binder, requiring us to shift both existing
-endpoints past it.
+The interior boundary of a product is existentially quantified, and the far
+endpoint of the argument to either slash is universally quantified. Each clause
+thus introduces one binder, and both existing endpoints are shifted past it.
 
-The category adapter implements `substructural_logic.Formulas` for the shared
-[categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md). The Logics `Positions`
-functor handles the connective clauses and binding. TLG provides a predicate
-name for each unannotated atom. `translate` returns `None` when the translation
-refuses the category or an endpoint is out of scope.
+The clauses themselves are implemented by the functor `Positions` of
+[`linear_logic.lambek`](https://github.com/quivers-dev/logics/blob/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic/src/linear_logic/lambek.qvr.md),
+which also defines the signature `AtomPredicates`. `Positions` takes a language
+of formulas, in the sense of the signature `Formulas` of
+[`substructural_logic`](https://github.com/quivers-dev/logics/blob/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/substructural_logic/src/substructural_logic.qvr.md),
+and a predicate name for each of its atoms. This module supplies both
+arguments for the
+[categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md)
+of `categorial`: the private module `Categories` implements `Formulas`, and
+`AtomNames` names an atom without features by its own name.
+
+`translate(a, l, r, parameters)` returns the formula $\lVert a\rVert^{l,r}$,
+where `parameters` is the number of free term variables that the endpoints may
+mention. It returns `D.None` when an endpoint is out of scope, when
+`parameters` is negative, or when the translation refuses the category. The
+translation refuses an atom with a feature bundle, since `AtomNames` assigns it
+no predicate, and it refuses a division or product in a mode other than the
+plain one, a unary modality, an additive, and the unit.
 
 ```qvr
 module Categories : S.Formulas
@@ -124,9 +158,9 @@ export define translate(a : C.Category, l : Logic.Term, r : Logic.Term, paramete
 ```
 
 The checker verifies the derivation and the witness chosen at each
-instantiation. A grammar author specifies these in the certificate. For
-discontinuity described by indexed separators, see the [checker for displacement
-proofs](hypersequent.qvr.md).
+instantiation. A grammar author specifies these in the certificate, and the
+module does not search for them. For discontinuity described by indexed
+separators, see the [checker for displacement proofs](hypersequent.qvr.md).
 
 Since implication introduction can discharge the last remaining assumption,
 translating a category into MILL1 need not preserve the Lambek restriction on
@@ -135,12 +169,13 @@ depends on this restriction.
 
 ## A lexical assignment
 
-In the case of grammars simple in the input string
+For a grammar that is simple in the input string
 ([Moot, 2013, §3.2](https://doi.org/10.48550/arXiv.1305.6238)), `check_sentence` takes one category per word
-in the order of the words. Numbering the boundaries of a string of length $n$
-from 0 through $n$, we assign the occurrence at position $i$ the hypothesis
-$\lVert A_i\rVert^{i,i+1}$ and require the goal $\lVert C\rVert^{0,n}$. A grammar assigning
-first-order formulas directly can use `check`.
+in the order of the words. With the boundaries of a string of length $n$
+numbered from 0 through $n$, the occurrence at position $i$ is assigned the
+hypothesis $\lVert A_i\rVert^{i,i+1}$, and the goal is $\lVert C\rVert^{0,n}$.
+`boundary(i)` is the constant that names boundary $i$. `check_sentence` returns
+`false` when any category has no translation as well as when the proof fails.
 
 ```qvr
 export define boundary(i : Int) : Logic.Term !{} =
@@ -175,7 +210,8 @@ where
                         return D.None
 ```
 
-The [worked proofs](examples/first_order.qvr.md#a-dutch-verb-cluster) apply the
+This module contains no test of its own. The
+[worked proofs](examples/first_order.qvr.md#a-dutch-verb-cluster) apply the
 checker to a Dutch verb cluster, where a predicate with two pairs of positions
 represents a discontinuous infinitive.
 
