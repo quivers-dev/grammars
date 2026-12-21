@@ -3,52 +3,28 @@ title: "Which derivations does a normal form retain?"
 description: "Implements the Eisner normal form and the Hockenmaier and Bisk extensions, for charts and for checking explicit proofs."
 ---
 
-Composition makes derivations plentiful. There are two ways to derive $X$
-from the sequence $X/Y$, $Y/Z$, $Z$: we can compose the first two functors
-and apply the result to $Z$, or we can first apply $Y/Z$ to $Z$ and then
-apply $X/Y$ to the resulting $Y$. Both assign the sequence the
-interpretation $f\ (g\ a)$. For a chain of $n$ such functors followed by
-their final argument, every binary bracketing is a derivation, and the
-number of bracketings of $n + 1$ items is the
-[Catalan number](https://en.wikipedia.org/wiki/Catalan_number)
+How can a parser keep one derivation of each reading when composition supplies many? There are two ways to derive $X$ from the sequence $X/Y$, $Y/Z$, $Z$: compose the first two functors and apply the result to $Z$, or apply $Y/Z$ to $Z$ and then apply $X/Y$ to the resulting $Y$. Both assign the sequence the interpretation $f\ (g\ a)$. For a chain of $n$ such functors followed by their final argument, every binary bracketing is a derivation, and the number of bracketings of $n + 1$ items is the [Catalan number](https://en.wikipedia.org/wiki/Catalan_number)
 
 $$C_n = \frac{1}{n+1}\binom{2n}{n},$$
 
-which grows exponentially in $n$. Since the derivations do not differ in
-interpretation, this is often termed *spurious ambiguity*.
+which grows exponentially in $n$. Since these derivations do not differ in interpretation, the ambiguity among them is often termed *spurious ambiguity*.
 
-A *normal form* selects one derivation from each class of derivations with
-the same interpretation, so that a parser can discard the others without
-losing a reading. [Eisner (1996)](https://doi.org/10.3115/981863.981874)
-shows that, for a grammar with application and composition, a restriction
-on which constituents can serve as the primary premise of a rule suffices
-and can be checked locally. This module implements that restriction and its
-extensions by [Hockenmaier and Bisk (2010)](https://aclanthology.org/C10-1053/)
-in two forms: (i) chart signatures that record how each constituent was
-derived; and (ii) a predicate on rule histories that the
-[proof checker](proof.qvr.md) consults at each step of an explicit
-derivation.
+A *normal form* selects one derivation from each class of derivations with the same interpretation, so that a parser can discard the others without losing a reading. [Eisner (1996)](https://doi.org/10.3115/981863.981874) shows that, for a grammar with application and composition, a restriction on which constituents can serve as the primary premise of a rule suffices and can be checked locally. This module implements that restriction and its extensions by [Hockenmaier and Bisk (2010)](https://aclanthology.org/C10-1053/) in two forms: (i) the chart signature `NormalForm`, whose items record how each constituent was derived; and (ii) the predicate `allows` on rule histories, which the [proof checker](proof.qvr.md) consults at each step of an explicit derivation.
+
+The module states the restrictions and proves nothing about them. That a policy retains exactly one derivation per class is a result of the cited papers for the grammars they consider, and the checks here cover the finite cases listed under [Local restrictions](#local-restrictions).
 
 ## The directional restriction
 
-Of the two derivations above, [Eisner (1996, §4, (7)–(11))](https://doi.org/10.3115/981863.981874)
-excludes the first, in which the result of a forward composition serves as
-the primary premise of a forward rule. Stated for both directions, the
-restriction is as follows.
+Of the two derivations above, [Eisner (1996, §4, (7)–(11))](https://doi.org/10.3115/981863.981874) excludes the first, in which the result of a forward composition serves as the primary premise of a forward rule. Stated for both directions, the restriction is as follows.
 
 > A constituent derived by forward composition cannot be the primary premise
 > of forward application or forward composition, and a constituent derived
 > by backward composition cannot be the primary premise of backward
 > application or backward composition.
 
-The effect is to prefer right-branching derivations for forward chains and
-left-branching derivations for backward chains. To enforce the restriction,
-a chart item carries a fourth component that records the last rule used to
-derive it. In the degree-one chart, `fc` and `bc` mark the results of
-forward and backward composition, respectively, and lexical entries and the
-results of application bear the mark `ot`. Each rule is then instantiated
-only for the marks it admits on its primary premise, while the mark on the
-secondary premise is unconstrained.
+The restriction thus prefers right-branching derivations for forward chains and left-branching derivations for backward chains. To enforce it, an item of `NormalForm` has a fourth component that records the last rule used to derive the constituent: `fc` and `bc` mark the results of forward and backward composition, respectively, and `ot` marks every other constituent. A lexicon for the signature assigns `ot` to each entry, and the results of application are marked `ot` by the rules.
+
+`NormalForm` extends `categorial.Categorial` with application, harmonic composition and crossed composition at degree one, in both directions. Each rule occurs once for each mark it admits on its primary premise, which gives the twelve rules below, and the mark on the secondary premise is unconstrained. The signature applies the restriction to crossed composition as well as to the harmonic composition that Eisner considers, so the result of ${>}\mathbf{B}_\times$ is marked `fc` and that of ${<}\mathbf{B}_\times$ is marked `bc`.
 
 ```qvr
 # A forward composition cannot be the primary premise of a forward rule, and
@@ -75,26 +51,17 @@ export deduction signature NormalForm
 
 ## Tracking degree and origin
 
-The three marks suffice when composition is unbounded in degree or limited
-to degree one. When a grammar bounds the degree at some $k > 1$, whether a
-functor can serve as the primary premise may depend on the degree of the
-preceding step as well as its direction. And once a grammar admits type
-raising, a category no longer determines its own origin. A lexical entry and
-the result of raising can both have the category $T/(T\backslash X)$, for
-instance, though only the latter is subject to the constraints on raised
-categories.
+The three marks suffice when composition is unbounded in degree or limited to degree one. When a grammar bounds the degree at some $k > 1$, whether a functor can serve as the primary premise may depend on the degree of the preceding step as well as its direction. And once a grammar admits type raising, a category does not determine its own origin. A lexical entry and the result of raising can both have the category $T/(T\backslash X)$, for instance, though only the latter is subject to the constraints on raised categories.
 
-We thus record a *history* for each constituent, which names the last rule
-used to derive it together with that rule's direction and degree. The
-[proof checker](licensing.qvr.md#the-four-conditions) passes the histories
-of the two premises, along with the step being attempted, to the predicate
-defined in the next section. For a history $h$ and a direction $d$, we write
+A `History` thus records, for one constituent, the last rule used to derive it together with that rule's direction and degree. `Lexical` marks a lexical entry. `B(d, n)` marks a composition of degree $n$ in direction $d$, with application as the case $n = 0$. `Substituted(d)` and `Distributed(d, n)` mark the results of $\mathbf{S}$ and of D, `Raised(d)` and `Punctuated(d)` those of the unary rules, `Coordinated` that of coordination, and `Changed` that of a type change supplied to the proof checker. The same family describes the step being attempted, so the [proof checker](licensing.qvr.md#the-four-conditions) passes three histories to the predicate of the next section: the step and the histories of its two premises.
+
+For a history $h$ and a direction $d$, let
 
 $$\deg_d(h) = n \text{ if } h = \mathbf{B}^n_d, \qquad \deg_d(h) = 0 \text{ otherwise,}$$
 
-so that $\deg_d(h) > 0$ just in case the constituent was derived by a
-composition of positive degree in direction $d$. Application is the case
-$\mathbf{B}^0_d$.
+so that $\deg_d(h) > 0$ just in case the constituent was derived by a composition of positive degree in direction $d$. The unexported function `degree` computes $\deg_d$. A second unexported function, `active`, is false of the result of substitution, of D, and of a composition of positive degree in either direction, and true of every other history.
+
+A `Policy` selects which restrictions `allows` imposes. Both families derive `Eq` and `Show`.
 
 ```qvr
 #! Record the last rule used to derive the category. A lexical quantifier can
@@ -141,56 +108,23 @@ define active(h : History) : Bool !{} =
 
 ## Local restrictions
 
-The grammar determines the degree bound independently of the policy for
-selecting a normal form. In the statements below, $h_1$ and $h_2$ are the
-histories of the primary and secondary premises, and the step being
-attempted is a composition $\mathbf{B}^n_d$ unless we say otherwise. Every
-policy rejects a composition of negative degree and a D step of degree less
-than one.
+The grammar determines the degree bound independently of the policy for selecting a normal form. In the statements below, $h_1$ and $h_2$ are the histories of the primary and secondary premises, and the step being attempted is a composition $\mathbf{B}^n_d$ unless stated otherwise. `allows(policy, step, primary, secondary)` takes the primary premise before the secondary one even when the primary occurs on the right, and for a unary step it consults only `primary`. Its type gives it no effects, so a call cannot fail, and the type checker establishes nothing further about it. Every policy rejects a composition of negative degree and a D step of degree less than one.
 
-`All` accepts every other step. `Eisner` imposes the directional
-restriction, $\deg_d(h_1) = 0$, and its extension to substitution in (18) of
-Eisner (1996), which requires $\deg_d(h_1) < 2$ of the primary premise of
-$\mathbf{S}_d$.
+`All` accepts every other step. `Eisner` imposes the directional restriction, $\deg_d(h_1) = 0$, and its extension to substitution in (18) of Eisner (1996), which requires $\deg_d(h_1) < 2$ of the primary premise of $\mathbf{S}_d$. It accepts every step that is neither a composition nor a substitution.
 
-`Bounded` distinguishes previous steps by degree, implementing constraints
-1–3 of [Hockenmaier and Bisk (2010, §4.1)](https://aclanthology.org/C10-1053/).
-It rejects the step if any of the following holds:
+`Bounded` distinguishes previous steps by degree, implementing constraints 1–3 of [Hockenmaier and Bisk (2010, §4.1)](https://aclanthology.org/C10-1053/). It constrains compositions only, and it rejects one if any of the following holds:
 
-1. $\deg_d(h_1) > 0$ and $n \le 1$, that is, the result of a composition is
-   the primary premise of application or of composition at degree one;
-2. $\deg_d(h_1) = 1$, that is, the result of a composition at degree one is
-   the primary premise of any step in the same direction; or
-3. $\deg_d(h_2) > 1$ and $n > \deg_d(h_2)$, that is, the result of a
-   composition at degree $m > 1$ is the secondary premise of a composition
-   at a higher degree.
+1. $\deg_d(h_1) > 0$ and $n \le 1$, that is, the result of a composition is the primary premise of application or of composition at degree one;
+2. $\deg_d(h_1) = 1$, that is, the result of a composition at degree one is the primary premise of any step in the same direction; or
+3. $\deg_d(h_2) > 1$ and $n > \deg_d(h_2)$, that is, the result of a composition at degree $m > 1$ is the secondary premise of a composition at a higher degree.
 
-The first two conditions together reduce to the directional restriction when
-every composition has degree one. They differ from it in allowing the result
-of $\mathbf{B}^m_d$ with $m > 1$ to be the primary premise of
-$\mathbf{B}^n_d$ with $n > 1$, which a degree bound can make the only
-derivation available.
+The first two conditions together reduce to the directional restriction when every composition has degree one. They differ from it in allowing the result of $\mathbf{B}^m_d$ with $m > 1$ to be the primary premise of $\mathbf{B}^n_d$ with $n > 1$, which a degree bound can make the only derivation available.
 
-For grammars with type raising, `BoundedRaising` adds constraints 4–6 of
-Hockenmaier and Bisk (2010, §4.2) and the restriction in their §2 on crossing into an argument
-raised in the opposite direction. In addition to the three conditions above,
-it rejects (i) application whose primary premise was raised in the direction
-of the rule; (ii) a composition whose primary premise was raised in its
-direction and whose secondary premise results from a composition of higher
-degree in the opposite direction; (iii) a composition at degree one whose
-secondary premise was raised in the opposite direction; and (iv) raising the
-result of a coordination. It also fixes the relative order in which initial
-and final punctuation attach, by rejecting the attachment of a final mark to
-a constituent that an initial mark has just attached to.
+For grammars with type raising, `BoundedRaising` adds constraints 4–6 of Hockenmaier and Bisk (2010, §4.2) and the restriction in their §2 on crossing into an argument raised in the opposite direction. In addition to the three conditions above, it rejects (i) application whose primary premise was raised in the direction of the rule; (ii) a composition whose primary premise was raised in its direction and whose secondary premise results from a composition of higher degree in the opposite direction; (iii) a composition at degree one whose secondary premise was raised in the opposite direction; and (iv) raising the result of a coordination. It also fixes the relative order in which initial and final punctuation attach, by rejecting the step `Punctuated(C.Right)`, which attaches a final mark, on a constituent whose history is `Punctuated(C.Left)`, that is, one to which an initial mark has just attached.
 
-Under `Inert`, the result of substitution, of D, or of a composition of
-positive degree cannot immediately serve as the primary premise of
-application, composition, substitution, or D. The implementation checks the
-rule most recently applied to the premise, giving the local effect of the
-restriction that [Hoyt and Baldridge (2008, §§4.2–4.3, (43)–(46),
-(54)–(57))](https://aclanthology.org/P08-1038/) state on the type-logical
-proof. The inert status of a [slash in O-CCG](openccg.qvr.md) is a separate
-property of the category.
+Under `Inert`, a constituent whose history is not `active` cannot serve as the primary premise of application, composition, substitution, or D. The implementation checks only the rule most recently applied to the premise, which gives the local effect of the restriction that [Hoyt and Baldridge (2008, §§4.2–4.3, (43)–(46), (54)–(57))](https://aclanthology.org/P08-1038/) state on the type-logical proof. The inert status of a [slash in O-CCG](openccg.qvr.md) is a separate property of the category.
+
+The two examples attached to `allows` below run as tests and check fourteen calls. The first separates `Eisner` from `Bounded` on a $\mathbf{B}^2$ step whose primary premise results from $\mathbf{B}^2$, checks each of the three `Bounded` conditions on one history, and checks the bound on substitution under `Eisner` at degrees one and two. The second checks rejections (i) through (iv) of `BoundedRaising` against one accepted application of a lexical functor, and one rejection under `Inert` after D. No test in this module covers the punctuation order, the two rejections shared by every policy, or `Inert` after substitution or composition.
 
 ```qvr
 #! Pass the primary premise first, even when it occurs on the right.
@@ -258,15 +192,9 @@ export define allows(policy : Policy, step : History, primary : History, seconda
             return true
 ```
 
-The histories defined here label the nodes of the trees that the
-[proof inspector](proof.qvr.md#inspecting-a-proof) returns. To test whether
-two particular derivations fall in the same equivalence class, compare their
-skeletons with the [dependency analysis](analysis.qvr.md#equivalent-derivations).
+The histories defined here label the nodes of the trees that the [proof inspector](proof.qvr.md#inspecting-a-proof) returns. To test whether two particular derivations fall in the same equivalence class, compare their skeletons with the [dependency analysis](analysis.qvr.md#equivalent-derivations).
 
-The degree-one chart above does not settle what a normal form should do
-when the degree of composition is bounded. The
-[bounded normal forms](bounded_normal_form.qvr.md) compare two answers at
-bound two.
+The degree-one chart above does not settle what a normal form should do when the degree of composition is bounded. The [bounded normal forms](bounded_normal_form.qvr.md) compare two answers at bound two.
 
 ## References
 

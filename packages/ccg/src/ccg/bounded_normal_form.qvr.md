@@ -3,36 +3,19 @@ title: "Normal forms under a degree bound"
 description: "Compares two chart normal forms for composition bounded at degree two, which differ on whether a degree-two composition may feed another."
 ---
 
-The [directional restriction](normal_form.qvr.md#the-directional-restriction)
-excludes a derivation on the assumption that an equivalent one survives.
-This module asks what happens to that assumption when the degree of
-composition is bounded, and gives two chart signatures that answer
-differently.
+Does a normal form still retain a derivation of every reading once the grammar bounds the degree of composition? The [directional restriction](normal_form.qvr.md#the-directional-restriction) excludes a derivation on the assumption that an equivalent one survives. This module gives two chart signatures over the same degree-two rules that answer the question differently, so that a grammar can run both on one lexicon.
 
 ## Comparing charts
 
-A potential worry about the directional restriction is that it presupposes
-the excluded derivation has an admissible counterpart. While this holds
-when the degree of composition is unbounded, a degree bound can remove the
-counterpart. Suppose the maximum degree is two, and consider three
-expressions for which one bracketing requires two consecutive compositions
-of degree two and the other requires a composition of degree three.
-Excluding the first bracketing would then eliminate the only available
-derivation.
+A potential worry about the directional restriction is that it presupposes the excluded derivation has an admissible counterpart. While this holds when the degree of composition is unbounded, a degree bound can remove the counterpart. Suppose the maximum degree is two, and consider three expressions for which one bracketing requires two consecutive compositions of degree two and the other requires a composition of degree three. Excluding the first bracketing would then eliminate the only available derivation.
 
-Both chart grammars below bound the degree at two. To retain the derivation just
-described, `BoundedTwo` distinguishes degrees one and two with the marks `fc2`
-and `bc2`, where `GeneralizedNormalForm` records only the direction. The
-[extension
-example](examples/extensions.qvr.md#changing-the-normal-form-at-a-fixed-degree-bound)
-gives a sequence on which the two charts disagree.
+Both signatures extend `DegreeTwo`, which adds to [`NormalForm`](normal_form.qvr.md#the-directional-restriction) the marks `fc2` and `bc2` and a forward and a backward composition of degree two over two transferred slashes of independent directions. `DegreeTwo` declares these two rules without instantiating them: the parameter `p` ranges over the mark of the primary premise and `q` over the mark of the result, and each extension selects the pairs it admits. The index `Tag` lists the five marks.
 
-[Eisner (1996, §5)](https://doi.org/10.3115/981863.981874) proposes a parser
-for restricted grammars that groups derivations into equivalence classes
-directly. `BoundedTwo` is more modest. It checks only the rule history of
-the primary premise, which at this bound amounts to the first two conditions
-of [`Bounded`](normal_form.qvr.md#local-restrictions), since the third requires a composition of degree three or
-more.
+`GeneralizedNormalForm` records only the direction of a composition. It admits a degree-two step when the primary premise is marked `ot` or with the composition mark of the opposite direction, and it marks the result `fc` or `bc`. It also declares compositions of degree three under the same condition, so a grammar that bounds the degree at two extends `GeneralizedNormalForm[n <= 2]`. `BoundedTwo` has no rule of degree three. It marks the result of a degree-two composition `fc2` or `bc2`, admits a constituent so marked as the primary premise of another degree-two composition in either direction, and adds rules that let a constituent marked `bc2` or `fc2` serve as the primary premise of application and of composition at degree one, but only in the direction opposite to that of the composition that derived it. The derivation described above thus survives in `BoundedTwo` and not in `GeneralizedNormalForm[n <= 2]`.
+
+[Eisner (1996, §5)](https://doi.org/10.3115/981863.981874) proposes a parser for restricted grammars that groups derivations into equivalence classes directly. `BoundedTwo` does less, in that it checks only the rule history of the primary premise, which at this bound amounts to the first two conditions of [`Bounded`](normal_form.qvr.md#local-restrictions), since the third requires a composition of degree three or more.
+
+This module contains no tests. The [extension example](examples/extensions.qvr.md#changing-the-normal-form-at-a-fixed-degree-bound) checks one sequence of four words on which the two charts disagree: the chart extending `GeneralizedNormalForm[n <= 2]` finds no derivation and the chart extending `BoundedTwo` finds one. That check supports the claim for that sequence. Neither signature is shown here to retain exactly one derivation per equivalence class in general.
 
 ```qvr
 import categorial as C
