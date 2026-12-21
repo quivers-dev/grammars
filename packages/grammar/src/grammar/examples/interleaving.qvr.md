@@ -8,26 +8,26 @@ expression, as do the two occurrences of *b*. This is the pattern of
 [cross-serial
 dependencies](https://en.wikipedia.org/wiki/Cross-serial_dependencies) in
 miniature: each *a* is paired with the *b* that occupies the same position
-in its own sequence. How would we state a rule that licenses this order of
-the four components while excluding both *a b b a* and *a a b b*?
+in its own sequence. How can a rule license this order of the four components
+while excluding both *a b b a* and *a a b b*?
 
-The [yield signature](../yield.qvr.md) gives us a chart item with two
+The [yield signature](../yield.qvr.md) supplies a chart item with two
 intervals for each constituent and the rule
 
 $$
 \frac{[i, j;\ k, l;\ \mathtt{Around}(X, Y)] \qquad [j, k;\ l, m;\ Y]}{[i, m, X]}\ \textit{interleave}
 $$
 
-Here we add a lexicon and one rule that builds the premises, and we count
-the derivations of each order.
+This example adds a lexicon and one rule that builds the premises, and it
+counts the derivations of each order.
 
 ## Stating the lexical restriction
 
-We assign `Mark(Around(S, B))` to each occurrence of *a* and `Mark(B)` to
-each occurrence of *b*. The asymmetry in these assignments determines which
-of the two constituents can contribute the first component of the sentence:
-only the pair of *a*s has a category of the form that `interleave` requires
-of its first premise.
+The lexicon assigns `Mark(Around(S, B))` to each occurrence of *a* and
+`Mark(B)` to each occurrence of *b*. The asymmetry in these assignments
+determines which of the two constituents can contribute the first component
+of the sentence: only the pair of *a*s has a category of the form that
+`interleave` requires of its first premise.
 
 ```qvr
 import grammar.yield as Y
@@ -65,9 +65,10 @@ $$
 \frac{\dfrac{[0, 1, \mathtt{Mark}(\mathtt{Around}(S, B))] \qquad [2, 3, \mathtt{Mark}(\mathtt{Around}(S, B))]}{[0, 1;\ 2, 3;\ \mathtt{Around}(S, B)]} \qquad \dfrac{[1, 2, \mathtt{Mark}(B)] \qquad [3, 4, \mathtt{Mark}(B)]}{[1, 2;\ 3, 4;\ B]}}{[0, 4, S]}
 $$
 
-We interpret the deduction in the counting
+The deduction `Copy` below is interpreted in the counting
 [semiring](https://quivers.dev/reference/qvr/semirings/), in which the weight
-of the goal item is the number of its derivations.
+of the goal item is the number of its derivations, and the program `copies`
+returns that weight for a sentence.
 
 ```qvr
 deduction Copy[W = std.semiring.Counting] : Word -> Word [start=S, depth=4]
@@ -83,13 +84,13 @@ program copies : Word -> Mass
 
 ## Holding the multiplicities fixed
 
-We hold the number of occurrences of each letter fixed and vary their order.
-Only *a b a b* allows us to satisfy the five endpoint identities of
-`interleave`, with $i, j, k, l, m = 0, 1, 2, 3, 4$, and there is exactly one
-way of doing so. In *a b b a*, the two *a*s occupy $[0, 1)$ and $[3, 4)$, so
-the *b*s would need to occupy $[1, 3)$ and a second interval that begins at
-$4$, and in *a a b b* the first component of the *b*s would need to be the
-empty interval $[1, 1)$.
+The test holds the number of occurrences of each letter fixed and varies
+their order. Only *a b a b* satisfies the endpoint identities of `interleave`,
+with its five endpoints $i, j, k, l, m = 0, 1, 2, 3, 4$, and the count of one
+says that there is exactly one way of doing so. In *a b b a*, the two *a*s
+occupy $[0, 1)$ and $[3, 4)$, so the *b*s would need to occupy $[1, 3)$ and a
+second interval that begins at $4$, and in *a a b b* the first component of
+the *b*s would need to be the empty interval $[1, 1)$.
 
 ```qvr
 test "interleaving uses each component exactly once" [numbers=float64] =
@@ -99,7 +100,9 @@ test "interleaving uses each component exactly once" [numbers=float64] =
 ```
 
 The counts thus separate the interleaved order from the nested and the
-concatenated orders of the same four words. For the complexity of rules with
-this many endpoints, see the discussion of [rank and
-fan-out](../yield.qvr.md), and for the single-interval items that the
-premises of `repeat_letter` use, see [the chart signature](../../grammar.qvr.md).
+concatenated orders of the same four words. They are exact integers computed
+in floating point, so the tolerance of $10^{-9}$ distinguishes zero from one
+with a wide margin. For the complexity of rules with this many endpoints, see
+the discussion of [rank and fan-out](../yield.qvr.md), and for the
+single-interval items that the premises of `repeat_letter` use, see [the chart
+signature](../../grammar.qvr.md).

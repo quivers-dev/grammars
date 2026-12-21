@@ -4,7 +4,7 @@ Grammars written in different formalisms tend to need the same supporting
 representations: items that say which part of an input a constituent
 occupies, feature descriptions that constituents must match, pairs of
 categories and meanings, and derivations that can be inspected after
-parsing. `grammar` provides these representations for
+parsing. `grammar` defines these representations for
 [QVR](https://quivers.dev/reference/qvr/), together with the operations that
 their mathematics supports, so that packages for particular formalisms can
 share them. The formalisms built on it are combinatory categorial grammar in
@@ -16,38 +16,13 @@ type-logical grammar in
 feature structures follow the typed feature logic of unification-based
 grammars, but no package implements HPSG or LFG as a formalism.
 
-Each module is a [literate
-program](https://quivers.dev/reference/qvr/literate-modules/): it states a
-problem, defines the objects that address it, and gives the code that
-realizes the definitions, with tests that check both what the code accepts
-and what it rejects.
-
 ## Getting started
 
-Use Quivers >=0.91 with its `layers` extra. In a local project, set the `grammar` dependency to the path of this package before running `qvr lock`. Import `grammar` in a QVR module. The [first worked example](src/grammar/examples/attributes.qvr.md) contains a runnable QVR test.
-
-## Interface
-
-| Module | Provides | Mathematical content |
-|---|---|---|
-| [`grammar`](src/grammar.qvr.md) | chart items over one interval; quotation of atoms | items $[i, j, X]$ of a deductive parser |
-| [`grammar.yield`](src/grammar/yield.qvr.md) | chart items over two intervals; concatenation and interleaving | fan-out two; linear, nonerasing yield functions |
-| [`grammar.features`](src/grammar/features.qvr.md) | flat feature bundles | partial functions under extension; unification as join, generalization as meet |
-| [`grammar.notation`](src/grammar/notation.qvr.md) | a notation for bundles | interpretation by structural recursion |
-| [`grammar.sorts`](src/grammar/sorts.qvr.md) | sort hierarchies with multiple inheritance | the subtype order; meets and joins of finite sets of sorts |
-| [`grammar.structures`](src/grammar/structures.qvr.md) | feature structures with shared values | rooted graphs; congruence closure; unification at a path |
-| [`grammar.comparison`](src/grammar/comparison.qvr.md) | subsumption and generalization of graphs | morphisms of feature structures; the product construction |
-| [`grammar.appropriateness`](src/grammar/appropriateness.qvr.md) | attribute declarations inherited through the hierarchy | well-typed and totally well-typed structures |
-| [`grammar.paths`](src/grammar/paths.qvr.md) | regular path expressions over a solved graph | functional uncertainty as reachability |
-| [`grammar.sign`](src/grammar/sign.qvr.md) | category–meaning pairs | lambda terms compared by normal form |
-| [`grammar.derivation`](src/grammar/derivation.qvr.md) | derivation trees, folds, and alignment with an input | catamorphisms; alignment as a bijection between leaves and tokens |
-| [`grammar.address`](src/grammar/address.qvr.md) | subtrees, replacement, size, depth, and structural relations | tree domains; dominance, precedence, and c-command |
-| [`grammar.interpretation`](src/grammar/interpretation.qvr.md) | interpreters from evidence to a meaning or a diagnostic, and their composition | partial functions composed with the failing stage recorded |
-
-### Add to a QVR project
-
-Install Quivers with the `layers` extra using Python 3.14 or later. Run
-`qvr add` from the directory containing your project's `qvr.toml`.
+The package answers a practical question: which parts of a grammar can be
+written once and reused across formalisms? It requires Quivers 0.91 or later
+with the `layers` extra, on Python 3.14 or later. To use the published
+package, install Quivers and run `qvr add` from the directory that contains
+your project's `qvr.toml`, as below.
 
 ```sh
 python -m pip install 'quivers[layers]>=0.87'
@@ -56,7 +31,50 @@ qvr add grammar
 
 Quivers resolves `grammar` through its default atproto index. See the
 [package guide](https://quivers.dev/reference/qvr/packages/) for version
-constraints and lockfiles.
+constraints and lockfiles. To use a checkout instead, set the `grammar`
+dependency in your manifest to the path of this directory before running
+`qvr lock`.
+
+A module then needs only `import grammar as G` to extend the chart signature
+`G.Chart`. The [agreement example](src/grammar/examples/attributes.qvr.md) is
+the shortest checked source to read first.
+
+## Interface
+
+The principal abstractions are chart items, feature descriptions, signs,
+derivation trees, and interpreters. The operations on them are functions
+without effects. An operation that can fail returns its failure as a value:
+selection and replacement on trees return an option, alignment returns an
+`AlignmentError`, and an interpreter returns a diagnostic of a type that the
+client chooses. The deduction signatures declare items and rules and carry no
+weights, so the semiring in which a chart is interpreted is the client's
+choice, as are the categories, the lexicon, the sort hierarchy, and the
+labels of a derivation tree.
+
+Each module states the laws of its operations beside their definitions, and
+its tests check those laws on the finite cases they name. The table links
+each public module, with what it defines and the mathematical content behind
+it.
+
+| Module | Provides | Mathematical content |
+|---|---|---|
+| [`grammar`](src/grammar.qvr.md) | chart items over one interval; goal categories; quotation of atoms | items $[i, j, X]$ of a deductive parser |
+| [`grammar.address`](src/grammar/address.qvr.md) | subtrees, replacement, size, depth, and structural relations | tree domains; dominance, precedence, and c-command |
+| [`grammar.features`](src/grammar/features.qvr.md) | flat feature bundles | partial functions under extension; unification as join, generalization as meet |
+| [`grammar.sign`](src/grammar/sign.qvr.md) | category–meaning pairs | lambda terms compared by normal form |
+| [`grammar.yield`](src/grammar/yield.qvr.md) | chart items over two intervals; concatenation and interleaving | fan-out two; linear, nonerasing yield functions |
+| [`grammar.notation`](src/grammar/notation.qvr.md) | a notation for bundles | interpretation by structural recursion |
+| [`grammar.sorts`](src/grammar/sorts.qvr.md) | sort hierarchies with multiple inheritance | the subtype order; meets and joins of finite sets of sorts |
+| [`grammar.structures`](src/grammar/structures.qvr.md) | feature structures with shared values | rooted graphs; congruence closure; unification at a path |
+| [`grammar.comparison`](src/grammar/comparison.qvr.md) | subsumption and generalization of graphs | morphisms of feature structures; the product construction |
+| [`grammar.appropriateness`](src/grammar/appropriateness.qvr.md) | attribute declarations inherited through the hierarchy | well-typed and totally well-typed structures |
+| [`grammar.paths`](src/grammar/paths.qvr.md) | regular path expressions over a solved graph | functional uncertainty as reachability |
+| [`grammar.derivation`](src/grammar/derivation.qvr.md) | derivation trees, folds, and alignment with an input | catamorphisms; alignment as a bijection between leaves and tokens |
+| [`grammar.interpretation`](src/grammar/interpretation.qvr.md) | interpreters from evidence to a meaning or a diagnostic, and their composition | partial functions composed with the failing stage recorded |
+
+The works cited across the modules are collected, each with the modules that
+cite it, under [Package references](src/grammar.qvr.md#package-references) in
+the root module.
 
 ### Representing constituents and features
 
@@ -77,11 +95,12 @@ When two feature paths must refer to the same value, use
 [`grammar.structures`](src/grammar/structures.qvr.md). Its operations work with
 [sort hierarchies](src/grammar/sorts.qvr.md) and [inherited appropriateness
 constraints](src/grammar/appropriateness.qvr.md). [Graph
-comparison](src/grammar/comparison.qvr.md) compares how much information two
-descriptions encode, and [path queries](src/grammar/paths.qvr.md) test whether a
-solved graph contains a path matching a regular expression. The [structure
-sharing examples](src/grammar/examples/conformance.qvr.md) work through each of
-these on small graphs. A grammar defines its own sign types and structural
+comparison](src/grammar/comparison.qvr.md) decides whether one description
+contains at least the information of another, and [path
+queries](src/grammar/paths.qvr.md) test whether a solved graph contains a path
+matching a regular expression. The [structure sharing
+examples](src/grammar/examples/conformance.qvr.md) work through each of these
+on small graphs. A grammar defines its own sign types and structural
 constraints.
 
 ### Inspecting derivations
@@ -105,7 +124,29 @@ supplies, such as a proof and its lexical meanings, and returns a meaning or a
 diagnostic, and `compose` chains two interpreters while recording which of
 them failed.
 
-### Run the examples and tests
+## Examples
+
+- [Agreement with partial information](src/grammar/examples/attributes.qvr.md)
+  asks what two partial descriptions of one constituent jointly require. It
+  unifies a person description with a number description in both orders, and
+  the result rejects a conflicting plural.
+- [Which noun phrases can bind a reflexive?](src/grammar/examples/command.qvr.md)
+  finds the noun phrases that c-command a reflexive in a derivation tree. Only
+  the subject remains, and replacing the subject yields the other member of a
+  minimal pair.
+- [What does a successful unification preserve?](src/grammar/examples/conformance.qvr.md)
+  tests eight properties of feature structures, from sharing across the roots
+  of a rule to inherited appropriateness and unbounded paths.
+- [Aligning repeated entries and silent leaves](src/grammar/examples/derivation.qvr.md)
+  asks which token each leaf of a proof pronounces when one lexical entry
+  occurs twice around a silent head. The alignment follows input order, and
+  each alignment error is reported for a tree that violates one condition.
+- [Interleaving two constituents](src/grammar/examples/interleaving.qvr.md)
+  adds a lexicon and one rule to the two-interval chart. The count of
+  derivations is one for the cross-serial order *a b a b* and zero for the two
+  other orders tested.
+
+## Checks
 
 Quivers reads the `.qvr.md` files directly, and the examples include the
 lexical entries they use. From the root of the
@@ -119,31 +160,19 @@ qvr ci source --member grammar
 qvr test --root packages/grammar packages/grammar/grammar/examples/attributes.qvr.md
 ```
 
-### References
-
-The works cited across the modules are collected in
-[REFERENCES.md](README.md), each with the modules that cite it.
-
-### License
-
-[MIT](LICENSE)
-
-## Examples
-
-- [Agreement with partial information](src/grammar/examples/attributes.qvr.md) Unifies a person description with a number description in both orders and checks that the result rejects a conflicting plural.
-- [Which noun phrases can bind a reflexive?](src/grammar/examples/command.qvr.md) Finds the noun phrases that c-command a reflexive in a derivation tree and builds a minimal pair by replacing the subject.
-- [What does a successful unification preserve?](src/grammar/examples/conformance.qvr.md) Tests eight properties of feature structures, from sharing across the roots of a rule to inherited appropriateness and unbounded paths.
-- [Aligning repeated entries and silent leaves](src/grammar/examples/derivation.qvr.md) Aligns a proof that reuses one lexical entry around a silent head with its input, and checks each alignment error.
-- [Interleaving two constituents](src/grammar/examples/interleaving.qvr.md) Adds a lexicon and one rule to the two-interval chart so that only the cross-serial order a b a b is derived.
-
-## Checks
-
-Run `qvr ci source --member grammar` at the workspace root to stage dependencies and check this package. With a lockfile in this package, `qvr test --no-cache src` runs the literate checks.
+With a lockfile in this package directory, `qvr test --no-cache src` runs the
+same literate tests without the workspace. The tests establish each stated law
+for the finite structures they construct. The comparisons are exact, apart
+from the derivation counts of the interleaving example, which are integers
+compared within $10^{-9}$.
 
 ## Versions
 
-The manifest identifies version 0.4.0. See the [changelog](CHANGELOG.md) for changes and migration notes.
+The manifest identifies version 0.4.0, which requires Quivers 0.91 or later
+and is the version that the Grammars workspace release publishes. See the
+[changelog](CHANGELOG.md) for the changes in each version.
 
 ## License
 
-[Package license](LICENSE).
+The package is released under the MIT License, copyright Aaron Steven White
+([LICENSE](LICENSE)). It contains no separately licensed material.

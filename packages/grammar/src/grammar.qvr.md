@@ -3,31 +3,33 @@ title: "Grammar"
 description: "Declares the span item and goal category that grammar formalisms share, and quotes signature atoms so computations can inspect categories."
 ---
 
-Grammar formalisms differ in what they take a category to be and in which
-rules combine categories, but they tend to agree on a small set of
-representations: a constituent occupies part of the input, it bears features
-that other constituents must match, it pairs a category with a meaning, and it
-has a derivation. The `grammar` package defines these shared representations
-for grammars written in QVR, so that a categorial grammar and a minimalist
+Which parts of a grammar can be stated before choosing a formalism? Grammar
+formalisms differ in what they take a category to be and in which rules
+combine categories, but they tend to agree on a small set of representations:
+a constituent occupies part of the input, it bears features that other
+constituents must match, it pairs a category with a meaning, and it has a
+derivation. The `grammar` package defines these shared representations for
+grammars written in QVR, so that a categorial grammar and a minimalist
 grammar, for instance, can state their rules over the same chart items.
 
-This module provides two things: (i) the signature for chart items that span a
-single interval of the input and (ii) the quotation of a signature's atoms as
-values, which lets a computation inspect the category that a deduction
-assigns. The remaining modules of the package are introduced in [the last
-section](#the-rest-of-the-package).
+This module defines (i) the signatures for chart items that span a single
+interval of the input and for goal categories; and (ii) the quotation of a
+signature's atoms as values, which lets a computation inspect the category
+that a deduction assigns. The remaining modules of the package are introduced
+in [the last section](#the-rest-of-the-package).
 
 ## Chart items
 
 Two grammars might agree that *the dog* is a noun phrase occupying the first
-two positions of *the dog barks* but differ in what else we can infer about
-it. For instance, a grammar that distinguishes singular from plural noun
-phrases might require that *the dog* combine only with a predicate that admits
-a singular subject. What the two grammars share is the form of the claim.
+two positions of *the dog barks* but differ in what else follows about it. For
+instance, a grammar that distinguishes singular from plural noun phrases might
+require that *the dog* combine only with a predicate that admits a singular
+subject. What the two grammars share is the form of the claim.
 
-Following [Shieber, Schabes, and Pereira
-(1995)](https://doi.org/10.1016/0743-1066%2895%2900035-I), we treat parsing as
-deduction. For an input $w = w_1 \cdots w_n$, an *item* is a formula
+I follow Shieber, Schabes, and Pereira, ["Principles and implementation of
+deductive parsing"](https://doi.org/10.1016/0743-1066%2895%2900035-I) (1995),
+in treating parsing as deduction. For an input $w = w_1 \cdots w_n$, an *item*
+is a formula
 
 $$
 [i, j, X] \qquad 0 \le i \le j \le n
@@ -50,11 +52,14 @@ derivable.
 
 In QVR, the item $[i, j, X]$ is written `span(I, J, X)`. The signature `Chart`
 declares only this item constructor and the sentence category `S`. It states
-no rules and fixes no other categories: a grammar that
+no rules and fixes no other categories, and it does not itself enforce $0 \le
+i \le j \le n$, which holds of the items that a lexicon and well-formed rules
+derive. A grammar that
 [extends](https://quivers.dev/reference/qvr/composable-deductions/) `Chart`
 determines how much information its category `X` encodes and which rules
-derive one span from others. `Goals` lets a deduction provide a goal category
-through a fact such as `rule requested_goal : |- goal_category(S)`.
+derive one span from others. The signature `Goals` adds the atom
+`goal_category`, with which a deduction can state the category it seeks as a
+fact, such as `rule requested_goal : |- goal_category(S)`.
 
 ```qvr
 export deduction signature Chart
@@ -77,17 +82,20 @@ discontinuous constituents.
 
 ## Quoting a category
 
-To compute with the category that a deduction assigns to an expression, we
-first need an interpretation of that category as a value. We might, for
-instance, interpret the atom `NP` as the value `Atom("NP")` of some type of
-categories. We refer to this interpretation as *quotation* and write it
-$\ulcorner \cdot \urcorner$, so that $\ulcorner \mathtt{NP} \urcorner =
-\mathtt{Atom}(\texttt{"NP"})$.
+A computation over the category that a deduction assigns to an expression
+first needs an interpretation of that category as a value. The atom `NP`
+might, for instance, be interpreted as the value `Atom("NP")` of some type of
+categories. This interpretation is a *quotation* in the usual sense of
+metaprogramming, written $\ulcorner \cdot \urcorner$ here, so that $\ulcorner
+\mathtt{NP} \urcorner = \mathtt{Atom}(\texttt{"NP"})$.
 
 A quotation is specified one atom at a time. The [meta-level
 definition](https://quivers.dev/reference/qvr/meta-and-deriving/) `quote_atom`
-builds a single clause of it, associating the qualified name of an atom with
-the call that applies the constructor `image` to the atom's label.
+builds a single clause of it, associating the qualified name `constructor` of
+an atom with the call that applies the constructor named by `image` to the
+string `label`. It has no effects and cannot fail. Since it receives all
+three arguments as strings, it does not check that `image` and `constructor`
+name declarations in scope.
 
 ```qvr
 #! Quote `constructor` by applying `image` to the string `label`.
@@ -98,16 +106,17 @@ export meta define quote_atom(image : String, constructor : String, label : Stri
 ## Keeping the owner of an atom fixed
 
 A declaration of `NP` in one grammar is independent of a declaration of `NP`
-in another. We thus qualify an atom's name by the name of the signature that
+in another. An atom's name is thus qualified by the name of the signature that
 declares it: for an owner $\sigma$ and a label $a$, the quoted atom is
-$\sigma.a$ and its image depends on $a$ alone.
+$\sigma.a$, and its image depends on $a$ alone.
 
 $$
 \ulcorner \sigma.a \urcorner = \mathit{image}(a)
 $$
 
-To quote several atoms from the same signature, we hold $\sigma$ fixed and
-vary the labels. This keeps two grammars' quotations apart even when their
+`quote_atoms` quotes several atoms from the same signature by holding
+$\sigma$ fixed and varying the labels, and it returns one clause per label in
+the order given. This keeps two grammars' quotations apart even when their
 labels coincide, at the cost of requiring each grammar to list the atoms it
 wants quoted.
 
@@ -125,14 +134,18 @@ export meta define quote_atoms(image : String, owner : String, labels : Seq[Stri
             return SeqCons(clause, more)
 ```
 
+This module contains no test of the two meta-level definitions. The
+`categorial` package calls both to quote the atoms of a signature as
+categories.
+
 ## The rest of the package
 
-The other modules fall into four groups.
+The other modules fall into five groups.
 
-1. **Items.** [`grammar.yield`](grammar/yield.qvr.md) extends `Chart` to
+1. Items. [`grammar.yield`](grammar/yield.qvr.md) extends `Chart` to
    constituents that occupy two intervals, as in the [interleaving
    example](grammar/examples/interleaving.qvr.md).
-2. **Features.** [`grammar.features`](grammar/features.qvr.md) unifies flat
+2. Features. [`grammar.features`](grammar/features.qvr.md) unifies flat
    bundles of atomic values, written in the [attribute
    notation](grammar/notation.qvr.md) of `grammar.notation` and applied to
    [agreement](grammar/examples/attributes.qvr.md).
@@ -145,14 +158,18 @@ The other modules fall into four groups.
    attributes a sort licenses, and [`grammar.paths`](grammar/paths.qvr.md)
    evaluates regular path expressions. The [structure sharing
    examples](grammar/examples/conformance.qvr.md) exercise all five.
-3. **Signs.** [`grammar.sign`](grammar/sign.qvr.md) pairs a category with a
+3. Signs. [`grammar.sign`](grammar/sign.qvr.md) pairs a category with a
    lambda term.
-4. **Derivations.** [`grammar.derivation`](grammar/derivation.qvr.md)
+4. Derivations. [`grammar.derivation`](grammar/derivation.qvr.md)
    represents derivation trees and [aligns their
    leaves](grammar/examples/derivation.qvr.md) with an input, and
    [`grammar.address`](grammar/address.qvr.md) names their nodes and relates
    them by dominance, precedence, and
    [c-command](grammar/examples/command.qvr.md).
+5. Interpretation.
+   [`grammar.interpretation`](grammar/interpretation.qvr.md) gives a type to
+   the interpreters that read a meaning off a grammar's evidence and composes
+   them in stages.
 
 ## References
 

@@ -3,17 +3,17 @@ title: "Derivation trees and input positions"
 description: "Gives derivations from any grammar one tree type, with a fold over nodes and a check aligning leaves with input tokens."
 ---
 
-A chart item records that a constituent can be derived, not how. To ask which
-lexical entries a derivation used, in what configuration, and where each one
-is pronounced, we need the proof itself. But grammars represent their proofs
-in different ways. The same lexical entry can occur twice in an input, a
-proof can include a leaf for a silent head, and the order of the leaves in a
-proof need not be their order in the string.
+A chart item records that a constituent can be derived, but it does not record
+how. To ask which lexical entries a derivation used, in what configuration,
+and where each one is pronounced, an analysis needs the proof itself. But
+grammars represent their proofs in different ways. The same lexical entry can
+occur twice in an input, a proof can include a leaf for a silent head, and the
+order of the leaves in a proof need not be their order in the string.
 
-This module provides a representation of derivations that is independent of
+This module defines a representation of derivations that is independent of
 any one grammar's proof type: (i) a tree with a label at each node and an
-optional input position at each leaf, (ii) a fold that computes over such a
-tree, and (iii) an alignment check that relates the leaves to the tokens of
+optional input position at each leaf; (ii) a fold that computes over such a
+tree; and (iii) an alignment check that relates the leaves to the tokens of
 an input. A grammar can retain its own proof type and project the parts it
 wants an analysis to inspect.
 
@@ -33,6 +33,10 @@ which starts at boundary $i$, while `AtBoundary(i)` locates a leaf between
 tokens or at an edge of the input, as for a silent head. Several leaves can
 occur at the same boundary. `Unlocated` is for a proof that records a
 lexical entry or an assumption without locating its occurrence in the input.
+
+The types below place no constraint on the integer in a location or on the
+number of daughters of a branch, which may be zero. Whether a location lies
+within a particular input is decided by [`align`](#aligning-a-proof-with-an-input).
 
 ```qvr
 import std.data as D
@@ -60,7 +64,8 @@ that two leaves that bear the same label remain distinct.
 The operation `leaves` lists the occurrences in the order of the daughters
 in the proof, that is, from left to right. A proof that groups material
 differently from the input can thus preserve both orders: the addresses give
-the order of the proof, and the locations give the order of the input.
+the order of the proof, and the locations give the order of the input. A
+branch without daughters contributes no occurrence, since it is not a `Tip`.
 
 ```qvr
 define visit[A : Type](tree : Tree[A], backward : D.List[Int], tail : D.List[Occurrence[A]]) : D.List[Occurrence[A]] !{} =
@@ -87,7 +92,7 @@ export define leaves[A : Type](tree : Tree[A]) : D.List[Occurrence[A]] !{} =
 
 Many measures and transformations of a derivation are defined by structural
 recursion: the value at a branch depends only on its label and the values at
-its daughters. The operation `fold` captures this pattern once, as a
+its daughters. The operation `fold` states this pattern once, as a
 [catamorphism](https://en.wikipedia.org/wiki/Catamorphism) that also passes
 the address $u$ of each node.
 
@@ -102,12 +107,12 @@ $$
 Here $ui$ is the address $u$ extended by the daughter index $i$, and the
 fold of a whole tree starts at $u = \varepsilon$.
 
-The leaf function receives the occurrence. The branch function receives the
-label, the address of the branch, and the results for its daughters in proof
-order. Since neither function inspects the grammar's own proof type, the same
-analysis applies to trees whose labels come from different formalisms. For
-instance, a measure can count the edges from a leaf to the root by taking
-the length of its address.
+The leaf function receives the occurrence, which packages $a$, $\ell$, and
+$u$. The branch function receives the label, the address of the branch, and
+the results for its daughters in proof order. Since neither function inspects
+the grammar's own proof type, the same analysis applies to trees whose labels
+come from different formalisms. For instance, a measure can count the edges
+from a leaf to the root by taking the length of its address.
 
 ```qvr
 define fold_at[A : Type, B : Type](tree : Tree[A], backward : D.List[Int], tip : Occurrence[A] -> B !{}, branch : A * D.List[Int] * D.List[B] -> B !{}) : B !{} =
@@ -156,9 +161,9 @@ where
 
 ## Aligning a proof with an input
 
-A derivation *accounts for* an input of length $n$ when its located leaves
-stand in a one-to-one correspondence with the tokens. More precisely, let
-$T$ be the list of leaves located at tokens and $B$ the list of leaves
+A derivation accounts for an input of length $n$ when its leaves located at
+tokens stand in a one-to-one correspondence with the tokens. More precisely,
+let $T$ be the list of leaves located at tokens and $B$ the list of leaves
 located at boundaries. The tree aligns with the input just in case the
 following conditions hold.
 
@@ -172,19 +177,19 @@ $$
 
 When they hold, `align` returns the pronounced occurrences in input order and
 the silent occurrences in proof order. Otherwise it returns the first
-violation it finds. It reports a negative length first. It then scans the
-leaves in proof order and reports the first leaf that lacks a location or
-whose location is out of range, where the error for a missing location
-records the leaf's address so that the caller can inspect the original
-proof. Finally, it scans the token positions in ascending order and reports
-the first position that is repeated or missing.
+violation it finds, in the following order. It reports a negative length
+first. It then scans the leaves in proof order and reports the first leaf
+that lacks a location or whose location is out of range, where the error for
+a missing location records the leaf's address so that the caller can inspect
+the original proof. Finally, it scans the token positions in ascending order
+and reports the first position that is repeated or missing.
 
-The bijection requirement may seem too strong for grammars in which one word
-contributes several leaves, or several words one leaf. While such grammars
-exist, the requirement can be met by projection: the grammar chooses which
-leaves of its own proof become located leaves of the tree, and it places the
-others at boundaries. To inspect a proof without requiring complete
-alignment, use `leaves`.
+A potential worry is that the bijection requirement is too strong for
+grammars in which one word contributes several leaves, or several words one
+leaf. While such grammars exist, the requirement can be met by projection: the
+grammar chooses which leaves of its own proof become leaves located at tokens,
+and it places the others at boundaries. To inspect a proof without requiring
+complete alignment, use `leaves`.
 
 ```qvr
 export family AlignmentError : Type deriving (Eq, Show)
@@ -256,10 +261,13 @@ export define align[A : Type](tree : Tree[A], length : Int) : Alignment[A] !{} =
         collect[A](occurrences, length, D.Nil, D.Nil)
 ```
 
+The module itself contains no tests. The [proof alignment
+example](examples/derivation.qvr.md) checks `leaves`, `map_locations`, `fold`,
+and each constructor of `AlignmentError` on trees of at most three leaves,
+including a proof whose leaf order differs from the input order.
+
 The addresses that this module records support further structural
 operations, including selection and replacement of subtrees and the
 relations of dominance, precedence, and c-command, which are defined in
 [tree addresses](address.qvr.md). See [the two-interval chart](yield.qvr.md)
-for a representation of discontinuous constituents during deduction, and
-[proof alignment](examples/derivation.qvr.md) for a completed proof whose
-leaf order differs from the input order.
+for a representation of discontinuous constituents during deduction.

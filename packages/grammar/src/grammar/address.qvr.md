@@ -4,19 +4,22 @@ description: "Names derivation tree nodes by Gorn address, with subtree selectio
 ---
 
 Generalizations about binding, scope, and agreement are often stated over the
-positions of a tree and not over its labels. In *Jo saw herself*, for instance,
-the reflexive is licensed because of where its antecedent sits relative to it,
-and two occurrences of the label `NP` must be kept apart to say so. To state
-such a generalization over a [derivation tree](derivation.qvr.md), we need (i)
-a name for each node that is independent of its label and (ii) the structural
-relations that hold between two such names.
+positions of a tree, with labels playing no role. In *Jo saw herself*, for
+instance, the reflexive is licensed because of where its antecedent sits
+relative to it, and two occurrences of the label `NP` must be kept apart to
+say so. Stating such a generalization over a [derivation
+tree](derivation.qvr.md) requires (i) a name for each node that is independent
+of its label; and (ii) the structural relations that hold between two such
+names.
 
-Following [Gorn (1967)](https://doi.org/10.3138/9781487592769-008), we name a
-node by its *address*: the sequence of daughter indices on the path from the
-root. This module provides the operations that addresses support on a
+I follow Gorn, ["Explicit definitions and linguistic
+dominoes"](https://doi.org/10.3138/9781487592769-008) (1967), in naming a node
+by its *address*: the sequence of daughter indices on the path from the root.
+This module defines the operations that addresses support on a
 [`Tree`](derivation.qvr.md): selection and replacement of the subtree at an
 address, the size and depth of a tree, and the relations of dominance,
-precedence, and c-command.
+precedence, and c-command. Its last section tests each of them on one small
+tree.
 
 ## Tree domains
 
@@ -39,8 +42,9 @@ consecutively from zero. A tree with labels in $A$ is then a function $t : D
 [`fold`](derivation.qvr.md) is an element of this domain, represented as a
 list of integers.
 
-We first give uniform access to the label and the daughters of a node. A leaf
-has no daughters, and so `children` returns the empty list for it.
+`label` and `children` give uniform access to the label and the daughters of
+a node. A leaf has no daughters, and so `children` returns the empty list for
+it.
 
 ```qvr
 import std.data as D
@@ -68,9 +72,10 @@ export define children[A : Type](tree : V.Tree[A]) : D.List[V.Tree[A]] !{} =
 The subtree of $t$ at $u \in D$, written $t/u$, has the domain $\lbrace v :
 uv \in D \rbrace$ and the labeling $(t/u)(v) = t(uv)$. Selection is thus a
 partial operation on arbitrary sequences: it is defined exactly when $u \in
-D$. We compute it by following one daughter index at a time, and we return
-`D.None` as soon as an index is negative, falls beyond the last daughter, or
-would descend below a leaf.
+D$. `subtree` computes it by following one daughter index at a time, and it
+returns `D.None` as soon as an index is negative, falls beyond the last
+daughter, or would descend below a leaf. `label_at` returns the label of the
+selected node under the same condition.
 
 ```qvr
 #! Return the subtree at the address, or `D.None` if the address lies outside
@@ -104,9 +109,9 @@ export define label_at[A : Type](tree : V.Tree[A], address : D.List[Int]) : D.Op
 The dual operation $t[u \mapsto s]$ replaces the subtree at $u$ with $s$ and
 leaves every node that $u$ does not dominate in place. Substitution of this
 kind is what combines elementary structures in tree-rewriting formalisms, and
-it is also how we state a minimal pair: two derivations that differ in exactly
-one constituent. The two operations satisfy the following laws for every $u
-\in D$.
+it also states a minimal pair: two derivations that differ in exactly one
+constituent. The two operations satisfy the following laws for every $u \in
+D$.
 
 $$
 t[u \mapsto s]/u = s
@@ -114,10 +119,12 @@ t[u \mapsto s]/u = s
 t[u \mapsto t/u] = t
 $$
 
-As with selection, replacement is undefined when $u \notin D$. In particular,
-we do not extend a tree by replacing at an address one step beyond its last
-daughter, since the result of doing so would depend on a position that the
-tree does not contain.
+As with selection, replacement is undefined when $u \notin D$, and `replace`
+then returns `D.None`. In particular, it does not extend a tree by replacing
+at an address one step beyond its last daughter, since the result of doing so
+would depend on a position that the tree does not contain. The replacement
+keeps the locations of its own leaves, and the locations of the other leaves
+are unchanged.
 
 ```qvr
 #! Replace the subtree at the address, or return `D.None` if the address lies
@@ -160,10 +167,10 @@ define replace_child[A : Type](daughters : D.List[V.Tree[A]], index : Int, rest 
                             return D.Some(D.Cons(first, changed))
 ```
 
-To test the second law we need to compare two trees. Since the type of labels
-is a parameter, `equal` takes the equality on labels as an argument. Two trees
-are equal just in case they have the same domain, the same label at each
-address, and the same location at each leaf.
+Testing the second law requires a comparison of two trees. Since the type of
+labels is a parameter, `equal` takes the equality on labels as an argument.
+Two trees are equal just in case they have the same domain, the same label at
+each address, and the same location at each leaf.
 
 ```qvr
 #! Check whether two trees have the same shape, labels, and leaf locations.
@@ -265,11 +272,11 @@ where
 
 ## Dominance and precedence
 
-Two relations on addresses carry most of the structural content of a tree. An
-address $u$ *dominates* $v$, written $u \trianglelefteq v$, just in case $u$
-is a prefix of $v$. An address $u$ *precedes* $v$, written $u \prec v$, just
-in case the two diverge and $u$ takes the earlier daughter at the point of
-divergence.
+Two relations on addresses express most of the structural content of a tree.
+An address $u$ *dominates* $v$, written $u \trianglelefteq v$, just in case
+$u$ is a prefix of $v$. An address $u$ *precedes* $v$, written $u \prec v$,
+just in case the two diverge and $u$ takes the earlier daughter at the point
+of divergence.
 
 $$
 u \trianglelefteq v \iff \exists w.\ v = uw
@@ -278,9 +285,9 @@ u \prec v \iff \exists w, u', v', i < j.\ u = wiu' \text{ and } v = wjv'
 $$
 
 Dominance is a [partial order](https://ncatlab.org/nlab/show/partial+order),
-and we write $u \triangleleft v$ for its strict part. The meet of two
-addresses in this order is their longest common prefix, which names the lowest
-node that dominates both.
+with strict part $u \triangleleft v$. The meet of two addresses in this order
+is their longest common prefix, which is the address of the lowest node that
+dominates both, and `common_ancestor` returns it.
 
 ```qvr
 #! Return the longest common prefix of the two addresses, i.e. the address of
@@ -307,6 +314,9 @@ they differ. If there is no such position within the shorter sequence, one is
 a prefix of the other, and otherwise the daughter indices at that position
 order them. The preorder that `domain` returns is the linear order in which
 $u$ comes before $v$ just in case $u \triangleleft v$ or $u \prec v$.
+
+The three relations below are defined on addresses alone, so they take no
+tree and do not check that either address lies in a domain.
 
 ```qvr
 #! Check whether the first address is a prefix of the second. Dominance is
@@ -347,8 +357,8 @@ neither dominates nor is dominated by the object, and the same holds of the
 possessor in *Jo's sister saw herself*, which cannot be the antecedent. The
 relation standardly used to separate the two cases is
 [c-command](https://en.wikipedia.org/wiki/C-command), a member of the family
-of command relations studied by [Barker and Pullum
-(1990)](https://doi.org/10.1007/BF00630515).
+of command relations studied by Barker and Pullum, ["A theory of command
+relations"](https://doi.org/10.1007/BF00630515) (1990).
 
 Let $\beta_t(u)$ be the longest proper prefix of $u$ that has at least two
 daughters in $t$, if there is one. Then $u$ c-commands $v$ in $t$ just in case
@@ -362,18 +372,24 @@ u \not\trianglelefteq v \text{ and } v \not\trianglelefteq u
 \beta_t(u) \trianglelefteq v
 $$
 
-Unlike dominance and precedence, c-command depends on the tree and not only
-on the two addresses, because whether a node branches is a fact about the
-tree's domain. Passing over the nonbranching nodes matters for derivations
-that contain unary steps: a word that is the sole daughter of its phrase
-c-commands whatever that phrase c-commands.
+Unlike dominance and precedence, c-command depends on the tree as well as on
+the two addresses, because whether a node branches is a fact about the tree's
+domain. Passing over the nonbranching nodes matters for derivations that
+contain unary steps: a word that is the sole daughter of its phrase c-commands
+whatever that phrase c-commands.
 
 One might instead define the relation on the mother of $u$, which requires no
 reference to the tree. While this simpler relation coincides with c-command
 on trees in which every branch has at least two daughters, it would make the
-result depend on whether a grammar records a unary step, and so we use the
+result depend on whether a grammar records a unary step, and so I use the
 branching-node definition. This choice does not settle which command relation
 a particular analysis of binding should use.
+
+`parent` returns the mother of an address, and `branching_ancestor` computes
+$\beta_t(u)$ for $u \in D$ by ascending from the mother until it reaches a
+node with two daughters. `c_commands` returns false whenever either address
+lies outside the domain or the first has no branching ancestor, as at the
+root.
 
 ```qvr
 #! Return the address of the mother, or `D.None` at the root.
@@ -430,9 +446,10 @@ export define c_commands[A : Type](tree : V.Tree[A], a : D.List[Int], b : D.List
 
 ## A transitive clause
 
-To see the operations at work, consider a derivation of *Jo saw herself* in
-which each noun phrase is a unary projection of its word. The subject is at
-address $0$, the verb phrase at $1$, and the object at $1 \cdot 1$.
+The tests in this section use one derivation of *Jo saw herself*, in which
+each noun phrase is a unary projection of its word. The subject is at address
+$0$, the verb phrase at $1$, and the object at $1 \cdot 1$. Each test thus
+supports its claim for this tree and the addresses it names.
 
 ```qvr
 define clause() : V.Tree[String] !{} =
@@ -540,9 +557,9 @@ test "the domain is listed in preorder" =
     expect enumerates()
 ```
 
-We check the exclusivity of the five relations exhaustively over the
-forty-nine pairs of addresses in this domain, counting how many of them hold
-of each pair.
+The next test checks the exclusivity of the five relations exhaustively over
+the forty-nine pairs of addresses in this domain, by counting how many of them
+hold of each pair.
 
 ```qvr
 define unit(flag : Bool) : Int !{} =
@@ -615,9 +632,9 @@ test "dominance is the prefix order and precedence follows the first divergence"
 
 The subject *Jo* c-commands the reflexive from inside its unary noun phrase,
 since the lowest branching node above it is the root. The reflexive does not
-c-command *Jo*: the lowest branching node above it is the verb phrase. Nor
-does c-command hold between a node and one that it dominates, from the root,
-or to an address outside the domain.
+c-command *Jo*, since the lowest branching node above it is the verb phrase.
+Nor does c-command hold between a node and one that it dominates, from the
+root, or to or from an address outside the domain.
 
 ```qvr
 define commands() : Bool !{} =

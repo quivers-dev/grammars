@@ -18,18 +18,22 @@ and interleaving of two discontinuous constituents.
 
 ## Rank and fan-out
 
-Formalisms that derive discontinuous constituents, such as [linear
-context-free rewriting
+Formalisms that derive discontinuous constituents let a nonterminal derive a
+tuple of strings where a context-free nonterminal derives one string. Two such
+formalisms are [linear context-free rewriting
 systems](https://en.wikipedia.org/wiki/Linear_context-free_rewriting_system)
-([Vijay-Shanker, Weir, and Joshi, 1987](https://doi.org/10.3115/981175.981190))
-and the weakly equivalent multiple context-free grammars ([Seki, Matsumura, Fujii,
-and Kasami, 1991](https://doi.org/10.1016/0304-3975%2891%2990374-B)), let a
-nonterminal derive a tuple of strings and not a single string. Two quantities
-measure such a grammar. The *fan-out* of a nonterminal is the number of
-components in its yield, and the *rank* of a rule is the number of
-nonterminals on its right-hand side (see [van Cranenburgh, 2012,
-§2](https://aclanthology.org/E12-1047/)). A context-free grammar has fan-out
-one, and the signatures in this module have fan-out two.
+(Vijay-Shanker, Weir, and Joshi, ["Characterizing structural descriptions
+produced by various grammatical
+formalisms"](https://doi.org/10.3115/981175.981190), 1987) and the weakly
+equivalent multiple context-free grammars (Seki, Matsumura, Fujii, and Kasami,
+["On multiple context-free
+grammars"](https://doi.org/10.1016/0304-3975%2891%2990374-B), 1991). Two
+quantities measure a grammar of this kind. The *fan-out* of a nonterminal is
+the number of components in its yield, and the *rank* of a rule is the number
+of nonterminals on its right-hand side (see van Cranenburgh, ["Efficient
+parsing with linear context-free rewriting
+systems"](https://aclanthology.org/E12-1047/), 2012, §2). A context-free
+grammar has fan-out one, and the item that this module adds has fan-out two.
 
 A constituent of fan-out two with yield $\langle x_1, x_2 \rangle$ is
 represented by the item
@@ -38,9 +42,10 @@ $$
 [i, j;\ k, l;\ X] \qquad x_1 = w_{i+1} \cdots w_j,\quad x_2 = w_{k+1} \cdots w_l
 $$
 
-which we write `pair(I, J, K, L, X)`. Its two components occupy the half-open
-intervals $[i, j)$ and $[k, l)$. Grammars that differ in how they combine the
-two components can inherit the same signature.
+which is written `pair(I, J, K, L, X)` in QVR. Its two components occupy the
+half-open intervals $[i, j)$ and $[k, l)$. The signature `TwoSpans` declares
+the item and no rules, so grammars that differ in how they combine the two
+components can inherit it.
 
 ```qvr
 import grammar as G
@@ -50,8 +55,8 @@ export deduction signature TwoSpans
     atoms pair
 ```
 
-Note that the signature does not itself require $j \le k$. The order of the
-two components is imposed by the rules that consume the item, each of which
+The signature does not itself require $j \le k$. The order of the two
+components is imposed by the rules that consume the item, each of which
 identifies some endpoint of one component with an endpoint of another.
 
 ## Adjacent components
@@ -64,8 +69,8 @@ $$
 \frac{[i, k;\ k, j;\ X]}{[i, j, X]}\ \textit{concatenate}
 $$
 
-We express the adjacency requirement by using `K` for both inner endpoints in
-the premise.
+The signature `Concatenate` states the adjacency requirement by using `K` for
+both inner endpoints in the premise.
 
 ```qvr
 export deduction signature Concatenate
@@ -84,7 +89,7 @@ f(\langle x_1, x_2 \rangle, \langle y_1, y_2 \rangle) = x_1 \ y_1 \ x_2 \ y_2
 $$
 
 which is linear and nonerasing: each component of each argument occurs exactly
-once in the result. We use `Around(X, Y)` for the category of the first
+once in the result. The atom `Around(X, Y)` is the category of the first
 constituent when combining it with a constituent of category `Y` yields one of
 category `X`. The rule is then
 
@@ -114,11 +119,13 @@ $O(n^8)$ instances. This is one reason to state `interleave` as a single rule
 of rank two with a continuous conclusion, though a grammar that needs
 discontinuous conclusions can add its own rules over `pair`.
 
-The [interleaving example](examples/interleaving.qvr.md) adds lexical entries
-and a rule that derives the two premises, and it counts the derivations of
-three orders of the same four words. For the positions that the leaves of a
-completed proof occupy in the input, as opposed to the intervals of items
-during deduction, see [derivation trees](derivation.qvr.md).
+The module itself contains no tests. The [interleaving
+example](examples/interleaving.qvr.md) adds lexical entries and a rule that
+derives the two premises of `interleave`, and it counts the derivations of
+three orders of the same four words. No example in the package exercises
+`Concatenate`. For the positions that the leaves of a completed proof occupy
+in the input, as opposed to the intervals of items during deduction, see
+[derivation trees](derivation.qvr.md).
 
 ## References
 

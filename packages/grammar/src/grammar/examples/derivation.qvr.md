@@ -6,13 +6,13 @@ description: "Aligns a proof that reuses one lexical entry around a silent head 
 Consider a proof whose first and last leaves both use the lexical entry
 `noun`, with a silent head between them. Because the leaves occur in reverse
 surface order, the address of a leaf differs from the index of the token it
-pronounces. Two questions arise: which token does each leaf pronounce, and
-does the proof account for every token of the input exactly once?
+pronounces. Two questions arise: (i) which token does each leaf pronounce?;
+and (ii) does the proof account for every token of the input exactly once?
 
-We answer both with [derivation trees](../derivation.qvr.md). We first assign
-locations from the addresses and check the resulting alignment, we then
-check that each way an alignment can fail is reported, and we finally
-compute a measure of the proof that ignores its labels.
+Both are answered with [derivation trees](../derivation.qvr.md). The first
+section assigns locations from the addresses and checks the resulting
+alignment, the second checks that each way an alignment can fail is reported,
+and the third computes a measure of the proof that ignores its labels.
 
 ## Locating two occurrences of one entry
 
@@ -25,8 +25,9 @@ $1$, between the two tokens.
 After [`map_locations`](../derivation.qvr.md), `leaves` still returns the
 occurrences in proof order, while [`align`](../derivation.qvr.md) returns the
 pronounced occurrences in input order, followed by the silent ones. The
-correspondence between located leaves and the tokens $\lbrace 0, 1 \rbrace$
-is a bijection, and so the alignment succeeds.
+correspondence between the leaves located at tokens and the tokens $\lbrace
+0, 1 \rbrace$ is a bijection, and so the alignment succeeds. The test below
+checks both orders against the expected lists.
 
 ```qvr
 import grammar.derivation as V
@@ -83,6 +84,10 @@ $0$ aligns with it. A negative length and an unlocated leaf are both
 rejected, the latter with the address of the leaf, which is $\varepsilon$
 when the leaf is the root.
 
+The first test below gives one tree for each of the four position errors, and
+the second covers the empty input, the negative length, and the unlocated
+leaf.
+
 ```qvr
 define invalid_locations() : Bool !{} =
     let repeated = V.DerivationBranch("root", D.Cons(V.Tip("a", V.AtToken(0)), D.Cons(V.Tip("b", V.AtToken(0)), D.Nil)))
@@ -118,7 +123,8 @@ test "an empty input can contain a silent leaf at boundary zero" =
 ## Measuring a proof without using its labels
 
 The same [`fold`](../derivation.qvr.md) can measure a tree built by any
-grammar. Here we sum the lengths of the paths from the root to the leaves.
+grammar. The measure here is the sum of the lengths of the paths from the
+root to the leaves.
 
 $$
 \sum_{u \text{ a leaf address}} |u| = 1 + 1 + 1 = 3

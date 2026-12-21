@@ -4,25 +4,34 @@ description: "Types an interpreter as a function from grammatical evidence to a 
 ---
 
 A package that reads meanings off derivations has to fix three things: the
-evidence it takes, the meaning it returns, and the reasons it can fail to
-return one. The grammar determines the evidence and the reasons, and the
-consumer determines the meaning representation it needs. This module gives
-that arrangement a type, `Interpreter[Evidence, Problem, Meaning]`, a function
-from evidence to either a meaning or a diagnostic of type `Problem`. The
+evidence it takes, the meaning it returns, and the reasons for which it can
+fail to return one. The grammar determines the evidence and
+the reasons, and the consumer determines the meaning representation it needs.
+This module gives that arrangement a type and two operations that build one
+interpreter from another.
+
+## Interpreters and their failures
+
+An `Interpreter[Evidence, Problem, Meaning]` is a function without effects
+from evidence to either a meaning or a diagnostic of type `Problem`, that is,
+a partial function on evidence that says why it is undefined where it is. The
 interpreters of `ccg.proof`, `mg.derivations`, and `tlg.semantics` have this
-type.
+type. Evidence can include a derivation and a lexical assignment, a derivation
+together with the derived tree, or several structures and the correspondences
+between them. To inspect the shape of a derivation tree without interpreting
+it, use [derivations](derivation.qvr.md).
 
-Evidence can include a derivation and a lexical assignment, a derivation
-together with the derived tree, or several structures and the
-correspondences between them. To inspect the shape of a derivation tree
-without interpreting it, use [derivations](derivation.qvr.md).
+`map_meaning` composes an interpreter with a total operation on the resulting
+meaning and returns the diagnostic of a failed interpretation unchanged.
+`compose` composes an interpreter with a second interpreter, which takes the
+first one's meaning as its evidence and may itself fail. The diagnostic of the
+composite has the type `Failure[First, Second]`: `EvidenceRejected` contains
+the diagnostic of the first stage, and `MeaningRejected` that of the second.
+The second stage runs only when the first succeeds. Both operations are
+parametric in the evidence and meaning types, and a meaning can itself be a
+function, for instance from contexts to truth values.
 
-`map_meaning` composes an interpretation with a total operation on the
-resulting meaning. `compose` composes it with a second, potentially partial
-interpretation. If either step fails, `compose` reports the stage and
-retains its diagnostic. The two operations work with any evidence and
-meaning types, and a meaning can itself be a function, for instance from
-contexts to truth values.
+The block below defines the two types and the two operations.
 
 ```qvr
 import std.data as D
@@ -72,10 +81,13 @@ where
                         return D.Err(MeaningRejected(problem))
 ```
 
+## A two-stage lookup
+
 In the example below, the evidence pairs a requested occurrence with a record
-that assigns a value to one occurrence. The first stage returns the value or
-fails with the requested occurrence, and the second rejects an empty value.
-The result of `compose` says which stage failed and carries its diagnostic.
+that assigns a value to one occurrence. The first stage, `lookup`, returns the
+value or fails with the requested occurrence, and the second,
+`assert_nonempty`, rejects an empty value. `run_linked` applies their
+composite.
 
 ```qvr
 family Assignment : Type = {occurrence : Int, value : String}
@@ -98,6 +110,11 @@ define run_linked(requested : Int, occurrence : Int, value : String) : D.Result[
     let read <- compose[Int * Assignment, Int, String, String, Bool](lookup, assert_nonempty)
     read((requested, assignment))
 ```
+
+The three expectations cover the three outcomes of `compose`: success at both
+stages, failure at the first stage with the requested occurrence 2, and
+failure at the second with its message. They check `compose` on these inputs
+only, and no test in this module exercises `map_meaning`.
 
 ```qvr example
 expect run_linked(1, 1, "sleep") == D.Ok(true)

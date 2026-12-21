@@ -13,13 +13,16 @@ In (1), *herself* can be understood as *Jo*. In (2), it cannot: the reflexive
 must be understood as *Jo's sister*. Linear order does not distinguish the two
 sentences, since *Jo* comes before the reflexive in both. The standard
 generalization is stated instead in terms of
-[c-command](https://en.wikipedia.org/wiki/C-command) (see [Barker and Pullum,
-1990](https://doi.org/10.1007/BF00630515), on the family of command relations):
-the antecedent of a reflexive must c-command it.
+[c-command](https://en.wikipedia.org/wiki/C-command): the antecedent of a
+reflexive must c-command it. Barker and Pullum, ["A theory of command
+relations"](https://doi.org/10.1007/BF00630515) (1990), study the family of
+command relations to which c-command belongs.
 
-We test this generalization on a [derivation tree](../derivation.qvr.md) for
-(2), using the [address operations](../address.qvr.md) to find every noun
-phrase that c-commands the reflexive.
+This example tests the generalization on a [derivation
+tree](../derivation.qvr.md) for (2), using the [address
+operations](../address.qvr.md) to find every noun phrase that c-commands the
+reflexive. The tree is assumed and is not derived by a grammar, so the
+tests illustrate the operations on this one structure.
 
 ## The derivation
 
@@ -67,11 +70,11 @@ test "the subject and the possessor both precede the reflexive" =
 
 ## Collecting the c-commanding noun phrases
 
-To find the candidate antecedents, we enumerate the
-[domain](../address.qvr.md) of the tree and retain each address that (i) bears
-the label `NP` and (ii) c-commands the reflexive. The lowest branching node
-above the possessor is the subject, which does not dominate the reflexive, and
-so only the subject remains.
+To find the candidate antecedents, `antecedents` enumerates the
+[domain](../address.qvr.md) of the tree and retains each address that (i)
+bears the label `NP`; and (ii) c-commands the reflexive. The lowest branching
+node above the possessor is the subject, which does not dominate the
+reflexive, and so only the subject remains.
 
 ```qvr
 define candidates(tree : V.Tree[String], target : D.List[Int], todo : D.List[D.List[Int]]) : D.List[D.List[Int]] !{} =
@@ -107,10 +110,10 @@ test "only the subject c-commands the reflexive" =
 
 ## A minimal pair by replacement
 
-Sentence (1) differs from (2) only in its subject. We obtain its derivation by
-[replacing](../address.qvr.md) the subject of (2) with a noun phrase that
+Sentence (1) differs from (2) only in its subject. Its derivation is obtained
+by [replacing](../address.qvr.md) the subject of (2) with a noun phrase that
 consists of *Jo* alone. In the result, the noun phrase at address $0$ is the
-only candidate, as before, but it is *Jo* that this address names.
+only candidate, as before, but it is *Jo* that this address refers to.
 
 ```qvr
 define simple() : D.Option[V.Tree[String]] !{} =
@@ -137,13 +140,13 @@ test "after replacement the only candidate is the simple subject" =
 
 ## Replacement leaves input locations alone
 
-Replacement operates on the proof and not on the input. The subject of (2)
-pronounces two tokens and its replacement pronounces one, so the leaves of the
-result still locate *saw* and *herself* at tokens 2 and 3, and
-[alignment](../derivation.qvr.md) against a three-token input reports the
-out-of-range location. Shifting the remaining locations with
-[`map_locations`](../derivation.qvr.md) restores a derivation of (1) that
-aligns.
+Replacement operates on the proof and leaves the input locations of the other
+leaves as they were. The subject of (2) pronounces two tokens and its
+replacement pronounces one, so the leaves of the result still locate *saw* and
+*herself* at tokens 2 and 3, and [alignment](../derivation.qvr.md) against a
+three-token input reports the out-of-range location. Shifting the remaining
+locations with [`map_locations`](../derivation.qvr.md) restores a derivation
+of (1) that aligns.
 
 ```qvr
 define shift(o : V.Occurrence[String]) : V.Location !{} =

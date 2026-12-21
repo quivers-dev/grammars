@@ -1,33 +1,37 @@
 ---
 title: "Pairing a category with a meaning"
-description: "Defines signs pairing a category with an untyped lambda term, compares meanings by normal form, and declares lambda abstraction a binder."
+description: "Defines signs pairing a category with a lambda term, compares meanings by normal form, and declares lambda abstraction a binder."
 ---
 
 Two derivations of an expression may assign it the same syntactic category and
 distinct interpretations. In *everyone saw someone*, for instance, both
 derivations yield a sentence, but they differ in the relative scope of the two
-quantifiers. To keep track of both dimensions, a grammar derives not
-categories but *signs*, which pair a category with a meaning.
+quantifiers. To keep track of both dimensions, a grammar derives *signs*,
+which pair a category with a meaning.
 
-This module provides the type of signs, with meanings drawn from the [untyped
-lambda terms](https://quivers.dev/reference/stdlib/syntax/lambda.qvr/) of the
+This module defines the type of signs, with meanings drawn from the [lambda
+terms](https://quivers.dev/reference/stdlib/syntax/lambda.qvr/) of the
 Quivers standard library, the comparison of meanings by normal form, and a
 signature that declares lambda abstraction as a binder.
 
 ## Signs
 
 Let $C$ be a type of categories and $\Lambda$ the set of [lambda
-terms](https://en.wikipedia.org/wiki/Lambda_calculus). A sign is a pair
+terms](https://en.wikipedia.org/wiki/Lambda_calculus) of `std.syntax.lambda`,
+which extends abstraction and application with constants, pairs and their
+projections, and the unit and bind of a monad. A sign is a pair
 
 $$
 \langle c, m \rangle \in C \times \Lambda
 $$
 
-with projections `category` and `meaning`. In parameterizing `Sign` by $C$, we
-allow grammars that differ in how they represent syntactic categories to use
-the same representation of meanings. The [chart
-signature](../grammar.qvr.md) provides the spans that those grammars can
-associate with their signs.
+with the total projections `category` and `meaning`. Since `Sign` is
+parameterized by $C$, grammars that differ in how they represent syntactic
+categories can use the same representation of meanings. A sign records no
+relation between its two components: nothing in this module requires the
+term to have the semantic type that a grammar associates with the category.
+The [chart signature](../grammar.qvr.md) provides the spans that those
+grammars can associate with their signs.
 
 ```qvr
 import std.syntax.lambda as L
@@ -46,7 +50,7 @@ export define meaning[C : Type](s : Sign[C]) : L.Lambda.Term !{} =
 
 ## Comparing meanings
 
-Two terms that differ in the number of reduction steps we have already carried
+Two terms that differ in how many reduction steps have already been carried
 out may nonetheless denote the same meaning. The term $(\lambda x.\
 \mathit{bark}(x))\ \mathit{dog}$ and the term $\mathit{bark}(\mathit{dog})$,
 for instance, are distinct as syntactic objects, and the first reduces to the
@@ -60,18 +64,27 @@ A term is in [normal form](https://en.wikipedia.org/wiki/Beta_normal_form)
 when no reduction applies to it, and by the [Church–Rosser
 theorem](https://en.wikipedia.org/wiki/Church%E2%80%93Rosser_theorem) a term
 has at most one normal form under beta reduction. Writing $m{\downarrow}$ for
-the normal form of $m$, we can thus compare the meanings of two signs by
+the normal form of $m$, the meanings of two signs can thus be compared by
 comparing $m_1{\downarrow}$ and $m_2{\downarrow}$. Because the standard
 library represents bound variables by [de Bruijn
 indices](https://en.wikipedia.org/wiki/De_Bruijn_index), two terms that differ
 only in the names of their bound variables are already identical.
 
-We can inspect the term associated with a sign using `meaning` or reduce it
-using `normal_meaning`. Since the calculus is untyped, not every term has a
-normal form: $(\lambda x.\ x\ x)\ (\lambda x.\ x\ x)$ reduces only to itself.
-A grammar must thus ensure that reduction terminates for the terms to which it
-applies `normal_meaning`, which it can do, for instance, by assigning its
-lexical entries terms that are typable in a simply typed discipline.
+`normal_meaning` returns $m{\downarrow}$ as computed by the library's
+`Lambda.Term.normalize`. That operation orients more than the beta rule. It
+also reduces a projection of a pair and applies the three monad laws, and it
+rewrites innermost redexes first. The uniqueness claim above is the
+Church–Rosser theorem for beta reduction alone, and this package neither
+proves nor tests confluence of the larger system.
+
+The terms carry no typing discipline of their own, and so not every term has
+a normal form: $(\lambda x.\ x\ x)\ (\lambda x.\ x\ x)$ reduces only to
+itself. The innermost strategy can also fail to terminate on a term that has
+a normal form, as when a diverging argument is passed to a function that
+discards it. A grammar must thus ensure that reduction terminates for the
+terms to which it applies `normal_meaning`, which it can do, for instance, by
+assigning its lexical entries terms that are typable in a simply typed
+discipline. `meaning` returns the term as stored and always terminates.
 
 ```qvr
 export define normal_meaning[C : Type](s : Sign[C]) : L.Lambda.Term !{} =
@@ -98,3 +111,7 @@ input. For the former, a grammar can take its categories $C$ to include
 structures](structures.qvr.md), and for the latter it can pair signs with the
 items of [the chart](../grammar.qvr.md) or of [the two-interval
 chart](yield.qvr.md).
+
+The type checker establishes the types of the three operations. This module
+contains no tests, so the agreement of `normal_meaning` with the reduction
+described above rests on the examples in the standard library's own module.
