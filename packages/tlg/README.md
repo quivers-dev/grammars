@@ -37,7 +37,7 @@ discontinuous dependencies.
 
 ## Getting started
 
-Use Quivers 0.92 or later with its `layers` extra. To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`; to use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and [Choosing a calculus](#choosing-a-calculus) says which module answers which question.
+Use Quivers 0.92 or later with its `layers` extra. To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`; to use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and the second table under [Interface](#interface) says which module serves which task.
 
 Install Quivers with the `layers` extra under Python 3.14 or later, and run
 `qvr add` from the directory containing the `qvr.toml` of the client project,
