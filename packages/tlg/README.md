@@ -141,7 +141,7 @@ conclusion or rejects it.
 
 Each example fixes a lexicon, a sequent, or a proof and varies one property of the calculus. The numbers in an example are the outputs of its small lexicon and illustrate the use of the interface.
 
-- [Agreement of the charts with backward search](src/tlg/examples/agreement.qvr.md) poses the same generated sequents to the chart signatures and to the prover under NL, L, NLP, and LP, and requires the two verdicts to coincide on each.
+- [Chart and search on the same sequents](src/tlg/examples/agreement.qvr.md) poses the same generated sequents to the chart signatures and to the prover under NL, L, NLP, and LP, and requires the two verdicts to coincide on each.
 - [Sequent and interpretation tests](src/tlg/examples/conformance.qvr.md) contrasts sequents that differ in one premise, order, modality, or structural permission, and checks certificates, lambda terms, and displacement proofs.
 - [Screening sequents by count](src/tlg/examples/count.qvr.md) compares screened and exhaustive search, and separates count failures, order failures, and sequents to which counting does not apply.
 - [Checking a first-order analysis](src/tlg/examples/first_order.qvr.md) tests linearity and the quantifier side conditions separately, then checks a Dutch verb cluster and a sentence derived from a lexicon.
