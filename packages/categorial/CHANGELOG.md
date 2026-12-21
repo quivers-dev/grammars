@@ -1,12 +1,16 @@
 # Changelog
 
-## 0.4.0
-
-- Add `categorial.interpretation.map_sign` to interpret a categorial sign using its category and term.
+## Unreleased
 
 The Grammars workspace publishes this version.
 
-## 0.3.0
+### Added
+
+- Add `categorial.interpretation.map_sign` to interpret a categorial sign using its category and term.
+
+## 0.3.0 - 2026-12-14
+
+### Added
 
 - Add `categorial.structure` with the shape, target, argument spine, arity, and order of a category.
 - List the occurrences of atomic categories with their polarities, and compute the count of each.
@@ -14,8 +18,13 @@ The Grammars workspace publishes this version.
 - State the categories, unification, and deduction rules mathematically in each literate module, with cross-links between modules and examples.
 - Collect the cited works, with DOI links, in `REFERENCES.md`.
 
-## 0.2.0
+## 0.2.0 - 2026-12-12
+
+### Added
 
 - Explain category unification failures with a path and the incompatible connective, direction, mode, atom, or feature bundle.
-- Use the same unification rules for the diagnostic and optional-result interfaces.
 - Add package overviews and link the literate modules to related operations and examples.
+
+### Changed
+
+- Use the same unification rules for the diagnostic and optional-result interfaces.
