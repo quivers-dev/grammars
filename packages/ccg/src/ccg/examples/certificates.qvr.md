@@ -3,25 +3,15 @@ title: "Finding and checking a proof"
 description: "Uses the finite Boolean certificates of a CCG chart to find a proof of a sentence, check an offered proof against its input, and check one rule step."
 ---
 
-The [proof checker](../proof.qvr.md) replays a derivation written as a
-`Proof` term against a lexical assignment. A Boolean chart offers the same
-service for its own rules: it can return a *certificate*, a finite proof
-whose leaves are lexical occurrences and whose nodes name rule instances,
-and it can check a certificate that someone else supplies. Since the chart
-generates these operations from its rules, a certificate is checked against
-exactly the rules that the chart uses to parse. This page uses them on the
-grammar of the [reading examples](readings.qvr.md), weighted in the Boolean
-semiring.
+How does a chart find one proof of a sentence, and how does it check a proof that it is offered? The [proof checker](../proof.qvr.md) replays a derivation written as a `Proof` term against a lexical assignment. A Boolean chart provides the corresponding operations for its own rules through [finite Boolean witnesses](https://quivers.dev/reference/qvr/composable-deductions/#finite-boolean-witnesses): it can return a *certificate*, which is a finite proof whose leaves are lexical occurrences and whose nodes are labeled with rule instances, and it can check a certificate supplied from elsewhere. Since Quivers generates these operations from the rules of the chart, a certificate is checked against exactly the rules that the chart uses to parse. The examples below apply them to the first grammar of the [reading examples](readings.qvr.md), weighted in the Boolean semiring.
 
 ## A proof of a sentence
 
-`Certificate.search` looks for a proof of a ground item, here the sentence
-category over the whole input. It returns `Proved` with a certificate as
-soon as it derives the item, and `Refuted` once the closure under the rules
-is complete without it. `Certificate.check` replays an offered certificate
-against the input, so a certificate found for one sentence is rejected for
-another: its leaves name lexical entries at token positions, and the entry
-for *Jo* is not an entry for *Mo*.
+`Certificate.search` looks for a proof of a ground item, which here is the sentence category over the whole input. Its arguments are the tokens, a list of further facts (empty here), the goal, a limit on the number of items and a limit on the work. It returns `Proved` with a certificate at the first derivation of the item, and `Refuted` once the closure under the rules is complete without it.
+
+`Certificate.check` replays an offered certificate against the input. A certificate found for one sentence is thus rejected for another, since its leaves refer to lexical entries at token positions and the entry for *Jo* is not an entry for *Mo*.
+
+The fence below declares the grammar `Checked` and two functions. `proved` returns 1 if search finds a proof that replays against the same tokens, 0 if search refutes the sentence and a negative code otherwise. `transferred` finds a proof for one sentence and reports whether it replays against another.
 
 ```qvr
 import categorial as C
@@ -81,15 +71,13 @@ test "a certificate replays only against its own tokens" =
     expect not transferred(found_for=["jo", "likes", "mo"], offered_to=["mo", "likes", "jo"])
 ```
 
+The first test checks that search proves *Jo likes Mo*, that the certificate it returns replays, and that search refutes the verb-initial order *likes Jo Mo*. The second checks that the certificate found for *Jo likes Mo* replays against that sentence and is rejected for *Mo likes Jo*, in which a noun phrase again occupies each argument position.
+
 ## One rule step
 
-`Certificate.check_step` checks a single rule application against premises
-that it takes as given, without searching for their proofs. It is the
-chart's counterpart of [licensing a binary step](../licensing.qvr.md): the
-premises must match the rule's premises in order, with one substitution for
-the shared variables, and the conclusion must be the one the rule derives.
-Supplying the arguments of forward application in the wrong order, or
-claiming the wrong conclusion, is rejected.
+`Certificate.check_step` checks a single rule application against premises that it takes as hypotheses, without searching for their proofs. It is the chart's counterpart of [licensing a binary step](../licensing.qvr.md). The premises must match the premises of the rule in order, with one substitution for the shared variables, and the conclusion must be the one the rule derives.
+
+The test below applies `check_step` to the verb and object of the sentence above. It accepts forward application of the verb to the object with the verb phrase as conclusion, and it rejects three variants: the premises in the opposite order, the conclusion $S$, and the rule `backward_application` on the same premises.
 
 ```qvr
 define step_holds(goal : Checked.Item, rule : String, first : Checked.Item, second : Checked.Item) : Bool !{} =
@@ -110,12 +98,6 @@ test "forward application licenses exactly its own conclusion" =
     expect not step_holds(phrase, "backward_application", verb, object)
 ```
 
-A certificate check and the proof checker report a failure differently.
-Replay of a certificate checks the edge from a node to its premises before
-it descends into the premises, so the path it reports leads to the highest
-step that fails. The proof checker reports the first failure in the order
-in which it consumes the words, which is the leftmost failing subproof. The
-two also differ in scope. A certificate concerns the rules of one chart,
-while the proof checker also takes a run-time permission function, a
-normal-form policy and a list of type changes, none of which is a rule of a
-chart.
+A certificate check and the proof checker differ in which failure they report. Replay of a certificate checks the edge from a node to its premises before it descends into the premises, so the path it reports leads to the highest step that fails. The proof checker reports the first failure in the order in which it consumes the words, which is the leftmost failing subproof. No test on this page compares the two reports.
+
+The two also differ in scope. A certificate concerns the rules of one chart, while the proof checker also takes a run-time permission function, a normal-form policy and a list of type changes, none of which is a rule of a chart.

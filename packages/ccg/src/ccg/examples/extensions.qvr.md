@@ -3,21 +3,11 @@ title: "Adding a lexicon and a local rule"
 description: "Builds a bare-noun grammar with a local rule and raising markers, then varies its semiring and its normal form."
 ---
 
-A grammar built on this package makes three choices that the [rule
-signatures](../../ccg.qvr.md) leave open: which rules it admits, what its
-lexicon assigns, and how it weights derivations. We illustrate each with a small
-grammar for bare nouns. To let a bare noun occur where a noun phrase is
-expected, as *dogs* does in *dogs bark*, we extend the signature with a rule
-taking $N$ to $NP$. The lexicon specifies which entries can undergo forward or
-backward [type
-raising](../raising.qvr.md#type-raising). Two
-weighted grammars then inherit the same signature and use the same lexicon.
+How does a grammar add its own rule and lexicon to the signatures of this package, and how does it change the way derivations are weighted? A grammar makes three choices that the [rule signatures](../../ccg.qvr.md) leave open: which rules it admits, what its lexicon assigns, and how it weights derivations. The first two sections illustrate each choice with a small grammar for bare nouns, and the third compares two normal forms on a fixed lexicon.
 
-In the lexicon, the entry for `a` bears the marker `RaiseRight(NP, S)`, which
-licenses $S/(S\backslash NP)$, and the entry for `b` bears `RaiseLeft(NP, S)`,
-which licenses $S\backslash(S/NP)$. The verbs `v` and `t` have the categories
-$S\backslash NP$ and $S/NP$, so each combines with one of the raised
-categories by application.
+To let a bare noun occur where a noun phrase is expected, as *dogs* does in *dogs bark*, the signature `Nominals` adds a rule `bare_noun` taking $N$ to $NP$. The lexicon `Names` specifies which entries can undergo forward or backward [type raising](../raising.qvr.md#type-raising). The entry for `a` bears the marker `RaiseRight(NP, S)`, which licenses $S/(S\backslash NP)$, and the entry for `b` bears `RaiseLeft(NP, S)`, which licenses $S\backslash(S/NP)$. The verbs `v` and `t` have the categories $S\backslash NP$ and $S/NP$, so each combines with one of the raised categories by application.
+
+The fence below declares the signature, which also inherits ternary coordination, punctuation and harmonic composition of degree one, and the lexicon.
 
 ```qvr
 import ccg as C
@@ -50,16 +40,9 @@ lexicon Names for Nominals
 
 ## Changing the semiring
 
-A deduction assigns each derivation the product of the weights of its
-inferences and assigns the goal the sum over derivations, with the product
-and the sum taken in a
-[semiring](https://quivers.dev/reference/qvr/semirings/) that the grammar
-selects ([Goodman, 1999](https://aclanthology.org/J99-4004/)). With unit
-weights in the counting semiring $(\mathbb{N}, +, \times, 0, 1)$, the goal
-weight is the number of derivations. In the Viterbi semiring over log
-weights, $(\mathbb{R} \cup \lbrace -\infty \rbrace, \max, +, -\infty, 0)$,
-it is the log weight of the best derivation, which is zero if the grammar
-derives the sentence and every inference has unit weight.
+A deduction assigns each derivation the product of the weights of its inferences and assigns the goal the sum over derivations, with the product and the sum taken in a [semiring](https://quivers.dev/reference/qvr/semirings/) that the grammar selects ([Goodman, 1999](https://aclanthology.org/J99-4004/)). With unit weights in the counting semiring $(\mathbb{N}, +, \times, 0, 1)$, the goal weight is the number of derivations. In the Viterbi semiring over log weights, $(\mathbb{R} \cup \lbrace -\infty \rbrace, \max, +, -\infty, 0)$, it is the log weight of the best derivation, which is zero if the grammar derives the sentence and every inference has unit weight.
+
+The two deductions below extend `Nominals` with the lexicon `Names` and differ only in their semiring. The program `count` returns the goal weight of the first and `best` that of the second.
 
 ```qvr
 deduction Sentences[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
@@ -81,15 +64,9 @@ program best : Token -> Count
     return maximum
 ```
 
-The string *noun v* requires the local rule, while *a v* and *t b* require
-raising in opposite directions. When the two conjuncts bear the same marker,
-coordination can precede or follow raising, yielding two proofs of *a and a
-v*. Conjuncts with different markers do not coordinate.
+The test that follows states the expected goal weight for eight inputs. The string *noun v* requires the local rule, while *a v* and *t b* require raising in opposite directions, and each has one proof. When the two conjuncts bear the same marker, coordination can precede or follow raising, which yields two proofs of *a and a v*. Conjuncts with different markers do not coordinate, and so *a and b v* has none.
 
-The three proofs of *start a v* differ in what the initial punctuation mark
-attaches to. It can attach to the expression bearing the raising marker, to
-the result of raising, or to the entire sentence. A final mark in *a v end*
-can attach to the verb or to the sentence, giving two proofs.
+The three proofs of *start a v* differ in what the initial punctuation mark attaches to: the expression bearing the raising marker, the result of raising, or the entire sentence. A final mark in *a v end* can attach to the verb or to the sentence, giving two proofs. The last expectation checks that the Viterbi weight of *a v* is zero.
 
 ```qvr
 test "a downstream grammar chooses its raising targets and semiring" [numbers=float64] =
@@ -105,24 +82,11 @@ test "a downstream grammar chooses its raising targets and semiring" [numbers=fl
 
 ## Changing the normal form at a fixed degree bound
 
-Consider the sequence $A/B$, $(B/H)/D$, $(D/E)/F$. Combining the first two
-expressions by $\mathbf{B}^2$ gives $(A/H)/D$, which combines with the third
-by another forward composition of degree two to give $((A/H)/E)/F$.
-Combining the last two expressions first gives $((B/H)/E)/F$, and the final
-composition with $A/B$ would then have degree three.
+Consider the sequence $A/B$, $(B/H)/D$, $(D/E)/F$. Combining the first two expressions by $\mathbf{B}^2$ gives $(A/H)/D$, which combines with the third by another forward composition of degree two to give $((A/H)/E)/F$. Combining the last two expressions first gives $((B/H)/E)/F$, and the final composition with $A/B$ would then have degree three.
 
-When the degree is bounded at two, the only available analysis thus uses the
-result of a forward composition as the primary premise of another forward
-composition, which the directional restriction of
-[Eisner (1996)](https://doi.org/10.3115/981863.981874) excludes. The
-[degree-sensitive normal form](../bounded_normal_form.qvr.md#comparing-charts)
-retains that derivation because both compositions have degree two.
+When the degree is bounded at two, the only available analysis thus uses the result of a forward composition as the primary premise of another forward composition, which the directional restriction of [Eisner (1996)](https://doi.org/10.3115/981863.981874) excludes. The [degree-sensitive normal form](../bounded_normal_form.qvr.md#comparing-charts) retains that derivation because both compositions have degree two.
 
-To isolate the effect of this restriction in
-[Hockenmaier and Bisk (2010, §4.1)](https://aclanthology.org/C10-1053/), we
-give both charts the same lexical entries, including a final word that takes
-the expected category as its argument. The chart `Strict` then finds no
-derivation, and the chart `Bounded` finds one.
+To isolate the effect of this restriction in [Hockenmaier and Bisk (2010, §4.1)](https://aclanthology.org/C10-1053/), the two charts below receive the same lexical entries, including a final word `s` that takes the expected category $((A/H)/E)/F$ as its argument. Each entry has the mark `ot`, which the [normal-form signatures](../normal_form.qvr.md#the-directional-restriction) assign to a constituent that is not the result of a composition. The test checks that the chart `Strict`, which applies the directional restriction at bound two, finds no derivation of the four words and that the chart `Bounded` finds exactly one.
 
 ```qvr
 deduction signature Inventory
@@ -158,10 +122,7 @@ test "at bound two the direction-only filter loses the sole B2 B2 proof" [number
     expect bounded(sentence=["a", "b", "d", "s"]) == 1 within 1e-9
 ```
 
-For restrictions stated on the modes of slashes instead of on rule
-histories, see the [combinator tests](combinators.qvr.md). The
-[derivation tests](derivations.qvr.md) apply the same normal-form policies
-to explicit proofs.
+For restrictions stated on the modes of slashes, as opposed to rule histories, see the [combinator tests](combinators.qvr.md). The [derivation tests](derivations.qvr.md) apply the same normal-form policies to explicit proofs.
 
 ## References
 

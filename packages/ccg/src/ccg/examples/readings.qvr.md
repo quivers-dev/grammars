@@ -1,24 +1,15 @@
 ---
 title: "Readings and dependencies of every proof"
-description: "Attaches typed readings and skeletons to small grammars and checks the meaning and the dependencies of every proof that the chart finds."
+description: "Attaches typed readings and skeletons to small grammars and checks the meaning and the dependencies of the proofs that the chart finds."
 ---
 
-The [typed readings](../readings.qvr.md) and the
-[skeletons](../skeletons.qvr.md) are interpretations of proofs, and so a
-grammar gets them by declaring an index map and an `interpret` block. Each
-example below parses one sentence with `parse_proofs`, which returns every
-proof up to a limit together with its interpretation, and checks that all
-of them agree on what the sentence means or on which word fills which
-argument. Spurious ambiguity shows up as several proofs with the same
-normal form.
+Do the proofs of a sentence agree on what it means and on which word fills which argument? The [typed readings](../readings.qvr.md) and the [skeletons](../skeletons.qvr.md) are interpretations of proofs, and so a grammar obtains them by declaring an index map and an `interpret` block. Each example below parses one sentence with `parse_proofs`, which returns every proof up to a limit together with its interpretation, and counts the proofs whose interpretation equals an expected value. When a grammar is spuriously ambiguous, several proofs have the same normal form.
 
 ## A raised subject
 
-*Jo likes Mo* has three proofs in a grammar with application, forward and
-backward composition of degree one, and a lexical entry that lets *Jo*
-raise: two applications, the raised subject applied to the verb phrase, and
-the raised subject composed with the verb. The constants are typed: *Jo* and
-*Mo* are entities and *likes* is a relation between them.
+The first grammar has application, forward and backward composition of degree one, and two lexical entries for *Jo*, one of which bears a raising marker. *Jo likes Mo* then has three proofs: (i) two applications; (ii) the raised subject applied to the verb phrase; and (iii) the raised subject composed with the verb and the result applied to the object. The constants are typed, with *Jo* and *Mo* entities and *likes* a relation between entities.
+
+The fence below declares the grammar `Raised`, its index map `RaisedTypes`, and the interpretation `meaning`. The function `agreeing` counts the proofs whose reading normalizes to an expected term, and the program `likes_reading` applies it to the term $\mathit{likes}\ \mathit{mo}\ \mathit{jo}$.
 
 ```qvr
 import categorial as C
@@ -116,12 +107,13 @@ test "every proof of jo likes mo means likes mo jo" [numbers=float64] =
     expect likes_reading(sentence=["likes", "jo", "mo"]) == 0.0 within 1e-9
 ```
 
+The test checks that exactly three proofs of *Jo likes Mo* have the expected reading and that the verb-initial order *likes Jo Mo* has none. Since `agreeing` ignores a proof with a different reading, the count shows that the three proofs enumerated above agree, but the test alone would not detect a fourth proof with another reading.
+
 ## Dependencies of every proof
 
-The skeleton interpretation of the same grammar gives each word the
-variable for its position. Every proof of *Jo likes Mo* then has the
-dependencies $\langle 1, 0, 2 \rangle$ and $\langle 1, 1, 0 \rangle$: *Mo*
-fills the first argument position of *likes* and *Jo* the second.
+The skeleton interpretation of the same grammar gives each word the variable for its position. A [dependency](../dependencies.qvr.md#the-skeleton-of-a-derivation) $\langle i, k, d \rangle$ states that the word at position $d$ heads the argument filling position $k$ of the word at position $i$, with both kinds of position counted from zero. The expected dependencies of *Jo likes Mo* are $\langle 1, 0, 2 \rangle$ and $\langle 1, 1, 0 \rangle$, that is, *Mo* fills the first argument position of *likes* and *Jo* the second.
+
+The fence below declares the interpretation `skeleton`, whose lexical entries state the arity of each word, and a function `with_dependencies` that counts the proofs whose skeleton has a given list of dependencies.
 
 ```qvr
 define entity_word() : K.Skeleton(R.Entity) !{} =
@@ -173,15 +165,13 @@ test "every proof of jo likes mo has the same dependencies" [numbers=float64] =
     expect likes_dependencies(sentence=["jo", "likes", "mo"]) == 3.0 within 1e-9
 ```
 
+The test checks that three proofs of *Jo likes Mo* have exactly the expected dependencies, under the same limitation as the test of the readings.
+
 ## Arguments shared under coordination
 
-In *Jo likes and Mo hates beans*, the two raised subjects compose with
-their verbs, the coordinator conjoins the two results of category $S/NP$,
-and *beans* is the argument of the coordinate structure. The skeleton gives
-the coordinator its pointwise interpretation at arity one, so *beans* fills
-the object position of both verbs. These are the dependencies that the
-[analysis of the supplied proof](dependencies.qvr.md#arguments-shared-under-coordination)
-returns for the same sentence.
+In *Jo likes and Mo hates beans*, the two raised subjects compose with their verbs, the coordinator conjoins the two results of category $S/NP$, and *beans* is the argument of the coordinate structure. The skeleton gives the coordinator its pointwise interpretation at arity one, so *beans* fills the object position of both verbs. The expected list also contains the two dependencies of the coordinator on the verbs it conjoins. These are the dependencies that the [analysis of the supplied proof](dependencies.qvr.md#arguments-shared-under-coordination) returns for the same sentence.
+
+The fence below declares the grammar `Shared`, in which both subjects have only the raised entry, and its skeleton interpretation `coordinated`. Unlike the two functions above, `shared_dependencies` subtracts 100 for each proof whose dependencies differ from the expected list.
 
 ```qvr
 deduction Shared[W = std.semiring.LogProb] : Token -> Token [start=S]
@@ -251,3 +241,5 @@ program right_node_raising : Token -> Result
 test "the shared object fills the object position of both verbs" [numbers=float64] =
     expect right_node_raising(sentence=["jo", "likes", "and", "mo", "hates", "beans"]) == 1.0 within 1e-9
 ```
+
+The test thus checks that the sentence has exactly one proof within the limit and that this proof has the expected dependencies, since any further proof would change the total.
