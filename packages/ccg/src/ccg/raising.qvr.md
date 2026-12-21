@@ -3,51 +3,29 @@ title: "Type raising, binary coordination, and punctuation"
 description: "States type raising licensed by a marker, the binary analysis of coordination, and the attachment of punctuation as chart signatures."
 ---
 
-The rules of the [root module](../ccg.qvr.md) combine two categories that
-both occur in the input. The rules here either change a single category or
-combine a category with a word whose contribution is fixed in advance: a
-coordinator or a punctuation mark. Type raising changes the category of one
-constituent, the binary analysis of coordination combines a coordinator with
-one conjunct before the other arrives, and punctuation leaves the category
-of the constituent it attaches to unchanged. We state each in turn.
+How does a chart admit a rule that changes one category, or one that combines a category with a word whose contribution is fixed in advance? The composition, substitution and D rules of the [root module](../ccg.qvr.md) each combine two functor categories. This module states three rules of another kind as deduction signatures over the categories of `categorial`: (i) type raising, which changes the category of one constituent; (ii) the binary analysis of coordination, which combines a coordinator with one conjunct before the other arrives; and (iii) the attachment of punctuation, which leaves the category of the adjacent constituent unchanged.
 
 ## Type raising
 
-Type raising ($\mathbf{T}$) turns an argument into a functor over the
-functors that seek it:
+Type raising ($\mathbf{T}$) turns an argument of category $X$ into a functor over the functors that seek an $X$, for a target category $T$:
 
 $$\frac{X}{T/(T\backslash X)}\ {>}\mathbf{T} \qquad\qquad \frac{X}{T\backslash(T/X)}\ {<}\mathbf{T}$$
 
-Raising a subject $NP$ to $S/(S\backslash NP)$ lets it compose with a
-transitive verb before the object arrives
-([Dowty, 1988](https://doi.org/10.1007/978-94-015-6878-4_7)). Since the
-rule applies to any $X$ and any target $T$, an unrestricted chart would
-never finish raising. The signature thus makes raising conditional on a
-marker `RaiseRight(X, T)` or `RaiseLeft(X, T)`, which names the source and
-the target. The marker can occur in a lexical entry, or a grammar can
-introduce it with a local rule that takes into account the features of the
-source or the categories the grammar makes available.
+Raising a subject $NP$ to $S/(S\backslash NP)$ lets it compose with a transitive verb before the object arrives ([Dowty, 1988](https://doi.org/10.1007/978-94-015-6878-4_7)). Since the rule applies to any $X$ and any target $T$, a chart that applied it freely would derive a new item from every item it holds, and the items so derived would themselves raise. `TypeRaising` thus fires only on a marker, `RaiseRight(X, T)` for ${>}\mathbf{T}$ or `RaiseLeft(X, T)` for ${<}\mathbf{T}$, which gives both the source and the target. The marker can occur in a lexical entry, or a grammar can introduce it with a local rule that consults the features of the source or the categories the grammar makes available.
 
 ## Binary coordination
 
-For coordination, a grammar chooses between two analyses. The
-[ternary rule](../ccg.qvr.md#substitution-and-coordination) combines all
-three expressions in a single step. In the binary analysis of
-[Hockenmaier and Bisk (2010, §2)](https://aclanthology.org/C10-1053/), the
-coordinator first combines with the right conjunct to form a constituent,
-which `Pending` marks as still requiring a left conjunct:
+For coordination, a grammar chooses between two analyses. The [ternary rule](../ccg.qvr.md#substitution-and-coordination) combines all three expressions in a single step. In the binary analysis of [Hockenmaier and Bisk (2010, §2)](https://aclanthology.org/C10-1053/), the coordinator first combines with the right conjunct to form a constituent of category $X[\mathit{conj}]$, which then combines with a left conjunct of category $X$:
 
 $$\frac{\mathit{conj} \qquad X}{X[\mathit{conj}]} \qquad\qquad \frac{X \qquad X[\mathit{conj}]}{X}$$
 
-A grammar that admitted both analyses would derive every coordination
-twice.
+`BinaryCoordination` writes $X[\mathit{conj}]$ as `Pending(X)`. The second rule requires the two occurrences of `X` to unify, so conjuncts of different categories do not coordinate. A grammar that admitted both analyses would derive every coordination twice, and so a grammar should extend either this signature or `Coordination`.
 
 ## Punctuation
 
-For punctuation, the position of the mark determines which expression it
-attaches to. An initial mark combines with the expression on its right and
-a final mark with the one on its left, and in both cases the category of
-that expression is unchanged.
+The position of a punctuation mark determines which expression it attaches to. A mark of category `Initial` combines with the expression on its right and a mark of category `Final` with the one on its left, and in both cases the result has the category of that expression.
+
+The fence below defines the three signatures. Each extends `categorial.Categorial` and declares the atoms that its rules mention, so a lexicon assigns `Conj`, `Pending`, the two raising markers, `Initial` and `Final` like any other category. The signatures are rule declarations, and this module contains no tests of them. The [combinator tests](examples/combinators.qvr.md) check `BinaryCoordination` in a chart, and the [worked extension](examples/extensions.qvr.md) checks `TypeRaising` and `Punctuation`.
 
 ```qvr
 import categorial as C
@@ -77,10 +55,7 @@ export deduction signature Punctuation
     rule final : span(I, K, X), span(K, J, Final) |- span(I, J, X)
 ```
 
-The [meanings](readings.qvr.md#raising-coordination-and-punctuation) of
-these rules are $\lambda p.\ p\ a$ for raising, the coordinator applied to
-the two conjuncts in their surface order, and the meaning of the content
-expression for punctuation.
+The [typed readings](readings.qvr.md#raising-coordination-and-punctuation) interpret these rules. Raising a constituent with meaning $a$ yields $\lambda p.\ p\ a$, coordination applies the meaning of the coordinator to the two conjuncts in their surface order, and punctuation returns the meaning of the content expression.
 
 ## References
 
