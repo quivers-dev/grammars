@@ -3,20 +3,29 @@ title: "Rule profiles for the worked grammars"
 description: "Defines the standard, head-initial, and directional Rules records shared by the other examples, each following a published formulation."
 ---
 
-Minimalist grammars in the literature differ in how a head orders its
-arguments, when an attractor may choose among movers, and whether material can
-be extracted from a specifier. A [`Rules`](../chains.qvr.md#choosing-the-rules)
-record states one choice for each, and the examples use three combinations:
+Which settings of Merge and Move do the worked examples assume? Minimalist
+grammars in the literature differ in how a head orders its arguments, when an
+attractor may choose among movers, and whether material can be extracted from
+a specifier. A [`Rules`](../chains.qvr.md#choosing-the-rules) record states one
+choice for each, and the examples use the three combinations below. All three
+disable head movement, covert movement, and rightward movement, and an example
+that needs one of these builds its own record.
 
 - `standard()` is the grammar of Stabler & Keenan as
   [Schneider (2023, Figure 1)](https://doi.org/10.7275/vdc6-2286) states it:
-  the status of the selector determines argument order, and attraction requires
-  a unique match;
+  the status of the selector determines argument order, specifiers are
+  transparent, and attraction requires a unique match;
 - `head_initial()` places every argument to the right of its selector,
-  following [Fowlie & Koller (2017, §2.1)](https://aclanthology.org/W17-6202/);
+  following [Fowlie & Koller (2017, §2.1)](https://aclanthology.org/W17-6202/),
+  with transparent specifiers and at most one mover per exposed licensee;
 - `directional()` combines selectors that state their direction with specifier
   islands, following
-  [Torr & Stabler (2016, Figures 2–3)](https://aclanthology.org/W16-3301/).
+  [Torr & Stabler (2016, Figures 2–3)](https://aclanthology.org/W16-3301/),
+  again with at most one mover per exposed licensee.
+
+Each profile is a function of no arguments that returns the record. The
+correspondence between a record and the cited formulation rests on a reading
+of the source, and no test on this page checks it.
 
 ```qvr
 import mg.chains as M

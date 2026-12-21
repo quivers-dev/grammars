@@ -231,7 +231,7 @@ where the bracketed chain is present just in case $\delta \neq \epsilon$. An
 `Overt` licensor conversely requires a pending chain, so a phrase pronounced
 too early cannot satisfy it.
 
-When `rightward` is enabled, a category $f$ on a derived head also acts as a
+When `rightward` is enabled, a category $f$ on a derived head is also a
 target for a chain whose exposed licensee is `Extrapose(f)`. The chain lands
 to the right of the head and the category is not consumed, so the phrase
 remains available for selection.

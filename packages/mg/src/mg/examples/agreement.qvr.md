@@ -3,22 +3,30 @@ title: "Case, agreement, and lexical selection"
 description: "Derives he helps him with selectional marks, varying one property at a time to find which step each requirement constrains."
 ---
 
-In *he helps him*, three requirements hold at once. The verb requires its
-object to be accusative, tense requires the subject to be nominative, and the
-verb requires the subject to be third person singular, though the verb and the
+Which step of a derivation does each selectional requirement constrain? In *he
+helps him*, three requirements hold at once. The verb requires its object to
+be accusative, tense requires the subject to be nominative, and the verb
+requires the subject to be third person singular, though the verb and the
 subject never combine directly. This example derives the sentence with the
 [selectional marks](../selection.qvr.md) of
 [Torr (2018)](https://doi.org/10.18653/v1/P18-1055) and then varies one
-property at a time, holding the pronunciation constant, to show which step of
-the derivation each requirement constrains.
+property at a time, holding the pronunciation constant. The tests check the
+cases they list, over a lexicon that is the minimum needed to illustrate the
+mechanism.
 
 The derivation proceeds as follows. The verb selects its object and checks the
 object's case. A silent transitive head incorporates the verb and selects the
 subject. Tense then selects the result and attracts the subject. The verb's
 agreement requirement is written on its category as a mark, and a variable
-shared between the selector and the category of each higher head carries the
+shared between the selector and the category of each higher head passes the
 mark upward by [percolation](../selection.qvr.md#percolation) until it reaches
 the licensor on tense, where it is tested against the subject.
+
+The function `clause` below builds this derivation from the marks of the
+subject, the marks of the object, and the verb's agreement requirement, and
+returns the derived string or `D.None`. It uses directional selection with
+`Capacity(1)`, specifier islands, and head movement. The helper `pronoun`
+builds a nominal whose `case` licensee bears the given marks.
 
 ```qvr
 import mg.chains as M
@@ -68,7 +76,9 @@ object `acc`, and the derivation yields the sentence. Each of the three
 controls removes or changes one property. Without `3sg`, the subject still
 passes the case requirement of tense but fails the agreement requirement that
 tense has inherited from the verb. A nominative object fails at the verb's
-case licensor, and an accusative subject fails at that of tense.
+case licensor, and an accusative subject fails at that of tense. Since each
+control returns only `D.None`, the test establishes that the derivation fails
+and the step at which it fails is read off the definition of `clause`.
 
 ```qvr
 test "case and verb agreement can constrain different steps of a single derivation" =
@@ -82,8 +92,8 @@ test "case and verb agreement can constrain different steps of a single derivati
 
 A syncretic form is one whose marks include more than one value of a feature,
 and it satisfies a requirement for either: the object in the first assertion
-bears both `nom` and `acc`. A requirement can also be a disjunction, as with a
-verb form compatible with first or third person singular subjects, or a
+below bears both `nom` and `acc`. A requirement can also be a disjunction, as
+with a verb form compatible with first or third person singular subjects, or a
 negation, which holds just in case the property is absent. None of these
 changes the feature that is checked. There is one licensee, `case`, and the
 marks restrict which licensor can check it (see
@@ -105,6 +115,10 @@ complementizer phrase, where *want* can require it. If the embedded clause is
 finite, the requirement fails. If the complementizer's category bears a
 different variable from its selector, nothing is copied, and the requirement
 fails as well.
+
+The function `embedded` below takes the finiteness of the embedded clause and
+the variable on the complementizer's category, and the test checks the three
+cases just described.
 
 ```qvr
 define embedded(tense : String, target : String) : D.Option[String] !{} =
@@ -129,10 +143,11 @@ Marks refine a feature without changing its name. A nominative subject and an
 accusative object both bear the licensee `case`, and under the
 [Shortest Move Constraint](../locality.qvr.md#locality) they compete for the
 same position in the store: a verb that selects both before checking either
-cannot be built. This is why the clause above checks the object's case before
-the subject is merged.
+cannot be built. The clause above thus checks the object's case before the
+subject is merged. The function `collision` below builds such a verb under
+`Capacity(1)` and reports whether the second Merge fails.
 
-The second test states two properties of percolation directly. Copying is
+The second test states two properties of percolation on one input. Copying is
 idempotent on concrete marks, so a property that occurs twice on the selected
 phrase occurs once in the result, and a variable of the selected phrase is
 never copied, since variables are local to a lexical entry.
@@ -166,13 +181,14 @@ check. On the analysis of
 they can still differ in the case value that an earlier licensor assigned
 them, and across-the-board movement cannot identify an accusative chain with a
 nominative one. A `Valued` licensor records the value on the chain as
-`Dotted("case", value, …)`.
+`Dotted("case", value, rest)`, where `rest` is the sequence of licensees that
+remain.
 
-In the test, each conjunct checks case and then a second feature `q` before
-the conjuncts are coordinated, so the value has to persist across more than
-one step. Two accusative gaps are identified, and an accusative and a
+In the test below, each conjunct checks case and then a second feature `q`
+before the conjuncts are coordinated, so the value has to persist across more
+than one step. Two accusative gaps are identified, and an accusative and a
 nominative gap are not. The last assertion marks the contrast with
-[`matches`](../operations.qvr.md#case-valuation), which compares only the features
+[`matches`](../locality.qvr.md#locality), which compares only the features
 that remain: the two chains match as movers though they cannot be identified.
 
 ```qvr
@@ -212,19 +228,19 @@ Case mismatches under across-the-board movement are tolerated when one gap is
 embedded. Following
 [Torr & Stabler (2016, footnote 33)](https://aclanthology.org/W16-3301/), a
 `Temporary` licensor assigns a value that is erased when the chain moves again.
-The chain's history still records that case was checked, but the value is no
-longer available for comparison.
+The chain's history still records that case was checked, but the value is
+unavailable for comparison from that point on.
 
-The test contrasts three configurations for a nominative gap coordinated with
-an accusative one. Two local gaps cannot be identified. Embedding one gap
+The test below contrasts three configurations for a nominative gap coordinated
+with an accusative one. Two local gaps cannot be identified. Embedding one gap
 under a head *e* that merely selects the clause does not help, since the chain
-has not moved. If *e* instead attracts the wh phrase to an intermediate
-position with a [nondeleting licensor](../operations.qvr.md#case-valuation), the
-value is erased, and identification succeeds whichever conjunct contains the
-embedding. The intermediate step leaves the wh licensee unchecked, so the
-final licensor still has to find the phrase and pronounce it once. With a
-permanent `Valued` licensor in place of the temporary one, the mismatch
-persists through the intermediate position.
+has not moved. If *e* attracts the wh phrase to an intermediate position with
+a [nondeleting licensor](../operations.qvr.md#case-valuation), the value is
+erased, and identification succeeds whichever conjunct contains the embedding.
+The intermediate step leaves the wh licensee unchecked, so the final licensor
+still has to find the phrase and pronounce it once. With a permanent `Valued`
+licensor in place of the temporary one, the mismatch persists through the
+intermediate position.
 
 ```qvr
 family Landing : Type
@@ -272,21 +288,25 @@ test "a higher landing site can remove the case value without checking wh" =
 ## Unvalued and absent features
 
 Moving to check a different licensee erases a temporary value in the same way.
-The resulting chain, whose history is `Checked("case", None, …)`, is compatible
-with an accusative chain. But it is not compatible with a chain that never
-checked case, or with one that checked a different feature at that point:
-erasure removes the value and keeps the fact that a feature of that name was
-checked there (see
+The resulting chain, whose history is `Checked("case", D.None, rest)`, is
+compatible with an accusative chain. But it is not compatible with a chain
+that never checked case, or with one that checked a different feature at that
+point: erasure removes the value and keeps the fact that a feature of that
+name was checked there (see
 [extraction across a boundary](../locality.qvr.md#extraction-across-a-boundary)).
+The function `history_pair` below tests these three cases with
+[`shared`](../locality.qvr.md#extraction-across-a-boundary).
 
 The function `bijection` concerns stores with two movers per licensee. An
 unvalued chain is compatible with both an accusative and a nominative chain,
-while its accusative neighbor is compatible only with the former. Pairing the
-unvalued chain with the first compatible chain it finds would leave the
-neighbor without a partner, and so the comparison has to consider every
-assignment: the two stores are identified just in case some
+while an accusative chain is compatible only with the unvalued one and with
+another accusative chain. The search pairs the chains of one store in order,
+and the first compatible partner of the accusative chain is the unvalued one,
+which leaves the nominative chain without a partner. The comparison thus has
+to consider every assignment: the two stores are identified just in case some
 [perfect matching](https://en.wikipedia.org/wiki/Matching_(graph_theory)) of
-their chains exists.
+their chains exists. The control replaces the accusative partner with a
+genitive one, for which no matching exists.
 
 ```qvr
 define history_pair(other : Tail) : Bool !{} =
@@ -322,8 +342,10 @@ The nondeleting licensor is subject to the locality setting as any licensor
 is. With two wh chains in the store under `UniqueAtMove`, it can neither
 attract one of them nor delete itself for lack of a target, and Move is
 undefined. Under `Capacity(2)`, `move_at` can attract either chain by its
-index, and both wh licensees are still unchecked afterward, as the count of 2
-shows. An index outside the store is rejected.
+index, and both wh licensees are still unchecked afterward. An index outside
+the store is rejected. The function `ambiguous_cycle` below returns the
+number of chains that still expose the wh licensee after the step, or $-1$
+when the step is undefined.
 
 ```qvr
 define ambiguous_cycle(limit : Locality, index : Int) : Int !{} =
@@ -346,9 +368,9 @@ test "an intermediate licensor still obeys the choice of locality" =
     expect ambiguous_cycle(limit=Capacity(2), index=2) == -1
 ```
 
-The same checks over a wider range of settings appear in the
-[conformance tests](conformance.qvr.md), and the chart counterpart of
-identification, which compares positions instead of case values, is in the
+The [conformance tests](conformance.qvr.md) apply the same checks over a wider
+range of settings. The chart counterpart of identification, which compares
+positions where this page compares case values, is in the
 [chart examples](charts.qvr.md#a-single-wh-phrase-for-two-gaps).
 
 ## References

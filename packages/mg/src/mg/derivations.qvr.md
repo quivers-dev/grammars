@@ -3,14 +3,20 @@ title: "Checking a derivation"
 description: "Explicit proof trees over a finite lexicon, an interpreter that checks them, and their projection to shared derivation trees."
 ---
 
-The [chain operations](operations.qvr.md) apply one step of Merge or Move to
-expressions that the caller has already built. A complete analysis of a
-sentence is a tree of such steps, and to compare analyses, replay the output
-of a parser, or compute a measure over a derivation, we need that tree as a
-value in its own right. This module defines the type `Tree` of explicit proofs
-over a finite lexicon, an interpreter `derive` that checks a proof against a
-`Rules` record, and a projection `project` to the derivation tree that the
-grammar packages share.
+Is a given analysis of a sentence licensed by a given lexicon and set of
+rules? The [chain operations](operations.qvr.md) apply one step of Merge or
+Move to expressions that the caller has already built. A complete analysis of
+a sentence is a tree of such steps, and comparing analyses, replaying the
+output of a parser, or computing a measure over a derivation requires that
+tree as a value. This module defines the type `Tree` of explicit proofs over a
+finite lexicon, an interpreter `derive` that checks a proof against a `Rules`
+record, and a projection `project` to the derivation tree that the grammar
+packages share.
+
+The first block declares the type `Entry` of lexical entries, each a
+pronunciation paired with a feature sequence, and the type `Tree`, which the
+[next section](#proofs) explains. `Tree` derives `Fold`, and the generated
+`Tree.fold` is the only traversal of a proof in this module.
 
 ```qvr
 import grammar.derivation as V
@@ -46,10 +52,11 @@ pronunciation choice (`Pending` or `Fixed`), and $n$ is the index of the chain
 to move among those that match the licensor. A proof thus records exactly what
 the rules do not determine. Two lexical entries can share a pronunciation
 while differing in their features, as silent heads of different categories
-do, and so a leaf names an entry and not a word. In `Join`, the selector is the
-first subtree whatever its position in the string. In `Attract`, the index is
-needed only when [locality](chains.qvr.md#choosing-the-rules) permits several
-matching chains, and is $0$ otherwise.
+do, and so a leaf identifies an entry by its index, which a word would not
+do. In `Join`, the selector is the first subtree whatever its position in the
+string. In `Attract`, the index is needed only when
+[locality](chains.qvr.md#choosing-the-rules) permits several matching chains,
+and is $0$ otherwise.
 
 ## One grammar for the entire tree
 
@@ -68,8 +75,10 @@ with every step evaluated under the same `Rules` record and each operation
 undefined when its licensing conditions fail. A derivation thus uses the
 same order, locality, and extraction conditions at every node. The function
 `derive` returns the expression $[\![t]\!]$, which may still have features to
-check, and `realize` returns its string just in case it
-[converges](chains.qvr.md#convergence) at the designated start category.
+check, or `D.None` when some step is undefined or some leaf has an index
+outside the lexicon. The function `realize` returns the string of that
+expression just in case it [converges](chains.qvr.md#convergence) at the
+designated start category.
 
 Since [`merge`](operations.qvr.md#merge) and [`move_at`](operations.qvr.md#move) are
 functions, `derive` is a deterministic bottom-up evaluation, and under
@@ -80,8 +89,9 @@ likewise drawn from a finite set. Ignoring strings, `derive` thus behaves as
 a bottom-up tree automaton with finitely many states, which suggests that the
 proofs that `realize` accepts for a given lexicon form a
 [regular tree language](https://en.wikipedia.org/wiki/Regular_tree_grammar),
-though the strings they derive need not form a context-free language. We do
-not prove this for every setting of the rules.
+though the strings they derive need not form a context-free language. The
+package neither proves nor tests this claim, and the argument does not cover
+`UniqueAtMove` or `Unrestricted`, under which the store is unbounded.
 
 The generated `Tree.fold` traverses the proof for both `derive` and
 [`project`](#inspecting-a-proof). For `derive`, each handler evaluates one step
@@ -91,6 +101,8 @@ expression first.
 The [proof-checking tests](examples/conformance_extensions.qvr.md#proof-checking)
 replay a wh question and vary the start category, the features left unchecked,
 and the lexical indices.
+
+The definitions of `derive` and `realize` follow.
 
 ```qvr
 export define derive(rules : Rules, lexicon : D.List[Entry], proof : Tree) : D.Option[Expression] !{} =
@@ -124,9 +136,15 @@ expression derived, for instance on the order of the premises of Merge or on
 which chain Move selects. `interpretation` thus passes both the proof and its
 checked expression to the analysis. The [shared interpretation
 interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md)
-leaves the type of meanings to that analysis, and a proof with a lexical, Merge,
-or Move step that the grammar does not license is rejected with `InvalidProof`
-before the analysis is consulted.
+leaves the types of meanings and of semantic problems to that analysis. A
+proof that `derive` rejects is itself rejected with `InvalidProof` before the
+analysis is consulted, and the failure type of the composed interpreter keeps
+that problem apart from those that the analysis reports.
+
+The block below defines the problem type and `interpretation`, which composes
+the check with the supplied interpreter by `grammar.interpretation.compose`.
+The check requires only that every step be licensed; it does not require the
+proof to converge.
 
 ```qvr
 export family InterpretationProblem : Type deriving (Eq, Show)
@@ -156,13 +174,14 @@ labeled by `ProofStep`. A `MergeStep` retains the pronunciation choice and has
 the selector and the selected expression as its children, in that order. A
 `MoveStep` retains both the index passed to `move_at` and the pronunciation
 choice, and has the original subtree as its only child. A tip labeled
-`LexicalEntry(i)` names a lexical entry.
+`LexicalEntry(i)` stands for the lexical entry with index $i$.
 
 Two uses of one entry have the same label, and they are distinguished by their
 *address*, the list of zero-based child indices on the path from the root,
 which `grammar.derivation.leaves` returns with each tip. Every tip of a
-projected proof initially has the location `Unlocated`. The projection does not
-check the proof, and so it also applies to a tree that `derive` rejects.
+projected proof initially has the location `Unlocated`. The projection is
+total and does not check the proof, and so it also applies to a tree that
+`derive` rejects.
 
 There are two ways to locate the tips. A caller that has an alignment from
 another source can pass it to `grammar.derivation.map_locations`, as the
@@ -170,6 +189,8 @@ another source can pass it to `grammar.derivation.map_locations`, as the
 For a proof that converges, [`mg.memory.leaves.locate`](memory/leaves.qvr.md#locating-tips-in-the-input)
 computes the location of every tip from the proof itself, placing each
 pronounced occurrence at a token and each silent occurrence at a boundary.
+
+The label type and the projection are defined as follows.
 
 ```qvr
 export family ProofStep : Type deriving (Eq)
