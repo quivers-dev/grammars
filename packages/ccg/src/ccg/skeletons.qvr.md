@@ -7,11 +7,11 @@ A chart finds proofs without reporting which word fills which argument position 
 
 An interpretation assigns a lexical entry its value without access to the position at which the word occurs. Each word thus receives the variable $x_0$, and a skeleton records its *width*, the number of words it spans. When two skeletons combine, the variables of the right operand are shifted by the width of the left one. A skeleton over the span from $i$ to $j$ then uses the variables $x_0, \ldots, x_{j-i-1}$ in surface order, and so the skeleton of a whole sentence uses $x_i$ for the word at position $i$.
 
-Coordination follows the [pointwise interpretation](dependencies.qvr.md#coordination) $\Phi_n$, whose index $n$ is the number of arguments the conjuncts take. To supply that index, a skeleton also records the *arity* of its semantic type, which is the number of arrows on the right spine of the type, so that $e \to (e \to t)$ has arity two. Each operation computes the arity of its result from the arities of its premises, and each lexical entry states its own.
+Coordination follows the [pointwise interpretation](dependencies.qvr.md#coordination) $\Phi_n$, whose index $n$ is the number of arguments the conjuncts take. To supply that index, a skeleton also records the *arity* of its semantic type, which is the number of arrows on the right spine of the type, so that $e \to (e \to t)$ has arity two. Each operation computes the arity of its result from the arities of its premises, and each lexical entry supplies evidence of its own.
 
 ## Skeletons
 
-A `Skeleton(t)` is a triple of a width, a term and an arity, indexed by a semantic type `t` of [`ccg.readings`](readings.qvr.md#semantic-types-and-readings). The type index is checked by the compiler, as it is for a reading. The arity is an integer that the grammar supplies with each lexical entry through `word`, and nothing checks it against the index, so an entry that states the wrong arity yields the wrong $\Phi_n$ under coordination without any error. For a raising marker of type `Raising(a, t)`, state the arity of the target `t`.
+A `Skeleton(t)` is a triple of a width, a term and an arity, indexed by a semantic type `t` of [`ccg.readings`](readings.qvr.md#semantic-types-and-readings). The type index is checked by the compiler, as it is for a reading. The arity is a value of the family `Arity(t)`, which has exactly one member for each type `t` and which `count` converts to an integer. The grammar supplies this value with each lexical entry through `word`, and the type checker rejects an entry whose evidence does not fit its type, so a lexical entry cannot select the wrong $\Phi_n$ under coordination. For a raising marker of type `Raising(a, t)`, the evidence is `RaisingArity` applied to the evidence for the target `t`.
 
 The fence below defines the family, the constructor `word` for a single word, and the projection `skeleton_term`. The private `after` returns the term of a right operand shifted past the words of a left one.
 
@@ -81,7 +81,7 @@ define after[a : R.Ty, b : R.Ty](left : Skeleton(a), right : Skeleton(b)) : L.La
 
 ## Binary operations
 
-Every binary operation shifts the right term, applies the [term builder](readings.qvr.md#term-builders) of the rule to the two terms in the order that the rule's reading takes them, and adds the widths. The arity of the result follows from its type, as the table below shows for a primary functor of arity $k$.
+Every binary operation shifts the right term, applies the [term builder](readings.qvr.md#term-builders) of the rule to the two terms in the order that the rule's reading takes them, and adds the widths. The arity of the result follows from its type, as the table below shows for a primary functor of arity $k$. Since each operation must build evidence for the type of its result, the type checker enforces the table.
 
 | Rule | Arity of the result |
 | --- | --- |
@@ -281,4 +281,4 @@ export define final[a : R.Ty](y : Skeleton(a), mark : Skeleton(R.Mark)) : Skelet
 
 In `mark_conjunct`, the pending function binds the left conjunct, which precedes the coordinator. Under that binder, the coordinator is shifted by one and the right conjunct by one plus the width of the coordinator. The application in `finish_conjunction` then shifts the free variables of the pending function past the words of the left conjunct, which places every variable at its position in the string.
 
-This module contains no tests. The [reading examples](examples/readings.qvr.md#dependencies-of-every-proof) attach `forward_apply`, `backward_apply`, the two compositions of degree one, `raise` and `coordinate` to a grammar and read the dependencies of the proofs of two sentences with [`dependencies`](dependencies.qvr.md#reading-the-dependencies-off-a-normal-form). No test in this package attaches the operations for substitution, D, composition of degree two or three, binary coordination or punctuation to a grammar.
+This module contains no tests. The [reading examples](examples/readings.qvr.md#dependencies-of-every-proof) attach `forward_apply`, `backward_apply`, the two compositions of degree one, `raise` and `coordinate` to a grammar and read the dependencies of the proofs of two sentences with [`dependencies`](dependencies.qvr.md#reading-the-dependencies-off-a-normal-form). The [later examples](examples/readings.qvr.md#substitution-d-punctuation-and-binary-coordination) attach the operations for substitution, D, punctuation and binary coordination to two further grammars. No test in this package attaches composition of degree two or three to a grammar.

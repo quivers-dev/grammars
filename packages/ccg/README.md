@@ -78,7 +78,7 @@ Each example fixes a lexicon or a proof and varies one property of the grammar. 
 
 ## Checks
 
-Quivers reads the `.qvr.md` files directly, and the examples include the lexical entries they use. Run the commands below from the root of the [workspace repository](https://github.com/quivers-dev/grammars). The first links `ccg` to its sibling packages by path, then locks, builds, and runs every literate test of the package and the Python checks in `checks/`. The second runs one example in place, with the package directories as module roots.
+Quivers reads the `.qvr.md` files directly, and the examples include the lexical entries they use. Run the commands below from the root of the [workspace repository](https://github.com/quivers-dev/grammars). The first links `ccg` to its sibling packages by path, then locks, builds, and runs every literate test of the package and the Python checks in `checks/`. The second runs one example in place, with the `src` directories of the three packages as module roots.
 
 ```sh
 qvr ci source --member ccg

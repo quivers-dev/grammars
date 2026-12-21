@@ -9,7 +9,7 @@ The proofs of a sentence may or may not agree on what it means and on which word
 
 The first grammar has application, forward and backward composition of degree one, and two lexical entries for *Jo*, one of which bears a raising marker. *Jo likes Mo* then has three proofs: (i) two applications; (ii) the raised subject applied to the verb phrase; and (iii) the raised subject composed with the verb and the result applied to the object. The constants are typed, with *Jo* and *Mo* entities and *likes* a relation between entities.
 
-The fence below declares the grammar `Raised`, its index map `RaisedTypes`, and the interpretation `meaning`. The function `agreeing` counts the proofs whose reading normalizes to an expected term, and the program `likes_reading` applies it to the term $\mathit{likes}\ \mathit{mo}\ \mathit{jo}$.
+The fence below declares the grammar `Raised`, its index map `RaisedTypes`, and the interpretation `meaning`. The function `agreeing` adds one for each proof whose reading normalizes to an expected term and subtracts 100 for each proof whose reading does not, and the program `likes_reading` applies it to the term $\mathit{likes}\ \mathit{mo}\ \mathit{jo}$.
 
 ```qvr
 import categorial as C
@@ -107,7 +107,9 @@ test "every proof of jo likes mo means likes mo jo" [numbers=float64] =
     expect likes_reading(sentence=["likes", "jo", "mo"]) == 0.0 within 1e-9
 ```
 
-The test checks that exactly three proofs of *Jo likes Mo* have the expected reading and that the verb-initial order *likes Jo Mo* has none. Since `agreeing` ignores a proof with a different reading, the count shows that the three proofs enumerated above agree, but the test alone would not detect a fourth proof with another reading.
+The test checks that exactly three proofs of *Jo likes Mo* have the expected reading and that the verb-initial order *likes Jo Mo* has none. Since a proof with a different reading would lower the total by 100, a total of three shows that the sentence has exactly three proofs within the limit and that all of them have the expected reading.
+
+The grammar `Reversed` below confirms that the total detects a disagreeing proof. It adds a second entry for *likes* whose relation has its arguments exchanged. *Jo likes Mo* then has six proofs, three with each entry, and the expected total is $3 - 300 = -297$.
 
 ```qvr
 deduction Reversed[W = std.semiring.LogProb] : Token -> Token [start=S]
@@ -178,7 +180,7 @@ test "three proofs with the exchanged relation lower the total" [numbers=float64
 
 The skeleton interpretation of the same grammar gives each word the variable for its position. A [dependency](../dependencies.qvr.md#the-skeleton-of-a-derivation) $\langle i, k, d \rangle$ states that the word at position $d$ heads the argument filling position $k$ of the word at position $i$, with both kinds of position counted from zero. The expected dependencies of *Jo likes Mo* are $\langle 1, 0, 2 \rangle$ and $\langle 1, 1, 0 \rangle$, that is, *Mo* fills the first argument position of *likes* and *Jo* the second.
 
-The fence below declares the interpretation `skeleton`, whose lexical entries state the arity of each word, and a function `with_dependencies` that counts the proofs whose skeleton has a given list of dependencies.
+The fence below declares the interpretation `skeleton`, whose lexical entries supply the arity evidence for each word, and a function `with_dependencies` that scores the proofs as `agreeing` does, by whether the skeleton has a given list of dependencies.
 
 ```qvr
 define entity_word() : K.Skeleton(R.Entity) !{} =
@@ -230,13 +232,13 @@ test "every proof of jo likes mo has the same dependencies" [numbers=float64] =
     expect likes_dependencies(sentence=["jo", "likes", "mo"]) == 3.0 within 1e-9
 ```
 
-The test checks that three proofs of *Jo likes Mo* have exactly the expected dependencies, under the same limitation as the test of the readings.
+The test checks that *Jo likes Mo* has exactly three proofs within the limit and that each has exactly the expected dependencies.
 
 ## Arguments shared under coordination
 
 In *Jo likes and Mo hates beans*, the two raised subjects compose with their verbs, the coordinator conjoins the two results of category $S/NP$, and *beans* is the argument of the coordinate structure. The skeleton gives the coordinator its pointwise interpretation at arity one, so *beans* fills the object position of both verbs. The expected list also contains the two dependencies of the coordinator on the verbs it conjoins. These are the dependencies that the [analysis of the supplied proof](dependencies.qvr.md#arguments-shared-under-coordination) returns for the same sentence.
 
-The fence below declares the grammar `Shared`, in which both subjects have only the raised entry, and its skeleton interpretation `coordinated`. Unlike the two functions above, `shared_dependencies` subtracts 100 for each proof whose dependencies differ from the expected list.
+The fence below declares the grammar `Shared`, in which both subjects have only the raised entry, and its skeleton interpretation `coordinated`. Like the two functions above, `shared_dependencies` subtracts 100 for each proof whose dependencies differ from the expected list.
 
 ```qvr
 deduction Shared[W = std.semiring.LogProb] : Token -> Token [start=S]
@@ -308,6 +310,10 @@ test "the shared object fills the object position of both verbs" [numbers=float6
 ```
 
 The test thus checks that the sentence has exactly one proof within the limit and that this proof has the expected dependencies, since any further proof would change the total.
+
+## Substitution, D, punctuation and binary coordination
+
+The grammars above use application, composition of degree one, raising and ternary coordination. The grammar `Extended` below attaches readings and skeletons to substitution, D and punctuation, with one string for each. In *f g b*, substitution combines `f` of category $(S/A)/B$ with `g` of category $A/B$, and the expected reading is $f\ b\ (g\ b)$. In *d e h*, D combines `d` of category $S/(A/B)$ with `e` of category $A/Z$, the result applies to `h`, and the expected reading is $d\ (\lambda z.\ e\ (h\ z))$. In *open jo sleeps stop*, a punctuation mark stands at each edge of *Jo sleeps*, and the expected reading is $\mathit{sleeps}\ \mathit{jo}$. The test expects one proof of each of the first two strings and five proofs of the third, and it expects every proof to have the reading and the dependencies that the fence lists for its string.
 
 ```qvr
 deduction Extended[W = std.semiring.LogProb] : Token -> Token [start=S]
@@ -533,6 +539,8 @@ test "substitution, D and punctuation read and relate their words" [numbers=floa
     expect punctuation_reading(sentence=["open", "jo", "sleeps", "stop"]) == 5.0 within 1e-9
     expect punctuation_dependencies(sentence=["open", "jo", "sleeps", "stop"]) == 5.0 within 1e-9
 ```
+
+The grammar `Binary` below replaces the ternary coordination rule of `Shared` with binary coordination, in which the coordinator combines with its conjuncts one at a time. The test expects one proof of *Jo likes and Mo hates beans*, whose reading is $\mathit{and}\ (\lambda z.\ \mathit{likes}\ z\ \mathit{jo})\ (\lambda z.\ \mathit{hates}\ z\ \mathit{mo})\ \mathit{beans}$ and whose dependencies are those of the ternary analysis.
 
 ```qvr
 deduction Binary[W = std.semiring.LogProb] : Token -> Token [start=S]

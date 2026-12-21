@@ -79,7 +79,7 @@ For Wittenburg's subject rule, the member found is the subject $a$, and the verb
 
 The fence below defines one operation for each number of shared arguments from one to three. `predict_1`, `predict_2` and `predict_3` take the readings in the order of the premises of `predict_forward`, with the functor first, and the `_left` variants take them in the order of `predict_backward`. `predict_subject` reads rule (13). Each operation is total and has no effects, and each builds its term with `predicted` or `subject_predicted` from `ccg.readings`.
 
-The type checker establishes that each operation maps readings of the semantic types of its premises to a reading of the semantic type of its conclusion: for `predict_1`, from $(z \to y) \to r$ and $z \to w$ to $(w \to y) \to r$. No test in this package applies these operations, and so the displayed terms describe the definitions of `predicted` and `subject_predicted` without being checked on an example.
+The type checker establishes that each operation maps readings of the semantic types of its premises to a reading of the semantic type of its conclusion: for `predict_1`, from $(z \to y) \to r$ and $z \to w$ to $(w \to y) \to r$.
 
 ```qvr
 export define predict_1[z : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](f : R.Reading(R.Arrow(R.Arrow(z, y), r)), g : R.Reading(R.Arrow(z, w))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
@@ -115,6 +115,8 @@ export define predict_subject[z : R.Ty, s : R.Ty, n : R.Ty, r : R.Ty](f : R.Read
     let t <- R.subject_predicted(t_f, t_a)
     return R.Read(t)
 ```
+
+The example below checks `predict_1`, `predict_1_left`, `predict_2`, `predict_3_left` and `predict_subject` against the displayed terms on the constants `f`, `g` and `a`. It also applies `predict_1` and `predict_subject` to the free variable with index zero, which remains free beneath each binder that the operation introduces.
 
 ```qvr example
 let f = L.Const("f", L.Unknown("f"))

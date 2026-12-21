@@ -45,7 +45,7 @@ $$\lambda x_1 \ldots x_b\ z_1 \ldots z_n\ y_1 \ldots y_a.\ f\ x_1 \cdots x_b\ (g
 
 Here the binders are written outermost first, so $z_1$ in this display is the variable that the display of $\mathbf{B}^n$ above calls $z_n$. `compose_at` returns `None` if any of $b$, $n$ and $a$ is negative, and `compose_term` is the case $b = a = 0$.
 
-The fence below defines the two operations and two private helpers: `arguments` applies a term to $k$ consecutive bound variables, outermost first, and `abstract_n` wraps a term in $k$ binders. Both helpers recurse on their count and are called only with counts that `compose_at` and `lift` have already checked to be nonnegative.
+The fence below defines the two operations and two private helpers: `arguments` applies a term to $k$ consecutive bound variables, outermost first, and `abstract_n` wraps a term in $k$ binders. Both helpers fold over the indices from zero up to their count, and they are called only with counts that `compose_at` and `lift` have already checked to be nonnegative.
 
 ```qvr
 import std.data as D
@@ -136,7 +136,7 @@ export define raise_term(x : L.Lambda.Term) : L.Lambda.Term !{} =
     return L.Lam(L.App(L.Lambda.Term.var(0), argument))
 ```
 
-This module contains no tests of its own. The [derivation tests](examples/derivations.qvr.md#comparing-terms) call `compose_term`, `substitute_term`, `distribute_term` and `raise_term` on terms with free variables, check that `compose_term` and `lifted_term` return `None` below their least degree, and check the terms that the [proof checker](licensing.qvr.md#the-four-conditions) assigns to particular substitution and D steps. The [dependency analysis](dependencies.qvr.md) reads the relations among the words of a derivation off the normal forms of these terms. The [category operations](rules.qvr.md) give the category that each rule derives.
+This module contains no tests of its own. The [derivation tests](examples/derivations.qvr.md#comparing-terms) call `compose_term`, `substitute_term`, `distribute_term` and `raise_term` on terms with free variables, check that `compose_term` and `lifted_term` return `None` below their least degree, and check the terms that the [proof checker](licensing.qvr.md#the-four-conditions) assigns to particular substitution and D steps. A [property of the typed readings](readings.qvr.md#term-builders) checks that the term builders of that module return the same terms as `compose_term`, `lifted_term`, `substitute_term` and `raise_term`. The [dependency analysis](dependencies.qvr.md) reads the relations among the words of a derivation off the normal forms of these terms. The [category operations](rules.qvr.md) give the category that each rule derives.
 
 ## References
 

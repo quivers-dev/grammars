@@ -3,6 +3,8 @@ title: "Inspecting a proof"
 description: "Records the rule and the derived sign at every node of a replayed CCG proof, or reports the first problem."
 ---
 
+A proof checker that returns only the derived sign does not show how a proof reaches its conclusion or, when the proof is rejected, which step fails. This module replays a proof with [`ccg.proof.trace`](proof.qvr.md#reading-the-result) and records the rule and the derived sign at every node, or reports the first problem.
+
 ## Inspecting a proof
 
 To see how a proof derives its conclusion, call `inspect`, or pass a list of conversions to `inspect_with_changes`. These operations use the same replay as `check` and record the judgment at each node, that is, the rule and the derived sign, in a tree of the type that [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md) provides for every grammar formalism. An accepted proof yields `Accepted` with the derived sign and this tree, and a rejected proof yields `Rejected` with its problem.

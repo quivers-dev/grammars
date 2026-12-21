@@ -112,7 +112,7 @@ test "S shares an argument while D embeds one" [numbers=float64] =
 
 If one of the participating slashes bears a star, the functors cannot compose, even if the other slash is free. In the D example, the secondary slash has to be free, since the step requires both harmonic and crossed combination ([Hoyt & Baldridge, 2008, (26)](https://aclanthology.org/P08-1038/)). A slash whose mode is not one of the [four](../modal.qvr.md#the-four-modes), as in the entry `unknown`, does not license even application.
 
-For raising, the sentence `lift predicate` checks that the slash embedded in the raised category bears the mode of the marker, since the predicate must match it exactly. It does not constrain the outer slash, which application accepts in any mode. The [conformance tests](conformance.qvr.md#retaining-the-outer-mode) check both slashes on the category that `raise_to` returns.
+For raising, the sentence `lift predicate` checks that the slash embedded in the raised category bears the mode of the marker, since the predicate must match it exactly. The entries `raised-star` and `raised-free` select the raised category itself, with a star and a free outer slash, respectively. Only the first combines with it, and so the outer slash also bears the mode of the marker. The [conformance tests](conformance.qvr.md#retaining-the-outer-mode) check both slashes on the category that `raise_to` returns.
 
 ```qvr
 test "both slashes must admit composition" [numbers=float64] =

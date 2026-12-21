@@ -43,7 +43,7 @@ $$\Phi_n(x_c) = \lambda f  g  z_1 \ldots z_n.\ x_c\ (f\ z_1 \cdots z_n)\ (g\ z_1
 
 so that each argument of the coordinate structure is passed to both conjuncts. At $n = 0$ this is $x_c$ itself up to [η-conversion](https://en.wikipedia.org/wiki/Lambda_calculus#%CE%B7-reduction). The number $n$ is the [arity](rules.qvr.md#targets-and-arities) of the category that the two conjuncts share. The [proof analysis](analysis.qvr.md#analyzing-a-proof) reads it from the inspector's tree, and a [skeleton interpretation](skeletons.qvr.md#skeletons) reads it from the semantic type of the conjuncts.
 
-The example below checks $\Phi_1$ and $\Phi_0$ of a coordinator at position zero, written with de Bruijn indices, and the rejection of a negative arity. In $\Phi_1$ the coordinator has index three beneath the three binders. In the expectation for $\Phi_0$ there are only two binders, so the coordinator has index two and the variables bound to `g` and `z` in the example stand for the two conjuncts.
+The example below checks $\Phi_1$ and $\Phi_0$ of a coordinator at position zero, written with de Bruijn indices, and the rejection of a negative arity. In $\Phi_1$ the coordinator has index three beneath the three binders, and in $\Phi_0$ it has index two beneath the two binders that stand for the conjuncts. The last line checks that `conjunction` builds the same $\Phi_1$ from a list with one element.
 
 ```qvr example
 let c = L.Lambda.Term.var(0)
@@ -57,7 +57,7 @@ expect pointwise(-3, c) == D.None
 expect conjunction[Int](D.range(0, 1), c) == L.Lam(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var(3), L.App(f, z)), L.App(g, z)))))
 ```
 
-`conjunction(n, c)` builds $\Phi_n(c)$ for $n \ge 0$ and shifts the free variables of `c` past the $n + 2$ binders it introduces. It does not check its argument, and for a negative `n` its recursion does not terminate. `pointwise` is the checked form: it returns `None` for a negative `n` and otherwise the term that `conjunction` builds.
+`conjunction(arguments, c)` builds $\Phi_n(c)$ for $n$ the length of the list `arguments`, which has one element for each argument that the conjuncts take, and it shifts the free variables of `c` past the $n + 2$ binders it introduces. Since $n$ is the length of a list, it cannot be negative. `pointwise` takes the arity as an integer: it returns `None` for a negative `n` and otherwise the term that `conjunction` builds for a list of that length.
 
 ```qvr
 #! The term applied to the bound variables with indices n - 1 down to zero,

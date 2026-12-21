@@ -164,6 +164,10 @@ let free = composed(One, L.Lambda.Term.var(0), L.Lambda.Term.var(0))
 expect free == L.Lam(L.App(L.Lambda.Term.var(1), L.App(L.Lambda.Term.var(1), L.Lambda.Term.var(0))))
 ```
 
+In the third case, the free variable has index one beneath the new binder in both operands, and so the binder does not capture it.
+
+The second example checks the remaining builders in the same way. It applies a composition of degree three to three arguments, applies `lifted` and `predicted` at each degree to a constant `h`, and applies `shared` and `subject_predicted`, comparing each normal form with the term that the rule's reading prescribes. Its last five lines check the term that each builder returns on the free variable with index zero.
+
 ```qvr example
 let f = L.Const("f", L.Unknown("f"))
 let g = L.Const("g", L.Unknown("g"))
@@ -191,6 +195,8 @@ expect raised(v0) == L.Lam(L.App(v0, v1))
 expect subject_predicted(v0, v0) == L.Lam(L.App(v1, L.Lam(L.App(L.App(v1, v0), v2))))
 ```
 
+The property below relates the builders to the [operations on terms](semantics.qvr.md#applying-a-rule-directly-to-terms) that the proof checker uses. On generated terms and at every degree, `composed`, `lifted`, `shared` and `raised` return the terms that `compose_term`, `lifted_term`, `substitute_term` and `raise_term` return.
+
 ```qvr
 property "the builders build the terms of ccg.semantics" [cases=200, seed=3] forall (k : Degree, f : L.Lambda.Term, g : L.Lambda.Term) =
     let n = width(k)
@@ -199,8 +205,6 @@ property "the builders build the terms of ccg.semantics" [cases=200, seed=3] for
     expect S.substitute_term(f, g) == shared(f, g)
     expect S.raise_term(f) == raised(f)
 ```
-
-In the third case, the free variable has index one beneath the new binder in both operands, and so the binder does not capture it. These checks concern `composed` at degrees one and two and `raised`. No check in this module evaluates `lifted`, `predicted`, `shared` or `subject_predicted`.
 
 ## Application and composition
 
@@ -327,7 +331,7 @@ export define final[a : Ty](y : Reading(a), mark : Reading(Mark)) : Reading(a) !
 
 Each operation is total on its typed inputs, and none inspects a term. The only conditions on a step are thus the ones the chart has already checked, and so every proof that `parse_proofs` returns has a reading.
 
-The compiler establishes the type indices in the signatures above for every grammar that uses them. The terms are checked on fewer cases: the [examples](examples/readings.qvr.md) attach application, composition of degree one and raising to a grammar and compare the normal form of each proof's reading with an expected term. No test in this package attaches the operations for substitution, D, composition of degree two or three, binary coordination or punctuation to a grammar.
+The compiler establishes the type indices in the signatures above for every grammar that uses them. The terms are checked on fewer cases. The [examples](examples/readings.qvr.md) attach application, composition of degree one, raising, substitution, D, punctuation and binary coordination to grammars and compare the normal form of each proof's reading with an expected term. No test in this package attaches composition of degree two or three to a grammar, though the [checks above](#term-builders) evaluate the builders at those degrees.
 
 ## References
 

@@ -5,9 +5,9 @@ description: "Replays an explicit CCG proof against a lexical assignment, return
 
 A chart reports how many derivations a grammar licenses for a string and what the best of them weighs. It does not report whether one particular derivation, such as the one drawn in a paper or proposed by an annotator, is among them. A proof checker settles this: given a derivation, it determines which assignments of categories to the words license it and what interpretation each assignment yields.
 
-This module answers the question for an explicit *proof*, that is, a tree that gives the rule used at each node and leaves the words implicit. Replaying a proof against a sequence of lexical signs either derives a sign for the whole sequence or locates the first step that fails. Changing the category assigned to a single word can thus prevent a rule in the proof from applying, and holding the assignment fixed while varying the restrictions of the grammar shows which restriction a derivation depends on.
+This module does so for an explicit *proof*, that is, a tree that gives the rule used at each node and leaves the words implicit. Replaying a proof against a sequence of lexical signs either derives a sign for the whole sequence or locates the first step that fails. Changing the category assigned to a single word can thus prevent a rule in the proof from applying, and holding the assignment fixed while varying the restrictions of the grammar shows which restriction a derivation depends on.
 
-The sections below define the proof terms, the replay of a proof against its assignment, and the two ways of reading the result: `check`, which returns the derived sign, and `inspect`, which returns the judgment at every node. The conditions on a single binary step are stated in the [licensing module](licensing.qvr.md).
+The sections below define the proof terms, the replay of a proof against its assignment, and the operations that read the result: `check`, which returns the derived sign, and `trace`, which also builds a value at every node. The [proof inspector](inspection.qvr.md#inspecting-a-proof) uses `trace` to return the judgment at every node. The conditions on a single binary step are stated in the [licensing module](licensing.qvr.md).
 
 ## Proofs and judgments
 
@@ -33,7 +33,7 @@ subject to the conditions on $\rho$ that the [licensing module](licensing.qvr.md
 
 A grammar specifies four things besides the proof: (i) a list of conversions; (ii) a [`Spine`](rules.qvr.md#harmonic-and-crossed-steps), which fixes how a composition is classified as harmonic or crossed; (iii) a [normal-form policy](normal_form.qvr.md#local-restrictions); and (iv) a *permission function*, which may reject any step on the basis of its rule and the categories of its premises.
 
-The fence below declares the types of the module. `Proof`, `Conversion`, `Judgment`, `Problem` and `Inspection` are exported, while `Settings` and `Result` are private to the replay. A `Conversion` is identified in a proof by its position in the grammar's list. A `Problem` reports why a proof is rejected and where, with positions counted from zero in the assignment:
+The fence below declares the types of the module. `Proof`, `Conversion` and `Problem` are exported, while `Settings` and `Result` are private to the replay. A `Conversion` is identified in a proof by its position in the grammar's list. A `Problem` reports why a proof is rejected and where, with positions counted from zero in the assignment:
 
 - `MissingWord(i)`: a `Word` is reached at position $i$ after the assignment is exhausted.
 - `MissingCoordinator(i)`: the left conjunct of a `Conjoin` ends at position $i$ and no sign follows it.
@@ -111,7 +111,7 @@ $$\frac{\delta \rhd [i, j) : X : m \qquad X \text{ and } Y \text{ unify}}{\maths
 
 The restriction is that a conversion cannot apply to the result of another conversion. Without this condition, a pair of conversions between two categories would license proofs of unbounded size over a single word. The conclusion has the target $Z$ as the conversion lists it, whatever the unifier of $X$ and $Y$ is, and neither the policy nor the permission function is consulted.
 
-The fence below defines `replay`, which is private. It is generic in the type `A` of the value built at each node: `tip` supplies the value for a leaf from its item and position, and `branch` supplies the value for an internal node from its item and the values of its children in surface order. `replay` recurses directly on the proof and passes the unread signs and the next position from each subproof to the one after it. At a `Join` it calls [`combine_in_order`](licensing.qvr.md#the-four-conditions), and it stops at the first failure.
+The fence below defines `replay`, which is private. It is generic in the type `A` of the value built at each node: `tip` supplies the value for a leaf from its item and position, and `branch` supplies the value for an internal node from its item and the values of its children in surface order. `replay` is the fold that `Proof` derives, taken into functions from a cursor, that is, the unread signs and the next position, to a result. Each subproof thus passes its cursor to the one after it. At a `Join` it calls [`combine_in_order`](licensing.qvr.md#the-four-conditions), and it stops at the first failure.
 
 ```qvr
 # The generated fold gives each subproof a function from the cursor at which
@@ -316,7 +316,9 @@ export define trace[A : Type](changes : D.List[Conversion], spine : R.Spine, pol
 
 ```
 
-`interpretation` runs the same replay through the [interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md) that the grammar packages share. Its evidence is the pair of a proof and its lexical assignment, and it returns either the derived sign or the `Problem` that `inspect` reports for the same arguments. `check_with_changes` is this interpreter with the problem discarded.
+`trace` makes the replay available to other modules. It takes the functions `tip` and `branch`, which build a value at each leaf and at each internal node, and it returns the derived sign with the value at the root, or the first problem.
+
+`interpretation` runs the same replay through the [interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md) that the grammar packages share. Its evidence is the pair of a proof and its lexical assignment, and it returns either the derived sign or the `Problem` that [`inspect`](inspection.qvr.md#inspecting-a-proof) reports for the same arguments. `check_with_changes` is this interpreter with the problem discarded.
 
 This module contains no tests of its own. The [derivation tests](examples/derivations.qvr.md) hold a lexical assignment fixed and vary the rules, the policy, and the permission function, and the [inspection examples](examples/inspection.qvr.md) compare the tree and each kind of problem with expected values. Both check particular proofs over assignments of at most six signs, and so they support the claims above for those cases only. To relate the words of an accepted proof by the argument positions they fill, or to test whether two proofs differ only in bracketing, see the [proof analysis](analysis.qvr.md) and the [dependency relation](dependencies.qvr.md).
 
