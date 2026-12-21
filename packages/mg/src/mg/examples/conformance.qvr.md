@@ -23,10 +23,8 @@ the derivation of *s v o*, both of which the
 import mg.chains as M
 import mg.operations as O
 import mg.examples.rule_profiles as Profiles
-import mg.derivations as T
 import mg.adjunction as A
 import mg.coordination as C
-import mg.hypotheses as H
 import std.data as D
 open M
 open O
@@ -83,7 +81,7 @@ define accepted(tree : D.Option[Expression]) : Bool !{} =
         D.Some(_) =>
             return true
 
-# Hold the pronounced roots fixed across Stabler’s three word orders.
+# Hold the pronounced roots fixed across Stabler's three word orders.
 define order_example(strength : Strength, spell : Pronunciation, action : Incorporation) : D.Option[String] !{} =
     let rules <- options(Structural, UniqueAtMove, Transparent)
     let v <- lexical("V", Sel(ByStatus, Separate, "d", Lic(strength, "k", Sel(ByStatus, Separate, "d", Cat("v", End)))))

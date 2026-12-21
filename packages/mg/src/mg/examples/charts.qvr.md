@@ -64,7 +64,7 @@ the recognizer on all 24 permutations of the four words, of which only
 *1 4 2 3* is accepted.
 
 ```qvr
-# In Harkema’s derivation, moving the remnant strands the material extracted at
+# In Harkema's derivation, moving the remnant strands the material extracted at
 # the first step, separating the two original categories.
 deduction Remnant[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
     extends C.Structural, C.Transparent, C.Shortest, C.Movement

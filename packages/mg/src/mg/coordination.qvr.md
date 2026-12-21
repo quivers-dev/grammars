@@ -150,7 +150,7 @@ that contains any other constructor of `Stack` before its category, such as
 its head, with the left verb before it and the right verb after it.
 
 ```qvr
-#! Saturating the types of both lexical heads while checking the coordinator’s
+#! Saturating the types of both lexical heads while checking the coordinator's
 #! requirements gives the result a single shared valency.
 export define lexical_heads(rules : Rules, word : String, left : D.Option[Expression], right : D.Option[Expression]) : D.Option[Expression] !{} =
     case (left, right)

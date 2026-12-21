@@ -15,7 +15,6 @@ tests follow from the definitions of the measures and are illustrative output.
 ```qvr
 import grammar.derivation as V
 import mg.chains as M
-import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.memory as S
 import mg.memory.leaves as Leaves

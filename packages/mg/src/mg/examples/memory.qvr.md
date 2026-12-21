@@ -20,7 +20,6 @@ are the output of the same functions on a proof written for this example, and
 they illustrate the comparison of two derivations.
 
 ```qvr
-import grammar.derivation as V
 import mg.chains as M
 import mg.examples.rule_profiles as Profiles
 import mg.derivations as T

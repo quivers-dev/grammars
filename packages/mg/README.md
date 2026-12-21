@@ -36,7 +36,7 @@ below. Quivers resolves `mg` through its default atproto index. See the
 constraints and lockfiles.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.87'
+python -m pip install 'quivers[layers]>=0.91'
 qvr add mg
 ```
 
@@ -225,7 +225,7 @@ roots.
 
 ```sh
 qvr ci source --member mg
-qvr test --root packages/grammar --root packages/mg packages/mg/mg/examples/charts.qvr.md
+qvr test --root packages/grammar/src --root packages/mg/src packages/mg/src/mg/examples/charts.qvr.md
 ```
 
 With a lockfile in this package directory, `qvr test --no-cache src` runs the

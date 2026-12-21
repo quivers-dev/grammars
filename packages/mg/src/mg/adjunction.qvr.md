@@ -297,7 +297,7 @@ define remember(tree : D.Option[Expression], level : String) : D.Option[Ordered]
             return D.None
 
 #! Keep the last comparable level through any intervening Merge or Move required
-#! by a modifier’s postcategory features.
+#! by a modifier's postcategory features.
 export define select_specifier(rules : Rules, host : D.Option[Ordered], specifier : D.Option[Expression]) : D.Option[Ordered] !{} =
     case host
         D.Some(At(head, level)) =>
