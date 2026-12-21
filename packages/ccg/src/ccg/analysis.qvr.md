@@ -3,26 +3,13 @@ title: "Analyzing a supplied proof"
 description: "Replays one CCG proof over word variables, interprets coordinators pointwise, and tests whether two proofs differ only in bracketing."
 ---
 
-The [dependency relation](dependencies.qvr.md) is defined on the normal
-skeleton of a proof. This module computes that skeleton for one proof given
-together with its lexical assignment, as the
-[proof checker](proof.qvr.md) receives it, and uses it to compare two such
-proofs. Two derivations with the same normal skeleton are instances of what
-is often termed *spurious ambiguity*
-([Eisner, 1996](https://doi.org/10.3115/981863.981874)), and so the same
-term also gives a test for whether two proofs differ in more than their
-bracketing. We first fix the variables that stand for the words, then analyze a proof,
-giving each coordinator the
-[pointwise interpretation](dependencies.qvr.md#coordination), and end with
-the test for equivalence.
+Do two proofs of the same words differ in which word fills which argument, or only in the order in which the rules apply? The [dependency relation](dependencies.qvr.md) is defined on the normal skeleton of a proof. This module computes that skeleton for one proof given together with its lexical assignment, as the [proof checker](proof.qvr.md) receives it, and uses the skeleton to compare two such proofs.
+
+Two derivations with the same normal skeleton are instances of what is often termed *spurious ambiguity* ([Eisner, 1996](https://doi.org/10.3115/981863.981874)), and so the skeleton also gives a test for whether two proofs differ in more than their bracketing. The first section fixes the variables that stand for the words. The second analyzes a proof, giving each coordinator the [pointwise interpretation](dependencies.qvr.md#coordination), and the third states the test for equivalence.
 
 ## Word variables
 
-The variable with de Bruijn index $i$ outside every binder stands for the
-meaning of the word at position $i$. An analysis is either resolved, in which
-case it pairs the derived category and the normal skeleton with the
-dependencies, or unresolved, in which case it carries the problem that the
-[proof inspector](proof.qvr.md#inspecting-a-proof) reports.
+The variable with de Bruijn index $i$ outside every binder stands for the meaning of the word at position $i$. An `Analysis` is either `Resolved`, in which case it pairs the derived category and the normal skeleton with the list of dependencies, or `Unresolved`, in which case it holds the problem that the [proof inspector](proof.qvr.md#inspecting-a-proof) reports. The fence below declares `Analysis` and the private operation `anchor`, which replaces the meaning of each sign with its variable and keeps the category.
 
 ```qvr
 import grammar.sign as G
@@ -56,19 +43,9 @@ define anchor(words : D.List[G.Sign[C.Category]], position : Int) : D.List[G.Sig
 
 ## Analyzing a proof
 
-To analyze a proof, we inspect it twice. The first inspection uses the bare
-variables and locates each coordinator together with the category it
-conjoins. The second replaces the meaning of each coordinator with
-$\Phi_n(x_c)$, the [pointwise coordinator](dependencies.qvr.md#coordination)
-at the arity $n$ of the conjoined category, and yields the skeleton. Since neither replacement changes a
-category, the two inspections accept or reject the proof together, and a
-rejection reports the same [problem](proof.qvr.md#inspecting-a-proof) that
-the inspector reports for the original assignment.
+An analysis inspects the proof twice. The first inspection uses the bare variables and locates each coordinator together with the category it conjoins. The second replaces the meaning of each coordinator with $\Phi_n(x_c)$, the [pointwise coordinator](dependencies.qvr.md#coordination) at the arity $n$ of the conjoined category, and yields the skeleton. Since neither replacement changes a category and the checker consults only the categories when it decides whether a step applies, the two inspections accept or reject the proof together, and a rejection reports the same [problem](proof.qvr.md#inspecting-a-proof) that the inspector reports for the original assignment.
 
-`analyze` takes the arguments of [`check`](proof.qvr.md#reading-the-result),
-and `analyze_with_changes` also takes the grammar's list of
-conversions. The meanings in the assignment are ignored, so the same call
-serves a grammar whose lexical meanings are placeholders.
+The first fence below defines the private operations that locate the coordinators in the inspector's tree and substitute their pointwise interpretations into the assignment. A conjunction in that tree has three children, the second of which is the leaf for the coordinator, and the arity is that of the category at the conjunction node.
 
 ```qvr
 # Each coordination in the inspected tree has three children, the second of
@@ -108,6 +85,8 @@ define distribute(words : D.List[G.Sign[C.Category]], sites : D.List[Int * L.Lam
             return D.Cons(G.Paired(c, meaning), tail)
 ```
 
+`analyze` takes the arguments of [`check`](proof.qvr.md#reading-the-result), and `analyze_with_changes` also takes the grammar's list of conversions. The meanings in the assignment are ignored, so the same call serves a grammar whose lexical meanings are placeholders. A `Resolved` result holds the derived category, the β-normal form of the skeleton, and the dependencies in increasing order without repetition.
+
 ```qvr
 #! Replay the proof over the categories of the assignment and report the
 #! derived category, the normal skeleton, and the dependencies. The
@@ -137,22 +116,11 @@ export define analyze(spine : R.Spine, policy : N.Policy, permit : N.History * C
 
 ## Equivalent derivations
 
-We say that two proofs over the same assignment are *equivalent* if they
-derive the same category and their skeletons have the same β-normal form.
-Since β-equality is preserved by substitution, equivalent proofs receive
-β-equal interpretations under every choice of lexical meanings, provided
-that coordinators are interpreted pointwise. Equivalent proofs thus have the
-same dependencies. The converse can fail, since two skeletons that apply a
-bound variable to the same words in different orders are distinct terms that
-relate no word to another.
+I refer to two proofs over the same assignment as *equivalent* if they derive the same category and their skeletons have the same β-normal form. Since β-equality is preserved by substitution, equivalent proofs receive β-equal interpretations under every choice of lexical meanings, provided that coordinators are interpreted pointwise. Equivalent proofs thus have the same dependencies. The converse can fail, since two skeletons that apply a bound variable to the same words in different orders are distinct terms that relate no word to another.
 
-This is the relation that a [normal form](normal_form.qvr.md) is meant to
-cut down. The [`Eisner`](normal_form.qvr.md#local-restrictions)
-policy, for instance, rejects the derivation of *Jo likes Mo* that raises
-the subject and composes it with the verb, and it accepts the equivalent
-derivation by two applications. The [dependency
-examples](examples/dependencies.qvr.md#one-reading-two-derivations) check
-both facts against the same assignment.
+This is the relation whose classes a [normal form](normal_form.qvr.md) is meant to reduce to one derivation each. The [`Eisner`](normal_form.qvr.md#local-restrictions) policy, for instance, rejects the derivation of *Jo likes Mo* that raises the subject and composes it with the verb, and it accepts the equivalent derivation by two applications. The [dependency examples](examples/dependencies.qvr.md#one-reading-two-derivations) check both facts against the same assignment.
+
+`equivalent` compares two analyses. It returns true for two `Resolved` analyses whose categories are equal and whose normal skeletons are equal as de Bruijn terms, that is, up to the names of bound variables. It returns false if either analysis is `Unresolved`, so an unresolved analysis is not equivalent to itself.
 
 ```qvr
 #! Two resolved analyses are equivalent when their categories are equal and
@@ -168,17 +136,11 @@ export define equivalent(first : Analysis, second : Analysis) : Bool !{} =
             return false
 ```
 
-Finally, the test for equivalence compares β-normal forms and does not
-η-reduce them. Two proofs of a functional category whose skeletons differ
-only by η-conversion are thus reported as inequivalent, so `equivalent` is
-sound as a test for spurious ambiguity and may be incomplete.
+The test compares β-normal forms and does not η-reduce them. Two proofs of a functional category whose skeletons differ only by η-conversion are thus reported as inequivalent. A true result implies equivalence as defined above, while a false result leaves open that the two interpretations are βη-equal.
 
-The [dependency examples](examples/dependencies.qvr.md) work through
-right-node raising, coordination of transitive verbs, a shared object under
-substitution, an attachment ambiguity, and a type change. For the
-intermediate signs of the same proofs, see the
-[inspection examples](examples/inspection.qvr.md).
+This module contains no tests of its own. The [dependency examples](examples/dependencies.qvr.md) check `analyze`, `analyze_with_changes` and `equivalent` on right-node raising, coordination of transitive verbs, a shared object under substitution, an attachment ambiguity, and a type change. For the intermediate signs of the same proofs, see the [inspection examples](examples/inspection.qvr.md).
 
 ## References
 
 - Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
+
