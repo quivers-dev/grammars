@@ -68,8 +68,7 @@ open T
 open R
 
 #! Passing the root sequent separately from the rule instances in the certificate
-#! lets us vary either the goal or the structural permissions when checking a
-#! proof.
+#! allows the goal or the structural permissions to vary when checking a proof.
 export family Proof : Type deriving (Eq, Show)
     constructor Close : Proof
     constructor Apply : Step * Proof -> Proof
@@ -332,6 +331,15 @@ where
                                 return Proved(Split(step, p, q))
                             _ =>
                                 return right
+                    Incomplete =>
+                        # A refuted second premise refutes the step even when the
+                        # first premise is left open by the budget.
+                        let right <- visit(system, y, path, remaining)
+                        case right
+                            Refuted =>
+                                return Refuted
+                            _ =>
+                                return Incomplete
                     _ =>
                         return left
             _ =>
@@ -394,6 +402,11 @@ others.
 ```qvr example
 expect check(calc=With(WithUnit, NL), s=Entails(Empty, C.One), proof=Close)
 expect not check(calc=NL, s=Entails(Empty, C.One), proof=Close)
+```
+
+```qvr example
+expect check(calc=NL, s=Entails(Hyp(C.Atom("a")), C.Atom("a")), proof=Close)
+expect not check(calc=NL, s=Entails(Hyp(C.Atom("a")), C.Atom("b")), proof=Close)
 ```
 
 A checked proof can be given a [lambda term](semantics.qvr.md) as its meaning.

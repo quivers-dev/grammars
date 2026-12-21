@@ -348,7 +348,7 @@ thus uses a separate `branch` item, which keeps the surrounding structure for
 both premises, even when a unary bracket encloses the disjunction.
 
 ```qvr
-#! A single rewrite would allow us to choose a disjunct. The left rule requires a
+#! A single rewrite would permit a choice of one disjunct. The left rule requires a
 #! proof for each disjunct in the entire enclosing context.
 export deduction signature Additives
     extends Sequents

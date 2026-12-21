@@ -187,7 +187,7 @@ $a \vdash \mathbf{1}$ would be derivable. The test requires it to be refuted,
 independently of what follows from the empty antecedent.
 
 ```qvr
-test "the multiplicative unit and the empty antecedent are independent options" =
+test "the unit admits the empty antecedent, but the empty antecedent does not admit the unit" =
     let a = C.Atom("a")
     let l = With(Associate(C.Plain), NL)
     let unital = With(WithUnit, l)
@@ -197,6 +197,12 @@ test "the multiplicative unit and the empty antecedent are independent options" 
     expect proved(calc=unital, s=Entails(Hyp(C.Times(C.One, a)), a))
     expect proved(calc=unital, s=Entails(Hyp(a), C.Times(a, C.One)))
     expect P.prove(calc=unital, s=Entails(Hyp(a), C.One)) == P.Refuted
+
+test "rule enumeration presupposes a sequent that the entry points have validated" =
+    let sequent = Entails(Empty, C.One)
+    expect R.steps(calc=NL, s=sequent) == D.Cons(R.UnitR, D.Nil)
+    expect P.prove(calc=NL, s=sequent) == P.Invalid
+    expect not P.check(calc=NL, s=sequent, proof=P.Close)
 ```
 
 ## Unary and binary modes
@@ -356,6 +362,23 @@ test "weakening, expansion and contraction act in their declared directions" =
     expect P.prove(calc=contraction, s=copy) == P.Incomplete
     expect witnessed(calc=contraction, s=copy, limit=1)
     expect P.search(calc=contraction, s=copy, contractions=-1) == P.Invalid
+
+test "a refuted premise refutes a two-premise step and an exhausted budget leaves it open" =
+    let a = C.Atom("a")
+    let b = C.Atom("b")
+    let c = C.Atom("c")
+    let d = C.Atom("d")
+    let calc = With(AllowEmpty, With(Contract(C.Plain), NL))
+    let open_factor = C.Over(a, b)
+    let refuted_factor = c
+    let proved_factor = C.Over(c, c)
+    expect P.prove(calc=calc, s=Entails(Empty, C.Times(open_factor, refuted_factor))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Empty, C.Times(open_factor, C.Over(d, b)))) == P.Incomplete
+    expect P.prove(calc=calc, s=Entails(Empty, C.Times(open_factor, proved_factor))) == P.Incomplete
+    expect P.prove(calc=calc, s=Entails(Empty, C.Times(refuted_factor, open_factor))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Empty, C.Times(proved_factor, d))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Empty, C.Times(proved_factor, open_factor))) == P.Incomplete
+    expect witnessed(calc=calc, s=Entails(Empty, C.Times(proved_factor, C.Over(d, d))), limit=0)
 ```
 
 ## A certificate written by hand

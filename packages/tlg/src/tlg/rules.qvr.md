@@ -57,8 +57,8 @@ import tlg.structure as T
 import tlg.postulate as U
 open T
 
-#! Recording the distinguished occurrence tells us which of two hypotheses
-#! bearing the same formula the rule consumes.
+#! The distinguished occurrence identifies which of two hypotheses bearing the
+#! same formula the rule consumes.
 export family Inference : Type deriving (Eq, Show)
     constructor DivisionR : C.Direction -> Inference
     constructor DivisionL : C.Direction * Frame -> Inference
@@ -219,7 +219,7 @@ The private function `rewrite` returns the premises that one law licenses for
 one subtree, and `structural` collects them over every law of the calculus.
 
 ```qvr
-# A law specifies which premises we may consider for a given conclusion. In
+# A law specifies which premises are available for a given conclusion. In
 # particular, Link(i,j) licenses a premise at j for a conclusion at i.
 define rewrite(law : Law, x : Structure) : D.List[Structure] !{} =
     case (law, x)
@@ -443,8 +443,8 @@ the sequent under the selected calculus before the first recursive call, and a
 direct call to `steps` presupposes that the sequent is already in this form.
 
 ```qvr
-#! Enumerate backward steps after checking the formulas and the structure of the
-#! antecedent against the calculus.
+#! Enumerate backward steps for a sequent that is already canonical under the
+#! calculus. The sequent is not validated here.
 export define steps(calc : Calculus, s : Sequent) : D.List[Step] !{} =
     let Entails(x, goal) = s
     let uses <- focus(calc, x, Here, goal, D.Nil)
