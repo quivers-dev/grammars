@@ -68,10 +68,9 @@ occurrences of a listed name thus become the same item, and two distinct
 listed names become distinct items, which is all that the rules compare.
 
 A name that is not in the list receives the numeral of the list's length,
-which no listed name has, though two unlisted names share it. `names_of`
-reads the selectors, licensors, categories, and licensees of each entry and
-stops at any other feature, so a name that occurs only after such a feature
-is unlisted. `numeral(n)` is $\mathrm{succ}^{n}(\mathrm{zero})$ for
+which no listed name has, though two unlisted names share it. `names_of` collects the name of every feature of each entry, and so every
+name in the lexicon is listed and only a name that the lexicon lacks is
+unlisted. `numeral(n)` is $\mathrm{succ}^{n}(\mathrm{zero})$ for
 $n \geq 0$. The same numerals give the bound of the
 [Shortest Move Constraint](../chart.qvr.md#items-and-stores) and the index of
 an entry. None of the three functions has effects.

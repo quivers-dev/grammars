@@ -143,13 +143,20 @@ accusative object both bear the licensee `case`, and under the
 [Shortest Move Constraint](../locality.qvr.md#locality) they compete for the
 same position in the store: a verb that selects both before checking either
 cannot be built. The clause above thus checks the object's case before the
-subject is merged. The function `collision` below builds such a verb under
-`Capacity(1)` and reports whether the second Merge fails.
+subject is merged. The function `collision` below builds such a verb
+under a given locality setting and reports whether the second Merge fails.
+The first test expects the failure under `Capacity(1)` and none under
+`Capacity(2)`, where the two case values wait together.
 
 The second test states two properties of percolation on one input. Copying is
 idempotent on concrete marks, so a property that occurs twice on the selected
 phrase occurs once in the result, and a variable of the selected phrase is
 never copied, since variables are local to a lexical entry.
+
+The third test checks that [`carry`](../chains.qvr.md#structure-building-features-and-subcategories)
+reaches every coindexed position of a stack. Its three stacks place the
+coindexed positions behind a persistent licensor, behind the deferred
+features of Third Merge, and behind two records of earlier checking.
 
 ```qvr
 define collision(limit : Locality) : Bool !{} =

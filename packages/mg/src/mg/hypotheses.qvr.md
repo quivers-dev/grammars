@@ -50,9 +50,11 @@ another gap.
 
 `assume` takes the rules, the selecting expression, the category $d$, and the
 licensees $\upsilon$. It returns `D.None` unless (i) the locality setting is
-`Capacity(1)`; (ii) the first feature of the selecting expression is a `Sel`
-without incorporation and without selectional marks; and (iii) $\upsilon$
-begins with an ordinary licensee `Lce`. It also returns `D.None` whenever
+`Capacity(1)`; (ii) the first feature of the selecting expression, once any selectional
+marks on it are set aside, is a `Sel` without incorporation; and (iii)
+$\upsilon$ begins with an ordinary licensee `Lce`, which may itself bear
+marks. Merge then tests and percolates the marks as it does for a pronounced
+argument. It also returns `D.None` whenever
 Merge with the silent expression does.
 
 ```qvr
@@ -107,10 +109,13 @@ chain bearing the last licensee and applies
 [`move`](operations.qvr.md#move), and so the filler lands where any mover
 would.
 
-`discharge` returns `D.None` unless the locality setting is `Capacity(1)`, the
-first argument is a derived expression whose first feature is an overt
-licensor `Lic(Overt, f, rest)` without selectional marks, and the first
-feature of the filler is its category, also unmarked. It also returns `D.None`
+`discharge` returns `D.None` unless the locality setting is `Capacity(1)`, the first argument is a derived expression whose first feature, once any
+selectional marks are set aside, is an overt licensor `Lic(Overt, f, rest)`,
+and the first feature of the filler, likewise unmarked, is its category. The
+chain that replaces the hypothesis keeps the filler's last licensee with its
+own marks, and so Move tests the licensor's requirements against the filler.
+[Kobele (2008)](https://aclanthology.org/W08-2315/) states the rules without marks; the treatment
+here follows Merge and Move. It also returns `D.None`
 when the store contains no pending hypothesis of type $[d, \upsilon]$ whose
 remaining licensees are exactly ${-}f$, and when `move` fails on the result.
 

@@ -312,8 +312,14 @@ eligible to modify nouns cannot attach at all.
 In each converging case the determiner selects the modified noun as an $n$,
 since the order constrains adjunction and is invisible to Merge. The block
 below defines the two relations that `ordered` takes from its caller,
-`type_allowed` for eligibility and `above` for the order, and the test checks
-the five cases in the order of the preceding paragraph.
+`type_allowed` for eligibility and `above` for the order, and the first test
+checks the five cases in the order of the preceding paragraph. Its last two
+expectations add a third modifier: *small* can still attach outside *green*
+after a prepositional phrase has attached between them, and *green* cannot
+attach outside *small* in the same configuration, which shows that the
+incomparable modifier leaves the level unchanged. The second test gives the
+host a licensee. The host then enters the store and the modifier is
+pronounced in place, which is the third case of Fowlie's Definition 5.3.
 
 ```qvr
 export define type_allowed(w : String, y : String) : Bool !{} =

@@ -206,6 +206,12 @@ test "a bound pivot can move to a nonfinal site before its host reconnects" =
     expect gap(secondary=Cat("c", End), tail=Lce("k", Lce("wh", End)), wanted="n") == D.None
 ```
 
+A moving pivot can itself contain a mover. Here the pivot *P* bears
+${-}k\ {-}\mathit{wh}$ and contains *S*, which bears ${-}f$. When the roots
+connect, *S* enters the store of the matrix, and so a licensor ${+}f$ on *V*
+can attract it before the host reconnects, which gives *P H S V*. Without
+that licensor *S* is never attracted, and the derivation fails.
+
 ```qvr
 define submover(attract : Bool) : D.Option[String] !{} =
     let domain = Categories("n", "c")

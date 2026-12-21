@@ -260,6 +260,15 @@ test "one overt wh phrase discharges a gap in each conjunct" [fuel=30000000] =
 
 ## Stores in different orders
 
+Two conjuncts can hold the same movers and still list them in different
+orders. The verb *vdn* selects its D argument before its N argument and *vnd*
+selects them in the reverse order, so with two wh arguments the stores of the
+two verb phrases contain the same pair of movers in opposite orders. Under a
+capacity of two, the [walk](../chart/attachment.qvr.md#conjuncts) that
+compares the stores should pair each mover with its counterpart wherever it
+stands. The test counts one derivation for each of three strings: one with
+two conjuncts in the same order, and two with conjuncts in opposite orders.
+
 ```qvr
 deduction Paired[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
     extends C.Structural, C.Transparent, C.Movement, Attachment.Coordination

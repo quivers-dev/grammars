@@ -242,6 +242,8 @@ export define surface(parts : Yield) : String !{} =
     return left + head + right
 ```
 
+The example checks `surface` on a yield whose three parts are all nonempty.
+
 ```qvr example
 expect surface(parts=Parts("s", "v", "o")) == "svo"
 ```
@@ -265,10 +267,11 @@ as the type of a [hypothesis](hypotheses.qvr.md).
 When the checking feature bears a variable, `carry` passes the checked
 information to each remaining position that is coindexed with that variable
 (see [percolation](selection.qvr.md#percolation)). It returns the stack
-unchanged when either set of marks is `P.Bare`. Otherwise it descends through
-selectors, the licensors `Lic`, `Valued`, `Temporary`, and `Cycle`, and the
-`Lce` and `Specified` licensees of a `Cat` or `Adj`, and it stops at the first
-feature of any other kind.
+unchanged when either set of marks is `P.Bare`. Otherwise it reaches every later position of the stack, whatever constructor
+that position has, and so a coindexed position that follows a persistent or
+deferred feature, a Third Merge feature, a hypothesis, or a record of earlier
+checking receives the information as well. `carry` and its counterpart on
+tails, `carry_tail`, are the folds that `Stack` and `Tail` derive.
 
 ```qvr
 # Each annotation applies to one feature. Two chains compete under the Shortest

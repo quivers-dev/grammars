@@ -33,7 +33,9 @@ identifies the two object chains, and the single remaining copy moves, as in
 [Torr & Stabler (2016, Figures 9 and 13)](https://aclanthology.org/W16-3301/).
 Under `Excorporating`, one tense head likewise stands for both conjuncts and
 incorporates into the complementizer, while under `Phrasal` each conjunct
-keeps its own.
+keeps its own. The second test gives the left conjunct a tense head with a
+different string. Excorporation compares the features of the two heads and
+not their strings, and it pronounces the right one.
 
 The three controls change the left conjunct only. They remove its gap, give
 its chain a further licensee, and give it a different licensee, and each
@@ -287,6 +289,11 @@ with agree as well, as in
 [Kobele (2008, Figure 2)](https://aclanthology.org/W08-2315/). A filler with
 the same licensees then
 [discharges](../hypotheses.qvr.md#discharging-a-hypothesis) the assumption.
+The last test repeats one gap with
+[selectional marks](../selection.qvr.md) on the selector, the licensor, the
+filler and the assumed licensee. The derivation converges when the
+licensor's requirement holds of the filler's marks and fails when it does
+not.
 
 The controls change the history of one participant. If the second verb
 assumes a nominal without case, the two assumptions differ in type, and if

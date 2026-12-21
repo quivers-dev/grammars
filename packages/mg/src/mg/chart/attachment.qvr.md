@@ -75,15 +75,13 @@ the input, which is the across-the-board configuration tested in
 [a single wh phrase for two gaps](../examples/charts.qvr.md#a-single-wh-phrase-for-two-gaps).
 The result keeps one copy of each mover.
 
-Two limits on the walk follow from the rules. First, `share` starts a walk
-only for a `pending` entry, and so a conjunct whose store holds an entry of
-any other status does not coordinate under this signature alone. Second, the
-walk passes only the entries of $\nu$ that expose a different licensee. Under
-the SMC, no two entries of $\nu$ expose the same licensee, and so each entry
-of $\mu$ has at most one partner and the correspondence has at most one
-derivation. Under a larger capacity, the walk stops at the first entry of
-$\nu$ that exposes the licensee, and the rules thus decide $\mu \approx \nu$
-only for stores in which that entry is the partner.
+One limit on the walk follows from the rules: `share` starts a walk only for
+a `pending` entry, and so a conjunct whose store holds an entry of any other
+status does not coordinate under this signature alone. The walk itself passes
+every entry of $\nu$ that differs from the sought entry in any component and
+stops at the first identical one. The rules thus decide $\mu \approx \nu$
+for stores in any order and under any capacity, with one derivation for each
+pair of corresponding stores.
 
 The [chain operations for coordination](../coordination.qvr.md), which have no
 intervals to compare, identify chains on the basis of their features alone.

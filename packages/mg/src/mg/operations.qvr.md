@@ -297,8 +297,10 @@ The licensor written ${+}\mathit{wh}?$ in the same footnote, here
 an intermediate position and leaves the mover's wh licensee unchecked. In this
 implementation the step moves the chain to the front of the store without
 changing the string, and it counts as a Move for the erasure of temporary
-values. If the store has no match, the licensor is itself removed; if several
-chains match, the usual locality condition applies. The deleting variant of
+values. If the store has no match, the licensor is itself removed, together with any
+selectional marks on it; if several chains match, the usual locality condition
+applies. A marked `Cycle` licensor tests its requirements against the chain it
+attracts and percolates to later positions, as any other licensor does. The deleting variant of
 this optional licensor falls outside the implementation.
 
 The definitions below are the private function `retain`, which computes the
@@ -431,7 +433,12 @@ export define move(rules : Rules, tree : D.Option[Expression]) : D.Option[Expres
     move_at(rules, tree, 0, Pending)
 ```
 
-The expectations below check `surface` and `matches` on single values. The
+The expectations below check one step of each kind on a two-word input: a
+Merge that attaches a complement, a Merge that stores a mover, and the Move
+that lands it. They also check three refusals, namely a mover stored as
+`Fixed` when the rules exclude covert movement, Move on a lexical expression,
+and a marked `Cycle` licensor whose requirement fails of the attracted chain,
+beside the same licensor with a requirement that holds. The remaining
 conditions on `merge` and `move_at` are tested in the
 [conformance tests](examples/conformance.qvr.md), which set a convergent
 derivation beside one that differs in a single condition.

@@ -283,6 +283,14 @@ the input and measure the memory that building it requires, see the
 
 ## Feature names behind a record of checking
 
+The recognizer codes each feature name as a numeral, and two names that
+receive the same numeral are the same item to the rules. A name that occurs
+only after a `Checked` or `Dotted` record must thus still be
+[listed](../recognizer/facts.qvr.md#feature-names). The lexicon below puts
+the licensees `p` and `q` behind one record of each kind. The test checks
+that both are listed, and that the list has six names: the start category,
+the two categories, the recorded name `k`, and the two licensees.
+
 ```qvr
 define recorded(name : String) : Bool !{} =
     let lexicon = [Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), Item("b", Cat("y", Dotted("k", "nom", Lce("q", End))))]

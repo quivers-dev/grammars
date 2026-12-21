@@ -168,6 +168,11 @@ export define extract(target : Tail, which : Int, full : Bool, movers : D.List[M
                         return D.Some((pair[0], D.Cons(mover, pair[1])))
 ```
 
+The example checks the two cases of `matches` that the list above
+distinguishes. A licensee matches a tail that exposes a licensee of the same
+name, whatever follows it, and it does not match a rightward licensee of that
+name.
+
 ```qvr example
 expect matches(a=Lce("k", End), b=Lce("k", Lce("wh", End)))
 expect not matches(a=Lce("k", End), b=Extrapose("k"))
