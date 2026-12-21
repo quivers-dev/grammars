@@ -19,8 +19,6 @@ categories that CCG and type-logical grammar have in common. Each formalism's
 package then adds its own rules, a checker for explicit derivations, and an
 interpretation of the derivations that the checker accepts.
 
-## Getting started
-
 The collection covers CCG, minimalist grammar, and type-logical grammar. It
 contains no parser for context-free or probabilistic context-free grammars and
 no implementation of dependency grammar, tree-adjoining grammar, HPSG, or LFG,
@@ -28,6 +26,8 @@ though `grammar` does provide the typed feature structures on which
 unification-based formalisms are built. The packages implement formalisms, and
 the lexicons in their examples are small fragments, so none of them is a
 broad-coverage grammar of a language.
+
+## Getting started
 
 Use Python 3.14 and Quivers 0.95.0 with its `layers` extra, installed for
 instance by `python -m pip install 'quivers[layers]>=0.95'`. From the root of
