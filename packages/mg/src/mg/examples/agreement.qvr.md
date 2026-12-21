@@ -153,8 +153,9 @@ phrase occurs once in the result, and a variable of the selected phrase is
 never copied, since variables are local to a lexical entry.
 
 ```qvr
-define collision() : Bool !{} =
-    let rules <- Profiles.directional()
+define collision(limit : Locality) : Bool !{} =
+    let profile <- Profiles.directional()
+    let rules = {order = profile.order, locality = limit, specifiers = profile.specifiers, heads = profile.heads, covert = profile.covert, rightward = profile.rightward}
     let obj <- pronoun("him", Mark(Property("acc"), Bare))
     let subj <- pronoun("he", Mark(Property("nom"), Bare))
     let verb <- lexical("v", Sel(OnRight, Separate, "d", Sel(OnLeft, Separate, "d", Cat("v", End))))
@@ -166,11 +167,17 @@ define collision() : Bool !{} =
         _ =>
             return false
 
-test "distinct case values still compete under shortest move" =
-    expect collision()
+test "distinct case values compete under a capacity of one and coexist under a capacity of two" =
+    expect collision(limit=Capacity(1))
+    expect not collision(limit=Capacity(2))
 
 test "percolation copies concrete information once and never imports a variable" =
     expect percolate(positive=Mark(Variable("x"), Bare), negative=Mark(Property("sg"), Mark(Variable("y"), Mark(Property("sg"), Bare))), target=Mark(Variable("x"), Bare)) == Mark(Property("sg"), Mark(Variable("x"), Bare))
+
+test "percolation reaches coindexed positions behind persistent, deferred, and Third Merge features" =
+    expect carry(positive=Mark(Variable("x"), Bare), negative=Mark(Property("fin"), Bare), stack=Sel(ByStatus, Separate, "d", All("wh", Annotated(Mark(Variable("x"), Bare), Cat("c", Repeat("wh", Specified(Mark(Variable("x"), Bare), End))))))) == Sel(ByStatus, Separate, "d", All("wh", Annotated(Mark(Property("fin"), Mark(Variable("x"), Bare)), Cat("c", Repeat("wh", Specified(Mark(Property("fin"), Mark(Variable("x"), Bare)), End))))))
+    expect carry(positive=Mark(Variable("x"), Bare), negative=Mark(Property("fin"), Bare), stack=Deferred(Seek("p", Annotated(Mark(Variable("x"), Bare), Pivot("p", Specified(Mark(Variable("x"), Bare), End)))))) == Deferred(Seek("p", Annotated(Mark(Property("fin"), Mark(Variable("x"), Bare)), Pivot("p", Specified(Mark(Property("fin"), Mark(Variable("x"), Bare)), End)))))
+    expect carry(positive=Mark(Variable("x"), Bare), negative=Mark(Property("fin"), Bare), stack=Cat("c", Checked("case", D.None, Dotted("k", "nom", Specified(Mark(Variable("x"), Bare), Lce("wh", End)))))) == Cat("c", Checked("case", D.None, Dotted("k", "nom", Specified(Mark(Property("fin"), Mark(Variable("x"), Bare)), Lce("wh", End)))))
 ```
 
 ## Retaining the value checked

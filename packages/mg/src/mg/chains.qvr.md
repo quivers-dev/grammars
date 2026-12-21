@@ -97,7 +97,7 @@ export family Strength : Type deriving (Eq)
     constructor Overt : Strength
     constructor Covert : Strength
 
-export family Tail : Type deriving (Eq)
+export family Tail : Type deriving (Eq, Fold)
     constructor End : Tail
     constructor Lce : String * Tail -> Tail
     constructor Extrapose : String -> Tail
@@ -107,7 +107,7 @@ export family Tail : Type deriving (Eq)
     constructor Dotted : String * String * Tail -> Tail
     constructor Checked : String * D.Option[String] * Tail -> Tail
 
-export family Stack : Type deriving (Eq)
+export family Stack : Type deriving (Eq, Fold)
     constructor Sel : Side * Incorporation * String * Stack -> Stack
     constructor Lic : Strength * String * Stack -> Stack
     constructor Valued : String * String * Stack -> Stack
@@ -242,6 +242,10 @@ export define surface(parts : Yield) : String !{} =
     return left + head + right
 ```
 
+```qvr example
+expect surface(parts=Parts("s", "v", "o")) == "svo"
+```
+
 ## Structure-building features and subcategories
 
 A feature can have subcategories that restrict checking without determining
@@ -290,52 +294,67 @@ export define expose(tail : Tail) : P.Marks * Tail !{} =
         _ =>
             return (P.Bare, tail)
 
-# A selectional variable can occur only at an annotated position.
+# A selectional variable can occur only at an annotated position. The generated
+# folds visit every feature, so each later position is reached whatever
+# features precede it.
 define carry_tail(positive : P.Marks, negative : P.Marks, tail : Tail) : Tail !{} =
-    case tail
-        Specified(marks, more) =>
-            let updated <- P.percolate(positive, negative, marks)
-            let residual <- carry_tail(positive, negative, more)
-            return Specified(updated, residual)
-        Lce(f, more) =>
-            let residual <- carry_tail(positive, negative, more)
-            return Lce(f, residual)
-        _ =>
-            return tail
+    Tail.fold[Tail](finish, licensee, rightward, persistent, specified, hypothesis, dotted, checked, tail)
+where
+    define finish(nothing : Unit) : Tail !{} =
+        return End
+    define licensee(fields : String * Tail) : Tail !{} =
+        return Lce(fields[0], fields[1])
+    define rightward(f : String) : Tail !{} =
+        return Extrapose(f)
+    define persistent(fields : String * Tail) : Tail !{} =
+        return Repeat(fields[0], fields[1])
+    define specified(fields : P.Marks * Tail) : Tail !{} =
+        let updated <- P.percolate(positive, negative, fields[0])
+        return Specified(updated, fields[1])
+    define hypothesis(fields : String * Tail * Tail) : Tail !{} =
+        return Hypothesis(fields[0], fields[1], fields[2])
+    define dotted(fields : String * String * Tail) : Tail !{} =
+        return Dotted(fields[0], fields[1], fields[2])
+    define checked(fields : String * D.Option[String] * Tail) : Tail !{} =
+        return Checked(fields[0], fields[1], fields[2])
 
 export define carry(positive : P.Marks, negative : P.Marks, stack : Stack) : Stack !{} =
-    case (positive, negative, stack)
-        (P.Bare, _, _) =>
+    case (positive, negative)
+        (P.Bare, _) =>
             return stack
-        (_, P.Bare, _) =>
+        (_, P.Bare) =>
             return stack
-        (_, _, Annotated(marks, more)) =>
-            let updated <- P.percolate(positive, negative, marks)
-            let residual <- carry(positive, negative, more)
-            return Annotated(updated, residual)
-        (_, _, Sel(side, action, f, more)) =>
-            let residual <- carry(positive, negative, more)
-            return Sel(side, action, f, residual)
-        (_, _, Lic(strength, f, more)) =>
-            let residual <- carry(positive, negative, more)
-            return Lic(strength, f, residual)
-        (_, _, Valued(f, value, more)) =>
-            let residual <- carry(positive, negative, more)
-            return Valued(f, value, residual)
-        (_, _, Temporary(f, value, more)) =>
-            let residual <- carry(positive, negative, more)
-            return Temporary(f, value, residual)
-        (_, _, Cycle(f, more)) =>
-            let residual <- carry(positive, negative, more)
-            return Cycle(f, residual)
-        (_, _, Cat(f, tail)) =>
-            let residual <- carry_tail(positive, negative, tail)
-            return Cat(f, residual)
-        (_, _, Adj(side, f, tail)) =>
-            let residual <- carry_tail(positive, negative, tail)
-            return Adj(side, f, residual)
         _ =>
-            return stack
+            Stack.fold[Stack](selector, licensor, valued, temporary, cycle, all, category, adjunct, deferred, seek, pivot, annotated, stack)
+where
+    define selector(fields : Side * Incorporation * String * Stack) : Stack !{} =
+        return Sel(fields[0], fields[1], fields[2], fields[3])
+    define licensor(fields : Strength * String * Stack) : Stack !{} =
+        return Lic(fields[0], fields[1], fields[2])
+    define valued(fields : String * String * Stack) : Stack !{} =
+        return Valued(fields[0], fields[1], fields[2])
+    define temporary(fields : String * String * Stack) : Stack !{} =
+        return Temporary(fields[0], fields[1], fields[2])
+    define cycle(fields : String * Stack) : Stack !{} =
+        return Cycle(fields[0], fields[1])
+    define all(fields : String * Stack) : Stack !{} =
+        return All(fields[0], fields[1])
+    define category(fields : String * Tail) : Stack !{} =
+        let residual <- carry_tail(positive, negative, fields[1])
+        return Cat(fields[0], residual)
+    define adjunct(fields : Side * String * Tail) : Stack !{} =
+        let residual <- carry_tail(positive, negative, fields[2])
+        return Adj(fields[0], fields[1], residual)
+    define deferred(rest : Stack) : Stack !{} =
+        return Deferred(rest)
+    define seek(fields : String * Stack) : Stack !{} =
+        return Seek(fields[0], fields[1])
+    define pivot(fields : String * Tail) : Stack !{} =
+        let residual <- carry_tail(positive, negative, fields[1])
+        return Pivot(fields[0], residual)
+    define annotated(fields : P.Marks * Stack) : Stack !{} =
+        let updated <- P.percolate(positive, negative, fields[0])
+        return Annotated(updated, fields[1])
 ```
 
 ## Convergence

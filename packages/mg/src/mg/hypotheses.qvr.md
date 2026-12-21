@@ -65,13 +65,28 @@ open M
 open O
 open L
 
+# Marks on the selector and on the first licensee are set aside for the
+# pattern only, and Merge then tests and percolates them as for any argument.
 export define assume(rules : Rules, selector : D.Option[Expression], category : String, initial : Tail) : D.Option[Expression] !{} =
-    case (rules.locality, selector, initial)
-        (Capacity(1), D.Some(Expr(_, _, Sel(_, Separate, _, _), _)), Lce(_, _)) =>
-            let gap <- lexical("", Cat(category, Hypothesis(category, initial, initial)))
-            merge(rules, Pending, selector, gap)
+    case (rules.locality, selector)
+        (Capacity(1), D.Some(Expr(_, _, stack, _))) =>
+            let feature <- unmark(stack)
+            let first <- unspecified(initial)
+            case (feature[1], first)
+                (Sel(_, Separate, _, _), Lce(_, _)) =>
+                    let gap <- lexical("", Cat(category, Hypothesis(category, initial, initial)))
+                    merge(rules, Pending, selector, gap)
+                _ =>
+                    return D.None
         _ =>
             return D.None
+
+define unspecified(tail : Tail) : Tail !{} =
+    case tail
+        Specified(_, rest) =>
+            return rest
+        _ =>
+            return tail
 ```
 
 ## Discharging a hypothesis
@@ -114,20 +129,45 @@ a gap and an actual mover with the same exposed licensee do not unify.
 ```qvr
 export define discharge(rules : Rules, tree : D.Option[Expression], filler : D.Option[Expression]) : D.Option[Expression] !{} =
     case (rules.locality, tree, filler)
-        (Capacity(1), D.Some(Expr(false, parts, Lic(Overt, f, rest), xs)), D.Some(Expr(_, material, Cat(category, original), D.Nil))) =>
-            let final = Lce(f, End)
-            let target = Hypothesis(category, original, final)
-            let found <- extract(target, 0, true, xs)
-            case found
-                D.Some((Waiting(Pending, "", _), others)) =>
-                    let text <- surface(material)
-                    let overt = Waiting(Pending, text, final)
-                    let ready <- derived(rules, parts, Lic(Overt, f, rest), D.Cons(overt, others))
-                    move(rules, ready)
+        (Capacity(1), D.Some(Expr(false, parts, stack, xs)), D.Some(Expr(_, material, features, D.Nil))) =>
+            let licensor <- unmark(stack)
+            let filled <- unmark(features)
+            case (licensor[1], filled[1])
+                (Lic(Overt, f, _), Cat(category, original)) =>
+                    let final <- last_licensee(original)
+                    let exposed <- expose(final)
+                    case exposed[1]
+                        Lce(g, End) if g == f =>
+                            let target = Hypothesis(category, original, final)
+                            let found <- extract(target, 0, true, xs)
+                            case found
+                                D.Some((Waiting(Pending, "", _), others)) =>
+                                    let text <- surface(material)
+                                    let overt = Waiting(Pending, text, final)
+                                    let ready <- derived(rules, parts, stack, D.Cons(overt, others))
+                                    move(rules, ready)
+                                _ =>
+                                    return D.None
+                        _ =>
+                            return D.None
                 _ =>
                     return D.None
         _ =>
             return D.None
+
+# The suffix of a tail from its last licensee, with the marks of that licensee.
+define last_licensee(tail : Tail) : Tail !{} =
+    case tail
+        Lce(_, End) =>
+            return tail
+        Specified(_, Lce(_, End)) =>
+            return tail
+        Lce(_, rest) =>
+            last_licensee(rest)
+        Specified(_, rest) =>
+            last_licensee(rest)
+        _ =>
+            return tail
 ```
 
 For the same analysis stated over input positions, see

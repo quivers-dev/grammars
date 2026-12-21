@@ -35,6 +35,7 @@ import mg.chains as M
 import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.recognizer as R
+import mg.recognizer.facts as F
 import std.data as D
 open M
 open T
@@ -280,6 +281,25 @@ To inspect a returned proof, project it with
 [`project`](../derivations.qvr.md#inspecting-a-proof); to locate its leaves in
 the input and measure the memory that building it requires, see the
 [topicalization example](memory.qvr.md).
+
+## Feature names behind a record of checking
+
+```qvr
+define recorded(name : String) : Bool !{} =
+    let lexicon = [Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), Item("b", Cat("y", Dotted("k", "nom", Lce("q", End))))]
+    let names <- F.names_of(lexicon, "c")
+    D.member[String](D.eq_string, name, names)
+
+define recorded_count() : Int !{} =
+    let lexicon = [Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), Item("b", Cat("y", Dotted("k", "nom", Lce("q", End))))]
+    let names <- F.names_of(lexicon, "c")
+    D.length[String](names)
+
+test "names that follow a Checked or Dotted record receive their own codes" =
+    expect recorded(name="p")
+    expect recorded(name="q")
+    expect recorded_count() == 6
+```
 
 ## References
 

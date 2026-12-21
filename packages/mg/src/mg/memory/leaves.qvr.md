@@ -76,32 +76,38 @@ export define relabel(proof : T.Tree, next : Int) : T.Tree * Int !{} =
 
 # The lexical index used by each occurrence, in proof order.
 export define uses(proof : T.Tree, tail : D.List[Int]) : D.List[Int] !{} =
-    case proof
-        T.Leaf(index) =>
-            return D.Cons(index, tail)
-        T.Join(_, selector, selected) =>
-            let rest <- uses(selected, tail)
-            uses(selector, rest)
-        T.Attract(_, _, subtree) =>
-            uses(subtree, tail)
+    let found <- T.Tree.fold[D.List[Int]](leaf, join, attract, proof)
+    D.append[Int](found, tail)
+where
+    define leaf(index : Int) : D.List[Int] !{} =
+        return D.Cons(index, D.Nil)
+    define join(step : Pronunciation * D.List[Int] * D.List[Int]) : D.List[Int] !{} =
+        let (_, head, argument) = step
+        D.append[Int](head, argument)
+    define attract(step : Int * Pronunciation * D.List[Int]) : D.List[Int] !{} =
+        let (_, _, below) = step
+        return below
 
 # One entry per occurrence. The occurrence at `target` is spelled `on` and
 # every other occurrence `off`.
 export define spelled(lexicon : D.List[T.Entry], used : D.List[Int], position : Int, target : Int, on : String, off : String) : D.Option[D.List[T.Entry]] !{} =
-    case used
-        D.Nil =>
-            return D.Some(D.Nil)
-        D.Cons(index, rest) =>
-            let found <- D.nth[T.Entry](lexicon, index)
-            let more <- spelled(lexicon, rest, position + 1, target, on, off)
-            case (found, more)
-                (D.Some(T.Item(_, features)), D.Some(entries)) =>
-                    if position == target then
-                        return D.Some(D.Cons(T.Item(on, features), entries))
-                    else
-                        return D.Some(D.Cons(T.Item(off, features), entries))
-                _ =>
-                    return D.None
+    let count <- D.length[Int](used)
+    let positions <- D.range(position, position + count)
+    let numbered <- D.zip[Int, Int](positions, used)
+    D.List.fold[Int * Int, D.Option[D.List[T.Entry]]](finish, entry, numbered)
+where
+    define finish(nothing : Unit) : D.Option[D.List[T.Entry]] !{} =
+        return D.Some(D.Nil)
+    define entry(occurrence : Int * Int, more : D.Option[D.List[T.Entry]]) : D.Option[D.List[T.Entry]] !{} =
+        let found <- D.nth[T.Entry](lexicon, occurrence[1])
+        case (found, more)
+            (D.Some(T.Item(_, features)), D.Some(entries)) =>
+                if occurrence[0] == target then
+                    return D.Some(D.Cons(T.Item(on, features), entries))
+                else
+                    return D.Some(D.Cons(T.Item(off, features), entries))
+            _ =>
+                return D.None
 
 export record Setting {rules : Rules, lexicon : D.List[T.Entry], start : String, proof : T.Tree, used : D.List[Int], size : Int}
 
@@ -180,40 +186,35 @@ or `D.None` for an occurrence in a discarded chain.
 
 ```qvr
 define zeros(n : Int) : String !{} =
-    if n <= 0 then
-        return ""
-    else
-        let rest <- zeros(n - 1)
-        return "0" + rest
+    let digits <- D.replicate[String](n, "0")
+    D.fold_left[String, String](D.append_string, "", digits)
 
 # The number of pronounced occurrences, read from the all-zero spelling.
 define pronounced(text : String, n : Int) : D.Option[Int] !{} =
-    if n < 0 then
-        return D.None
-    else
-        let candidate <- zeros(n)
-        if text == candidate then
-            return D.Some(n)
-        else
-            pronounced(text, n - 1)
+    let lengths <- D.range(0, n + 1)
+    D.find[Int](spells, lengths)
+where
+    define spells(k : Int) : Bool !{} =
+        let candidate <- zeros(k)
+        return text == candidate
 
 define rank_in(text : String, length : Int, r : Int) : D.Option[Int] !{} =
-    if r >= length then
-        return D.None
-    else
-        let before <- zeros(r)
-        let after <- zeros(length - 1 - r)
-        if text == before + "1" + after then
-            return D.Some(r)
-        else
-            rank_in(text, length, r + 1)
+    let positions <- D.range(r, length)
+    D.find[Int](marked, positions)
+where
+    define marked(k : Int) : Bool !{} =
+        let before <- zeros(k)
+        let after <- zeros(length - 1 - k)
+        return text == before + "1" + after
 
 define ranks_from(q : Setting, target : Int, length : Int) : D.Option[D.List[D.Option[Int]]] !{} =
-    if target >= q.size then
+    let targets <- D.range(target, q.size)
+    D.List.fold[Int, D.Option[D.List[D.Option[Int]]]](finish, ranked, targets)
+where
+    define finish(nothing : Unit) : D.Option[D.List[D.Option[Int]]] !{} =
         return D.Some(D.Nil)
-    else
-        let text <- spell(q, target, "1", "0")
-        let rest <- ranks_from(q, target + 1, length)
+    define ranked(at : Int, rest : D.Option[D.List[D.Option[Int]]]) : D.Option[D.List[D.Option[Int]]] !{} =
+        let text <- spell(q, at, "1", "0")
         case (text, rest)
             (D.Some(surface_text), D.Some(more)) =>
                 let rank <- rank_in(surface_text, length, 0)
@@ -285,18 +286,19 @@ define overt(lexicon : D.List[T.Entry], index : Int) : Bool !{} =
 
 # Count the overt occurrences whose rank is below `bound`.
 define tokens_before(lexicon : D.List[T.Entry], used : D.List[Int], order : D.List[D.Option[Int]], bound : Int) : Int !{} =
-    case (used, order)
-        (D.Cons(index, more_used), D.Cons(D.Some(r), more_order)) =>
-            let rest <- tokens_before(lexicon, more_used, more_order, bound)
-            let audible <- overt(lexicon, index)
-            if audible && r < bound then
-                return rest + 1
-            else
-                return rest
-        (D.Cons(_, more_used), D.Cons(D.None, more_order)) =>
-            tokens_before(lexicon, more_used, more_order, bound)
-        _ =>
-            return 0
+    let paired <- D.zip[Int, D.Option[Int]](used, order)
+    D.fold_left[Int * D.Option[Int], Int](tally, 0, paired)
+where
+    define tally(total : Int, occurrence : Int * D.Option[Int]) : Int !{} =
+        case occurrence[1]
+            D.Some(r) =>
+                let audible <- overt(lexicon, occurrence[0])
+                if audible && r < bound then
+                    return total + 1
+                else
+                    return total
+            _ =>
+                return total
 
 define place(lexicon : D.List[T.Entry], used : D.List[Int], order : D.List[D.Option[Int]], index : Int, rank : D.Option[Int]) : V.Location !{} =
     case rank
@@ -310,35 +312,34 @@ define place(lexicon : D.List[T.Entry], used : D.List[Int], order : D.List[D.Opt
         _ =>
             return V.Unlocated
 
-define located(lexicon : D.List[T.Entry], used : D.List[Int], order : D.List[D.Option[Int]], proof : T.Tree, next : Int) : D.Option[V.Tree[T.ProofStep] * Int] !{} =
-    case proof
-        T.Leaf(index) =>
-            let rank <- D.nth[D.Option[Int]](order, next)
-            case rank
-                D.Some(r) =>
-                    let position <- place(lexicon, used, order, index, r)
-                    return D.Some((V.Tip(T.LexicalEntry(index), position), next + 1))
-                _ =>
-                    return D.None
-        T.Join(spell, selector, selected) =>
-            let head <- located(lexicon, used, order, selector, next)
-            case head
-                D.Some((first, after_head)) =>
-                    let argument <- located(lexicon, used, order, selected, after_head)
-                    case argument
-                        D.Some((second, after_argument)) =>
-                            return D.Some((V.DerivationBranch(T.MergeStep(spell), D.Cons(first, D.Cons(second, D.Nil))), after_argument))
-                        _ =>
-                            return D.None
-                _ =>
-                    return D.None
-        T.Attract(which, spell, subtree) =>
-            let child <- located(lexicon, used, order, subtree, next)
-            case child
-                D.Some((only, after)) =>
-                    return D.Some((V.DerivationBranch(T.MoveStep(which, spell), D.Cons(only, D.Nil)), after))
-                _ =>
-                    return D.None
+# The leaves of `proof` are numbered in proof order, so a leaf's label is its
+# position in `used` and `order`.
+define located(lexicon : D.List[T.Entry], used : D.List[Int], order : D.List[D.Option[Int]], proof : T.Tree) : D.Option[V.Tree[T.ProofStep]] !{} =
+    T.Tree.fold[D.Option[V.Tree[T.ProofStep]]](leaf, join, attract, proof)
+where
+    define leaf(position : Int) : D.Option[V.Tree[T.ProofStep]] !{} =
+        let index <- D.nth[Int](used, position)
+        let rank <- D.nth[D.Option[Int]](order, position)
+        case (index, rank)
+            (D.Some(i), D.Some(r)) =>
+                let at <- place(lexicon, used, order, i, r)
+                return D.Some(V.Tip(T.LexicalEntry(i), at))
+            _ =>
+                return D.None
+    define join(step : Pronunciation * D.Option[V.Tree[T.ProofStep]] * D.Option[V.Tree[T.ProofStep]]) : D.Option[V.Tree[T.ProofStep]] !{} =
+        let (spell, head, argument) = step
+        case (head, argument)
+            (D.Some(first), D.Some(second)) =>
+                return D.Some(V.DerivationBranch(T.MergeStep(spell), D.Cons(first, D.Cons(second, D.Nil))))
+            _ =>
+                return D.None
+    define attract(step : Int * Pronunciation * D.Option[V.Tree[T.ProofStep]]) : D.Option[V.Tree[T.ProofStep]] !{} =
+        let (which, spell, below) = step
+        case below
+            D.Some(only) =>
+                return D.Some(V.DerivationBranch(T.MoveStep(which, spell), D.Cons(only, D.Nil)))
+            _ =>
+                return D.None
 
 #! Project a converging proof and locate each tip in the string that the proof
 #! derives.
@@ -347,12 +348,8 @@ export define locate(rules : Rules, lexicon : D.List[T.Entry], start : String, p
     case order
         D.Some(values) =>
             let used <- uses(proof, (D.Nil : D.List[Int]))
-            let tree <- located(lexicon, used, values, proof, 0)
-            case tree
-                D.Some((result, _)) =>
-                    return D.Some(result)
-                _ =>
-                    return D.None
+            let numbered <- relabel(proof, 0)
+            located(lexicon, used, values, numbered[0])
         _ =>
             return D.None
 ```

@@ -207,6 +207,36 @@ test "a bound pivot can move to a nonfinal site before its host reconnects" =
     expect gap(secondary=Cat("c", End), tail=Lce("k", Lce("wh", End)), wanted="n") == D.None
 ```
 
+```qvr
+define submover(attract : Bool) : D.Option[String] !{} =
+    let domain = Categories("n", "c")
+    let painting <- word("P", Sel(ByStatus, Separate, "p", Pivot("n", Lce("k", Lce("wh", End)))))
+    let part <- word("S", Cat("p", Lce("f", End)))
+    let pivot <- combine_root(domain, painting, part)
+    let host <- word("H", Sel(ByStatus, Separate, "n", Cat("c", End)))
+    let bracketed <- combine_root(domain, host, pivot)
+    let after = Sel(ByStatus, Separate, "c", Lic(Overt, "wh", Cat("c", End)))
+    if attract then
+        let verb <- word("V", Seek("n", Lic(Overt, "k", Lic(Overt, "f", after))))
+        let phrase <- combine_root(domain, verb, bracketed)
+        let bound <- raise_chain_root(phrase)
+        let extracted <- raise_chain_root(bound)
+        let reintroduced <- reconnect_root(extracted)
+        let raised <- raise_chain_root(reintroduced)
+        finish(domain, raised)
+    else
+        let verb <- word("V", Seek("n", Lic(Overt, "k", after)))
+        let phrase <- combine_root(domain, verb, bracketed)
+        let bound <- raise_chain_root(phrase)
+        let reintroduced <- reconnect_root(bound)
+        let raised <- raise_chain_root(reintroduced)
+        finish(domain, raised)
+
+test "the movers inside a moving pivot enter the matrix store when the roots connect" =
+    expect submover(attract=true) == D.Some("PHSV")
+    expect submover(attract=false) == D.None
+```
+
 ## A host with its own licensee
 
 If the host is a nominal with a licensee of its own, reconnection adds two

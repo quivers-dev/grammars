@@ -186,7 +186,7 @@ define possible(profile : Setup, first : Tail, other : Tail, second_side : Side)
     let result <- double(rules, first, other, second_side)
     accepted(result)
 
-test "two distinct movers survive Merge in different orders" =
+test "two movers with different licensees wait together, and only flexible order lets a derived head select on the right" =
     expect two_movers() == D.Some("OSV")
     expect not possible(profile=Direct, first=End, other=End, second_side=OnRight)
     expect possible(profile=Options(Flexible, Capacity(1), Island), first=End, other=End, second_side=OnRight)
@@ -278,7 +278,7 @@ define nested(policy : Extraction) : D.Option[String] !{} =
     let raised <- move(rules, phrase)
     complete("s", raised)
 
-test "an island can move but only a transparent specifier permits subextraction" =
+test "only a transparent specifier permits subextraction" =
     expect nested(policy=Transparent) == D.Some("WNVA")
     expect nested(policy=Island) == D.None
     expect nested(policy=Shared) == D.None
@@ -335,12 +335,48 @@ define ranked(first : String, second : String, side : Side) : D.Option[String] !
     let phrase <- merge(rules, Pending, det, item)
     complete("d", phrase)
 
+define ranked_three(first : String, second : String, third : String) : D.Option[String] !{} =
+    let rules <- Profiles.standard()
+    let n <- lexical("n", Cat("n", End))
+    let a <- lexical("a", Cat(first, End))
+    let b <- lexical("b", Cat(second, End))
+    let c <- lexical("c", Cat(third, End))
+    let base <- A.begin(n)
+    let inner <- A.ordered(rules, Transparent, ByStatus, type_allowed, above, a, base)
+    let middle <- A.ordered(rules, Transparent, ByStatus, type_allowed, above, b, inner)
+    let outer <- A.ordered(rules, Transparent, ByStatus, type_allowed, above, c, middle)
+    let item <- A.project(outer)
+    let det <- lexical("d", Sel(ByStatus, Separate, "n", Cat("d", End)))
+    let phrase <- merge(rules, Pending, det, item)
+    complete("d", phrase)
+
+# The host bears a licensee, so it enters the store and the modifier is
+# pronounced in place, as in the third case of Fowlie's Definition 5.3.
+define moving_host() : D.Option[String] !{} =
+    let rules <- Profiles.standard()
+    let ball <- lexical("ball", Cat("n", Lce("wh", End)))
+    let green <- lexical("green", Cat("green", End))
+    let base <- A.begin(ball)
+    let modified <- A.ordered(rules, Transparent, ByStatus, type_allowed, above, green, base)
+    let item <- A.project(modified)
+    let det <- lexical("the", Sel(ByStatus, Separate, "n", Cat("d", End)))
+    let phrase <- merge(rules, Pending, det, item)
+    let c <- lexical("C", Sel(ByStatus, Separate, "d", Lic(Overt, "wh", Cat("c", End))))
+    let clause <- merge(rules, Pending, c, phrase)
+    let raised <- move(rules, clause)
+    complete("c", raised)
+
 test "ordered adjunction tracks the last comparable level while Merge sees the host" =
     expect ranked(first="green", second="small", side=ByStatus) == D.Some("dban")
     expect ranked(first="small", second="green", side=ByStatus) == D.None
     expect ranked(first="green", second="pp", side=ByStatus) == D.Some("danb")
     expect ranked(first="green", second="pp", side=OnLeft) == D.Some("dban")
     expect ranked(first="green", second="other", side=ByStatus) == D.None
+    expect ranked_three(first="green", second="pp", third="small") == D.Some("dcanb")
+    expect ranked_three(first="small", second="pp", third="green") == D.None
+
+test "an ordered modifier stays in place when its host bears a licensee" =
+    expect moving_host() == D.Some("ballCthegreen")
 ```
 
 ## Iterating an asymmetric operation

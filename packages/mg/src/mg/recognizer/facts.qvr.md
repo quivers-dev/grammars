@@ -20,6 +20,7 @@ import mg.chart as C
 import mg.chart.spellout as Spellout
 import mg.chains as M
 import mg.derivations as T
+import mg.selection as P
 import std.data as D
 import std.semiring
 open M
@@ -105,7 +106,8 @@ where
     define collect(acc : D.List[String], entry : T.Entry) : D.List[String] !{} =
         case entry
             T.Item(_, stack) =>
-                stack_names(stack, acc)
+                let found <- stack_names(stack)
+                names_in(found, acc)
 
 define add(name : String, acc : D.List[String]) : D.List[String] !{} =
     let known <- D.member[String](D.eq_string, name, acc)
@@ -114,38 +116,57 @@ define add(name : String, acc : D.List[String]) : D.List[String] !{} =
     else
         return D.Cons(name, acc)
 
-define tail_names(tail : Tail, acc : D.List[String]) : D.List[String] !{} =
-    case tail
-        Lce(f, rest) =>
-            let more <- add(f, acc)
-            tail_names(rest, more)
-        Extrapose(f) =>
-            add(f, acc)
-        _ =>
-            return acc
+define names_in(names : D.List[String], acc : D.List[String]) : D.List[String] !{} =
+    D.fold_left[String, D.List[String]](gather, acc, names)
+where
+    define gather(so_far : D.List[String], name : String) : D.List[String] !{} =
+        add(name, so_far)
 
-define stack_names(stack : Stack, acc : D.List[String]) : D.List[String] !{} =
-    case stack
-        Sel(_, _, f, rest) =>
-            let more <- add(f, acc)
-            stack_names(rest, more)
-        Lic(_, f, rest) =>
-            let more <- add(f, acc)
-            stack_names(rest, more)
-        Valued(f, _, rest) =>
-            let more <- add(f, acc)
-            stack_names(rest, more)
-        Temporary(f, _, rest) =>
-            let more <- add(f, acc)
-            stack_names(rest, more)
-        Cycle(f, rest) =>
-            let more <- add(f, acc)
-            stack_names(rest, more)
-        Cat(f, tail) =>
-            let more <- add(f, acc)
-            tail_names(tail, more)
-        _ =>
-            return acc
+# Every feature name of a tail, in order, whichever features precede it.
+define tail_names(tail : Tail) : D.List[String] !{} =
+    Tail.fold[D.List[String]](finish, named, single, named, specified, hypothesis, record, checked, tail)
+where
+    define finish(nothing : Unit) : D.List[String] !{} =
+        return D.Nil
+    define named(fields : String * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[0], fields[1])
+    define single(f : String) : D.List[String] !{} =
+        return D.Cons(f, D.Nil)
+    define specified(fields : P.Marks * D.List[String]) : D.List[String] !{} =
+        return fields[1]
+    define hypothesis(fields : String * D.List[String] * D.List[String]) : D.List[String] !{} =
+        let rest <- D.append[String](fields[1], fields[2])
+        return D.Cons(fields[0], rest)
+    define record(fields : String * String * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[0], fields[2])
+    define checked(fields : String * D.Option[String] * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[0], fields[2])
+
+# Every feature name of a stack, in order, including those of its tail.
+define stack_names(stack : Stack) : D.List[String] !{} =
+    Stack.fold[D.List[String]](selector, licensor, record, record, named, named, category, adjunct, deferred, named, pivot, annotated, stack)
+where
+    define selector(fields : Side * Incorporation * String * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[2], fields[3])
+    define licensor(fields : Strength * String * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[1], fields[2])
+    define record(fields : String * String * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[0], fields[2])
+    define named(fields : String * D.List[String]) : D.List[String] !{} =
+        return D.Cons(fields[0], fields[1])
+    define category(fields : String * Tail) : D.List[String] !{} =
+        let rest <- tail_names(fields[1])
+        return D.Cons(fields[0], rest)
+    define adjunct(fields : Side * String * Tail) : D.List[String] !{} =
+        let rest <- tail_names(fields[2])
+        return D.Cons(fields[1], rest)
+    define deferred(rest : D.List[String]) : D.List[String] !{} =
+        return rest
+    define pivot(fields : String * Tail) : D.List[String] !{} =
+        let rest <- tail_names(fields[1])
+        return D.Cons(fields[0], rest)
+    define annotated(fields : P.Marks * D.List[String]) : D.List[String] !{} =
+        return fields[1]
 ```
 
 ## Features
@@ -185,98 +206,76 @@ Two private functions implement the table, one for a tail and one for a
 stack, and each returns `D.None` for a feature of the last row.
 
 ```qvr
-define tail_item(names : D.List[String], tail : Tail) : D.Option[Search.Item] !{} =
-    case tail
-        End =>
-            return D.Some(Search.end)
-        Lce(f, rest) =>
-            let more <- tail_item(names, rest)
-            let name <- code(names, f)
-            case more
-                D.Some(t) =>
-                    return D.Some(Search.next(Search.Lce(name), t))
-                _ =>
-                    return D.None
-        Extrapose(f) =>
-            let name <- code(names, f)
-            return D.Some(Search.next(Search.Lce(Search.Post(name)), Search.end))
-        Checked(_, _, rest) =>
-            tail_item(names, rest)
-        Dotted(_, _, rest) =>
-            tail_item(names, rest)
-        Repeat(_, _) =>
-            return D.Some(Search.blocked)
+define prefix(feature : Search.Item, more : D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+    case more
+        D.Some(rest) =>
+            return D.Some(Search.next(feature, rest))
         _ =>
             return D.None
 
+define tail_item(names : D.List[String], tail : Tail) : D.Option[Search.Item] !{} =
+    Tail.fold[D.Option[Search.Item]](finish, licensee, rightward, persistent, unsupported, hypothesis, dotted, checked, tail)
+where
+    define finish(nothing : Unit) : D.Option[Search.Item] !{} =
+        return D.Some(Search.end)
+    define licensee(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        let name <- code(names, fields[0])
+        prefix(Search.Lce(name), fields[1])
+    define rightward(f : String) : D.Option[Search.Item] !{} =
+        let name <- code(names, f)
+        return D.Some(Search.next(Search.Lce(Search.Post(name)), Search.end))
+    define persistent(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return D.Some(Search.blocked)
+    define unsupported(fields : P.Marks * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return D.None
+    define hypothesis(fields : String * D.Option[Search.Item] * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return D.None
+    define dotted(fields : String * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return fields[2]
+    define checked(fields : String * D.Option[String] * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return fields[2]
+
 define stack_item(names : D.List[String], stack : Stack) : D.Option[Search.Item] !{} =
-    case stack
-        Sel(side, Separate, f, rest) =>
-            let more <- stack_item(names, rest)
-            let name <- code(names, f)
-            case (side, more)
-                (ByStatus, D.Some(r)) =>
-                    return D.Some(Search.next(Search.Sel(name), r))
-                (OnLeft, D.Some(r)) =>
-                    return D.Some(Search.next(Search.LeftSel(name), r))
-                (OnRight, D.Some(r)) =>
-                    return D.Some(Search.next(Search.RightSel(name), r))
-                _ =>
-                    return D.None
-        Sel(_, _, _, _) =>
-            return D.Some(Search.blocked)
-        Lic(Overt, f, rest) =>
-            let more <- stack_item(names, rest)
-            let name <- code(names, f)
-            case more
-                D.Some(r) =>
-                    return D.Some(Search.next(Search.Lic(name), r))
-                _ =>
-                    return D.None
-        Lic(Covert, f, rest) =>
-            let more <- stack_item(names, rest)
-            let name <- code(names, f)
-            case more
-                D.Some(r) =>
-                    return D.Some(Search.next(Search.Weak(name), r))
-                _ =>
-                    return D.None
-        Valued(f, _, rest) =>
-            let more <- stack_item(names, rest)
-            let name <- code(names, f)
-            case more
-                D.Some(r) =>
-                    return D.Some(Search.next(Search.Lic(name), r))
-                _ =>
-                    return D.None
-        Temporary(f, _, rest) =>
-            let more <- stack_item(names, rest)
-            let name <- code(names, f)
-            case more
-                D.Some(r) =>
-                    return D.Some(Search.next(Search.Lic(name), r))
-                _ =>
-                    return D.None
-        Cycle(f, rest) =>
-            let more <- stack_item(names, rest)
-            let name <- code(names, f)
-            case more
-                D.Some(r) =>
-                    return D.Some(Search.next(Search.Cycle(name), r))
-                _ =>
-                    return D.None
-        Cat(f, tail) =>
-            let more <- tail_item(names, tail)
-            let name <- code(names, f)
-            case more
-                D.Some(t) =>
-                    return D.Some(Search.next(Search.Cat(name), t))
-                _ =>
-                    return D.None
-        Annotated(_, _) =>
-            return D.None
-        _ =>
-            return D.Some(Search.blocked)
+    Stack.fold[D.Option[Search.Item]](selector, licensor, record, record, cycle, blocked, category, adjunct, deferred, blocked, pivot, annotated, stack)
+where
+    define selector(fields : Side * Incorporation * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        let name <- code(names, fields[2])
+        case (fields[1], fields[0])
+            (Separate, ByStatus) =>
+                prefix(Search.Sel(name), fields[3])
+            (Separate, OnLeft) =>
+                prefix(Search.LeftSel(name), fields[3])
+            (Separate, OnRight) =>
+                prefix(Search.RightSel(name), fields[3])
+            _ =>
+                return D.Some(Search.blocked)
+    define licensor(fields : Strength * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        let name <- code(names, fields[1])
+        case fields[0]
+            Overt =>
+                prefix(Search.Lic(name), fields[2])
+            Covert =>
+                prefix(Search.Weak(name), fields[2])
+    define record(fields : String * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        let name <- code(names, fields[0])
+        prefix(Search.Lic(name), fields[2])
+    define cycle(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        let name <- code(names, fields[0])
+        prefix(Search.Cycle(name), fields[1])
+    define blocked(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return D.Some(Search.blocked)
+    define category(fields : String * Tail) : D.Option[Search.Item] !{} =
+        let name <- code(names, fields[0])
+        let more <- tail_item(names, fields[1])
+        prefix(Search.Cat(name), more)
+    define adjunct(fields : Side * String * Tail) : D.Option[Search.Item] !{} =
+        return D.Some(Search.blocked)
+    define deferred(rest : D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return D.Some(Search.blocked)
+    define pivot(fields : String * Tail) : D.Option[Search.Item] !{} =
+        return D.Some(Search.blocked)
+    define annotated(fields : P.Marks * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        return D.None
 ```
 
 ## Words and options

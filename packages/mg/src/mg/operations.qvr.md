@@ -344,61 +344,13 @@ define retain(previous : Tail, stack : Stack, remaining : Tail) : Tail !{} =
 #! with k > 1. Fixed pronounces the mover at an intermediate landing site.
 export define move_at(rules : Rules, tree : D.Option[Expression], which : Int, spell : Pronunciation) : D.Option[Expression] !{} =
     case tree
-        D.Some(Expr(false, parts, Cycle(name, rest), movers)) =>
-            let target = Lce(name, End)
-            let count <- occurrences(target, movers)
-            let allowed <- permitted(rules.locality, count)
-            let found <- extract(target, which, false, movers)
-            case (found, spell)
-                (D.None, Pending) =>
-                    if count == 0 && which == 0 then
-                        derived(rules, parts, rest, movers)
-                    else
-                        return D.None
-                (D.Some((Waiting(Pending, text, features), others)), Pending) if allowed =>
-                    let lifted <- retain(features, Cycle(name, rest), features)
-                    let mover = Waiting(Pending, text, lifted)
-                    derived(rules, parts, rest, D.Cons(mover, others))
-                _ =>
-                    return D.None
         D.Some(Expr(false, parts, stack, movers)) if which >= 0 =>
-            let active <- trigger(rules, stack)
-            case active
-                D.None =>
-                    return D.None
-                D.Some(info) =>
-                    let count <- occurrences(info[0], movers)
-                    let allowed <- permitted(rules.locality, count)
-                    let found <- extract(info[0], which, false, movers)
-                    case found
-                        D.Some((Waiting(pronounced, text, features), others)) if allowed =>
-                            let negative <- expose(features)
-                            let ok <- P.allows(info[4], negative[0])
-                            let residual <- carry(info[4], negative[0], info[3])
-                            let unchecked <- consume(negative[1])
-                            let tail <- retain(features, stack, unchecked)
-                            case (features, info[1], pronounced, spell, ok)
-                                (Hypothesis(category, original, _), Overt, Pending, Pending, true) =>
-                                    case tail
-                                        End =>
-                                            return D.None
-                                        _ =>
-                                            let gap = Waiting(Pending, "", Hypothesis(category, original, tail))
-                                            derived(rules, parts, residual, D.Cons(gap, others))
-                                (Hypothesis(_, _, _), _, _, _, _) =>
-                                    return D.None
-                                (_, Overt, Pending, _, true) =>
-                                    link(rules, info[2], spell, parts, residual, text, tail, others)
-                                (_, Covert, Fixed, Pending, true) if rules.covert =>
-                                    case tail
-                                        End =>
-                                            derived(rules, parts, residual, others)
-                                        _ =>
-                                            derived(rules, parts, residual, D.Cons(Waiting(Fixed, "", tail), others))
-                                _ =>
-                                    return D.None
-                        _ =>
-                            return D.None
+            let licensor <- unmark(stack)
+            case licensor[1]
+                Cycle(name, rest) =>
+                    cyclic(rules, parts, licensor[0], name, rest, movers, which, spell)
+                _ =>
+                    attract(rules, parts, stack, movers, which, spell)
         _ =>
             return D.None
 where
@@ -411,6 +363,71 @@ where
             Unrestricted =>
                 return count > 0
 
+    # The nondeleting licensor tests and percolates its marks as any licensor
+    # does, and it is removed with its marks when nothing matches.
+    define cyclic(rules : Rules, parts : Yield, marks : P.Marks, name : String, rest : Stack, movers : D.List[Mover], which : Int, spell : Pronunciation) : D.Option[Expression] !{} =
+        let target = Lce(name, End)
+        let count <- occurrences(target, movers)
+        let allowed <- permitted(rules.locality, count)
+        let found <- extract(target, which, false, movers)
+        case (found, spell)
+            (D.None, Pending) =>
+                if count == 0 && which == 0 then
+                    derived(rules, parts, rest, movers)
+                else
+                    return D.None
+            (D.Some((Waiting(Pending, text, features), others)), Pending) if allowed =>
+                let negative <- expose(features)
+                let ok <- P.allows(marks, negative[0])
+                if ok then
+                    let residual <- carry(marks, negative[0], rest)
+                    let lifted <- retain(features, Cycle(name, rest), features)
+                    let mover = Waiting(Pending, text, lifted)
+                    derived(rules, parts, residual, D.Cons(mover, others))
+                else
+                    return D.None
+            _ =>
+                return D.None
+
+    define attract(rules : Rules, parts : Yield, stack : Stack, movers : D.List[Mover], which : Int, spell : Pronunciation) : D.Option[Expression] !{} =
+        let active <- trigger(rules, stack)
+        case active
+            D.None =>
+                return D.None
+            D.Some(info) =>
+                let count <- occurrences(info[0], movers)
+                let allowed <- permitted(rules.locality, count)
+                let found <- extract(info[0], which, false, movers)
+                case found
+                    D.Some((Waiting(pronounced, text, features), others)) if allowed =>
+                        let negative <- expose(features)
+                        let ok <- P.allows(info[4], negative[0])
+                        let residual <- carry(info[4], negative[0], info[3])
+                        let unchecked <- consume(negative[1])
+                        let tail <- retain(features, stack, unchecked)
+                        case (features, info[1], pronounced, spell, ok)
+                            (Hypothesis(category, original, _), Overt, Pending, Pending, true) =>
+                                case tail
+                                    End =>
+                                        return D.None
+                                    _ =>
+                                        let gap = Waiting(Pending, "", Hypothesis(category, original, tail))
+                                        derived(rules, parts, residual, D.Cons(gap, others))
+                            (Hypothesis(_, _, _), _, _, _, _) =>
+                                return D.None
+                            (_, Overt, Pending, _, true) =>
+                                link(rules, info[2], spell, parts, residual, text, tail, others)
+                            (_, Covert, Fixed, Pending, true) if rules.covert =>
+                                case tail
+                                    End =>
+                                        derived(rules, parts, residual, others)
+                                    _ =>
+                                        derived(rules, parts, residual, D.Cons(Waiting(Fixed, "", tail), others))
+                            _ =>
+                                return D.None
+                    _ =>
+                        return D.None
+
 export define move(rules : Rules, tree : D.Option[Expression]) : D.Option[Expression] !{} =
     move_at(rules, tree, 0, Pending)
 ```
@@ -420,10 +437,44 @@ conditions on `merge` and `move_at` are tested in the
 [conformance tests](examples/conformance.qvr.md), which set a convergent
 derivation beside one that differs in a single condition.
 
+```qvr
+define plain() : Rules !{} =
+    return {order = Structural, locality = Capacity(1), specifiers = Transparent, heads = false, covert = false, rightward = false}
+
+define complement_step() : D.Option[Expression] !{} =
+    let v <- lexical("v", Sel(ByStatus, Separate, "d", Cat("v", End)))
+    let o <- lexical("o", Cat("d", End))
+    merge(plain(), Pending, v, o)
+
+define stored_step(spell : Pronunciation) : D.Option[Expression] !{} =
+    let c <- lexical("c", Sel(ByStatus, Separate, "d", Lic(Overt, "wh", Cat("c", End))))
+    let w <- lexical("w", Cat("d", Lce("wh", End)))
+    merge(plain(), spell, c, w)
+
+define landed_step() : D.Option[Expression] !{} =
+    let stored <- stored_step(Pending)
+    move(plain(), stored)
+
+define lexical_move() : D.Option[Expression] !{} =
+    let c <- lexical("c", Lic(Overt, "wh", Cat("c", End)))
+    move(plain(), c)
+
+define cyclic_step(required : String) : D.Option[Expression] !{} =
+    let marks = P.Mark(P.Require(P.Present(required)), P.Bare)
+    let c <- lexical("c", Sel(ByStatus, Separate, "d", Annotated(marks, Cycle("wh", Cat("c", End)))))
+    let w <- lexical("w", Cat("d", Specified(P.Mark(P.Property("wh"), P.Bare), Lce("wh", End))))
+    let stored <- merge(plain(), Pending, c, w)
+    move(plain(), stored)
+```
+
 ```qvr example
-expect surface(parts=Parts("s", "v", "o")) == "svo"
-expect matches(a=Lce("k", End), b=Lce("k", Lce("wh", End)))
-expect not matches(a=Lce("k", End), b=Extrapose("k"))
+expect complement_step() == D.Some(Expr(false, Parts("", "v", "o"), Cat("v", End), D.Nil))
+expect stored_step(spell=Pending) == D.Some(Expr(false, Parts("", "c", ""), Lic(Overt, "wh", Cat("c", End)), D.Cons(Waiting(Pending, "w", Lce("wh", End)), D.Nil)))
+expect landed_step() == D.Some(Expr(false, Parts("w", "c", ""), Cat("c", End), D.Nil))
+expect stored_step(spell=Fixed) == D.None
+expect lexical_move() == D.None
+expect cyclic_step(required="wh") == D.Some(Expr(false, Parts("", "c", ""), Cat("c", End), D.Cons(Waiting(Pending, "w", Specified(P.Mark(P.Property("wh"), P.Bare), Lce("wh", End))), D.Nil)))
+expect cyclic_step(required="acc") == D.None
 ```
 
 The modules built on these operations each add one construction:

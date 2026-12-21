@@ -132,36 +132,35 @@ family Prediction : Type
     constructor Predicted : Int * Int * D.List[Int] * T.Tree -> Prediction
 
 define total(order : D.List[D.Option[Int]]) : D.Option[D.List[Int]] !{} =
-    case order
-        D.Nil =>
-            return D.Some(D.Nil)
-        D.Cons(D.Some(r), rest) =>
-            let more <- total(rest)
-            case more
-                D.Some(values) =>
-                    return D.Some(D.Cons(r, values))
-                _ =>
-                    return D.None
-        _ =>
-            return D.None
+    D.List.fold[D.Option[Int], D.Option[D.List[Int]]](none_missing, gather, order)
+where
+    define none_missing(nothing : Unit) : D.Option[D.List[Int]] !{} =
+        return D.Some(D.Nil)
+    define gather(rank : D.Option[Int], more : D.Option[D.List[Int]]) : D.Option[D.List[Int]] !{} =
+        case (rank, more)
+            (D.Some(r), D.Some(values)) =>
+                return D.Some(D.Cons(r, values))
+            _ =>
+                return D.None
 
 define leftmost(proof : T.Tree, order : D.List[Int]) : D.Option[Int] !{} =
-    case proof
-        T.Leaf(occurrence) =>
-            D.nth[Int](order, occurrence)
-        T.Join(_, selector, selected) =>
-            let head <- leftmost(selector, order)
-            let argument <- leftmost(selected, order)
-            case (head, argument)
-                (D.Some(a), D.Some(b)) =>
-                    if a <= b then
-                        return D.Some(a)
-                    else
-                        return D.Some(b)
-                _ =>
-                    return D.None
-        T.Attract(_, _, subtree) =>
-            leftmost(subtree, order)
+    T.Tree.fold[D.Option[Int]](leaf, join, attract, proof)
+where
+    define leaf(occurrence : Int) : D.Option[Int] !{} =
+        D.nth[Int](order, occurrence)
+    define join(step : Pronunciation * D.Option[Int] * D.Option[Int]) : D.Option[Int] !{} =
+        let (_, head, argument) = step
+        case (head, argument)
+            (D.Some(a), D.Some(b)) =>
+                if a <= b then
+                    return D.Some(a)
+                else
+                    return D.Some(b)
+            _ =>
+                return D.None
+    define attract(step : Int * Pronunciation * D.Option[Int]) : D.Option[Int] !{} =
+        let (_, _, below) = step
+        return below
 
 define predict(proof : T.Tree, order : D.List[Int], index : Int, address : D.List[Int], queue : D.List[Prediction]) : D.Option[D.List[Prediction]] !{} =
     let key <- leftmost(proof, order)
@@ -171,19 +170,19 @@ define predict(proof : T.Tree, order : D.List[Int], index : Int, address : D.Lis
         _ =>
             return D.None
 
+# The first prediction with the smallest key, and the others in queue order.
 define least(first : Prediction, rest : D.List[Prediction]) : Prediction * D.List[Prediction] !{} =
-    case rest
-        D.Nil =>
-            return (first, (D.Nil : D.List[Prediction]))
-        D.Cons(other, more) =>
-            let Predicted(a, _, _, _) = first
-            let Predicted(b, _, _, _) = other
-            if a <= b then
-                let found <- least(first, more)
-                return (found[0], D.Cons(other, found[1]))
-            else
-                let found <- least(other, more)
-                return (found[0], D.Cons(first, found[1]))
+    D.fold_left[Prediction, Prediction * D.List[Prediction]](compare, (first, (D.Nil : D.List[Prediction])), rest)
+where
+    define compare(state : Prediction * D.List[Prediction], other : Prediction) : Prediction * D.List[Prediction] !{} =
+        let Predicted(a, _, _, _) = state[0]
+        let Predicted(b, _, _, _) = other
+        if a <= b then
+            let kept <- D.append[Prediction](state[1], D.Cons(other, D.Nil))
+            return (state[0], kept)
+        else
+            let kept <- D.append[Prediction](state[1], D.Cons(state[0], D.Nil))
+            return (other, kept)
 
 define descend(used : D.List[Int], order : D.List[Int], queue : D.List[Prediction], clock : Int) : D.Option[D.List[Visit]] !{} =
     case queue
@@ -343,15 +342,15 @@ export define tenure(visit : Visit) : Int !{} =
 export record Memory {max_tenure : Int, sum_tenure : Int, payload : Int, movers : Int, max_size : Int, sum_size : Int}
 
 define index_of(address : D.List[Int], visits : D.List[Visit]) : D.Option[Int] !{} =
-    case visits
-        D.Nil =>
+    let found <- D.find[Visit](at_address, visits)
+    case found
+        D.Some(visit) =>
+            return D.Some(visit.index)
+        _ =>
             return D.None
-        D.Cons(visit, rest) =>
-            let same <- D.List.eq[Int](D.eq_int, address, visit.address)
-            if same then
-                return D.Some(visit.index)
-            else
-                index_of(address, rest)
+where
+    define at_address(visit : Visit) : Bool !{} =
+        D.List.eq[Int](D.eq_int, address, visit.address)
 
 #! The difference between the index of a mover and the index of the Move node
 #! at which it lands.
@@ -365,29 +364,28 @@ export define dependency_size(visits : D.List[Visit], dependency : Displacement)
         _ =>
             return D.None
 
-define tenures(visits : D.List[Visit], best : Int, sum : Int, count : Int) : Int * Int * Int !{} =
-    case visits
-        D.Nil =>
-            return (best, sum, count)
-        D.Cons(visit, rest) =>
-            let t <- tenure(visit)
-            let top = select(t > best, t, best)
-            if t > 2 then
-                tenures(rest, top, sum + t, count + 1)
-            else
-                tenures(rest, top, sum, count)
+define tenures(visits : D.List[Visit]) : Int * Int * Int !{} =
+    D.fold_left[Visit, Int * Int * Int](held, (0, 0, 0), visits)
+where
+    define held(state : Int * Int * Int, visit : Visit) : Int * Int * Int !{} =
+        let (best, sum, count) = state
+        let t <- tenure(visit)
+        let top = select(t > best, t, best)
+        if t > 2 then
+            return (top, sum + t, count + 1)
+        else
+            return (top, sum, count)
 
-define sizes(visits : D.List[Visit], dependencies : D.List[Displacement], best : Int, sum : Int, count : Int) : D.Option[Int * Int * Int] !{} =
-    case dependencies
-        D.Nil =>
-            return D.Some((best, sum, count))
-        D.Cons(dependency, rest) =>
-            let s <- dependency_size(visits, dependency)
-            case s
-                D.Some(n) =>
-                    sizes(visits, rest, select(n > best, n, best), sum + n, count + 1)
-                _ =>
-                    return D.None
+define sizes(visits : D.List[Visit], dependencies : D.List[Displacement]) : D.Option[Int * Int * Int] !{} =
+    D.fold_left[Displacement, D.Option[Int * Int * Int]](measured, D.Some((0, 0, 0)), dependencies)
+where
+    define measured(state : D.Option[Int * Int * Int], dependency : Displacement) : D.Option[Int * Int * Int] !{} =
+        let s <- dependency_size(visits, dependency)
+        case (state, s)
+            (D.Some((best, sum, count)), D.Some(n)) =>
+                return D.Some((select(n > best, n, best), sum + n, count + 1))
+            _ =>
+                return D.None
 
 #! The tenure-based and size-based measures of a converging proof.
 export define memory(rules : Rules, lexicon : D.List[T.Entry], start : String, proof : T.Tree) : D.Option[Memory] !{} =
@@ -395,8 +393,8 @@ export define memory(rules : Rules, lexicon : D.List[T.Entry], start : String, p
     let dependencies <- displacements(rules, lexicon, start, proof)
     case (visits, dependencies)
         (D.Some(nodes), D.Some(arcs)) =>
-            let held <- tenures(nodes, 0, 0, 0)
-            let moved <- sizes(nodes, arcs, 0, 0, 0)
+            let held <- tenures(nodes)
+            let moved <- sizes(nodes, arcs)
             case moved
                 D.Some(distances) =>
                     return D.Some({max_tenure = held[0], sum_tenure = held[1], payload = held[2], movers = distances[2], max_size = distances[0], sum_size = distances[1]})

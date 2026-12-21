@@ -259,6 +259,33 @@ test "one overt wh phrase discharges a gap in each conjunct" [fuel=30000000] =
     expect shared(filler="which", left="v", right="v")
 ```
 
+## Stores in different orders
+
+```qvr
+deduction Paired[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends C.Structural, C.Transparent, C.Movement, Attachment.Coordination
+    rule requested_goal : |- goal_category(S)
+    rule two_slots : |- capacity(succ(succ(zero)))
+    atoms D, N, V, Wh, item
+    lexicon
+        "dwh" : next(Cat(D), next(Lce(Wh), end)) = item
+        "nwh" : next(Cat(N), next(Lce(Wh), end)) = item
+        "vdn" : next(Sel(D), next(Sel(N), next(Cat(V), end))) = item
+        "vnd" : next(Sel(N), next(Sel(D), next(Cat(V), end))) = item
+        "andv" : Conj(V) = item
+        "c" : next(Sel(V), next(Lic(Wh), next(Lic(Wh), next(Cat(S), end)))) = item
+
+program paired : Word -> Count
+    let chart = parse(Paired, sentence)
+    score count = chart.goal_weight()
+    return count
+
+test "coordination pairs two stores that hold the same movers in opposite orders once" [numbers=float64, fuel=30000000] =
+    expect paired(sentence=["dwh", "nwh", "c", "vdn", "andv", "vdn"]) == 1 within 1e-9
+    expect paired(sentence=["dwh", "nwh", "c", "vdn", "andv", "vnd"]) == 1 within 1e-9
+    expect paired(sentence=["dwh", "nwh", "c", "vnd", "andv", "vdn"]) == 1 within 1e-9
+```
+
 ## Requiring the same history at both gaps
 
 The entries *gap* and *bare* both introduce a

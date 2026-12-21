@@ -28,6 +28,7 @@ two constructors select between the two forms, are as follows.
 ```qvr
 import mg.chains as M
 import mg.locality as L
+import mg.selection as P
 import std.data as D
 open M
 open L
@@ -167,21 +168,27 @@ export define lexical_heads(rules : Rules, word : String, left : D.Option[Expres
             return D.None
 where
     define has_category(features : Stack) : Bool !{} =
-        case features
-            Cat(_, _) =>
-                return true
-            Sel(_, _, _, tail) =>
-                has_category(tail)
-            Lic(_, _, tail) =>
-                has_category(tail)
-            Valued(_, _, tail) =>
-                has_category(tail)
-            Temporary(_, _, tail) =>
-                has_category(tail)
-            Cycle(_, tail) =>
-                has_category(tail)
-            _ =>
-                return false
+        Stack.fold[Bool](sel, lic, record, record, cycle, stop, category, adjunct, inert, stop, pivot, marked, features)
+    define sel(fields : Side * Incorporation * String * Bool) : Bool !{} =
+        return fields[3]
+    define lic(fields : Strength * String * Bool) : Bool !{} =
+        return fields[2]
+    define record(fields : String * String * Bool) : Bool !{} =
+        return fields[2]
+    define cycle(fields : String * Bool) : Bool !{} =
+        return fields[1]
+    define stop(fields : String * Bool) : Bool !{} =
+        return false
+    define category(fields : String * Tail) : Bool !{} =
+        return true
+    define adjunct(fields : Side * String * Tail) : Bool !{} =
+        return false
+    define inert(rest : Bool) : Bool !{} =
+        return false
+    define pivot(fields : String * Tail) : Bool !{} =
+        return false
+    define marked(fields : P.Marks * Bool) : Bool !{} =
+        return false
 ```
 
 Coordination in this module is not driven by a selector on the coordinator,

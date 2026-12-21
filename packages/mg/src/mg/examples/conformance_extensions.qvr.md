@@ -19,6 +19,7 @@ import mg.coordination as C
 import mg.hypotheses as H
 import std.data as D
 import mg.examples.conformance as Pairs
+import mg.selection as P
 open M
 open O
 open Pairs
@@ -39,20 +40,23 @@ its chain a further licensee, and give it a different licensee, and each
 change leaves the two stores without a bijection.
 
 ```qvr
-define gap_clause(rules : Rules, subject : String, verb : String, tail : Tail) : D.Option[Expression] !{} =
+define gap_clause(rules : Rules, subject : String, verb : String, tense : String, tail : Tail) : D.Option[Expression] !{} =
     let v <- lexical(verb, Sel(OnRight, Separate, "d", Sel(OnLeft, Separate, "d", Cat("v", End))))
     let obj <- d("W", tail)
     let subj <- d(subject, Lce("k", End))
     let vp <- merge(rules, Pending, v, obj)
     let sentence <- merge(rules, Pending, vp, subj)
-    let t <- lexical("T", Sel(OnRight, Separate, "v", Lic(Overt, "k", Cat("t", End))))
+    let t <- lexical(tense, Sel(OnRight, Separate, "v", Lic(Overt, "k", Cat("t", End))))
     let tp <- merge(rules, Pending, t, sentence)
     move(rules, tp)
 
 define atb(kind : C.Coordination, tail : Tail) : D.Option[String] !{} =
+    atb_heads(kind, "T", tail)
+
+define atb_heads(kind : C.Coordination, left_tense : String, tail : Tail) : D.Option[String] !{} =
     let rules <- options(Directional, Capacity(1), Island)
-    let left <- gap_clause(rules, "a", "v", tail)
-    let right <- gap_clause(rules, "b", "u", Lce("wh", End))
+    let left <- gap_clause(rules, "a", "v", left_tense, tail)
+    let right <- gap_clause(rules, "b", "u", "T", Lce("wh", End))
     let coord <- C.coordinate(rules, kind, "&", "t", "t", left, right)
     let c <- lexical("C", Sel(OnRight, Prefix, "t", Lic(Overt, "wh", Cat("c", End))))
     let clause <- merge(rules, Pending, c, coord)
@@ -65,6 +69,10 @@ test "excorporation leaves one mobile head and ATB leaves one mobile phrase" =
     expect atb(kind=C.Excorporating, tail=End) == D.None
     expect atb(kind=C.Excorporating, tail=Lce("wh", Lce("f", End))) == D.None
     expect atb(kind=C.Excorporating, tail=Lce("f", End)) == D.None
+
+test "excorporation requires feature identity of the two heads and keeps the right one" =
+    expect atb_heads(kind=C.Excorporating, left_tense="Will", tail=Lce("wh", End)) == D.Some("WTCav&bu")
+    expect atb_heads(kind=C.Phrasal, left_tense="Will", tail=Lce("wh", End)) == D.Some("W&CaWillvbTu")
 ```
 
 ## Movement of a remnant
@@ -310,6 +318,22 @@ test "the two gaps and the filler must share a complete history" =
     expect conjoined(right_case=true, filler=Lce("k", Lce("wh", End))) == D.Some("wcv&u")
     expect conjoined(right_case=false, filler=Lce("k", Lce("wh", End))) == D.None
     expect conjoined(right_case=true, filler=Lce("wh", End)) == D.None
+
+define marked_gap(required : String) : D.Option[String] !{} =
+    let rules <- Profiles.head_initial()
+    let licensee = Lce("k", Specified(P.Mark(P.Property("wh"), P.Bare), Lce("wh", End)))
+    let v <- lexical("v", Annotated(P.Mark(P.Variable("x"), P.Bare), Sel(ByStatus, Separate, "d", Lic(Overt, "k", Cat("v", End)))))
+    let gap <- H.assume(rules, v, "d", licensee)
+    let moved <- move(rules, gap)
+    let comp <- lexical("c", Sel(ByStatus, Separate, "v", Annotated(P.Mark(P.Require(P.Present(required)), P.Bare), Lic(Overt, "wh", Cat("s", End)))))
+    let combined <- merge(rules, Pending, comp, moved)
+    let who <- lexical("w", Annotated(P.Mark(P.Property("animate"), P.Bare), Cat("d", licensee)))
+    let checked <- H.discharge(rules, combined, who)
+    complete("s", checked)
+
+test "marked selectors, licensors, and fillers assume and discharge a hypothesis" =
+    expect marked_gap(required="wh") == D.Some("wcv")
+    expect marked_gap(required="acc") == D.None
 ```
 
 ## Identifying hypotheses at ordinary Merge

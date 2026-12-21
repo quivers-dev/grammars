@@ -69,6 +69,7 @@ combined store violates the locality setting of `rules`.
 import mg.chains as M
 import mg.locality as L
 import mg.operations as O
+import mg.selection as P
 import std.data as D
 open M
 open O
@@ -155,25 +156,34 @@ and it returns `D.None` for any other stack.
 # contains only selectors and licensors. On attachment the host category
 # replaces W.
 define project_stack(stack : Stack, host : String) : D.Option[String * Tail * Stack] !{} =
-    case stack
-        Cat(w, gamma) =>
-            return D.Some((w, gamma, Cat(host, End)))
-        Sel(side, action, wanted, rest) =>
-            let projected <- project_stack(rest, host)
-            case projected
-                D.Some(fields) =>
-                    return D.Some((fields[0], fields[1], Sel(side, action, wanted, fields[2])))
-                _ =>
-                    return D.None
-        Lic(strength, name, rest) =>
-            let projected <- project_stack(rest, host)
-            case projected
-                D.Some(fields) =>
-                    return D.Some((fields[0], fields[1], Lic(strength, name, fields[2])))
-                _ =>
-                    return D.None
-        _ =>
-            return D.None
+    Stack.fold[D.Option[String * Tail * Stack]](selector, licensor, other_record, other_record, other_named, other_named, category, adjunct, deferred, other_named, pivot, annotated, stack)
+where
+    define selector(fields : Side * Incorporation * String * D.Option[String * Tail * Stack]) : D.Option[String * Tail * Stack] !{} =
+        case fields[3]
+            D.Some(projected) =>
+                return D.Some((projected[0], projected[1], Sel(fields[0], fields[1], fields[2], projected[2])))
+            _ =>
+                return D.None
+    define licensor(fields : Strength * String * D.Option[String * Tail * Stack]) : D.Option[String * Tail * Stack] !{} =
+        case fields[2]
+            D.Some(projected) =>
+                return D.Some((projected[0], projected[1], Lic(fields[0], fields[1], projected[2])))
+            _ =>
+                return D.None
+    define category(fields : String * Tail) : D.Option[String * Tail * Stack] !{} =
+        return D.Some((fields[0], fields[1], Cat(host, End)))
+    define other_record(fields : String * String * D.Option[String * Tail * Stack]) : D.Option[String * Tail * Stack] !{} =
+        return D.None
+    define other_named(fields : String * D.Option[String * Tail * Stack]) : D.Option[String * Tail * Stack] !{} =
+        return D.None
+    define adjunct(fields : Side * String * Tail) : D.Option[String * Tail * Stack] !{} =
+        return D.None
+    define deferred(rest : D.Option[String * Tail * Stack]) : D.Option[String * Tail * Stack] !{} =
+        return D.None
+    define pivot(fields : String * Tail) : D.Option[String * Tail * Stack] !{} =
+        return D.None
+    define annotated(fields : P.Marks * D.Option[String * Tail * Stack]) : D.Option[String * Tail * Stack] !{} =
+        return D.None
 
 define requirements(stack : Stack, host : String) : D.Option[String * Tail * Stack] !{} =
     case stack

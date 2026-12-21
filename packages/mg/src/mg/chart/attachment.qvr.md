@@ -99,7 +99,7 @@ export deduction signature Coordination
     rule conjoin : state(I, H, X, next(Cat(F), end), Xs), span(H, N, Conj(F)), state(N, J, Y, next(Cat(F), end), Ys) |- pairing(I, J, F, Xs, Xs, Ys)
     rule paired : pairing(I, J, F, Xs, nil, nil) |- state(I, J, derived, next(Cat(F), end), Xs)
     rule share : pairing(I, J, F, Xs, hold(K, L, pending, G, T, Rest), Ys) |- locate(I, J, F, Xs, Rest, K, L, pending, G, T, Ys, nil)
-    rule locate_skip : locate(I, J, F, Xs, Rest, K, L, P, G, T, hold(A, B, Q, H, U, Ys), Zs) |- locate(I, J, F, Xs, Rest, K, L, P, G, T, Ys, hold(A, B, Q, H, U, Zs)) when G != H
+    rule locate_skip : locate(I, J, F, Xs, Rest, K, L, P, G, T, hold(A, B, Q, H, U, Ys), Zs) |- locate(I, J, F, Xs, Rest, K, L, P, G, T, Ys, hold(A, B, Q, H, U, Zs)) when A != K || B != L || Q != P || H != G || U != T
     rule locate_match : locate(I, J, F, Xs, Rest, K, L, P, G, T, hold(K, L, P, G, T, Ys), Zs) |- unlocate(I, J, F, Xs, Rest, Zs, Ys)
     rule unlocate_step : unlocate(I, J, F, Xs, Rest, hold(A, B, Q, H, U, Zs), Ys) |- unlocate(I, J, F, Xs, Rest, Zs, hold(A, B, Q, H, U, Ys))
     rule unlocated : unlocate(I, J, F, Xs, Rest, nil, Ys) |- pairing(I, J, F, Xs, Rest, Ys)

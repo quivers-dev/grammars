@@ -110,13 +110,12 @@ export define matches(a : Tail, b : Tail) : Bool !{} =
             return false
 
 export define occurrences(target : Tail, movers : D.List[Mover]) : Int !{} =
-    case movers
-        D.Nil =>
-            return 0
-        D.Cons(Waiting(_, _, features), rest) =>
-            let more <- occurrences(target, rest)
-            let same <- matches(target, features)
-            return more + select(same, 1, 0)
+    D.fold_left[Mover, Int](tally, 0, movers)
+where
+    define tally(total : Int, mover : Mover) : Int !{} =
+        let Waiting(_, _, features) = mover
+        let same <- matches(target, features)
+        return total + select(same, 1, 0)
 
 define valid(limit : Locality, movers : D.List[Mover]) : Bool !{} =
     case (limit, movers)
@@ -168,6 +167,11 @@ export define extract(target : Tail, which : Int, full : Bool, movers : D.List[M
                         return D.None
                     D.Some(pair) =>
                         return D.Some((pair[0], D.Cons(mover, pair[1])))
+```
+
+```qvr example
+expect matches(a=Lce("k", End), b=Lce("k", Lce("wh", End)))
+expect not matches(a=Lce("k", End), b=Extrapose("k"))
 ```
 
 ## Extraction across a boundary
@@ -247,6 +251,24 @@ where
                 else
                     pair_with(target, index + 1, rest)
 
+# Identical hypotheses are kept once, since a gap can be identified with
+# another gap.
+define unite(xs : D.List[Mover], ys : D.List[Mover]) : D.List[Mover] !{} =
+    D.List.fold[Mover, D.List[Mover]](rest_of, keep, xs)
+where
+    define rest_of(nothing : Unit) : D.List[Mover] !{} =
+        return ys
+    define keep(item : Mover, more : D.List[Mover]) : D.List[Mover] !{} =
+        case item
+            Waiting(Pending, "", Hypothesis(_, _, _)) =>
+                let duplicate <- D.member[Mover](Mover.eq, item, ys)
+                if duplicate then
+                    return more
+                else
+                    return D.Cons(item, more)
+            _ =>
+                return D.Cons(item, more)
+
 #! The grammar can impose different extraction conditions on specifiers and
 #! adjuncts.
 export define inherit_movers(policy : Extraction, governor : D.List[Mover], dependent : D.List[Mover]) : D.Option[D.List[Mover]] !{} =
@@ -264,22 +286,6 @@ export define inherit_movers(policy : Extraction, governor : D.List[Mover], depe
         (Transparent, _) =>
             let joined <- unite(governor, dependent)
             return D.Some(joined)
-where
-    define unite(xs : D.List[Mover], ys : D.List[Mover]) : D.List[Mover] !{} =
-        case xs
-            D.Nil =>
-                return ys
-            D.Cons(item, rest) =>
-                let more <- unite(rest, ys)
-                case item
-                    Waiting(Pending, "", Hypothesis(_, _, _)) =>
-                        let duplicate <- D.member[Mover](Mover.eq, item, ys)
-                        if duplicate then
-                            return more
-                        else
-                            return D.Cons(item, more)
-                    _ =>
-                        return D.Cons(item, more)
 ```
 
 ## References

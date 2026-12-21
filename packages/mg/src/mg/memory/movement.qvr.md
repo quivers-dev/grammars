@@ -75,34 +75,29 @@ export family Displacement : Type deriving (Eq)
 record Trace {item : Expression, origins : D.List[String * D.List[Int]], landed : D.List[Displacement]}
 
 define tag(address : D.List[Int]) : String !{} =
-    case address
-        D.Nil =>
-            return "m"
-        D.Cons(which, rest) =>
-            let more <- tag(rest)
-            if which == 0 then
-                return "0" + more
-            else
-                return "1" + more
+    D.List.fold[Int, String](root, step, address)
+where
+    define root(nothing : Unit) : String !{} =
+        return "m"
+    define step(which : Int, more : String) : String !{} =
+        if which == 0 then
+            return "0" + more
+        else
+            return "1" + more
 
 define names(movers : D.List[Mover]) : D.List[String] !{} =
-    case movers
-        D.Nil =>
-            return D.Nil
-        D.Cons(Waiting(_, text, _), rest) =>
-            let more <- names(rest)
-            return D.Cons(text, more)
+    D.List.map[Mover, String](name_of, movers)
+where
+    define name_of(mover : Mover) : String !{} =
+        let Waiting(_, text, _) = mover
+        return text
 
 define absent(before : D.List[String], after : D.List[String]) : D.Option[String] !{} =
-    case before
-        D.Nil =>
-            return D.None
-        D.Cons(name, rest) =>
-            let kept <- D.member[String](D.eq_string, name, after)
-            if kept then
-                absent(rest, after)
-            else
-                return D.Some(name)
+    D.find[String](dropped, before)
+where
+    define dropped(name : String) : Bool !{} =
+        let kept <- D.member[String](D.eq_string, name, after)
+        return not kept
 
 define follow(rules : Rules, silent : D.List[T.Entry], proof : T.Tree, address : D.List[Int]) : D.Option[Trace] !{} =
     case proof
