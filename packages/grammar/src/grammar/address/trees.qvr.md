@@ -3,6 +3,8 @@ title: "Selecting and replacing subtrees"
 description: "Gives each node of a derivation tree its Gorn address, selects and replaces the subtree at an address, and measures a tree's size, depth, and domain."
 ---
 
+A generalization stated over the positions of a tree needs a name for each node that does not depend on its label. This module gives each node of a [derivation tree](../derivation.qvr.md) its Gorn address, selects and replaces the subtree at an address, and measures the size, depth and domain of a tree. [`grammar.address`](../address.qvr.md) exports it together with the [relations between addresses](relations.qvr.md).
+
 ## Tree domains
 
 Let $\mathbb{N}^{\ast}$ be the set of finite sequences of natural numbers,

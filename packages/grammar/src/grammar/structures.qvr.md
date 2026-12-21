@@ -16,7 +16,7 @@ provides four things: (i) a description language of sort, arc, and identity
 facts; (ii) a solver that turns a description into the graph it describes or
 reports that there is none; (iii) unification at a root or at the value of a
 path; and (iv) projection onto the part of a graph reachable from a node.
-The module contains no tests of its own, and the [structure sharing
+The description language and the operations that read a solved graph are defined in [`grammar.structures.graphs`](structures/graphs.qvr.md), which this module exports, and the solver uses the closure operations of [`grammar.structures.closure`](structures/closure.qvr.md). The module contains no tests of its own, and the [structure sharing
 examples](examples/conformance.qvr.md) check each of the four on small
 graphs.
 

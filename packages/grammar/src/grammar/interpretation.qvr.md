@@ -113,8 +113,9 @@ define run_linked(requested : Int, occurrence : Int, value : String) : D.Result[
 
 The three expectations cover the three outcomes of `compose`: success at both
 stages, failure at the first stage with the requested occurrence 2, and
-failure at the second with its message. They check `compose` on these inputs
-only, and no test in this module exercises `map_meaning`.
+failure at the second with its message. They check `compose` on these inputs only.
+
+The final example checks `map_meaning` on the same lookup. Mapping a test for a nonempty value over a successful lookup gives the result of the test, a failed lookup is passed through with its diagnostic, and mapping the identity function gives the result of the lookup itself on each of three inputs.
 
 ```qvr example
 expect run_linked(1, 1, "sleep") == D.Ok(true)

@@ -122,8 +122,7 @@ discontinuous conclusions can add its own rules over `pair`.
 The module itself contains no tests. The [interleaving
 example](examples/interleaving.qvr.md) adds lexical entries and a rule that
 derives the two premises of `interleave`, and it counts the derivations of
-three orders of the same four words. No example in the package exercises
-`Concatenate`. For the positions that the leaves of a completed proof occupy
+three orders of the same four words. Its last section extends `Concatenate` and checks that the rule joins two components only when they are adjacent. For the positions that the leaves of a completed proof occupy
 in the input, as opposed to the intervals of items during deduction, see
 [derivation trees](derivation.qvr.md).
 

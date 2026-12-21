@@ -136,9 +136,9 @@ define undefined_cases() : Bool !{} =
     return not a && not b && not c && not d
 
 define single_rooted() : Bool !{} =
-    let left = G.rooted(D.Cons(G.Arc(0, "n", 1), D.Cons(G.Typed(1, S.Symbol("sg")), D.Nil)))
-    let right = G.rooted(D.Cons(G.Arc(0, "p", 1), D.Cons(G.Typed(1, S.Symbol("3")), D.Nil)))
-    let clash = G.rooted(D.Cons(G.Arc(0, "n", 1), D.Cons(G.Typed(1, S.Symbol("pl")), D.Nil)))
+    let left <- G.rooted(D.Cons(G.Arc(0, "n", 1), D.Cons(G.Typed(1, S.Symbol("sg")), D.Nil)))
+    let right <- G.rooted(D.Cons(G.Arc(0, "p", 1), D.Cons(G.Typed(1, S.Symbol("3")), D.Nil)))
+    let clash <- G.rooted(D.Cons(G.Arc(0, "n", 1), D.Cons(G.Typed(1, S.Symbol("pl")), D.Nil)))
     let both <- G.unify(S.Flat, G.Acyclic, left, right)
     let conflict <- G.unify(S.Flat, G.Acyclic, left, clash)
     let multirooted <- G.unify(S.Flat, G.Acyclic, rule_graph(), left)

@@ -18,8 +18,7 @@ by its *address*: the sequence of daughter indices on the path from the root.
 This module defines the operations that addresses support on a
 [`Tree`](derivation.qvr.md): selection and replacement of the subtree at an
 address, the size and depth of a tree, and the relations of dominance,
-precedence, and c-command. Its last section tests each of them on one small
-tree.
+precedence, and c-command. The operations on trees are defined in [`grammar.address.trees`](address/trees.qvr.md) and the relations in [`grammar.address.relations`](address/relations.qvr.md), and this module exports both. Its tests check each of them on one small tree.
 
 ```qvr
 import std.data as D

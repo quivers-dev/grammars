@@ -3,6 +3,8 @@ title: "Closing a description"
 description: "Identifies nodes, closes the identifications under functionality, combines the sort requirements on each node, and traverses the result for cycles."
 ---
 
+Solving a description requires identifying the nodes that its identity facts equate, and one identification can force others: if two nodes are the same, the values of each attribute that both bear must also be the same. This module computes that closure. It identifies nodes, closes the identifications under functionality, combines the sort requirements on each resulting node, and traverses the result to detect cycles. The solver of [`grammar.structures`](../structures.qvr.md) uses these operations, and that module does not export them.
+
 ## Identifying nodes
 
 Node identifiers are local to a description. Combining two descriptions thus

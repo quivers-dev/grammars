@@ -3,6 +3,8 @@ title: "Graphs and their descriptions"
 description: "Declares the facts that describe a feature structure, the graphs they form, and the operations that read a solved graph."
 ---
 
+A feature structure is specified by a description, that is, a set of facts about the sorts of nodes, the arcs between them and the identities among them. A solver needs both the facts and the graph that they describe. This module declares the facts and the graphs, and it defines the operations that read a solved graph. [`grammar.structures`](../structures.qvr.md) exports it, and [`grammar.structures.closure`](closure.qvr.md) computes the identifications that a description forces.
+
 ## Graphs and descriptions
 
 Following [Kasper and Rounds (1986)](https://doi.org/10.3115/981131.981166)

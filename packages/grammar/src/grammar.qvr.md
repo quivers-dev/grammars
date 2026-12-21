@@ -62,8 +62,6 @@ derive one span from others. The signature `Goals` adds the atom
 fact, such as `rule requested_goal : |- goal_category(S)`.
 
 ```qvr
-import std.semiring
-
 export deduction signature Chart
     atoms S, span
 
@@ -134,39 +132,6 @@ export meta define quote_atoms(image : String, owner : String, labels : Seq[Stri
             let clause <- quote_atom(image, owner + "." + label, label)
             let more <- quote_atoms(image, owner, rest)
             return SeqCons(clause, more)
-```
-
-```qvr
-family Quoted : Type deriving (Eq, Show)
-    constructor Atom : String -> Quoted
-
-meta define fragment_quote : Morph !{} =
-    let s <- quote_atom("Atom", "Chart.S", "S")
-    let span = MorphClause("Chart.span", ValueVar("arg2"))
-    let categories <- quote_atoms("Atom", "English", SeqCons("NP", SeqCons("N", SeqNil)))
-    let words <- quote_atoms("Atom", "Fragment", SeqCons("kim", SeqCons("dog", SeqNil)))
-    return Morph(SeqCons(s, SeqCons(span, seq_append[MorphClause](categories, words))))
-
-deduction signature English
-    extends Chart
-    atoms NP, N
-
-object Word : FinSet 2
-
-deduction Fragment[W = std.semiring.Counting] : Word -> Word [start=S, depth=2] deriving (Quote[Quoted via fragment_quote])
-    extends English
-    atoms kim, dog
-    lexicon
-        "Kim" : NP = kim
-        "dog" : N = dog
-
-test "quotation keeps the label and fixes the owner" =
-    expect Fragment.Item.quote(x=Fragment.NP) == Atom("NP")
-    expect Fragment.Item.quote(x=Fragment.N) == Atom("N")
-    expect Fragment.Item.quote(x=Fragment.S) == Atom("S")
-    expect Fragment.Item.quote(x=Fragment.span(0, 1, Fragment.NP)) == Atom("NP")
-    expect Fragment.Item.quote(x=Fragment.kim) == Atom("kim")
-    expect not (Fragment.Item.quote(x=Fragment.N) == Atom("NP"))
 ```
 
 This module contains no test of the two meta-level definitions. The

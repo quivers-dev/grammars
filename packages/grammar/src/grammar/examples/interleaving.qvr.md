@@ -106,6 +106,10 @@ the discussion of [rank and fan-out](../yield.qvr.md), and for the
 single-interval items that the premises of `repeat_letter` use, see [the chart
 signature](../../grammar.qvr.md).
 
+## Joining adjacent components
+
+[`Concatenate`](../yield.qvr.md) joins the two components of a pair into one interval when the first ends where the second begins. The deduction `Joined` below extends it with two words of category `Half(S)`, a word `z` of another category, and a rule that pairs two halves. The test expects one derivation of *x y*, in which the halves are adjacent, and none of *x z y*, in which `z` separates them, or of *x* alone.
+
 ```qvr
 object Letter : FinSet 3
 

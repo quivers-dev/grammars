@@ -278,11 +278,7 @@ sorts. The join of two distinct symbols, for instance, is $\top$. But a join
 can still be undefined: in the hierarchy above, $c$ and $d$ have the two
 minimal upper bounds $a$ and $b$.
 
-The documentation examples below check four cases for `meet` and `valid` and
-two for `join`: a unique common subtype, two incomparable common subtypes, a
-symbol against a kind of the same name, a two-element cycle, a declared
-common supertype, and two symbols whose only common supertype is $\top$. They
-do not check an undefined join.
+The documentation examples below check four cases for `meet` and `valid` and four for `join`: a unique common subtype, two incomparable common subtypes, a symbol against a kind of the same name, a two-element cycle, a declared common supertype, two symbols whose only common supertype is $\top$, the undefined join of $c$ and $d$ in the hierarchy above, and a join that is reached through two declarations.
 
 ```qvr
 #! Return the most general common subtype if it is unique. The order of the

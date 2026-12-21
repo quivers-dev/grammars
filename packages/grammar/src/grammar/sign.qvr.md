@@ -93,12 +93,47 @@ export define normal_meaning[C : Type](s : Sign[C]) : L.Lambda.Term !{} =
     return normal
 ```
 
+```qvr
+define dog() : L.Lambda.Term !{} =
+    return L.Const("dog", L.Base("e"))
+
+define redex() : L.Lambda.Term !{} =
+    return L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e")))
+
+define predication() : L.Lambda.Term !{} =
+    return L.App(L.Lam(L.App(L.Const("bark", L.Arrow(L.Base("e"), L.Base("t"))), L.Lambda.Term.var(0))), L.Const("dog", L.Base("e")))
+
+define reduced_predication() : L.Lambda.Term !{} =
+    return L.App(L.Const("bark", L.Arrow(L.Base("e"), L.Base("t"))), L.Const("dog", L.Base("e")))
+
+define reads_category() : Bool !{} =
+    let word <- dog()
+    let c <- category[String](Paired("NP", word))
+    return c == "NP"
+
+define keeps_meaning() : Bool !{} =
+    let term <- redex()
+    let m <- meaning[String](Paired("NP", term))
+    L.Lambda.Term.eq(m, term)
+
+define normalizes_identity() : Bool !{} =
+    let term <- redex()
+    let word <- dog()
+    let m <- normal_meaning[String](Paired("NP", term))
+    L.Lambda.Term.eq(m, word)
+
+define normalizes_predication() : Bool !{} =
+    let term <- predication()
+    let expected <- reduced_predication()
+    let m <- normal_meaning[String](Paired("S", term))
+    L.Lambda.Term.eq(m, expected)
+```
+
 ```qvr example
-expect category[String](Paired("NP", L.Const("dog", L.Base("e")))) == "NP"
-expect meaning[String](Paired("NP", L.Const("dog", L.Base("e")))) == L.Const("dog", L.Base("e"))
-expect meaning[String](Paired("NP", L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e"))))) == L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e")))
-expect normal_meaning[String](Paired("NP", L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e"))))) == L.Const("dog", L.Base("e"))
-expect normal_meaning[String](Paired("S", L.App(L.Lam(L.App(L.Const("bark", L.Arrow(L.Base("e"), L.Base("t"))), L.Lambda.Term.var(0))), L.Const("dog", L.Base("e"))))) == L.App(L.Const("bark", L.Arrow(L.Base("e"), L.Base("t"))), L.Const("dog", L.Base("e")))
+expect reads_category()
+expect keeps_meaning()
+expect normalizes_identity()
+expect normalizes_predication()
 ```
 
 ## Binding in a deduction

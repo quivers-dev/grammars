@@ -151,8 +151,7 @@ Quivers reads the `.qvr.md` files directly, and the examples include the
 lexical entries they use. From the root of the
 [workspace repository](https://github.com/quivers-dev/grammars), the first
 command below locks, builds, and runs every literate test of the package. The
-second runs one example in place, with the package directory as its module
-root.
+second runs one example in place, with the package's source directory as its module root.
 
 ```sh
 qvr ci source --member grammar

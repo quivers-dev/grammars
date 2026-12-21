@@ -3,6 +3,8 @@ title: "Dominance, precedence, and c-command"
 description: "Relates two Gorn addresses by dominance and precedence, and two nodes of a derivation tree by c-command."
 ---
 
+Binding and scope are stated in terms of structural relations between the nodes of a tree. This module defines dominance and precedence on [Gorn addresses](trees.qvr.md) and c-command on the nodes of a derivation tree. [`grammar.address`](../address.qvr.md) exports it and tests each relation on one small tree.
+
 ## Dominance and precedence
 
 Two relations on addresses express most of the structural content of a tree.
