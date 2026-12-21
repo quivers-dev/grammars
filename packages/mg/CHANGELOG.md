@@ -4,21 +4,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [0.4.0] - Unreleased
 
-- Use the generated `Tree.fold` to check and project explicit Merge and Move proofs in the order of their premises.
+### Added
+
 - Interpret a checked Merge and Move proof through `mg.derivations.interpretation`, which passes the proof and its derived expression to a semantics that the caller supplies and rejects an unlicensed proof with `InvalidProof`.
+- Recognize with the chart rules in `mg.recognizer`. The lexicon and the rules become input facts of a Boolean deduction in `mg.recognizer.facts`, a checked certificate of the goal is folded into a `Tree`, and `recognize_within` takes bounds on items and work. `Recognition` adds `Incomplete` for a search stopped by those bounds and `Invalid` for a certificate that fails its check. Head movement, subcategories, and hypotheses in the lexicon are reported as unsupported.
+
+### Changed
+
+- Use the generated `Tree.fold` to check and project explicit Merge and Move proofs in the order of their premises.
 - Complete a chart item as a goal only at a category that a `goal_category` fact declares. The `complete` rule of `mg` and the `accept` rule of `mg.chart` take this premise in place of a fixed start category, and a grammar adds the fact itself.
-- Remove the bundled signatures `mg.chart.Standard` and `mg.chart.DirectionalMG`, so that a grammar extends the selection and extraction signatures it needs.
-- Remove `mg.chains.standard()`, `mg.chains.head_initial()`, and `mg.chains.directional()`. A caller constructs the `Rules` record directly, and the worked profiles are in the example module `mg.examples.rule_profiles`.
 - Take a `Rules` record as the first argument of `mg.third.combine`, `mg.third.reconnect`, and `mg.third.raise_chain`, so that Third Merge uses the same Merge and Move settings as the rest of a grammar.
 - State Merge and Move in `mg.chart` over a store that holds any number of movers. A `state` item records its head interval, its status, its remaining features, and its store, and every store is built through one combination that enforces the Shortest Move Constraint, with the bound supplied by a `capacity` fact. The signature `Shortest` supplies the bound of one.
 - Supply the order of selection and the extraction policy as `direction` and `specifiers` facts, which the signatures `Structural`, `HeadInitial`, `Directional`, `Flexible`, `Transparent`, and `SpecifierIsland` provide. Add the selector `RightSel`, so that `Directional` and `Flexible` state both sides explicitly while `Sel` takes the side that the status of its head determines.
 - Move covert, rightward, and successive-cyclic movement to `mg.chart.spellout`, and adjunction, coordination, incorporation, and hypotheses to `mg.chart.attachment`. Covert and rightward movement are enabled by `enabled` facts, which `Covert` and `Rightward` supply.
-- Remove the one-mover `Merge` and `Move` signatures from the root module `mg`, whose `Features` signature the chart extends.
-- Recognize with the chart rules in `mg.recognizer`. The lexicon and the rules become input facts of a Boolean deduction in `mg.recognizer.facts`, a checked certificate of the goal is folded into a `Tree`, and `recognize_within` takes bounds on items and work. `Recognition` adds `Incomplete` for a search stopped by those bounds and `Invalid` for a certificate that fails its check. Head movement, subcategories, and hypotheses in the lexicon are reported as unsupported.
 - Split `mg.chains` into `mg.chains`, which keeps features, expressions, and rules, `mg.locality`, which states the conditions on stores, and `mg.operations`, which states `merge`, `move_at`, `move`, and `link`.
 - Split `mg.memory` into `mg.memory`, `mg.memory.leaves`, which provides `ranks` and `locate`, and `mg.memory.movement`, which provides `displacements`. Split the conformance and memory examples into `mg.examples.conformance` and `mg.examples.conformance_extensions`, and into `mg.examples.memory` and `mg.examples.memory_variants`.
+- Accept a `Cycle` licensor with selectional marks in `mg.operations.move_at`. Its requirements are tested against the attracted chain, and a marked `Cycle` licensor with no matching chain is removed together with its marks.
+- Accept selectional marks in `mg.hypotheses.assume` and `mg.hypotheses.discharge` on the selector, the licensor, the filler, and the initial licensee of the hypothesis. Merge and Move test the marks.
+- Derive `Fold` for `mg.chains.Stack` and `mg.chains.Tail`.
 
-The Grammars workspace publishes this version.
+### Removed
+
+- Remove the bundled signatures `mg.chart.Standard` and `mg.chart.DirectionalMG`, so that a grammar extends the selection and extraction signatures it needs.
+- Remove `mg.chains.standard()`, `mg.chains.head_initial()`, and `mg.chains.directional()`. A caller constructs the `Rules` record directly, and the worked profiles are in the example module `mg.examples.rule_profiles`.
+- Remove the one-mover `Merge` and `Move` signatures from the root module `mg`, whose `Features` signature the chart extends.
+
+### Fixed
+
+- Pair the stores of two conjuncts in `mg.chart.attachment` when they hold the same movers in different orders under a capacity above one.
+- Percolate checked information in `mg.chains.carry` to coindexed positions that follow a persistent, deferred, or Third Merge feature or a record of earlier checking.
+- List in `mg.recognizer.facts.names_of` the feature names that follow a `Checked` or `Dotted` record, so that each receives its own code.
 
 ## [0.3.0] - 2026-12-13
 
