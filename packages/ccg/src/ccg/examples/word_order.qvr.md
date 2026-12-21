@@ -3,22 +3,11 @@ title: "A shared lexicon for two Multiset-CCG grammars"
 description: "Counts Multiset-CCG analyses of several word orders with and without composition to find which scrambling needs composition."
 ---
 
-In [Multiset-CCG](../multiset.qvr.md), a predicate can combine with its
-arguments in different orders because the application rules can discharge
-different elements of the multiset first. For an argument to scramble across
-a clause boundary, two predicates may also have to compose before either has
-combined with all its arguments
-([Hoffman, 1995, §§3 and 5.2](https://doi.org/10.3115/976973.977008)). To
-see which word orders depend on composition, we give two grammars the same
-lexicon and withhold composition from one of them.
+Which scrambled orders can application alone derive, and which require composition? In [Multiset-CCG](../multiset.qvr.md), a predicate can combine with its arguments in different orders because the application rules can discharge different elements of the multiset first. For an argument to scramble across a clause boundary, two predicates may also have to compose before either has combined with all its arguments ([Hoffman, 1995, §§3 and 5.2](https://doi.org/10.3115/976973.977008)). To see which word orders depend on composition, this example gives two grammars the same lexicon and withholds composition from one of them.
 
 ## The inventory
 
-The verbs `v` and `final` both take a nominative and an accusative argument,
-$S \lbrace \mathit{Nom}, \mathit{Acc} \rbrace$, though `final` requires both
-arguments to precede it, as a verb-final language would. In the other
-entries, `matrix` takes a nominative and a clausal argument, and the
-predicate of that clause, `embedded`, requires a genitive.
+The verbs `v` and `final` both take a nominative and an accusative argument, $S \lbrace \mathit{Nom}, \mathit{Acc} \rbrace$, though `final` requires both arguments to precede it, as a verb-final language would. In the other entries, `matrix` takes a nominative and a clausal argument, and the predicate of that clause, `embedded`, requires a genitive. The fence below declares the case atoms and this lexicon.
 
 ```qvr
 import ccg.multiset as M
@@ -44,10 +33,7 @@ lexicon Verbs for Cases
 
 ## Holding the lexicon fixed
 
-Both grammars allow a functor to discharge an argument beneath one other
-argument. Only `Free` also allows composition to transfer an unfilled
-position from the secondary functor. For this lexicon it suffices to allow
-the transfer of one such position.
+Both grammars allow a functor to discharge an argument beneath one other argument. Only `Free` also allows composition to transfer an unfilled position from the secondary functor. For this lexicon it suffices to allow the transfer of one such position. The fence below defines the two charts over the counting semiring and a program for each that returns the number of proofs of the start category.
 
 ```qvr
 deduction Free[W = std.semiring.Counting] : Token -> Token [start=S, depth=9]
@@ -71,13 +57,9 @@ program count : Token -> Count
 
 ## Counting the analyses
 
-When the subject and object flank the verb, either can combine with it first,
-giving two proofs. When both occur on the same side of the verb, only the
-nearer one can combine with it first, giving one. Thus the number of proofs
-depends on word order even when all the proofs yield the
-[same interpretation](scrambling.qvr.md#the-six-transitive-orders). The
-verb-final entry rejects an argument to its right, and neither verb accepts
-two accusatives.
+When the subject and object flank the verb, either can combine with it first, giving two proofs. When both occur on the same side of the verb, only the nearer one can combine with it first, giving one. Thus the number of proofs depends on word order even when all the proofs yield the [same interpretation](scrambling.qvr.md#the-six-transitive-orders).
+
+The test below checks these counts in `Free` for the six orders of *a*, *b* and `v`. It also checks that the verb-final entry accepts both arguments on its left and rejects one on its right, and that `v` does not combine with two accusatives.
 
 ```qvr
 test "an unrestricted two-slot verb and its verb-final counterpart" [numbers=float64] =
@@ -92,12 +74,7 @@ test "an unrestricted two-slot verb and its verb-final counterpart" [numbers=flo
     expect count(sentence=["b", "v", "b"]) == 0 within 1e-9
 ```
 
-In *a g embedded matrix*, the genitive and the embedded verb are adjacent, so
-application can derive the embedded clause. In *g a embedded matrix*, the
-matrix subject separates the genitive from the verb that requires it, forcing
-the two verbs to compose, and only the grammar with composition derives the
-string. The genitive cannot satisfy either of the matrix verb's original
-requirements, so *a g matrix* has no derivation even with composition.
+In *a g embedded matrix*, the genitive and the embedded verb are adjacent, so application can derive the embedded clause. In *g a embedded matrix*, the matrix subject separates the genitive from the verb that requires it, forcing the two verbs to compose, and only the grammar with composition derives the string. When the genitive instead follows the matrix verb, as in *a embedded matrix g*, the two verbs again compose, and the subject and the genitive flank the composed predicate, giving two proofs. The genitive cannot satisfy either of the matrix verb's original requirements, so *a g matrix* has no derivation even with composition.
 
 ```qvr
 test "composition transfers the embedded argument into the matrix multiset" [numbers=float64] =

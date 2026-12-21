@@ -3,57 +3,23 @@ title: "Multiset-CCG"
 description: "Implements Hoffman's Multiset-CCG for free word order, as chart signatures and as operations computing meaning and information structure."
 ---
 
-In a language with [scrambling](https://en.wikipedia.org/wiki/Scrambling_(linguistics)),
-the arguments of a verb can occur in several orders without a change in who
-did what to whom. Turkish *Ayşe kitabı okuyor* (Ayşe book-ACC read-PROG) and
-*kitabı Ayşe okuyor* both mean that Ayşe is reading the book. A category
-such as $(S\backslash NP_{nom})\backslash NP_{acc}$ fixes the order in which
-a functor combines with its arguments, and so a grammar with directional
-slashes needs a separate lexical category, or a derivation with raising and
-composition, for each order. If a transitive verb can combine with its
-subject and object in either order, how do we determine which noun phrase
-fills which role?
+If a transitive verb can combine with its subject and object in either order, what determines which noun phrase fills which role? In a language with [scrambling](https://en.wikipedia.org/wiki/Scrambling_(linguistics)), the arguments of a verb can occur in several orders without a change in who did what to whom. Turkish *Ayşe kitabı okuyor* (Ayşe book-ACC read-PROG) and *kitabı Ayşe okuyor* both mean that Ayşe is reading the book. A category such as $(S\backslash NP_{nom})\backslash NP_{acc}$ fixes the order in which a functor combines with its arguments, and so a grammar with directional slashes needs a separate lexical category, or a derivation with raising and composition, for each order.
 
-[Hoffman (1995, §3, (6)–(8))](https://doi.org/10.3115/976973.977008) answers
-by letting a functor seek a
-[multiset](https://en.wikipedia.org/wiki/Multiset) of arguments, any of
-which it may combine with next. Case distinguishes the arguments even when
-each can occur on either side of the verb. This module provides the
-resulting formalism, Multiset-CCG, in two forms: (i) chart signatures over
-categories that carry a list of argument positions; and (ii) operations on
-single constituents that also compute interpretations and, following the
-second half of Hoffman's proposal, pair each constituent with a category
-that governs its information structure.
+[Hoffman (1995, §3, (6)–(8))](https://doi.org/10.3115/976973.977008) answers by letting a functor seek a [multiset](https://en.wikipedia.org/wiki/Multiset) of arguments, any of which it may combine with next. Case distinguishes the arguments even when each can occur on either side of the verb. This module provides the resulting formalism, Multiset-CCG, in two forms: (i) chart signatures over categories that contain a list of argument positions; and (ii) operations on single constituents that also compute interpretations and, following the second half of Hoffman's proposal, pair each constituent with a category that governs its information structure.
+
+The two forms differ in scope. Only the operations represent nested argument groups, the grammar's restriction on composition and information structure, and only the chart searches over the ways of combining a string.
 
 ## Categories and rules
 
-A category of Multiset-CCG has the form $X \lbrace Y_1, \ldots, Y_k \rbrace$,
-where $X$ is the result and each $Y_j$ is an argument that may also
-be marked as required on the left or on the right. A transitive verb whose
-arguments are free in order is thus
-$S \lbrace NP_{nom}, NP_{acc} \rbrace$. Writing $\uplus$ for multiset union,
-application discharges any one member of the multiset, and composition
-also passes on the arguments that the secondary functor still
-lacks:
+A category of Multiset-CCG has the form $X \lbrace Y_1, \ldots, Y_k \rbrace$, where $X$ is the result and each $Y_j$ is an argument that may also be marked as required on the left or on the right. A transitive verb whose arguments are free in order is thus $S \lbrace NP_{nom}, NP_{acc} \rbrace$. Writing $\uplus$ for multiset union, application discharges any one member of the multiset, and composition also passes on the arguments that the secondary functor still lacks:
 
 $$\frac{X(\Gamma \uplus \lbrace Y \rbrace) \qquad Y}{X \Gamma} \qquad\qquad \frac{X(\Gamma \uplus \lbrace Y \rbrace) \qquad Y \Delta}{X(\Gamma \uplus \Delta)}$$
 
-Each rule has a forward form, shown here, in which the primary precedes the
-secondary and $Y$ is not restricted to the left, and a backward form with
-the order of the premises reversed, in which $Y$ is not restricted to the
-right.
+Each rule has a forward form, shown here, in which the primary precedes the secondary and $Y$ is not restricted to the left, and a backward form with the order of the premises reversed, in which $Y$ is not restricted to the right.
 
-In a signature, each `Bag` adds an argument position to the functor, so the
-verb above is `Bag(Bag(S, EitherSide(Nom)), EitherSide(Acc))`. A lexical
-entry can restrict a position with `OnLeft` or `OnRight`, or it can leave
-the direction unspecified with `EitherSide`. Since a chart rule must name
-the position it discharges, the schema takes two indices: $n$ counts the
-positions above the one discharged, and $m$ counts the open positions
-transferred from the secondary functor. In both `Application` and
-`Composition`, $n$ ranges up to two, and composition allows $m$ up to three.
-To change either bound, instantiate the two rules of `Schema` directly.
-[The two sample grammars](examples/word_order.qvr.md) hold the lexical
-assignments fixed to test which dependencies require composition.
+In a signature, each `Bag` adds an argument position to the functor, so the verb above is `Bag(Bag(S, EitherSide(Nom)), EitherSide(Acc))`. A lexical entry can restrict a position with `OnLeft` or `OnRight`, or it can leave the direction unspecified with `EitherSide`. Since a chart rule must identify the position it discharges, the two rules of `Schema` take two indices in addition to the orientation $p$ of that position: $n$ counts the positions above the one discharged, and $m$ counts the open positions transferred from the secondary functor.
+
+The fence below defines `Schema` and two selections from it. `Application` selects the instances with $m = 0$ and $n \le 2$, and `Composition` selects those with $m \le 3$ and $n \le 2$, which include the instances of `Application`. In both, the forward rule admits the orientations `EitherSide` and `OnRight` and the backward rule admits `EitherSide` and `OnLeft`. A chart built from these signatures thus treats the argument list as a multiset only to the depth that $n$ allows: with the default bound, a functor can discharge any of its three outermost positions. To change either bound, instantiate the two rules of `Schema` directly, as [the two sample grammars](examples/word_order.qvr.md) do when they hold the lexical assignments fixed to test which dependencies require composition.
 
 ```qvr
 # The position of an argument in the list identifies its semantic role
@@ -89,26 +55,15 @@ export deduction signature Composition
 
 ## Which argument fills which role?
 
-The two arguments of a verb can belong to the same category without filling the
-same semantic role, and a set of categories would conflate them. We thus
-represent the multiset as a list of *slots*, so that an occurrence of a category
-is identified by its index, and a proof specifies which compatible slot an
-expression fills even if the category and permitted direction are the same for
-both. The index also fixes the correspondence with the interpretation: the slot
-at index $j$ is the $j$th argument that the functor's meaning receives. The
-[scrambling examples](examples/scrambling.qvr.md#multiplicity) fill two
-indistinguishable slots in both orders and obtain two interpretations.
+The two arguments of a verb can belong to the same category without filling the same semantic role, and a set of categories would conflate them. The operations thus represent the multiset as a list of *slots*, so that an occurrence of a category is identified by its index, and a proof specifies which compatible slot an expression fills even if the category and permitted direction are the same for both. The index also fixes the correspondence with the interpretation: counting from zero, the slot at index $j$ is argument $j$ of the functor's meaning. The [scrambling examples](examples/scrambling.qvr.md#multiplicity) fill two indistinguishable slots in both orders and obtain two interpretations.
 
-A function may return another function that still requires arguments. In
-this case the arguments of the latter become available only once those of
-the former have been discharged. A `Valence` is accordingly either a
-complete category or a group of slots around an inner valence,
+A function may return another function that still requires arguments. In this case the arguments of the latter become available only once those of the former have been discharged. A `Valence` is accordingly either a complete category or a group of slots around an inner valence,
 
 $$V ::= X \mid V \Gamma,$$
 
-and only the outermost nonempty group is available. This is the effect of
-the nested argument groups that constrain extraction in
-[Hoffman (1995, §5.3, Figure 3)](https://doi.org/10.3115/976973.977008).
+and only the outermost nonempty group is available. This is the effect of the nested argument groups that constrain extraction in [Hoffman (1995, §5.3, Figure 3)](https://doi.org/10.3115/976973.977008).
+
+The fence below defines the three families and the operation `group`. A `Slot` is `Need(d, Y)` for a category `Y` and an optional required direction `d`, where `None` leaves the direction free. A `Predicate` is `Frame(V, t)`, a valence paired with a lambda term. `group(inner, slots)` builds the valence with `slots` around `inner` and removes every empty group that this leaves outermost, so its result is either a complete category or a group with at least one slot. It is total and has no effects. The private helpers `available` and `orient` apply `group` to the outermost group of a valence and test a side against a slot's required direction, respectively.
 
 ```qvr
 export family Slot : Type
@@ -153,31 +108,23 @@ define orient(side : C.Direction, required : D.Option[C.Direction]) : Bool !{} =
 
 ## Composing across a clause boundary
 
-When a matrix predicate takes a clausal argument, composition can make the
-embedded clause's remaining arguments available in the matrix multiset,
-which is how an argument of the embedded verb comes to scramble into the
-matrix clause. If the primary has the slots $U_1 \ldots U_b\ Y\ U'_1 \ldots
-U'_a$ and the secondary has the result $Y$ and the slots $V_1 \ldots V_n$,
-the result has the slots
+When a matrix predicate takes a clausal argument, composition can make the embedded clause's remaining arguments available in the matrix multiset, which is how an argument of the embedded verb comes to scramble into the matrix clause. If the primary has the slots $U_1 \ldots U_b\ Y\ U'_1 \ldots U'_a$ and the secondary has the result $Y$ and the slots $V_1 \ldots V_n$, the result has the slots
 
 $$U_1 \ldots U_b\ V_1 \ldots V_n\ U'_1 \ldots U'_a,$$
 
-and its interpretation applies the embedded predicate to its $n$ arguments
-at the position in the matrix term that the embedded clause occupies, as
-[`compose_at`](semantics.qvr.md#applying-a-rule-directly-to-terms) computes
-it. Application is the case $n = 0$.
+and its interpretation applies the embedded predicate to its $n$ arguments at the position in the matrix term that the embedded clause occupies, as [`compose_at`](semantics.qvr.md#applying-a-rule-directly-to-terms) computes it. Application is the case $n = 0$.
 
-`combine` takes the direction of the argument relative to the functor, the
-index of the slot to fill, and the two constituents with the functor first.
-It fails if the index is out of range, if the slot's category does not unify
-with the result of the secondary, or if the slot requires the other
-direction. It also fails if the secondary has a nested group of its own,
-since its inner arguments are then not available for transfer.
+`combine(side, index, can_compose, primary, secondary)` takes the direction of the argument relative to the functor, the index of the slot to fill, and the two constituents with the functor first. It does not inspect a string, so the caller is responsible for `side` agreeing with the surface order of the two constituents. It returns `None` in each of the following cases:
 
-A grammar can further restrict composition by specifying which intermediate
-categories $Y$ it admits, through the function `can_compose`. The
-restriction in (8c) of Hoffman (1995), for instance, excludes noun phrases from
-this position in composition while leaving application unrestricted.
+- the primary has no available slot, or `index` is out of range;
+- the category of the slot does not unify with the result of the secondary, which `categorial.matches` tests;
+- the slot requires the other direction;
+- the secondary has a nested group of its own, since its inner arguments are then not available for transfer; or
+- the secondary has open slots and `can_compose` rejects its result.
+
+A grammar restricts composition through `can_compose`, which specifies the intermediate categories $Y$ that it admits. The restriction in (8c) of Hoffman (1995), for instance, excludes noun phrases from this position in composition while leaving application unrestricted, and `combine` accordingly consults `can_compose` only when the secondary has open slots.
+
+`finish(p)` returns the result category of a predicate paired with its normalized term, as a sign of `grammar.sign`, and returns `None` while any slot remains. The fence below defines `combine`, its private helper `fill`, and `finish`.
 
 ```qvr
 #! Pass the functor first for both application and composition. Only
@@ -240,20 +187,11 @@ export define finish(p : Predicate) : D.Option[G.Sign[C.Category]] !{} =
 
 ## Information structure
 
-Word order that is free with respect to argument structure is typically not
-free with respect to discourse. In Turkish, the position of a constituent
-relative to the verb tends to reflect its role in the discourse, e.g. as
-topic or focus, so the two orders above are not interchangeable in context
-([Hoffman, 1995](https://doi.org/10.3115/976973.977008)). The head of a
-constituent with respect to argument structure may also differ from its head
-with respect to [information structure](https://en.wikipedia.org/wiki/Information_structure).
+Word order that is free with respect to argument structure is typically not free with respect to discourse. In Turkish, the position of a constituent relative to the verb tends to reflect its role in the discourse, e.g. as topic or focus, so the two orders above are not interchangeable in context ([Hoffman, 1995](https://doi.org/10.3115/976973.977008)). The head of a constituent with respect to argument structure may also differ from its head with respect to [information structure](https://en.wikipedia.org/wiki/Information_structure).
 
-To represent the latter, Hoffman pairs each constituent with an *ordering
-category*, which specifies a sequence of positions, distinguishing, for
-instance, topic, focus, and ground. Each position names a direction and a
-category. A feature on a position can require an evoked referent, and an
-optional position can carry a default interpretation, which `skip` returns
-when it passes over the position.
+To represent the latter, Hoffman pairs each constituent with an *ordering category*, which specifies a sequence of positions, distinguishing, for instance, topic, focus, and ground. Each position specifies a direction and a category. A feature on a position can require an evoked referent, and an optional position can have a default interpretation.
+
+The fence below defines these objects. A `Position` is `Require(d, Y, default)`. An `Order` is `Template(X, positions, t)`, a result category, the positions still to fill and a term, and it is *complete* when no position remains. A `Constituent` pairs a `Predicate` with an `Order`. `skip(c)` passes over the next position of a constituent's ordering category by applying its term to the position's default, and it returns `None` if no position remains or the next one has no default.
 
 ```qvr
 #! The ordering category specifies the order of the positions and, for each
@@ -309,20 +247,11 @@ define order(step : Operation, left : Order, right : Order) : D.Option[Order] !{
                     return D.None
 ```
 
-An inference about argument structure and the corresponding inference about
-information structure must combine the same adjacent constituents
-([Hoffman, 1995, §§4–5, Figures 1–2](https://doi.org/10.3115/976973.977008)).
-`join` thus takes one step of each kind and succeeds only if both do. For
-the ordering categories, the step is one of two operations. `Attach` applies
-an ordering functor to a constituent whose own ordering category is
-complete, provided that the constituent occurs on the side the functor's
-next position names and has the category it seeks. `Identity` combines two
-complete ordering categories that unify, applying an operator that the
-grammar defines to their interpretations.
+An inference about argument structure and the corresponding inference about information structure must combine the same adjacent constituents ([Hoffman, 1995, §§4–5, Figures 1–2](https://doi.org/10.3115/976973.977008)). `join` thus takes one step of each kind and succeeds only if both do.
 
-In the [ordering examples](examples/scrambling.qvr.md#ordering-categories),
-placing the subject on the wrong side blocks attachment even when its
-category satisfies the predicate's argument structure.
+For the ordering categories, the step is one of two operations. `Attach(d)` applies an ordering functor to a constituent whose own ordering category is complete, provided that the constituent occurs on the side `d` that the functor's next position requires and has the category it seeks. `Identity(op)` combines two complete ordering categories that unify, applying the term `op`, which the grammar supplies, to their interpretations in surface order.
+
+`join(side, index, can_compose, step, left, right)`, defined in the fence below, takes the two constituents in surface order. Its first three arguments are those of `combine`, where `side` again gives the position of the argument relative to the functor of the argument structure, so that with `C.Left` the functor is `right`. The head of the ordering step is chosen independently by `step`. In the [ordering examples](examples/scrambling.qvr.md#ordering-categories), placing the subject on the wrong side blocks attachment even when its category satisfies the predicate's argument structure.
 
 ```qvr
 #! The two structures can differ in their heads, though they share the same
@@ -352,11 +281,7 @@ where
                 return D.None
 ```
 
-The operations here replay one step at a time and return `None` for a step
-the grammar does not license, as the [category operations](rules.qvr.md) do
-for directional categories. The [word-order grammars](examples/word_order.qvr.md)
-count the derivations of each order in a chart, and the
-[scrambling examples](examples/scrambling.qvr.md) check the interpretations.
+The operations here replay one step at a time and return `None` for a step the grammar does not license, as the [category operations](rules.qvr.md) do for directional categories. The type checker establishes only the types of their arguments and results. The module contains no tests of its own: the [word-order grammars](examples/word_order.qvr.md) count the derivations of particular three- and four-word strings in a chart, and the [scrambling examples](examples/scrambling.qvr.md) check the interpretations and the rejections on particular constituents.
 
 ## References
 
