@@ -3,66 +3,31 @@ title: "Operations on categories"
 description: "States composition, substitution, D, and type raising as partial functions on categories, parameterized by degree, direction, and mode."
 ---
 
-Does a particular rule apply to a particular pair of categories, and if so,
-what category does it derive? A [chart](../ccg.qvr.md) answers the question
-for every pair of adjacent constituents at once, under the rules that its
-signature instantiates in advance. When we replay a single derivation, or
-compare the predictions of two formulations of a rule, we instead want each
-rule as a partial function on categories that takes its degree, its
-direction, and the grammar's restrictions as arguments.
+Does a particular rule apply to a particular pair of categories, and if so, what category does it derive? A [chart](../ccg.qvr.md) answers the question for every pair of adjacent constituents at once, under the rule instances that its signature fixes in advance. Replaying a single derivation, or comparing two formulations of a rule, calls for each rule as a partial function on categories that takes its degree, its direction and the grammar's restrictions as arguments.
 
-This module provides those functions for composition, substitution, the D
-combinator, and type raising. Each returns `None` when the rule does not apply,
-so that a caller can distinguish a derivable category from a blocked step. The
-operations work over the categories of
-[`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md),
-with plain slashes or with slashes that bear one of the four
-[modes](modal.qvr.md), and they are independent of the meanings assigned to the
-premises, which the [semantic
-operations](semantics.qvr.md#applying-a-rule-directly-to-terms) compute
-separately.
+This module defines those functions for composition, substitution, the D combinator and type raising. Each returns `None` when the rule does not apply, so a caller can distinguish a derivable category from a blocked step. The operations work over the categories of [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md), with plain slashes or with slashes that bear one of the four [modes](modal.qvr.md). They do not consult the meanings assigned to the premises, which the [semantic operations](semantics.qvr.md#applying-a-rule-directly-to-terms) compute separately. All of them are pure, and the only failure they report is `None`.
 
 ## Harmonic and crossed steps
 
-A composition is harmonic or crossed according to how its transferred
-slashes relate to the primary slash, and a grammar may admit one kind and
-not the other. `Crossing` states which kinds a grammar admits for a
-particular step. At degree one the classification is unambiguous. At higher
-degrees it depends on which transferred slashes we consider. In combining
-$X/Y$ with $(Y/Z)\backslash W$, the slash taking $Z$ points in the same
-direction as the primary slash, while the slash taking $W$ points in the
-opposite direction
-([Kuhlmann, Koller, & Satta, 2010, §4.3](https://aclanthology.org/P10-1055/)).
+A composition is harmonic or crossed according to how its transferred slashes relate to the primary slash, and a grammar may admit one kind and exclude the other. A value of `Crossing` states which kinds a grammar admits for a particular step: `Both`, `HarmonicOnly` or `CrossedOnly`. At degree one the classification is unambiguous. At higher degrees it depends on which transferred slashes are inspected. In combining $X/Y$ with $(Y/Z)\backslash W$, the slash taking $Z$ points in the same direction as the primary slash, while the slash taking $W$ points in the opposite direction ([Kuhlmann, Koller, & Satta, 2010, §4.3](https://aclanthology.org/P10-1055/)).
 
-`Spine` names three ways of resolving the classification. Let $e_1, \ldots,
-e_n$ be the directions of the transferred slashes from the innermost
-outward, and let $d$ be the direction of the primary slash.
+A value of `Spine` selects one of three ways to resolve the classification. Let $e_1, \ldots, e_n$ be the directions of the transferred slashes from the innermost outward, and let $d$ be the direction of the primary slash.
 
-- `Innermost` classifies the step as crossed just in case $e_1 \ne d$. The
-  example is harmonic, because the slash taking $Z$ agrees with the primary
-  slash.
-- `AnyOpposite` classifies the step as crossed just in case $e_k \ne d$ for
-  some $k$. The example is crossed, because the slash taking $W$ points the
-  other way.
-- `Uniform` classifies as `Innermost` does and also requires
-  $e_1 = \cdots = e_n$. It excludes the example.
+- `Innermost` classifies the step as crossed just in case $e_1 \ne d$. The example is harmonic, because the slash taking $Z$ agrees with the primary slash.
+- `AnyOpposite` classifies the step as crossed just in case $e_k \ne d$ for some $k$. The example is crossed, because the slash taking $W$ points the other way.
+- `Uniform` classifies as `Innermost` does and also requires $e_1 = \cdots = e_n$. It excludes the example.
 
-The [category tests](examples/conformance.qvr.md#three-readings-of-a-mixed-spine)
-apply all three policies to this pair of premises.
+The [category tests](examples/conformance.qvr.md#three-readings-of-a-mixed-spine) apply all three policies to this pair of premises.
 
 ## Targets and arities
 
-Two measures of a category recur in statements of restrictions on rules.
-The *target* of a category is the atom reached by following the result of
-each slash, and its *arity* is the number of slashes on that path:
+Two measures of a category recur in statements of restrictions on rules. The *target* of a category is the category reached by following the result of each slash, and its *arity* is the number of slashes on that path:
 
 $$\mathrm{tgt}(A) = A, \qquad \mathrm{tgt}(X|Y) = \mathrm{tgt}(X), \qquad \mathrm{ar}(A) = 0, \qquad \mathrm{ar}(X|Y) = \mathrm{ar}(X) + 1.$$
 
-Each argument contributes one to the arity regardless of how many arguments
-it takes in turn, so $S/(S\backslash NP)$ has arity one. A rule can restrict
-the targets it admits, as the grammars of
-[Vijay-Shanker and Weir (1994)](https://doi.org/10.1007/BF01191624) do, and
-a bound on arity limits the set of categories that a grammar can derive.
+Each argument contributes one to the arity regardless of how many arguments it takes in turn, so $S/(S\backslash NP)$ has arity one. A rule can restrict the targets it admits, as the grammars of [Vijay-Shanker and Weir (1994)](https://doi.org/10.1007/BF01191624) do, and a bound on arity limits the set of categories that a grammar can derive.
+
+The fence below defines `Spine` and `Crossing` and exports `target` and `arity`. Both functions are total: on a category that is not a slash, `target` returns the category itself and `arity` returns zero.
 
 ```qvr
 # The operations on categories can be checked independently of the meanings
@@ -116,32 +81,15 @@ export define arity(c : C.Category) : Int !{} =
 
 ## Composition
 
-To test a composition of degree $n$ in direction $d$, we remove the
-outermost $n$ arguments of the secondary functor and check that what remains
-is compatible with the category sought by the primary. Restoring those
-arguments to the primary's result preserves their order, their directions,
-and the modes of all but the innermost slash:
+To test a composition of degree $n$ in direction $d$, `compose` removes the outermost $n$ arguments of the secondary functor and checks that what remains is compatible with the category sought by the primary. Restoring those arguments to the primary's result preserves their order, their directions and the modes of all but the innermost slash:
 
 $$\mathrm{B}^n_d\big(X|_d Y,\ (\cdots(Y'|_{e_1} Z_1)\cdots)|_{e_n} Z_n\big) = (\cdots(X|_{e_1} Z_1)\cdots)|_{e_n} Z_n \qquad \text{if } Y \text{ and } Y' \text{ unify.}$$
 
-Compatibility is [unification](https://en.wikipedia.org/wiki/Unification_(computer_science))
-of the feature bundles at the atoms of the two categories, as
-`categorial.matches` defines it, so that a primary seeking a noun phrase
-unspecified for number accepts a secondary whose result is singular.
+Compatibility is [unification](https://en.wikipedia.org/wiki/Unification_(computer_science)) of the feature bundles at the atoms of the two categories, as `categorial.matches` defines it. A primary seeking a noun phrase unspecified for number thus accepts a secondary whose result is singular.
 
-The operation fails if the primary slash does not point in direction $d$,
-if $n$ is negative, if the secondary has fewer than $n$ arguments, if the
-grammar's `Crossing` excludes the classification that its `Spine` assigns,
-or if the modes of the primary slash and the innermost transferred slash do
-not jointly [license](permissions.qvr.md#the-test-on-one-pair) the step.
-When they do, the innermost slash of the result bears the mode of the rule.
-At degree zero the operation reduces to application, which requires only a
-known mode on the primary slash.
+The arguments of `compose` are the direction $d$, the degree $n$, the grammar's `Spine` and `Crossing`, and the primary and secondary categories, in that order. The primary comes first whether the rule is forward or backward. The operation returns `None` in five cases: (i) the primary is not a slash pointing in direction $d$; (ii) $n$ is negative; (iii) the secondary has fewer than $n$ arguments; (iv) the `Crossing` excludes the classification that the `Spine` assigns; or (v) the modes of the primary slash and the innermost transferred slash do not jointly [license](permissions.qvr.md#the-test-on-one-pair) the step. When they do, the innermost slash of the result bears the mode of the rule. At degree zero the operation reduces to application, which requires only a known mode on the primary slash and ignores the `Spine` and the `Crossing`.
 
-The [chart](../ccg.qvr.md#mixed-directions) instantiates mixed combinations
-through degree three, whereas the category operation takes the degree as an
-argument. The [conformance tests](examples/conformance.qvr.md#degree-and-arity)
-compose at degree four.
+The [chart](../ccg.qvr.md#mixed-directions) instantiates mixed combinations through degree three, whereas `compose` takes the degree as an argument. The [conformance tests](examples/conformance.qvr.md#degree-and-arity) compose at degree four.
 
 ```qvr
 #! In B^n, the innermost transferred slash participates in the mode check and
@@ -205,35 +153,19 @@ where
 
 ## Substitution and D
 
-In substitution, the primary $(X|_s Y)|_e Z$ and the secondary $Y'|_e W$
-seek their last argument on the same side $e$, and the inner slash of the
-primary points in the direction $d$ of the rule. The two occurrences of the
-shared argument can differ in how fully they specify its features. As long
-as the two specifications are compatible, the result bears their
-unification:
+In substitution, the primary $(X|_d Y)|_e Z$ and the secondary $Y'|_e W$ seek their last argument on the same side $e$, and the inner slash of the primary points in the direction $d$ of the rule. The two occurrences of the shared argument can differ in how fully they specify its features. As long as the two specifications are compatible, the result bears their unification:
 
 $$\mathrm{S}_d\big((X|_d Y)|_e Z,\ Y'|_e W\big) = X|_e (Z \sqcup W) \qquad \text{if } Y \text{ and } Y' \text{ unify and } Z \sqcup W \text{ exists.}$$
 
-The step is harmonic if $e = d$ and crossed otherwise. With marked slashes,
-all three slashes must license the step, and the result retains the mode of
-the primary's outer slash, as in the [modal variant](modal.qvr.md#modal-substitution).
+The step is harmonic if $e = d$ and crossed otherwise, and `substitute` returns `None` when the `Crossing` it receives excludes that kind. With marked slashes, the primary's outer slash must license the step both with the secondary slash and with the primary's inner slash, and the result retains the mode of the primary's outer slash, as in the [modal variant](modal.qvr.md#modal-substitution).
 
-In D, the primary $X|_d(Y|_i Z)$ combines with a secondary $Y'|_e W$ to give
-$X|_e(W|_i Z)$. The outer slash of the result takes its direction from the
-secondary, and the embedded slash keeps the direction it has in the argument
-of the primary. `lifted` generalizes the rule to an embedded functor with
-$n \ge 1$ arguments:
+In D, the primary $X|_d(Y|_i Z)$ combines with a secondary $Y'|_e W$ to give $X|_e(W|_i Z)$. The outer slash of the result takes its direction from the secondary, and the embedded slash keeps the direction it has in the argument of the primary. `lifted` generalizes the rule to an embedded functor with $n \ge 1$ arguments, and `distribute` is the case $n = 1$:
 
 $$\mathrm{D}^n_d\big(X|_d((\cdots(Y|_{i_n} Z_n)\cdots)|_{i_1} Z_1),\ Y'|_e W\big) = X|_e((\cdots(W|_{i_n} Z_n)\cdots)|_{i_1} Z_1).$$
 
-The secondary slash must license one step for the outer slash of the
-primary and one for each embedded slash, where a step is crossed if the two
-slashes it compares differ in direction. If the steps require different
-permissions, only a secondary slash that admits both will do. To check the
-restrictions on substitution and D, the
-[category tests](examples/conformance.qvr.md#sharing-and-embedding) change a
-single direction or mode while keeping the other parts of the premises
-fixed.
+The secondary slash must license one step with the outer slash of the primary and one with each embedded slash, where a step is crossed if the two slashes it compares differ in direction. Each slash of the result bears the mode of its own step. If the steps require different permissions, only a secondary slash that admits both will do. `lifted` returns `None` when $n < 1$, when the primary slash does not point in direction $d$, when the primary's argument has fewer than $n$ slashes, when $Y$ and $Y'$ do not match, or when one of these steps is not licensed.
+
+To check the restrictions on substitution and D, the [category tests](examples/conformance.qvr.md#sharing-and-embedding) change a single direction or mode while keeping the other parts of the premises fixed.
 
 ```qvr
 #! Both occurrences of the shared argument must unify, and the slashes taking
@@ -325,15 +257,11 @@ where
 
 ## Type raising
 
-Raising a category $X$ over a target $T$ in direction $d$ gives
-$T/(T\backslash X)$ when $d$ is rightward and $T\backslash(T/X)$ when it is
-leftward. Both new slashes bear the mode the caller specifies, which must be
-plain or one of the four known modes.
+Raising a category $X$ over a target $T$ in direction $d$ gives $T/(T\backslash X)$ when $d$ is rightward and $T\backslash(T/X)$ when it is leftward. Both new slashes bear the mode the caller specifies, and `raise_to` returns `None` unless that mode is plain or one of the four known modes.
 
-A grammar that raises freely over complex targets derives categories of
-unbounded size. If the grammar bounds the number of arguments a target can
-take, `arity` gives the relevant count, since it counts each argument once
-even when the argument is itself a functor.
+A grammar that raises freely over complex targets derives categories of unbounded size. If the grammar bounds the number of arguments a target can take, `arity` gives the relevant count, since it counts each argument once even when the argument is itself a functor.
+
+The example below checks both points on one instance: the raised subject category $S/(S\backslash NP)$ has arity one, and `raise_to` returns it for a plain rightward raise of $NP$ over $S$.
 
 ```qvr example
 let s = C.Atom("S")
@@ -341,6 +269,8 @@ let x = C.Atom("NP")
 expect arity(C.Over(s, C.Under(s, x))) == 1
 expect raise_to(C.Right, C.Plain, x, s) == D.Some(C.Over(s, C.Under(s, x)))
 ```
+
+The fence below defines `raise_to`.
 
 ```qvr
 #! Give both slashes introduced by type raising the specified mode.
@@ -360,12 +290,7 @@ export define raise_to(d : C.Direction, mode : C.Mode, x : C.Category, t : C.Cat
         return D.None
 ```
 
-The [proof checker](licensing.qvr.md#the-four-conditions) calls these
-operations with the choice returned by a grammar's permission function, and
-the [derivation tests](examples/derivations.qvr.md#restricting-a-rule-instance)
-show a grammar vetoing particular instances. For the same rules stated as
-chart schemata, see the [root module](../ccg.qvr.md) and the
-[modal signatures](modal.qvr.md).
+The type checker establishes only the signatures of these operations. The conditions stated above are checked on the finite cases of the [conformance tests](examples/conformance.qvr.md) and on the example in this module. The [proof checker](licensing.qvr.md#the-four-conditions) calls the operations with the `Crossing` returned by a grammar's permission function, and the [derivation tests](examples/derivations.qvr.md#restricting-a-rule-instance) show a grammar vetoing particular instances. For the same rules stated as chart schemata, see the [root module](../ccg.qvr.md) and the [modal signatures](modal.qvr.md).
 
 ## References
 

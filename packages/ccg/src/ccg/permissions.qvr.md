@@ -3,41 +3,21 @@ title: "Testing a pair of slash modes"
 description: "Derives the test on a single pair of slash modes from the rule instances of the modal composition chart, and checks that permissions meet by intersection."
 ---
 
-The [modal signatures](modal.qvr.md) state, rule by rule, which pairs of
-modes take part in harmonic and crossed composition. The
-[category operations](rules.qvr.md) need the same information outside a
-chart, as a test on one pair of modes. Writing that test out a second time
-would leave two statements of the licensing condition that could drift
-apart. This module instead reads the test off the chart: it reflects the
-proof constructors of a grammar that extends `ModalComposition`, checks that
-each has the shape of a composition or an application, and generates the
-test from the permissions in the composition instances. A change to the
-licensed instances thus changes the test. We then show that the
-permissions so derived combine by intersection, as
-[Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836)
-state.
+Given the modes of two slashes, may they take part in harmonic composition, in crossed composition, in both or in neither? The [modal signatures](modal.qvr.md) answer rule by rule, through the instances they license in a chart. The [category operations](rules.qvr.md) need the same information outside a chart, as a test on one pair of modes. Writing that test out a second time would leave two statements of the licensing condition that could come to disagree.
+
+This module thus generates the test from the chart. It reflects the proof constructors of a grammar that extends `ModalComposition`, checks that each has the shape of a composition or an application, and builds the test from the permissions in the composition instances, so that a change to the licensed instances changes the test. It then checks, on all sixteen pairs, that the permissions so derived combine by intersection, as [Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836) state.
 
 ## Reading the rule instances
 
-A grammar's proof family has one constructor per rule instance, whose
-fields are the premises and whose indices give the conclusion. For
-`ModalComposition`, each field is a span proof whose last index is the
-category of the premise. The generator classifies each constructor by the
-shapes of these categories, not by its name.
+A grammar's proof family has one constructor per rule instance, whose fields are the premises and whose indices give the conclusion. For `ModalComposition`, each field is a span proof whose last index is the category of the premise. The generator classifies each constructor by the shapes of these categories and ignores its name.
 
-- An application has a slash premise $X\mid_p Y$, a premise $Y$ on the side
-  the slash points to, and the conclusion $X$. It contributes no row, since
-  every mode admits application.
-- A composition has two slash premises $X\mid_p Y$ and $Y\mid_q Z$ and the
-  conclusion $X\mid_r Z$. The slash of the conclusion has the direction of
-  the secondary slash, and the composition is crossed just in case the two
-  directions differ. Its mode $r$ must be `Crossed` or `Harmonic`
-  accordingly. It contributes the row $(p, q, \text{crossed})$.
+- An application has a slash premise $X\mid_p Y$, a premise $Y$ on the side the slash points to, and the conclusion $X$. It contributes no row, since every mode admits application.
+- A composition has two slash premises $X\mid_p Y$ and $Y\mid_q Z$ and the conclusion $X\mid_r Z$. The slash of the conclusion has the direction of the secondary slash, and the composition is crossed just in case the two directions differ. Its mode $r$ must be `Crossed` or `Harmonic` accordingly. It contributes the row $(p, q, \text{crossed})$.
 - A lexical axiom contributes no row.
 
-Any other constructor is refused with the name of its rule, so that a
-signature whose rules this module does not understand cannot silently
-produce a wrong test.
+The generator refuses any other constructor with the name of its rule. A signature with a rule of a shape it does not recognize is thus rejected when the test is generated, and cannot yield a wrong test.
+
+The fence below declares `Licensing`, a grammar that extends `ModalComposition` with one atom and a lexicon of two words, together with the meta-level functions that read a category from a constructor. Its test checks that the chart finds one proof of a free forward slash followed by its argument and none of the reverse order.
 
 ```qvr
 import categorial as C
@@ -128,9 +108,7 @@ meta define direction_of(c : SynIndex) : String !{} =
 
 ## Generating the test
 
-`classify` returns the rows of one constructor, and `rows` collects them in
-order. The generated `admits` is a disjunction over the rows. It compares the
-names of the two permissions and the crossing flag with those of each row.
+`classify` returns the condition contributed by one constructor, and `rows` collects the conditions in order. The generated `admits(primary, secondary, crossed)` is a disjunction over the rows, each of which compares the two permission names and the crossing flag with its own. `admits` is private to this module, and the exported operations of the next section are the interface to it.
 
 ```qvr
 #! An application with the functor on the given side: the argument equals
@@ -260,26 +238,19 @@ deriving (Admits) for Licensing.SpanProof
 
 ## The test on one pair
 
-In a reified category, the mode names `"*"`, `"diamond"`, `"cross"`, and
-`"."` represent `Star`, `Harmonic`, `Crossed`, and `Free`, respectively. The
-unmarked calculus uses plain slashes throughout. `Modality` names the four
-permissions as values, and `entry` gives the name of each as the signatures
-spell it.
+In a reified category, the mode names `"*"`, `"diamond"`, `"cross"` and `"."` represent `Star`, `Harmonic`, `Crossed` and `Free`, respectively. The unmarked calculus uses plain slashes throughout. `Modality` gives the four permissions as values, and `entry` returns the name of each as the signatures spell it.
 
-`result_mode` implements the condition
-$k \in \mathcal{L}(p) \cap \mathcal{L}(q)$ for a single pair. It requires
-the two participating slashes to be both plain or both marked, and it
-returns the mode of the rule when the generated test admits the step.
-`licenses` asks whether a mode admits the step when paired with itself,
-treating a plain slash as licensing every rule, and `known` recognizes the
-four mode names and the plain slash. A grammar with additional restrictions
-on other slashes must enforce those restrictions separately.
+`result_mode` implements the condition $k \in \mathcal{L}(p) \cap \mathcal{L}(q)$ of the [modal module](modal.qvr.md#the-four-modes) for a single pair, where $k$ is crossed if its third argument is true and harmonic otherwise. It returns the mode of the rule when the generated test admits the step, and `None` when it does not. Two plain slashes always yield a plain slash. A pair with one plain and one marked slash, or with a mode name outside the four, yields `None`. `licenses` asks whether a mode admits the step when paired with itself, and `known` recognizes the four mode names and the plain slash. These operations inspect only the two slashes they are given, so a grammar with restrictions on other slashes must enforce those restrictions separately.
+
+The example below checks one blocked and one licensed pair: a star on the secondary slash blocks harmonic composition with a free primary, and two free slashes composed with crossing yield a crossed slash.
 
 ```qvr example
 let free = C.Restricted(".")
 expect result_mode(free, C.Restricted("*"), false) == D.None
 expect result_mode(free, free, true) == D.Some(C.Restricted("cross"))
 ```
+
+The fence below defines the exported operations. Its test covers the plain slash, pairs that mix a plain with a marked slash, an unrecognized mode name and two marked modes.
 
 ```qvr
 #! The four permissions as values.
@@ -363,16 +334,9 @@ test "plain, mixed, malformed and marked inputs" =
 
 ## Permissions meet by intersection
 
-Each permission is a subset of $\lbrace\text{harmonic}, \text{crossed}\rbrace$,
-and the test on a pair admits a rule type just in case both subsets contain
-it. Reading off which rule types a pair admits thus defines a binary
-operation on permissions, and that operation should be intersection. The
-theory below states the laws of a meet with a top and a bottom element. The
-model interprets the operation by asking the generated test about both rule
-types, and the compiler checks its laws over the four permissions. The free
-mode is the top and the application-only mode the bottom. The property
-compares the operation with intersection on all sixteen pairs, writing each
-permission as the pair of truth values that say which rule types it admits.
+Each permission is a subset of $\lbrace\text{harmonic}, \text{crossed}\rbrace$, and the test on a pair admits a rule type just in case both subsets contain it. Reading off which rule types a pair admits thus defines a binary operation on permissions, and that operation should be intersection.
+
+The theory `BoundedMeet` below states the laws of a meet with a top and a bottom element. The model `ModeIntersection` interprets the operation by asking the generated test about both rule types, with the free mode as the top and the application-only mode as the bottom, and the compiler checks the laws of the model over the four permissions. `UnboundedMeet` is its reduct to the laws of a meet alone. The property compares the operation with intersection, writing each permission as the pair of truth values that say which rule types it admits. Since its four variables are Boolean, the checker enumerates all sixteen pairs.
 
 ```qvr
 define classify_pair(harmonic : Bool, crossed : Bool) : Modality !{} =
@@ -436,12 +400,7 @@ property "permission intersection is componentwise" forall (a : Bool, b : Bool, 
     expect intersection(p, q) == classify_pair(a && c, b && d)
 ```
 
-For derivations in which a slash also prefers a direction or can become
-inert, see the [O-CCG signatures](openccg.qvr.md). The
-[conformance tests](examples/conformance.qvr.md#retaining-the-outer-mode)
-check the category operations against the rules stated here, and the
-[combinator tests](../../checks/test_ccg_formalisms.py) check all 32 choices of
-two modes and a rule type against an independent transcription.
+For derivations in which a slash also prefers a direction or can become inert, see the [O-CCG signatures](openccg.qvr.md). The [conformance tests](examples/conformance.qvr.md#retaining-the-outer-mode) check the category operations against the rules stated here, and the [host checks](../../checks/test_ccg_formalisms.py) compare all 32 choices of two modes and a rule type with an independent transcription.
 
 ## References
 
