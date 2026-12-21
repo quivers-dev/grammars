@@ -9,16 +9,18 @@ Two derivations with the same normal skeleton are instances of what is often ter
 
 ## Word variables
 
-The variable with de Bruijn index $i$ outside every binder stands for the meaning of the word at position $i$. An `Analysis` is either `Resolved`, in which case it pairs the derived category and the normal skeleton with the list of dependencies, or `Unresolved`, in which case it holds the problem that the [proof inspector](proof.qvr.md#inspecting-a-proof) reports. The fence below declares `Analysis` and the private operation `anchor`, which replaces the meaning of each sign with its variable and keeps the category.
+The variable with de Bruijn index $i$ outside every binder stands for the meaning of the word at position $i$. An `Analysis` is either `Resolved`, in which case it pairs the derived category and the normal skeleton with the list of dependencies, or `Unresolved`, in which case it holds the problem that the [proof inspector](inspection.qvr.md#inspecting-a-proof) reports. The fence below declares `Analysis` and the private operation `anchor`, which replaces the meaning of each sign with its variable and keeps the category.
 
 ```qvr
 import grammar.sign as G
 import grammar.derivation as V
 import categorial as C
+import categorial.structure as S
 import ccg.dependencies as T
 import ccg.rules as R
 import ccg.normal_form as N
 import ccg.proof as P
+import ccg.inspection as J
 import std.data as D
 import std.syntax.lambda as L
 
@@ -43,7 +45,7 @@ define anchor(words : D.List[G.Sign[C.Category]], position : Int) : D.List[G.Sig
 
 ## Analyzing a proof
 
-An analysis inspects the proof twice. The first inspection uses the bare variables and locates each coordinator together with the category it conjoins. The second replaces the meaning of each coordinator with $\Phi_n(x_c)$, the [pointwise coordinator](dependencies.qvr.md#coordination) at the arity $n$ of the conjoined category, and yields the skeleton. Since neither replacement changes a category and the checker consults only the categories when it decides whether a step applies, the two inspections accept or reject the proof together, and a rejection reports the same [problem](proof.qvr.md#inspecting-a-proof) that the inspector reports for the original assignment.
+An analysis inspects the proof twice. The first inspection uses the bare variables and locates each coordinator together with the category it conjoins. The second replaces the meaning of each coordinator with $\Phi_n(x_c)$, the [pointwise coordinator](dependencies.qvr.md#coordination) at the arity $n$ of the conjoined category, and yields the skeleton. Since neither replacement changes a category and the checker consults only the categories when it decides whether a step applies, the two inspections accept or reject the proof together, and a rejection reports the same [problem](inspection.qvr.md#inspecting-a-proof) that the inspector reports for the original assignment.
 
 The first fence below defines the private operations that locate the coordinators in the inspector's tree and substitute their pointwise interpretations into the assignment. A conjunction in that tree has three children, the second of which is the leaf for the coordinator, and the arity is that of the category at the conjunction node.
 
@@ -51,21 +53,21 @@ The first fence below defines the private operations that locate the coordinator
 # Each coordination in the inspected tree has three children, the second of
 # which is the leaf for the coordinator. Pair the coordinator's position with
 # its pointwise interpretation at the arity of the conjoined category.
-define coordinators(tree : V.Tree[P.Judgment]) : D.List[Int * L.Lambda.Term] !{} =
+define coordinators(tree : V.Tree[J.Judgment]) : D.List[Int * L.Lambda.Term] !{} =
     case tree
         V.Tip(_, _) =>
             return D.Nil
-        V.DerivationBranch(P.Judged(step, G.Paired(c, _)), children) =>
+        V.DerivationBranch(J.Judged(step, G.Paired(c, _)), children) =>
             let nested <- among(children)
             case (step, children)
                 (N.Coordinated, D.Cons(_, D.Cons(V.Tip(_, V.AtToken(p)), _))) =>
-                    let n <- R.arity(c)
-                    let term <- T.conjunction(n, L.Lambda.Term.var(p))
+                    let spine <- S.arguments(c)
+                    let term <- T.conjunction[C.Direction * C.Mode * C.Category](spine, L.Lambda.Term.var(p))
                     return D.Cons((p, term), nested)
                 _ =>
                     return nested
 
-define among(children : D.List[V.Tree[P.Judgment]]) : D.List[Int * L.Lambda.Term] !{} =
+define among(children : D.List[V.Tree[J.Judgment]]) : D.List[Int * L.Lambda.Term] !{} =
     case children
         D.Nil =>
             return D.Nil
@@ -93,18 +95,18 @@ define distribute(words : D.List[G.Sign[C.Category]], sites : D.List[Int * L.Lam
 #! permission function has the interpretation it has for `ccg.proof.check`.
 export define analyze_with_changes(changes : D.List[P.Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : P.Proof, words : D.List[G.Sign[C.Category]]) : Analysis !{} =
     let anchored <- anchor(words, 0)
-    let first <- P.inspect_with_changes(changes, spine, policy, permit, proof, anchored)
+    let first <- J.inspect_with_changes(changes, spine, policy, permit, proof, anchored)
     case first
-        P.Rejected(problem) =>
+        J.Rejected(problem) =>
             return Unresolved(problem)
-        P.Accepted(_, tree) =>
+        J.Accepted(_, tree) =>
             let sites <- coordinators(tree)
             let lifted <- distribute(anchored, sites, 0)
-            let second <- P.inspect_with_changes(changes, spine, policy, permit, proof, lifted)
+            let second <- J.inspect_with_changes(changes, spine, policy, permit, proof, lifted)
             case second
-                P.Rejected(problem) =>
+                J.Rejected(problem) =>
                     return Unresolved(problem)
-                P.Accepted(G.Paired(c, m), _) =>
+                J.Accepted(G.Paired(c, m), _) =>
                     let normal <- L.Lambda.Term.normalize(m)
                     let found <- T.dependencies(normal)
                     return Resolved(G.Paired(c, normal), found)

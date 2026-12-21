@@ -72,18 +72,23 @@ export define compose_at(before : Int, n : Int, after : Int, f : L.Lambda.Term, 
         let result <- abstract_n(total, body)
         return D.Some(result)
 
+#! The term applied to the bound variables with indices remaining - 1 down to
+#! remaining - k, outermost first.
 define arguments(k : Int, remaining : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
-    if k == 0 then
-        return term
-    else
-        arguments(k - 1, remaining - 1, L.App(term, L.Lambda.Term.var(remaining - 1)))
+    let indices <- D.range(remaining - k, remaining)
+    let outermost <- D.reverse[Int](indices)
+    D.fold_left[Int, L.Lambda.Term](apply_to, term, outermost)
+where
+    define apply_to(t : L.Lambda.Term, i : Int) : L.Lambda.Term !{} =
+        return L.App(t, L.Lambda.Term.var(i))
 
+#! The term beneath k binders.
 define abstract_n(k : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
-    if k == 0 then
-        return term
-    else
-        let wrapped <- abstract_n(k - 1, L.Lam(term))
-        return wrapped
+    let binders <- D.range(0, k)
+    D.fold_left[Int, L.Lambda.Term](bind, term, binders)
+where
+    define bind(t : L.Lambda.Term, i : Int) : L.Lambda.Term !{} =
+        return L.Lam(t)
 ```
 
 ## Sharing and embedding

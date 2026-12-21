@@ -192,7 +192,7 @@ export define allows(policy : Policy, step : History, primary : History, seconda
             return true
 ```
 
-The histories defined here label the nodes of the trees that the [proof inspector](proof.qvr.md#inspecting-a-proof) returns. To test whether two particular derivations fall in the same equivalence class, compare their skeletons with the [dependency analysis](analysis.qvr.md#equivalent-derivations).
+The histories defined here label the nodes of the trees that the [proof inspector](inspection.qvr.md#inspecting-a-proof) returns. To test whether two particular derivations fall in the same equivalence class, compare their skeletons with the [dependency analysis](analysis.qvr.md#equivalent-derivations).
 
 The degree-one chart above does not settle what a normal form should do when the degree of composition is bounded. The [bounded normal forms](bounded_normal_form.qvr.md) compare two answers at bound two.
 

@@ -49,7 +49,6 @@ The type checker establishes only that a proof is a well-formed term of type `Pr
 # children.
 import grammar.sign as G
 import grammar.interpretation as I
-import grammar.derivation as V
 import categorial as C
 import ccg.licensing as K
 import ccg.rules as R
@@ -58,7 +57,7 @@ import ccg.normal_form as N
 import std.data as D
 import std.syntax.lambda as L
 
-export family Proof : Type
+export family Proof : Type deriving (Fold)
     constructor Word : Proof
     constructor Join : N.History * Proof * Proof -> Proof
     constructor Raise : C.Direction * C.Mode * C.Category * Proof -> Proof
@@ -71,10 +70,6 @@ export family Proof : Type
 export family Conversion : Type
     constructor Convert : C.Category * C.Category * L.Lambda.Term -> Conversion
 
-#! A proof step and the sign derived at that step.
-export family Judgment : Type
-    constructor Judged : N.History * G.Sign[C.Category] -> Judgment
-
 export family Problem : Type deriving (Eq, Show)
     constructor MissingWord : Int -> Problem
     constructor MissingCoordinator : Int -> Problem
@@ -82,16 +77,16 @@ export family Problem : Type deriving (Eq, Show)
     constructor RuleFailed : N.History * Int * Int -> Problem
     constructor UnusedWord : Int -> Problem
 
-export family Inspection : Type
-    constructor Accepted : G.Sign[C.Category] * V.Tree[Judgment] -> Inspection
-    constructor Rejected : Problem -> Inspection
-
 family Settings : Type
     constructor Config : D.List[Conversion] * R.Spine * N.Policy * (N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}) -> Settings
 
 family Result[A : Type] : Type
     constructor Done : K.Item * A * D.List[G.Sign[C.Category]] * Int -> Result[A]
     constructor Fail : Problem -> Result[A]
+
+# The unread signs and the position of the first of them.
+family Cursor : Type
+    constructor At : D.List[G.Sign[C.Category]] * Int -> Cursor
 ```
 
 ## Consuming the lexical assignment
@@ -119,103 +114,140 @@ The restriction is that a conversion cannot apply to the result of another conve
 The fence below defines `replay`, which is private. It is generic in the type `A` of the value built at each node: `tip` supplies the value for a leaf from its item and position, and `branch` supplies the value for an internal node from its item and the values of its children in surface order. `replay` recurses directly on the proof and passes the unread signs and the next position from each subproof to the one after it. At a `Join` it calls [`combine_in_order`](licensing.qvr.md#the-four-conditions), and it stops at the first failure.
 
 ```qvr
+# The generated fold gives each subproof a function from the cursor at which
+# it starts to its result. Each handler runs its children from left to right,
+# passes the cursor that one child returns to the next, and stops at the first
+# failure.
 define replay[A : Type](settings : Settings, tip : K.Item * Int -> A !{}, branch : K.Item * D.List[A] -> A !{}, proof : Proof, words : D.List[G.Sign[C.Category]], start : Int) : Result[A] !{} =
-    let Config(changes, spine, policy, permit) = settings
-    case proof
-        Word =>
-            case words
-                D.Cons(G.Paired(c, m), rest) =>
-                    let item = K.ItemAt(c, m, N.Lexical)
-                    let value <- tip(item, start)
-                    return Done(item, value, rest, start + 1)
-                D.Nil =>
-                    return Fail(MissingWord(start))
-        Join(step, left, right) =>
-            let first <- replay[A](settings, tip, branch, left, words, start)
-            case first
-                Fail(problem) =>
-                    return Fail(problem)
-                Done(a, left_value, remaining, middle) =>
-                    let second <- replay[A](settings, tip, branch, right, remaining, middle)
-                    case second
-                        Fail(problem) =>
-                            return Fail(problem)
-                        Done(b, right_value, rest, end) =>
-                            let combined <- K.combine_in_order(spine, policy, permit, step, a, b)
-                            case combined
-                                D.Some(item) =>
-                                    let value <- branch(item, D.Cons(left_value, D.Cons(right_value, D.Nil)))
-                                    return Done(item, value, rest, end)
-                                D.None =>
-                                    return Fail(RuleFailed(step, start, end))
-        Change(index, child) =>
-            let conversion <- D.nth[Conversion](changes, index)
-            case conversion
-                D.Some(Convert(source, target, op)) =>
-                    let premise <- replay[A](settings, tip, branch, child, words, start)
-                    case premise
-                        Done(K.ItemAt(c, m, h), child_value, rest, end) =>
-                            let compatible <- C.matches(c, source)
-                            let previous <- N.History.eq(h, N.Changed)
-                            if compatible && not previous then
-                                let item = K.ItemAt(target, L.App(op, m), N.Changed)
+    let run <- Proof.fold[Cursor -> Result[A] !{}](word, join, raise, conjoin, change, proof)
+    run(At(words, start))
+where
+    define word() : Cursor -> Result[A] !{} =
+        return cursor -> read_word(cursor)
+
+    define read_word(cursor : Cursor) : Result[A] !{} =
+        let At(words, start) = cursor
+        case words
+            D.Cons(G.Paired(c, m), rest) =>
+                let item = K.ItemAt(c, m, N.Lexical)
+                let value <- tip(item, start)
+                return Done(item, value, rest, start + 1)
+            D.Nil =>
+                return Fail(MissingWord(start))
+
+    define join(node : N.History * (Cursor -> Result[A] !{}) * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
+        let (step, left, right) = node
+        return cursor -> join_at(step, left, right, cursor)
+
+    define join_at(step : N.History, left : Cursor -> Result[A] !{}, right : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
+        let Config(_, spine, policy, permit) = settings
+        let At(_, start) = cursor
+        let first <- left(cursor)
+        case first
+            Fail(problem) =>
+                return Fail(problem)
+            Done(a, left_value, remaining, middle) =>
+                let second <- right(At(remaining, middle))
+                case second
+                    Fail(problem) =>
+                        return Fail(problem)
+                    Done(b, right_value, rest, end) =>
+                        let combined <- K.combine_in_order(spine, policy, permit, step, a, b)
+                        case combined
+                            D.Some(item) =>
+                                let value <- branch(item, D.Cons(left_value, D.Cons(right_value, D.Nil)))
+                                return Done(item, value, rest, end)
+                            D.None =>
+                                return Fail(RuleFailed(step, start, end))
+
+    define change(node : Int * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
+        let (index, child) = node
+        return cursor -> change_at(index, child, cursor)
+
+    define change_at(index : Int, child : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
+        let Config(changes, _, _, _) = settings
+        let At(_, start) = cursor
+        let conversion <- D.nth[Conversion](changes, index)
+        case conversion
+            D.Some(Convert(source, target, op)) =>
+                let premise <- child(cursor)
+                case premise
+                    Done(K.ItemAt(c, m, h), child_value, rest, end) =>
+                        let compatible <- C.matches(c, source)
+                        let previous <- N.History.eq(h, N.Changed)
+                        if compatible && not previous then
+                            let item = K.ItemAt(target, L.App(op, m), N.Changed)
+                            let value <- branch(item, D.Cons(child_value, D.Nil))
+                            return Done(item, value, rest, end)
+                        else
+                            return Fail(RuleFailed(N.Changed, start, end))
+                    Fail(problem) =>
+                        return Fail(problem)
+            D.None =>
+                return Fail(MissingConversion(index, start))
+
+    define raise(node : C.Direction * C.Mode * C.Category * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
+        let (d, mode, t, child) = node
+        return cursor -> raise_at(d, mode, t, child, cursor)
+
+    define raise_at(d : C.Direction, mode : C.Mode, t : C.Category, child : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
+        let Config(_, _, policy, permit) = settings
+        let At(_, start) = cursor
+        let premise <- child(cursor)
+        case premise
+            Done(K.ItemAt(x, m, h), child_value, rest, end) =>
+                let step = N.Raised(d)
+                let ok <- N.allows(policy, step, h, N.Lexical)
+                let raised <- R.raise_to(d, mode, x, t)
+                case raised
+                    D.Some(out) if ok =>
+                        let admitted <- permit(step, x, out)
+                        case admitted
+                            D.Some(_) =>
+                                let term <- S.raise_term(m)
+                                let item = K.ItemAt(out, term, step)
                                 let value <- branch(item, D.Cons(child_value, D.Nil))
                                 return Done(item, value, rest, end)
-                            else
-                                return Fail(RuleFailed(N.Changed, start, end))
-                        Fail(problem) =>
-                            return Fail(problem)
-                D.None =>
-                    return Fail(MissingConversion(index, start))
-        Raise(d, mode, t, child) =>
-            let premise <- replay[A](settings, tip, branch, child, words, start)
-            case premise
-                Done(K.ItemAt(x, m, h), child_value, rest, end) =>
-                    let step = N.Raised(d)
-                    let ok <- N.allows(policy, step, h, N.Lexical)
-                    let raised <- R.raise_to(d, mode, x, t)
-                    case raised
-                        D.Some(out) if ok =>
-                            let admitted <- permit(step, x, out)
-                            case admitted
-                                D.Some(_) =>
-                                    let term <- S.raise_term(m)
-                                    let item = K.ItemAt(out, term, step)
-                                    let value <- branch(item, D.Cons(child_value, D.Nil))
-                                    return Done(item, value, rest, end)
-                                D.None =>
-                                    return Fail(RuleFailed(step, start, end))
-                        _ =>
-                            return Fail(RuleFailed(step, start, end))
-                Fail(problem) =>
-                    return Fail(problem)
-        Conjoin(left, right) =>
-            let first <- replay[A](settings, tip, branch, left, words, start)
-            case first
-                Done(K.ItemAt(x, f, _), left_value, D.Cons(G.Paired(conj, op), remaining), middle) =>
-                    let second <- replay[A](settings, tip, branch, right, remaining, middle + 1)
-                    case second
-                        Done(K.ItemAt(y, g, _), right_value, rest, end) =>
-                            let agreement <- C.unify(x, y)
-                            case agreement
-                                D.Some(shared) =>
-                                    let admitted <- permit(N.Coordinated, shared, conj)
-                                    case admitted
-                                        D.Some(_) =>
-                                            let item = K.ItemAt(shared, L.App(L.App(op, f), g), N.Coordinated)
-                                            let coordinator <- tip(K.ItemAt(conj, op, N.Lexical), middle)
-                                            let value <- branch(item, D.Cons(left_value, D.Cons(coordinator, D.Cons(right_value, D.Nil))))
-                                            return Done(item, value, rest, end)
-                                        D.None =>
-                                            return Fail(RuleFailed(N.Coordinated, start, end))
-                                D.None =>
-                                    return Fail(RuleFailed(N.Coordinated, start, end))
-                        Fail(problem) =>
-                            return Fail(problem)
-                Done(_, _, D.Nil, middle) =>
-                    return Fail(MissingCoordinator(middle))
-                Fail(problem) =>
-                    return Fail(problem)
+                            D.None =>
+                                return Fail(RuleFailed(step, start, end))
+                    _ =>
+                        return Fail(RuleFailed(step, start, end))
+            Fail(problem) =>
+                return Fail(problem)
+
+    define conjoin(node : (Cursor -> Result[A] !{}) * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
+        let (left, right) = node
+        return cursor -> conjoin_at(left, right, cursor)
+
+    define conjoin_at(left : Cursor -> Result[A] !{}, right : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
+        let Config(_, _, _, permit) = settings
+        let At(_, start) = cursor
+        let first <- left(cursor)
+        case first
+            Done(K.ItemAt(x, f, _), left_value, D.Cons(G.Paired(conj, op), remaining), middle) =>
+                let second <- right(At(remaining, middle + 1))
+                case second
+                    Done(K.ItemAt(y, g, _), right_value, rest, end) =>
+                        let agreement <- C.unify(x, y)
+                        case agreement
+                            D.Some(shared) =>
+                                let admitted <- permit(N.Coordinated, shared, conj)
+                                case admitted
+                                    D.Some(_) =>
+                                        let item = K.ItemAt(shared, L.App(L.App(op, f), g), N.Coordinated)
+                                        let coordinator <- tip(K.ItemAt(conj, op, N.Lexical), middle)
+                                        let value <- branch(item, D.Cons(left_value, D.Cons(coordinator, D.Cons(right_value, D.Nil))))
+                                        return Done(item, value, rest, end)
+                                    D.None =>
+                                        return Fail(RuleFailed(N.Coordinated, start, end))
+                            D.None =>
+                                return Fail(RuleFailed(N.Coordinated, start, end))
+                    Fail(problem) =>
+                        return Fail(problem)
+            Done(_, _, D.Nil, middle) =>
+                return Fail(MissingCoordinator(middle))
+            Fail(problem) =>
+                return Fail(problem)
 ```
 
 ## Reading the result
@@ -261,53 +293,30 @@ export define interpretation(
 where
     define read(evidence : Proof * D.List[G.Sign[C.Category]]) : D.Result[Problem, G.Sign[C.Category]] !{} =
         let (proof, words) = evidence
-        let result <- replay[Bool](Config(changes, spine, policy, permit), omit_tip, omit_branch, proof, words, 0)
+        let result <- trace[Bool](changes, spine, policy, permit, omit_tip, omit_branch, proof, words)
         case result
-            Done(K.ItemAt(c, m, _), _, D.Nil, _) =>
-                return D.Ok(G.Paired(c, m))
-            Done(_, _, D.Cons(_, _), end) =>
-                return D.Err(UnusedWord(end))
-            Fail(problem) =>
+            D.Ok((sign, _)) =>
+                return D.Ok(sign)
+            D.Err(problem) =>
                 return D.Err(problem)
+
+#! Replay a proof against its assignment from position zero, building a value
+#! at each node with tip and branch. Return the derived sign with the value at
+#! the root, or the first problem, which is UnusedWord if the proof leaves a
+#! sign unread.
+export define trace[A : Type](changes : D.List[Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, tip : K.Item * Int -> A !{}, branch : K.Item * D.List[A] -> A !{}, proof : Proof, words : D.List[G.Sign[C.Category]]) : D.Result[Problem, G.Sign[C.Category] * A] !{} =
+    let result <- replay[A](Config(changes, spine, policy, permit), tip, branch, proof, words, 0)
+    case result
+        Done(K.ItemAt(c, m, _), value, D.Nil, _) =>
+            return D.Ok((G.Paired(c, m), value))
+        Done(_, _, D.Cons(_, _), end) =>
+            return D.Err(UnusedWord(end))
+        Fail(problem) =>
+            return D.Err(problem)
 
 ```
 
 `interpretation` runs the same replay through the [interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md) that the grammar packages share. Its evidence is the pair of a proof and its lexical assignment, and it returns either the derived sign or the `Problem` that `inspect` reports for the same arguments. `check_with_changes` is this interpreter with the problem discarded.
-
-## Inspecting a proof
-
-To see how a proof derives its conclusion, call `inspect`, or pass a list of conversions to `inspect_with_changes`. These operations use the same replay as `check` and record the judgment at each node, that is, the rule and the derived sign, in a tree of the type that [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md) provides for every grammar formalism. An accepted proof yields `Accepted` with the derived sign and this tree, and a rejected proof yields `Rejected` with its problem.
-
-There are three aspects of this tree to note. First, the children of a node are in surface order, so the primary functor of a backward rule follows its argument. Second, a conjunction has three children, including a lexical leaf for the coordinator. Finally, leaf positions count from zero in the input assignment. When the assignment corresponds to part of a larger input, use `grammar.derivation.map_locations` to change the alignment.
-
-On failure, inspection reports the first problem encountered during replay. A binary rule checks its left premise before its right and checks the inference once both are available, so a failure inside a subproof is reported in preference to a failure of the rule that contains it. A missing conversion is reported when its index is looked up, before its child is checked. If the proof succeeds but leaves signs unread, `UnusedWord` gives the position of the first one.
-
-```qvr
-define judgment(item : K.Item) : Judgment !{} =
-    let K.ItemAt(c, m, step) = item
-    return Judged(step, G.Paired(c, m))
-
-define record_word(item : K.Item, position : Int) : V.Tree[Judgment] !{} =
-    let label <- judgment(item)
-    return V.Tip(label, V.AtToken(position))
-
-define record_step(item : K.Item, children : D.List[V.Tree[Judgment]]) : V.Tree[Judgment] !{} =
-    let label <- judgment(item)
-    return V.DerivationBranch(label, children)
-
-export define inspect_with_changes(changes : D.List[Conversion], spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : Proof, words : D.List[G.Sign[C.Category]]) : Inspection !{} =
-    let result <- replay[V.Tree[Judgment]](Config(changes, spine, policy, permit), record_word, record_step, proof, words, 0)
-    case result
-        Done(K.ItemAt(c, m, _), tree, D.Nil, _) =>
-            return Accepted(G.Paired(c, m), tree)
-        Done(_, _, D.Cons(_, _), end) =>
-            return Rejected(UnusedWord(end))
-        Fail(problem) =>
-            return Rejected(problem)
-
-export define inspect(spine : R.Spine, policy : N.Policy, permit : N.History * C.Category * C.Category -> D.Option[R.Crossing] !{}, proof : Proof, words : D.List[G.Sign[C.Category]]) : Inspection !{} =
-    inspect_with_changes(D.Nil, spine, policy, permit, proof, words)
-```
 
 This module contains no tests of its own. The [derivation tests](examples/derivations.qvr.md) hold a lexical assignment fixed and vary the rules, the policy, and the permission function, and the [inspection examples](examples/inspection.qvr.md) compare the tree and each kind of problem with expected values. Both check particular proofs over assignments of at most six signs, and so they support the claims above for those cases only. To relate the words of an accepted proof by the argument positions they fill, or to test whether two proofs differ only in bracketing, see the [proof analysis](analysis.qvr.md) and the [dependency relation](dependencies.qvr.md).
 

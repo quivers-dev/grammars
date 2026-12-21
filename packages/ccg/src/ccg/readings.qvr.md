@@ -18,6 +18,8 @@ A `Reading(t)` is a term of the [lambda calculus](https://quivers.dev/reference/
 The fence below defines `Ty`, `Reading` and the projection `term`, which returns the term of a reading.
 
 ```qvr
+import ccg.semantics as S
+import std.data as D
 import std.syntax.lambda as L
 
 #! Semantic types: the images of categories under a grammar's index map.
@@ -160,6 +162,42 @@ let r = raised(a)
 expect L.Lambda.Term.normalize(L.App(r, f)) == L.App(f, a)
 let free = composed(One, L.Lambda.Term.var(0), L.Lambda.Term.var(0))
 expect free == L.Lam(L.App(L.Lambda.Term.var(1), L.App(L.Lambda.Term.var(1), L.Lambda.Term.var(0))))
+```
+
+```qvr example
+let f = L.Const("f", L.Unknown("f"))
+let g = L.Const("g", L.Unknown("g"))
+let h = L.Const("h", L.Unknown("h"))
+let a = L.Const("a", L.Unknown("a"))
+let b = L.Const("b", L.Unknown("b"))
+let c = L.Const("c", L.Unknown("c"))
+let v0 = L.Lambda.Term.var(0)
+let v1 = L.Lambda.Term.var(1)
+let v2 = L.Lambda.Term.var(2)
+let three = composed(Three, f, g)
+expect L.Lambda.Term.normalize(L.App(L.App(L.App(three, a), b), c)) == L.App(f, L.App(L.App(L.App(g, a), b), c))
+expect L.Lambda.Term.normalize(L.App(lifted(One, f, g), h)) == L.App(f, L.Lam(L.App(g, L.App(h, v0))))
+expect L.Lambda.Term.normalize(L.App(lifted(Two, f, g), h)) == L.App(f, L.Lam(L.Lam(L.App(g, L.App(L.App(h, v1), v0)))))
+expect L.Lambda.Term.normalize(L.App(lifted(Three, f, g), h)) == L.App(f, L.Lam(L.Lam(L.Lam(L.App(g, L.App(L.App(L.App(h, v2), v1), v0))))))
+expect L.Lambda.Term.normalize(L.App(predicted(One, f, g), h)) == L.App(f, L.Lam(L.App(h, L.App(g, v0))))
+expect L.Lambda.Term.normalize(L.App(predicted(Two, f, g), h)) == L.App(f, L.Lam(L.Lam(L.App(h, L.App(L.App(g, v1), v0)))))
+expect L.Lambda.Term.normalize(L.App(predicted(Three, f, g), h)) == L.App(f, L.Lam(L.Lam(L.Lam(L.App(h, L.App(L.App(L.App(g, v2), v1), v0))))))
+expect L.Lambda.Term.normalize(L.App(shared(f, g), a)) == L.App(L.App(f, a), L.App(g, a))
+expect L.Lambda.Term.normalize(L.App(subject_predicted(f, a), h)) == L.App(f, L.Lam(L.App(L.App(h, v0), a)))
+expect lifted(One, v0, v0) == L.Lam(L.App(v1, L.Lam(L.App(v2, L.App(v1, v0)))))
+expect predicted(One, v0, v0) == L.Lam(L.App(v1, L.Lam(L.App(v1, L.App(v2, v0)))))
+expect shared(v0, v0) == L.Lam(L.App(L.App(v1, v0), L.App(v1, v0)))
+expect raised(v0) == L.Lam(L.App(v0, v1))
+expect subject_predicted(v0, v0) == L.Lam(L.App(v1, L.Lam(L.App(L.App(v1, v0), v2))))
+```
+
+```qvr
+property "the builders build the terms of ccg.semantics" [cases=200, seed=3] forall (k : Degree, f : L.Lambda.Term, g : L.Lambda.Term) =
+    let n = width(k)
+    expect S.compose_term(n, f, g) == D.Some(composed(k, f, g))
+    expect S.lifted_term(n, f, g) == D.Some(lifted(k, f, g))
+    expect S.substitute_term(f, g) == shared(f, g)
+    expect S.raise_term(f) == raised(f)
 ```
 
 In the third case, the free variable has index one beneath the new binder in both operands, and so the binder does not capture it. These checks concern `composed` at degrees one and two and `raised`. No check in this module evaluates `lifted`, `predicted`, `shared` or `subject_predicted`.

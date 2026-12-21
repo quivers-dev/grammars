@@ -70,6 +70,8 @@ deduction Modes[W = std.semiring.Counting] : Word -> Word [start=S, depth=10]
         "u" : U = b
         "lift" : LiftRight(Star, U, S) = a
         "predicate" : ModeBwd(Star, S, U) = b
+        "raised-star" : ModeBwd(Star, S, ModeFwd(Star, S, ModeBwd(Star, S, U))) = c
+        "raised-free" : ModeBwd(Star, S, ModeFwd(Free, S, ModeBwd(Star, S, U))) = c
         "dy" : ModeFwd(Harmonic, A, ModeBwd(Crossed, B, V)) = a
         "d-check" : ModeBwd(Star, S, ModeFwd(Harmonic, A, ModeBwd(Crossed, U, V))) = c
         "buv" : ModeBwd(Star, ModeFwd(Free, B, U), V) = b
@@ -116,6 +118,8 @@ For raising, the sentence `lift predicate` checks that the slash embedded in the
 test "both slashes must admit composition" [numbers=float64] =
     expect count_modal(sentence=["star", "u"]) == 1 within 1e-9
     expect count_modal(sentence=["lift", "predicate"]) == 1 within 1e-9
+    expect count_modal(sentence=["lift", "raised-star"]) == 1 within 1e-9
+    expect count_modal(sentence=["lift", "raised-free"]) == 0 within 1e-9
     expect count_modal(sentence=["ab", "buv", "auv"]) == 1 within 1e-9
     expect count_modal(sentence=["dy", "bu", "d-check"]) == 1 within 1e-9
     expect count_modal(sentence=["dy", "bu-h", "d-check"]) == 0 within 1e-9

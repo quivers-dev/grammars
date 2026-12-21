@@ -28,6 +28,7 @@ The fence below defines three signatures. `PredictionSchema` extends `ccg.Distri
 import categorial as C
 import ccg as G
 import ccg.readings as R
+import std.syntax.lambda as L
 
 export deduction signature PredictionSchema
     extends G.DistributionSchema
@@ -113,6 +114,30 @@ export define predict_subject[z : R.Ty, s : R.Ty, n : R.Ty, r : R.Ty](f : R.Read
     let R.Read(t_a) = a
     let t <- R.subject_predicted(t_f, t_a)
     return R.Read(t)
+```
+
+```qvr example
+let f = L.Const("f", L.Unknown("f"))
+let g = L.Const("g", L.Unknown("g"))
+let a = L.Const("a", L.Unknown("a"))
+let v0 = L.Lambda.Term.var(0)
+let v1 = L.Lambda.Term.var(1)
+let v2 = L.Lambda.Term.var(2)
+let v3 = L.Lambda.Term.var(3)
+let one = predict_1[R.Entity, R.Entity, R.Truth, R.Truth](R.Read(f), R.Read(g))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Truth), R.Truth)](one) == L.Lam(L.App(f, L.Lam(L.App(v1, L.App(g, v0)))))
+let one_left = predict_1_left[R.Entity, R.Entity, R.Truth, R.Truth](R.Read(g), R.Read(f))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Truth), R.Truth)](one_left) == L.Lam(L.App(f, L.Lam(L.App(v1, L.App(g, v0)))))
+let free = predict_1[R.Entity, R.Entity, R.Truth, R.Truth](R.Read(v0), R.Read(v0))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Truth), R.Truth)](free) == L.Lam(L.App(v1, L.Lam(L.App(v1, L.App(v2, v0)))))
+let two = predict_2[R.Entity, R.Entity, R.Entity, R.Truth, R.Truth](R.Read(f), R.Read(g))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Truth), R.Truth)](two) == L.Lam(L.App(f, L.Lam(L.Lam(L.App(v2, L.App(L.App(g, v1), v0))))))
+let three = predict_3_left[R.Entity, R.Entity, R.Entity, R.Entity, R.Truth, R.Truth](R.Read(g), R.Read(f))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Truth), R.Truth)](three) == L.Lam(L.App(f, L.Lam(L.Lam(L.Lam(L.App(v3, L.App(L.App(L.App(g, v2), v1), v0)))))))
+let subject = predict_subject[R.Entity, R.Truth, R.Entity, R.Truth](R.Read(f), R.Read(a))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth)), R.Truth)](subject) == L.Lam(L.App(f, L.Lam(L.App(L.App(v1, v0), a))))
+let free_subject = predict_subject[R.Entity, R.Truth, R.Entity, R.Truth](R.Read(v0), R.Read(v0))
+expect R.term[R.Arrow(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth)), R.Truth)](free_subject) == L.Lam(L.App(v1, L.Lam(L.App(L.App(v1, v0), v2))))
 ```
 
 The subject rule has a premise that is not a span, the fact `subject_categories(S, NP)`. A proof query does not interpret a rule with such a premise, so `predict_subject` applies to proofs that a grammar builds without that fact, and the [chart tests](examples/prediction.qvr.md) count the derivations without reading them.

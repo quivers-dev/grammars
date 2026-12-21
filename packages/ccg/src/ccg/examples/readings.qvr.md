@@ -22,7 +22,7 @@ import std.data as D
 import std.semiring
 import std.syntax.lambda as L
 
-object Token : FinSet 8
+object Token : FinSet 24
 object Result : Real 1
 
 deduction Raised[W = std.semiring.LogProb] : Token -> Token [start=S]
@@ -89,7 +89,7 @@ define agreeing(rows : meaning.Proofs, want : L.Lambda.Term) : Real !{} =
             if same then
                 return rest + 1.0
             else
-                return rest
+                return rest - 100.0
 
 define expected_reading(relation_type : L.Lambda.Type, entity : L.Lambda.Type) : L.Lambda.Term !{} =
     return L.App(L.App(L.Const("likes", relation_type), L.Const("mo", entity)), L.Const("jo", entity))
@@ -109,6 +109,71 @@ test "every proof of jo likes mo means likes mo jo" [numbers=float64] =
 
 The test checks that exactly three proofs of *Jo likes Mo* have the expected reading and that the verb-initial order *likes Jo Mo* has none. Since `agreeing` ignores a proof with a different reading, the count shows that the three proofs enumerated above agree, but the test alone would not detect a fourth proof with another reading.
 
+```qvr
+deduction Reversed[W = std.semiring.LogProb] : Token -> Token [start=S]
+    extends C.Application, C.HarmonicComposition[n <= 1], G.TypeRaising
+    atoms NP
+    lexicon
+        "jo" : NP #[entry=jo]
+        "jo" : RaiseRight(NP, S) #[entry=jo_raised]
+        "likes" : Fwd(Bwd(S, NP), NP) #[entry=likes]
+        "likes" : Fwd(Bwd(S, NP), NP) #[entry=likes_reversed]
+        "mo" : NP #[entry=mo]
+
+index map ReversedTypes : Reversed.Term -> R.Ty
+    NP => R.Entity
+    S => R.Truth
+    Fwd(x, y) => R.Arrow(y, x)
+    Bwd(x, y) => R.Arrow(y, x)
+    RaiseRight(x, t) => R.Raising(x, t)
+    RaiseLeft(x, t) => R.Raising(x, t)
+
+# λx y. likes y x: the relation with its arguments exchanged.
+define reversed_likes_meaning() : R.Reading(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))) !{} =
+    let t <- relation()
+    let likes = L.Const("likes", t)
+    return R.Read(L.Lam(L.Lam(L.App(L.App(likes, L.Lambda.Term.var(0)), L.Lambda.Term.var(1)))))
+
+interpret reversed_meaning [reindex=ReversedTypes, mapped=t] : Reversed -> R.Reading(t)
+    rule forward_application = R.forward_apply
+    rule backward_application = R.backward_apply
+    rule forward_harmonic_1_Fwd = R.forward_compose_1
+    rule backward_harmonic_1_Bwd = R.backward_compose_1
+    rule raise_forward = R.raise
+    rule raise_backward = R.raise
+    axiom jo = jo_meaning
+    axiom jo_raised = jo_raisable
+    axiom likes = likes_meaning
+    axiom likes_reversed = reversed_likes_meaning
+    axiom mo = mo_meaning
+
+define reversed_agreeing(rows : reversed_meaning.Proofs, want : L.Lambda.Term) : Real !{} =
+    case rows
+        reversed_meaning.proof_end =>
+            return 0.0
+        reversed_meaning.proof_entry[i, j, cat, t](proof, w, tail) =>
+            let value <- reversed_meaning[i, j, cat, t](proof)
+            let m <- R.term[t](value)
+            let normal <- L.Lambda.Term.normalize(m)
+            let same <- L.Lambda.Term.eq(normal, want)
+            let rest <- reversed_agreeing(tail, want)
+            if same then
+                return rest + 1.0
+            else
+                return rest - 100.0
+
+program reversed_reading : Token -> Result
+    let rows = parse_proofs(Reversed, sentence, 8, reversed_meaning)
+    let relation_type <- relation()
+    let entity <- e()
+    let want <- expected_reading(relation_type, entity)
+    let n <- reversed_agreeing(rows, want)
+    return n
+
+test "three proofs with the exchanged relation lower the total" [numbers=float64] =
+    expect reversed_reading(sentence=["jo", "likes", "mo"]) == -297.0 within 1e-9
+```
+
 ## Dependencies of every proof
 
 The skeleton interpretation of the same grammar gives each word the variable for its position. A [dependency](../dependencies.qvr.md#the-skeleton-of-a-derivation) $\langle i, k, d \rangle$ states that the word at position $d$ heads the argument filling position $k$ of the word at position $i$, with both kinds of position counted from zero. The expected dependencies of *Jo likes Mo* are $\langle 1, 0, 2 \rangle$ and $\langle 1, 1, 0 \rangle$, that is, *Mo* fills the first argument position of *likes* and *Jo* the second.
@@ -117,13 +182,13 @@ The fence below declares the interpretation `skeleton`, whose lexical entries st
 
 ```qvr
 define entity_word() : K.Skeleton(R.Entity) !{} =
-    K.word[R.Entity](0)
+    K.word[R.Entity](K.EntityArity)
 
 define raisable_word() : K.Skeleton(R.Raising(R.Entity, R.Truth)) !{} =
-    K.word[R.Raising(R.Entity, R.Truth)](0)
+    K.word[R.Raising(R.Entity, R.Truth)](K.RaisingArity(K.TruthArity))
 
 define transitive_word() : K.Skeleton(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))) !{} =
-    K.word[R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))](2)
+    K.word[R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))](K.ArrowArity(K.ArrowArity(K.TruthArity)))
 
 interpret skeleton [reindex=RaisedTypes, mapped=t] : Raised -> K.Skeleton(t)
     rule forward_application = K.forward_apply
@@ -150,7 +215,7 @@ define with_dependencies(rows : skeleton.Proofs, want : D.List[T.Dependency]) : 
             if same then
                 return rest + 1.0
             else
-                return rest
+                return rest - 100.0
 
 define expected_dependencies() : D.List[T.Dependency] !{} =
     return D.Cons(T.Depends(1, 0, 2), D.Cons(T.Depends(1, 1, 0), D.Nil))
@@ -195,7 +260,7 @@ index map SharedTypes : Shared.Term -> R.Ty
     RaiseLeft(x, t) => R.Raising(x, t)
 
 define coordinator_word() : K.Skeleton(R.Conjunction) !{} =
-    K.word[R.Conjunction](0)
+    K.word[R.Conjunction](K.ConjunctionArity)
 
 interpret coordinated [reindex=SharedTypes, mapped=t] : Shared -> K.Skeleton(t)
     rule forward_application = K.forward_apply
@@ -243,3 +308,365 @@ test "the shared object fills the object position of both verbs" [numbers=float6
 ```
 
 The test thus checks that the sentence has exactly one proof within the limit and that this proof has the expected dependencies, since any further proof would change the total.
+
+```qvr
+deduction Extended[W = std.semiring.LogProb] : Token -> Token [start=S]
+    extends C.Application, H.Substitution, H.Distribution, G.Punctuation
+    atoms NP, A, B, Z
+    lexicon
+        "f" : Fwd(Fwd(S, A), B) #[entry=f_word]
+        "g" : Fwd(A, B) #[entry=g_word]
+        "b" : B #[entry=b_word]
+        "d" : Fwd(S, Fwd(A, B)) #[entry=d_word]
+        "e" : Fwd(A, Z) #[entry=e_word]
+        "h" : Fwd(Z, B) #[entry=h_word]
+        "open" : Initial #[entry=open_mark]
+        "jo" : NP #[entry=jo]
+        "sleeps" : Bwd(S, NP) #[entry=sleeps]
+        "stop" : Final #[entry=stop_mark]
+
+index map ExtendedTypes : Extended.Term -> R.Ty
+    NP => R.Entity
+    A => R.Entity
+    B => R.Entity
+    Z => R.Entity
+    S => R.Truth
+    Initial => R.Mark
+    Final => R.Mark
+    Fwd(x, y) => R.Arrow(y, x)
+    Bwd(x, y) => R.Arrow(y, x)
+
+define constant(name : String) : L.Lambda.Term !{} =
+    return L.Const(name, L.Unknown(name))
+
+define f_meaning() : R.Reading(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))) !{} =
+    let t <- constant("f")
+    return R.Read(t)
+
+define g_meaning() : R.Reading(R.Arrow(R.Entity, R.Entity)) !{} =
+    let t <- constant("g")
+    return R.Read(t)
+
+define b_meaning() : R.Reading(R.Entity) !{} =
+    let t <- constant("b")
+    return R.Read(t)
+
+define d_meaning() : R.Reading(R.Arrow(R.Arrow(R.Entity, R.Entity), R.Truth)) !{} =
+    let t <- constant("d")
+    return R.Read(t)
+
+define e_meaning() : R.Reading(R.Arrow(R.Entity, R.Entity)) !{} =
+    let t <- constant("e")
+    return R.Read(t)
+
+define h_meaning() : R.Reading(R.Arrow(R.Entity, R.Entity)) !{} =
+    let t <- constant("h")
+    return R.Read(t)
+
+define mark_meaning() : R.Reading(R.Mark) !{} =
+    let t <- constant("mark")
+    return R.Read(t)
+
+define sleeps_meaning() : R.Reading(R.Arrow(R.Entity, R.Truth)) !{} =
+    let t <- constant("sleeps")
+    return R.Read(t)
+
+define jo_constant() : R.Reading(R.Entity) !{} =
+    let t <- constant("jo")
+    return R.Read(t)
+
+interpret extended_meaning [reindex=ExtendedTypes, mapped=t] : Extended -> R.Reading(t)
+    rule forward_application = R.forward_apply
+    rule backward_application = R.backward_apply
+    rule forward_substitution = R.forward_substitute
+    rule backward_substitution = R.backward_substitute
+    rule forward_distribution_1_Fwd_Fwd = R.forward_distribute_1
+    rule forward_distribution_1_Fwd_Bwd = R.forward_distribute_1
+    rule forward_distribution_1_Bwd_Fwd = R.forward_distribute_1
+    rule forward_distribution_1_Bwd_Bwd = R.forward_distribute_1
+    rule backward_distribution_1_Fwd_Fwd = R.backward_distribute_1
+    rule backward_distribution_1_Fwd_Bwd = R.backward_distribute_1
+    rule backward_distribution_1_Bwd_Fwd = R.backward_distribute_1
+    rule backward_distribution_1_Bwd_Bwd = R.backward_distribute_1
+    rule initial = R.initial
+    rule final = R.final
+    axiom f_word = f_meaning
+    axiom g_word = g_meaning
+    axiom b_word = b_meaning
+    axiom d_word = d_meaning
+    axiom e_word = e_meaning
+    axiom h_word = h_meaning
+    axiom open_mark = mark_meaning
+    axiom jo = jo_constant
+    axiom sleeps = sleeps_meaning
+    axiom stop_mark = mark_meaning
+
+define extended_agreeing(rows : extended_meaning.Proofs, want : L.Lambda.Term) : Real !{} =
+    case rows
+        extended_meaning.proof_end =>
+            return 0.0
+        extended_meaning.proof_entry[i, j, cat, t](proof, w, tail) =>
+            let value <- extended_meaning[i, j, cat, t](proof)
+            let m <- R.term[t](value)
+            let normal <- L.Lambda.Term.normalize(m)
+            let same <- L.Lambda.Term.eq(normal, want)
+            let rest <- extended_agreeing(tail, want)
+            if same then
+                return rest + 1.0
+            else
+                return rest - 100.0
+
+# f b (g b)
+define substituted_reading() : L.Lambda.Term !{} =
+    let f <- constant("f")
+    let g <- constant("g")
+    let b <- constant("b")
+    return L.App(L.App(f, b), L.App(g, b))
+
+# d (λz. e (h z))
+define distributed_reading() : L.Lambda.Term !{} =
+    let d <- constant("d")
+    let e <- constant("e")
+    let h <- constant("h")
+    return L.App(d, L.Lam(L.App(e, L.App(h, L.Lambda.Term.var(0)))))
+
+# sleeps jo
+define punctuated_reading() : L.Lambda.Term !{} =
+    let sleeps <- constant("sleeps")
+    let jo <- constant("jo")
+    return L.App(sleeps, jo)
+
+program substitution_reading : Token -> Result
+    let rows = parse_proofs(Extended, sentence, 8, extended_meaning)
+    let want <- substituted_reading()
+    let n <- extended_agreeing(rows, want)
+    return n
+
+program distribution_reading : Token -> Result
+    let rows = parse_proofs(Extended, sentence, 8, extended_meaning)
+    let want <- distributed_reading()
+    let n <- extended_agreeing(rows, want)
+    return n
+
+program punctuation_reading : Token -> Result
+    let rows = parse_proofs(Extended, sentence, 8, extended_meaning)
+    let want <- punctuated_reading()
+    let n <- extended_agreeing(rows, want)
+    return n
+
+define mark_word() : K.Skeleton(R.Mark) !{} =
+    K.word[R.Mark](K.MarkArity)
+
+define entity_function_word() : K.Skeleton(R.Arrow(R.Entity, R.Entity)) !{} =
+    K.word[R.Arrow(R.Entity, R.Entity)](K.ArrowArity(K.EntityArity))
+
+define higher_word() : K.Skeleton(R.Arrow(R.Arrow(R.Entity, R.Entity), R.Truth)) !{} =
+    K.word[R.Arrow(R.Arrow(R.Entity, R.Entity), R.Truth)](K.ArrowArity(K.TruthArity))
+
+define intransitive_word() : K.Skeleton(R.Arrow(R.Entity, R.Truth)) !{} =
+    K.word[R.Arrow(R.Entity, R.Truth)](K.ArrowArity(K.TruthArity))
+
+interpret extended_skeleton [reindex=ExtendedTypes, mapped=t] : Extended -> K.Skeleton(t)
+    rule forward_application = K.forward_apply
+    rule backward_application = K.backward_apply
+    rule forward_substitution = K.forward_substitute
+    rule backward_substitution = K.backward_substitute
+    rule forward_distribution_1_Fwd_Fwd = K.forward_distribute_1
+    rule forward_distribution_1_Fwd_Bwd = K.forward_distribute_1
+    rule forward_distribution_1_Bwd_Fwd = K.forward_distribute_1
+    rule forward_distribution_1_Bwd_Bwd = K.forward_distribute_1
+    rule backward_distribution_1_Fwd_Fwd = K.backward_distribute_1
+    rule backward_distribution_1_Fwd_Bwd = K.backward_distribute_1
+    rule backward_distribution_1_Bwd_Fwd = K.backward_distribute_1
+    rule backward_distribution_1_Bwd_Bwd = K.backward_distribute_1
+    rule initial = K.initial
+    rule final = K.final
+    axiom f_word = transitive_word
+    axiom g_word = entity_function_word
+    axiom b_word = entity_word
+    axiom d_word = higher_word
+    axiom e_word = entity_function_word
+    axiom h_word = entity_function_word
+    axiom open_mark = mark_word
+    axiom jo = entity_word
+    axiom sleeps = intransitive_word
+    axiom stop_mark = mark_word
+
+define extended_dependencies(rows : extended_skeleton.Proofs, want : D.List[T.Dependency]) : Real !{} =
+    case rows
+        extended_skeleton.proof_end =>
+            return 0.0
+        extended_skeleton.proof_entry[i, j, cat, t](proof, w, tail) =>
+            let value <- extended_skeleton[i, j, cat, t](proof)
+            let m <- K.skeleton_term[t](value)
+            let found <- T.dependencies(m)
+            let same <- D.List.eq[T.Dependency](T.Dependency.eq, found, want)
+            let rest <- extended_dependencies(tail, want)
+            if same then
+                return rest + 1.0
+            else
+                return rest - 100.0
+
+program substitution_dependencies : Token -> Result
+    let rows = parse_proofs(Extended, sentence, 8, extended_skeleton)
+    let want = D.Cons(T.Depends(0, 0, 2), D.Cons(T.Depends(0, 1, 1), D.Cons(T.Depends(1, 0, 2), D.Nil)))
+    let n <- extended_dependencies(rows, want)
+    return n
+
+program distribution_dependencies : Token -> Result
+    let rows = parse_proofs(Extended, sentence, 8, extended_skeleton)
+    let want = D.Cons(T.Depends(0, 0, 1), D.Cons(T.Depends(1, 0, 2), D.Nil))
+    let n <- extended_dependencies(rows, want)
+    return n
+
+program punctuation_dependencies : Token -> Result
+    let rows = parse_proofs(Extended, sentence, 8, extended_skeleton)
+    let want = D.Cons(T.Depends(2, 0, 1), D.Nil)
+    let n <- extended_dependencies(rows, want)
+    return n
+
+test "substitution, D and punctuation read and relate their words" [numbers=float64] =
+    expect substitution_reading(sentence=["f", "g", "b"]) == 1.0 within 1e-9
+    expect substitution_dependencies(sentence=["f", "g", "b"]) == 1.0 within 1e-9
+    expect distribution_reading(sentence=["d", "e", "h"]) == 1.0 within 1e-9
+    expect distribution_dependencies(sentence=["d", "e", "h"]) == 1.0 within 1e-9
+    expect punctuation_reading(sentence=["open", "jo", "sleeps", "stop"]) == 5.0 within 1e-9
+    expect punctuation_dependencies(sentence=["open", "jo", "sleeps", "stop"]) == 5.0 within 1e-9
+```
+
+```qvr
+deduction Binary[W = std.semiring.LogProb] : Token -> Token [start=S]
+    extends C.Application, C.HarmonicComposition[n <= 1], G.TypeRaising, G.BinaryCoordination
+    atoms NP
+    lexicon
+        "jo" : RaiseRight(NP, S) #[entry=jo]
+        "mo" : RaiseRight(NP, S) #[entry=mo]
+        "likes" : Fwd(Bwd(S, NP), NP) #[entry=likes]
+        "hates" : Fwd(Bwd(S, NP), NP) #[entry=hates]
+        "and" : Conj #[entry=and]
+        "beans" : NP #[entry=beans]
+
+index map BinaryTypes : Binary.Term -> R.Ty
+    NP => R.Entity
+    S => R.Truth
+    Conj => R.Conjunction
+    Pending(x) => R.Arrow(x, x)
+    Fwd(x, y) => R.Arrow(y, x)
+    Bwd(x, y) => R.Arrow(y, x)
+    RaiseRight(x, t) => R.Raising(x, t)
+    RaiseLeft(x, t) => R.Raising(x, t)
+
+define mo_raisable() : R.Reading(R.Raising(R.Entity, R.Truth)) !{} =
+    let t <- constant("mo")
+    return R.Read(t)
+
+define hates_meaning() : R.Reading(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))) !{} =
+    let t <- constant("hates")
+    return R.Read(t)
+
+define and_meaning() : R.Reading(R.Conjunction) !{} =
+    let t <- constant("and")
+    return R.Read(t)
+
+define beans_meaning() : R.Reading(R.Entity) !{} =
+    let t <- constant("beans")
+    return R.Read(t)
+
+define jo_raisable_constant() : R.Reading(R.Raising(R.Entity, R.Truth)) !{} =
+    let t <- constant("jo")
+    return R.Read(t)
+
+define likes_constant() : R.Reading(R.Arrow(R.Entity, R.Arrow(R.Entity, R.Truth))) !{} =
+    let t <- constant("likes")
+    return R.Read(t)
+
+interpret binary_meaning [reindex=BinaryTypes, mapped=t] : Binary -> R.Reading(t)
+    rule forward_application = R.forward_apply
+    rule backward_application = R.backward_apply
+    rule forward_harmonic_1_Fwd = R.forward_compose_1
+    rule backward_harmonic_1_Bwd = R.backward_compose_1
+    rule raise_forward = R.raise
+    rule raise_backward = R.raise
+    rule mark_conjunct = R.mark_conjunct
+    rule finish_conjunction = R.finish_conjunction
+    axiom jo = jo_raisable_constant
+    axiom mo = mo_raisable
+    axiom likes = likes_constant
+    axiom hates = hates_meaning
+    axiom and = and_meaning
+    axiom beans = beans_meaning
+
+define binary_agreeing(rows : binary_meaning.Proofs, want : L.Lambda.Term) : Real !{} =
+    case rows
+        binary_meaning.proof_end =>
+            return 0.0
+        binary_meaning.proof_entry[i, j, cat, t](proof, w, tail) =>
+            let value <- binary_meaning[i, j, cat, t](proof)
+            let m <- R.term[t](value)
+            let normal <- L.Lambda.Term.normalize(m)
+            let same <- L.Lambda.Term.eq(normal, want)
+            let rest <- binary_agreeing(tail, want)
+            if same then
+                return rest + 1.0
+            else
+                return rest - 100.0
+
+# and (λz. likes z jo) (λz. hates z mo) beans
+define coordinated_reading() : L.Lambda.Term !{} =
+    let conjunction <- constant("and")
+    let likes <- constant("likes")
+    let hates <- constant("hates")
+    let jo <- constant("jo")
+    let mo <- constant("mo")
+    let beans <- constant("beans")
+    let left = L.Lam(L.App(L.App(likes, L.Lambda.Term.var(0)), jo))
+    let right = L.Lam(L.App(L.App(hates, L.Lambda.Term.var(0)), mo))
+    return L.App(L.App(L.App(conjunction, left), right), beans)
+
+program binary_reading : Token -> Result
+    let rows = parse_proofs(Binary, sentence, 8, binary_meaning)
+    let want <- coordinated_reading()
+    let n <- binary_agreeing(rows, want)
+    return n
+
+interpret binary_skeleton [reindex=BinaryTypes, mapped=t] : Binary -> K.Skeleton(t)
+    rule forward_application = K.forward_apply
+    rule backward_application = K.backward_apply
+    rule forward_harmonic_1_Fwd = K.forward_compose_1
+    rule backward_harmonic_1_Bwd = K.backward_compose_1
+    rule raise_forward = K.raise
+    rule raise_backward = K.raise
+    rule mark_conjunct = K.mark_conjunct
+    rule finish_conjunction = K.finish_conjunction
+    axiom jo = raisable_word
+    axiom mo = raisable_word
+    axiom likes = transitive_word
+    axiom hates = transitive_word
+    axiom and = coordinator_word
+    axiom beans = entity_word
+
+define binary_dependencies(rows : binary_skeleton.Proofs, want : D.List[T.Dependency]) : Real !{} =
+    case rows
+        binary_skeleton.proof_end =>
+            return 0.0
+        binary_skeleton.proof_entry[i, j, cat, t](proof, w, tail) =>
+            let value <- binary_skeleton[i, j, cat, t](proof)
+            let m <- K.skeleton_term[t](value)
+            let found <- T.dependencies(m)
+            let same <- D.List.eq[T.Dependency](T.Dependency.eq, found, want)
+            let rest <- binary_dependencies(tail, want)
+            if same then
+                return rest + 1.0
+            else
+                return rest - 100.0
+
+program binary_right_node_raising : Token -> Result
+    let rows = parse_proofs(Binary, sentence, 8, binary_skeleton)
+    let want <- expected_shared_dependencies()
+    let n <- binary_dependencies(rows, want)
+    return n
+
+test "binary coordination shares the object as ternary coordination does" [numbers=float64] =
+    expect binary_reading(sentence=["jo", "likes", "and", "mo", "hates", "beans"]) == 1.0 within 1e-9
+    expect binary_right_node_raising(sentence=["jo", "likes", "and", "mo", "hates", "beans"]) == 1.0 within 1e-9
+```

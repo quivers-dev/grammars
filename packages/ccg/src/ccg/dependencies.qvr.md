@@ -3,7 +3,7 @@ title: "Predicate-argument dependencies"
 description: "Reads word-to-word dependencies off the normalized skeleton of a CCG proof."
 ---
 
-Which word fills which argument position of which other word in a derivation? In a grammar restricted to application, the answer can be read directly off the tree, since each functor combines with the constituent that fills its outermost argument position. Composition and type raising break this correspondence. In *Jo likes and Mo hates beans*, for instance, *beans* never combines with either verb, though it fills the object position of both. The [proof inspector](proof.qvr.md#inspecting-a-proof) reports the sign derived at each step of such a derivation, but it leaves the relation between the words implicit in the interpretation.
+Which word fills which argument position of which other word in a derivation? In a grammar restricted to application, the answer can be read directly off the tree, since each functor combines with the constituent that fills its outermost argument position. Composition and type raising break this correspondence. In *Jo likes and Mo hates beans*, for instance, *beans* never combines with either verb, though it fills the object position of both. The [proof inspector](inspection.qvr.md#inspecting-a-proof) reports the sign derived at each step of such a derivation, but it leaves the relation between the words implicit in the interpretation.
 
 This module makes that relation explicit. It follows the practice of reading word-word dependencies off the predicate-argument structure that a CCG derivation builds ([Clark, Hockenmaier, & Steedman, 2002](https://doi.org/10.3115/1073083.1073138); [Hockenmaier & Steedman, 2007](https://doi.org/10.1162/coli.2007.33.3.355)), in three steps: (i) interpret a proof with a distinct variable standing for the meaning of each word; (ii) normalize the resulting term; and (iii) list every triple of a functor, one of its argument positions, and the word heading the argument that fills it.
 
@@ -51,31 +51,40 @@ let f = L.Lambda.Term.var(2)
 let g = L.Lambda.Term.var(1)
 let z = L.Lambda.Term.var(0)
 expect pointwise(1, c) == D.Some(L.Lam(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var(3), L.App(f, z)), L.App(g, z))))))
-expect pointwise(0, c) == D.Some(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var(2), g), z))))
+expect pointwise(0, c) == D.Some(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var(2), L.Lambda.Term.var(1)), L.Lambda.Term.var(0)))))
 expect pointwise(-1, c) == D.None
+expect pointwise(-3, c) == D.None
+expect conjunction[Int](D.range(0, 1), c) == L.Lam(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var(3), L.App(f, z)), L.App(g, z)))))
 ```
 
 `conjunction(n, c)` builds $\Phi_n(c)$ for $n \ge 0$ and shifts the free variables of `c` past the $n + 2$ binders it introduces. It does not check its argument, and for a negative `n` its recursion does not terminate. `pointwise` is the checked form: it returns `None` for a negative `n` and otherwise the term that `conjunction` builds.
 
 ```qvr
-define saturate(k : Int, remaining : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
-    if k == 0 then
-        return term
-    else
-        saturate(k - 1, remaining - 1, L.App(term, L.Lambda.Term.var(remaining - 1)))
+#! The term applied to the bound variables with indices n - 1 down to zero,
+#! outermost first.
+define saturate(n : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
+    let indices <- D.range(0, n)
+    let outermost <- D.reverse[Int](indices)
+    D.fold_left[Int, L.Lambda.Term](apply_to, term, outermost)
+where
+    define apply_to(t : L.Lambda.Term, i : Int) : L.Lambda.Term !{} =
+        return L.App(t, L.Lambda.Term.var(i))
 
+#! The term beneath k binders.
 define abstract(k : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
-    if k == 0 then
-        return term
-    else
-        abstract(k - 1, L.Lam(term))
+    let binders <- D.range(0, k)
+    D.fold_left[Int, L.Lambda.Term](bind, term, binders)
+where
+    define bind(t : L.Lambda.Term, i : Int) : L.Lambda.Term !{} =
+        return L.Lam(t)
 
-#! For n >= 0, build Φ_n(c). Shifting c keeps its free variables free beneath
-#! the n + 2 binders.
-export define conjunction(n : Int, c : L.Lambda.Term) : L.Lambda.Term !{} =
+#! Build Φ_n(c) for n the length of the list of arguments that the conjuncts
+#! take. Shifting c keeps its free variables free beneath the n + 2 binders.
+export define conjunction[A : Type](arguments : D.List[A], c : L.Lambda.Term) : L.Lambda.Term !{} =
+    let n <- D.length[A](arguments)
     let operator <- L.Lambda.Term.shift(c, 0, n + 2)
-    let left <- saturate(n, n, L.Lambda.Term.var(n + 1))
-    let right <- saturate(n, n, L.Lambda.Term.var(n))
+    let left <- saturate(n, L.Lambda.Term.var(n + 1))
+    let right <- saturate(n, L.Lambda.Term.var(n))
     abstract(n + 2, L.App(L.App(operator, left), right))
 
 #! Interpret a coordinator c pointwise over conjuncts that take n arguments,
@@ -84,7 +93,8 @@ export define pointwise(n : Int, c : L.Lambda.Term) : D.Option[L.Lambda.Term] !{
     if n < 0 then
         return D.None
     else
-        let term <- conjunction(n, c)
+        let slots <- D.range(0, n)
+        let term <- conjunction[Int](slots, c)
         return D.Some(term)
 ```
 

@@ -18,16 +18,41 @@ The fence below defines the family, the constructor `word` for a single word, an
 ```qvr
 import ccg.readings as R
 import ccg.dependencies as T
+import std.data as D
 import std.syntax.lambda as L
 
-#! A skeleton of type t: the width of its span, the term with one free
-#! variable per word, and the arity of t. For a raising marker of type
-#! Raising(a, t), the arity is that of the target t.
-export family Skeleton(t : R.Ty) : Type
-    constructor Skeletal[a : R.Ty] : Int * L.Lambda.Term * Int -> Skeleton(a)
+#! Evidence for the arity of a semantic type, which counts the arrows on its
+#! right spine. Each atomic type has arity zero, Arrow(a, b) has one more than
+#! b, and Raising(a, t) has the arity of its target t. A type has exactly one
+#! such value, so a lexical entry cannot misstate its arity.
+export family Arity(t : R.Ty) : Type deriving (Fold)
+    constructor EntityArity : Arity(R.Entity)
+    constructor TruthArity : Arity(R.Truth)
+    constructor ConjunctionArity : Arity(R.Conjunction)
+    constructor MarkArity : Arity(R.Mark)
+    constructor ArrowArity[a : R.Ty, b : R.Ty] : Arity(b) -> Arity(R.Arrow(a, b))
+    constructor RaisingArity[a : R.Ty, u : R.Ty] : Arity(u) -> Arity(R.Raising(a, u))
 
-#! The skeleton of a single word whose type has the given arity.
-export define word[a : R.Ty](arity : Int) : Skeleton(a) !{} =
+#! The number of arrows that the evidence records.
+export define count[a : R.Ty](arity : Arity(a)) : Int !{} =
+    Arity.fold[Int, a](none, none, none, none, one_more, same, arity)
+where
+    define none() : Int !{} =
+        return 0
+
+    define one_more(n : Int) : Int !{} =
+        return n + 1
+
+    define same(n : Int) : Int !{} =
+        return n
+
+#! A skeleton of type t: the width of its span, the term with one free
+#! variable per word, and the arity of t.
+export family Skeleton(t : R.Ty) : Type
+    constructor Skeletal[a : R.Ty] : Int * L.Lambda.Term * Arity(a) -> Skeleton(a)
+
+#! The skeleton of a single word, given the arity of its type.
+export define word[a : R.Ty](arity : Arity(a)) : Skeleton(a) !{} =
     return Skeletal(1, L.Lambda.Term.var(0), arity)
 
 export define skeleton_term[a : R.Ty](s : Skeleton(a)) : L.Lambda.Term !{} =
@@ -38,9 +63,14 @@ define width[a : R.Ty](s : Skeleton(a)) : Int !{} =
     let Skeletal(n, _, _) = s
     return n
 
-define arity_of[a : R.Ty](s : Skeleton(a)) : Int !{} =
+define arity_of[a : R.Ty](s : Skeleton(a)) : Arity(a) !{} =
     let Skeletal(_, _, k) = s
     return k
+
+#! The arity of the result of a function type.
+define result_arity[a : R.Ty, b : R.Ty](arity : Arity(R.Arrow(a, b))) : Arity(b) !{} =
+    let ArrowArity(inner) = arity
+    return inner
 
 #! The term of the right skeleton, shifted past the words of the left one.
 define after[a : R.Ty, b : R.Ty](left : Skeleton(a), right : Skeleton(b)) : L.Lambda.Term !{} =
@@ -65,7 +95,7 @@ Application removes one argument from the functor. Composition of degree $n$ kee
 The operations below have the type signatures of the corresponding operations on readings. The private `forward_by` and `backward_by` implement composition, substitution and D for a primary functor that precedes or follows the secondary one, taking the degree, the change in arity and the builder as arguments.
 
 ```qvr
-define joined[a : R.Ty, b : R.Ty, c : R.Ty](left : Skeleton(a), right : Skeleton(b), t : L.Lambda.Term, arity : Int) : Skeleton(c) !{} =
+define joined[a : R.Ty, b : R.Ty, c : R.Ty](left : Skeleton(a), right : Skeleton(b), t : L.Lambda.Term, arity : Arity(c)) : Skeleton(c) !{} =
     let m <- width[a](left)
     let n <- width[b](right)
     return Skeletal(m + n, t, arity)
@@ -74,13 +104,15 @@ export define forward_apply[a : R.Ty, b : R.Ty](f : Skeleton(R.Arrow(a, b)), y :
     let p <- skeleton_term[R.Arrow(a, b)](f)
     let s <- after[R.Arrow(a, b), a](f, y)
     let k <- arity_of[R.Arrow(a, b)](f)
-    joined[R.Arrow(a, b), a, b](f, y, L.App(p, s), k - 1)
+    let r <- result_arity[a, b](k)
+    joined[R.Arrow(a, b), a, b](f, y, L.App(p, s), r)
 
 export define backward_apply[a : R.Ty, b : R.Ty](y : Skeleton(a), f : Skeleton(R.Arrow(a, b))) : Skeleton(b) !{} =
     let s <- skeleton_term[a](y)
     let p <- after[a, R.Arrow(a, b)](y, f)
     let k <- arity_of[R.Arrow(a, b)](f)
-    joined[a, R.Arrow(a, b), b](y, f, L.App(p, s), k - 1)
+    let r <- result_arity[a, b](k)
+    joined[a, R.Arrow(a, b), b](y, f, L.App(p, s), r)
 
 family SkeletonBuilder : Type
     constructor ComposeSkeleton : SkeletonBuilder
@@ -97,62 +129,103 @@ define build_term(builder : SkeletonBuilder, k : R.Degree, f : L.Lambda.Term, g 
             R.lifted(k, f, g)
 
 # The primary functor f precedes the secondary g.
-define forward_by[c : R.Ty, d : R.Ty, e : R.Ty](f : Skeleton(c), g : Skeleton(d), k : R.Degree, added : Int, builder : SkeletonBuilder) : Skeleton(e) !{} =
+define forward_by[c : R.Ty, d : R.Ty, e : R.Ty](f : Skeleton(c), g : Skeleton(d), k : R.Degree, arity : Arity(e), builder : SkeletonBuilder) : Skeleton(e) !{} =
     let p <- skeleton_term[c](f)
     let s <- after[c, d](f, g)
     let t <- build_term(builder, k, p, s)
-    let arity <- arity_of[c](f)
-    joined[c, d, e](f, g, t, arity + added)
+    joined[c, d, e](f, g, t, arity)
 
 # The secondary functor g precedes the primary f.
-define backward_by[c : R.Ty, d : R.Ty, e : R.Ty](g : Skeleton(d), f : Skeleton(c), k : R.Degree, added : Int, builder : SkeletonBuilder) : Skeleton(e) !{} =
+define backward_by[c : R.Ty, d : R.Ty, e : R.Ty](g : Skeleton(d), f : Skeleton(c), k : R.Degree, arity : Arity(e), builder : SkeletonBuilder) : Skeleton(e) !{} =
     let s <- skeleton_term[d](g)
     let p <- after[d, c](g, f)
     let t <- build_term(builder, k, p, s)
-    let arity <- arity_of[c](f)
-    joined[d, c, e](g, f, t, arity + added)
+    joined[d, c, e](g, f, t, arity)
+
+# The arity of a composition of degree one, two or three: the result of the
+# primary functor beneath the arguments of the secondary one.
+define composed_1[a : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c))) : Arity(R.Arrow(a, c)) !{} =
+    let k <- arity_of[R.Arrow(b, c)](f)
+    let r <- result_arity[b, c](k)
+    return ArrowArity[a, c](r)
+
+define composed_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c))) : Arity(R.Arrow(a2, R.Arrow(a1, c))) !{} =
+    let inner <- composed_1[a1, b, c](f)
+    return ArrowArity[a2, R.Arrow(a1, c)](inner)
+
+define composed_3[a1 : R.Ty, a2 : R.Ty, a3 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c))) : Arity(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))) !{} =
+    let inner <- composed_2[a1, a2, b, c](f)
+    return ArrowArity[a3, R.Arrow(a2, R.Arrow(a1, c))](inner)
+
+# The arity of a substitution: the result of the primary functor beneath the
+# argument that both premises share.
+define substituted[z : R.Ty, y : R.Ty, r : R.Ty](f : Skeleton(R.Arrow(z, R.Arrow(y, r)))) : Arity(R.Arrow(z, r)) !{} =
+    let k <- arity_of[R.Arrow(z, R.Arrow(y, r))](f)
+    let middle <- result_arity[z, R.Arrow(y, r)](k)
+    let inner <- result_arity[y, r](middle)
+    return ArrowArity[z, r](inner)
+
+# The arity of D: the result of the primary functor beneath the new argument.
+define distributed[q : R.Ty, x : R.Ty, r : R.Ty](f : Skeleton(R.Arrow(q, r))) : Arity(R.Arrow(x, r)) !{} =
+    let k <- arity_of[R.Arrow(q, r)](f)
+    let inner <- result_arity[q, r](k)
+    return ArrowArity[x, r](inner)
 
 export define forward_compose_1[a : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a, b))) : Skeleton(R.Arrow(a, c)) !{} =
-    forward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](f, g, R.One, 0, ComposeSkeleton)
+    let arity <- composed_1[a, b, c](f)
+    forward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](f, g, R.One, arity, ComposeSkeleton)
 
 export define backward_compose_1[a : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a, b)), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a, c)) !{} =
-    backward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](g, f, R.One, 0, ComposeSkeleton)
+    let arity <- composed_1[a, b, c](f)
+    backward_by[R.Arrow(b, c), R.Arrow(a, b), R.Arrow(a, c)](g, f, R.One, arity, ComposeSkeleton)
 
 export define forward_compose_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a2, R.Arrow(a1, b)))) : Skeleton(R.Arrow(a2, R.Arrow(a1, c))) !{} =
-    forward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](f, g, R.Two, 1, ComposeSkeleton)
+    let arity <- composed_2[a1, a2, b, c](f)
+    forward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](f, g, R.Two, arity, ComposeSkeleton)
 
 export define backward_compose_2[a1 : R.Ty, a2 : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a2, R.Arrow(a1, b))), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a2, R.Arrow(a1, c))) !{} =
-    backward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](g, f, R.Two, 1, ComposeSkeleton)
+    let arity <- composed_2[a1, a2, b, c](f)
+    backward_by[R.Arrow(b, c), R.Arrow(a2, R.Arrow(a1, b)), R.Arrow(a2, R.Arrow(a1, c))](g, f, R.Two, arity, ComposeSkeleton)
 
 export define forward_compose_3[a1 : R.Ty, a2 : R.Ty, a3 : R.Ty, b : R.Ty, c : R.Ty](f : Skeleton(R.Arrow(b, c)), g : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))))) : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))) !{} =
-    forward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](f, g, R.Three, 2, ComposeSkeleton)
+    let arity <- composed_3[a1, a2, a3, b, c](f)
+    forward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](f, g, R.Three, arity, ComposeSkeleton)
 
 export define backward_compose_3[a1 : R.Ty, a2 : R.Ty, a3 : R.Ty, b : R.Ty, c : R.Ty](g : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b)))), f : Skeleton(R.Arrow(b, c))) : Skeleton(R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))) !{} =
-    backward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](g, f, R.Three, 2, ComposeSkeleton)
+    let arity <- composed_3[a1, a2, a3, b, c](f)
+    backward_by[R.Arrow(b, c), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, b))), R.Arrow(a3, R.Arrow(a2, R.Arrow(a1, c)))](g, f, R.Three, arity, ComposeSkeleton)
 
 export define forward_substitute[z : R.Ty, y : R.Ty, r : R.Ty](f : Skeleton(R.Arrow(z, R.Arrow(y, r))), g : Skeleton(R.Arrow(z, y))) : Skeleton(R.Arrow(z, r)) !{} =
-    forward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](f, g, R.One, -1, SubstituteSkeleton)
+    let arity <- substituted[z, y, r](f)
+    forward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](f, g, R.One, arity, SubstituteSkeleton)
 
 export define backward_substitute[z : R.Ty, y : R.Ty, r : R.Ty](g : Skeleton(R.Arrow(z, y)), f : Skeleton(R.Arrow(z, R.Arrow(y, r)))) : Skeleton(R.Arrow(z, r)) !{} =
-    backward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](g, f, R.One, -1, SubstituteSkeleton)
+    let arity <- substituted[z, y, r](f)
+    backward_by[R.Arrow(z, R.Arrow(y, r)), R.Arrow(z, y), R.Arrow(z, r)](g, f, R.One, arity, SubstituteSkeleton)
 
 export define forward_distribute_1[z : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z, y), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z, w), r)) !{} =
-    forward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](f, g, R.One, 0, DistributeSkeleton)
+    let arity <- distributed[R.Arrow(z, y), R.Arrow(z, w), r](f)
+    forward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](f, g, R.One, arity, DistributeSkeleton)
 
 export define backward_distribute_1[z : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z, y), r))) : Skeleton(R.Arrow(R.Arrow(z, w), r)) !{} =
-    backward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](g, f, R.One, 0, DistributeSkeleton)
+    let arity <- distributed[R.Arrow(z, y), R.Arrow(z, w), r](f)
+    backward_by[R.Arrow(R.Arrow(z, y), r), R.Arrow(w, y), R.Arrow(R.Arrow(z, w), r)](g, f, R.One, arity, DistributeSkeleton)
 
 export define forward_distribute_2[z1 : R.Ty, z2 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)) !{} =
-    forward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](f, g, R.Two, 0, DistributeSkeleton)
+    let arity <- distributed[R.Arrow(z2, R.Arrow(z1, y)), R.Arrow(z2, R.Arrow(z1, w)), r](f)
+    forward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](f, g, R.Two, arity, DistributeSkeleton)
 
 export define backward_distribute_2[z1 : R.Ty, z2 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r))) : Skeleton(R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)) !{} =
-    backward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](g, f, R.Two, 0, DistributeSkeleton)
+    let arity <- distributed[R.Arrow(z2, R.Arrow(z1, y)), R.Arrow(z2, R.Arrow(z1, w)), r](f)
+    backward_by[R.Arrow(R.Arrow(z2, R.Arrow(z1, y)), r), R.Arrow(w, y), R.Arrow(R.Arrow(z2, R.Arrow(z1, w)), r)](g, f, R.Two, arity, DistributeSkeleton)
 
 export define forward_distribute_3[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](f : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r)), g : Skeleton(R.Arrow(w, y))) : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)) !{} =
-    forward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](f, g, R.Three, 0, DistributeSkeleton)
+    let arity <- distributed[R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r](f)
+    forward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](f, g, R.Three, arity, DistributeSkeleton)
 
 export define backward_distribute_3[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, y : R.Ty, r : R.Ty, w : R.Ty](g : Skeleton(R.Arrow(w, y)), f : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r))) : Skeleton(R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)) !{} =
-    backward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](g, f, R.Three, 0, DistributeSkeleton)
+    let arity <- distributed[R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r](f)
+    backward_by[R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, y))), r), R.Arrow(w, y), R.Arrow(R.Arrow(z3, R.Arrow(z2, R.Arrow(z1, w))), r)](g, f, R.Three, arity, DistributeSkeleton)
 ```
 
 ## Raising, coordination and punctuation
@@ -164,14 +237,21 @@ In the binary analysis, `mark_conjunct` forms a function of the left conjunct fr
 ```qvr
 export define raise[a : R.Ty, t : R.Ty](m : Skeleton(R.Raising(a, t))) : Skeleton(R.Arrow(R.Arrow(a, t), t)) !{} =
     let Skeletal(n, s, k) = m
+    let RaisingArity(target) = k
     let r <- R.raised(s)
-    return Skeletal(n, r, k + 1)
+    return Skeletal(n, r, ArrowArity[R.Arrow(a, t), t](target))
+
+# The pointwise interpretation of a coordinator over conjuncts of arity k.
+define pointwise_over[a : R.Ty](k : Arity(a), op : L.Lambda.Term) : L.Lambda.Term !{} =
+    let n <- count[a](k)
+    let slots <- D.range(0, n)
+    T.conjunction[Int](slots, op)
 
 export define coordinate[a : R.Ty](f : Skeleton(a), c : Skeleton(R.Conjunction), g : Skeleton(a)) : Skeleton(a) !{} =
     let Skeletal(m, p, k) = f
     let Skeletal(j, op, _) = c
     let Skeletal(n, s, _) = g
-    let lifted <- T.conjunction(k, op)
+    let lifted <- pointwise_over[a](k, op)
     let middle <- L.Lambda.Term.shift(lifted, 0, m)
     let right <- L.Lambda.Term.shift(s, 0, m + j)
     return Skeletal(m + j + n, L.App(L.App(middle, p), right), k)
@@ -179,10 +259,10 @@ export define coordinate[a : R.Ty](f : Skeleton(a), c : Skeleton(R.Conjunction),
 export define mark_conjunct[a : R.Ty](c : Skeleton(R.Conjunction), g : Skeleton(a)) : Skeleton(R.Arrow(a, a)) !{} =
     let Skeletal(j, op, _) = c
     let Skeletal(n, s, k) = g
-    let lifted <- T.conjunction(k, op)
+    let lifted <- pointwise_over[a](k, op)
     let right <- L.Lambda.Term.shift(s, 0, j + 1)
     let operator <- L.Lambda.Term.shift(lifted, 0, 1)
-    return Skeletal(j + n, L.Lam(L.App(L.App(operator, L.Lambda.Term.var(0)), right)), k + 1)
+    return Skeletal(j + n, L.Lam(L.App(L.App(operator, L.Lambda.Term.var(0)), right)), ArrowArity[a, a](k))
 
 export define finish_conjunction[a : R.Ty](f : Skeleton(a), pending : Skeleton(R.Arrow(a, a))) : Skeleton(a) !{} =
     backward_apply[a, a](f, pending)
