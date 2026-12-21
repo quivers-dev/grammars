@@ -114,12 +114,12 @@ for.
 
 ## Examples
 
-- [Directions of application](src/categorial/examples/application.qvr.md) How many derivations do two short sentences have when a grammar admits backward application alone or both directions, over one lexicon? *Kim sleeps* has one under either choice, and *the dog sleeps* has one only with both directions.
-- [A modifier that agrees with its argument](src/categorial/examples/conformance.qvr.md) Does a modifier whose argument and result share a number value pass that value on? Application returns the number of the noun in both directions and fails on a wrong side, a number conflict, or a wrong layout.
-- [Diagnostics for failed unification](src/categorial/examples/diagnostics.qvr.md) Where does the unifier report a conflict? Each feature, direction, mode, atom, or connective conflict tested is reported at the path where it arises.
-- [Argument first on a leftward slash](src/categorial/examples/lambek.qvr.md) Which operand of a backward slash is the result in the Lambek notation? A transitive verb read in that notation has a backward slash that yields `S` from `NP`.
-- [Result first on a leftward slash](src/categorial/examples/notation.qvr.md) How do formulas group in the CCG notation? Five formulas fix the operator precedence, the slash that a mode marks, and the result of the backward slash.
-- [Structural measures of lexical categories](src/categorial/examples/structure.qvr.md) What do four lexical categories determine before any rule applies? Their spines, orders, polarities, and atom counts are computed, and an unbalanced sequence has no derivation while a balanced one may have none.
+- [Directions of application](src/categorial/examples/application.qvr.md) The example counts the derivations of two short sentences when a grammar admits backward application alone or both directions, over one lexicon. *Kim sleeps* has one under either choice, and *the dog sleeps* has one only with both directions.
+- [A modifier that agrees with its argument](src/categorial/examples/conformance.qvr.md) A modifier whose argument and result share a number value should pass that value on. Application returns the number of the noun in both directions and fails on a wrong side, a number conflict, or a wrong layout.
+- [Diagnostics for failed unification](src/categorial/examples/diagnostics.qvr.md) The example locates the conflicts that the unifier reports. Each feature, direction, mode, atom, or connective conflict tested is reported at the path where it arises.
+- [Argument first on a leftward slash](src/categorial/examples/lambek.qvr.md) The example fixes which operand of a backward slash is the result in the Lambek notation. A transitive verb read in that notation has a backward slash that yields `S` from `NP`.
+- [Result first on a leftward slash](src/categorial/examples/notation.qvr.md) The example shows how formulas group in the CCG notation. Five formulas fix the operator precedence, the slash that a mode marks, and the result of the backward slash.
+- [Structural measures of lexical categories](src/categorial/examples/structure.qvr.md) The example computes what four lexical categories determine before any rule applies. Their spines, orders, polarities, and atom counts are computed, and an unbalanced sequence has no derivation while a balanced one may have none.
 
 ## Checks
 

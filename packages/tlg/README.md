@@ -88,15 +88,14 @@ The table below links each public module with its role. A client supplies the at
 
 ### Choosing a calculus
 
-The modules fall into four groups, according to the question being asked, as
-the table below shows.
+The modules fall into four groups, according to the task they serve, as the table below shows.
 
-| Question | Modules |
+| Task | Modules |
 |---|---|
-| Does a lexicon derive a string under a given logic? | [`tlg`](src/tlg.qvr.md), [`tlg.chart`](src/tlg/chart.qvr.md), [`tlg.multimodal`](src/tlg/multimodal.qvr.md) |
-| Is a sequent derivable, and is a given proof correct? | [`tlg.structure`](src/tlg/structure.qvr.md), [`tlg.postulate`](src/tlg/postulate.qvr.md), [`tlg.rules`](src/tlg/rules.qvr.md), [`tlg.proof`](src/tlg/proof.qvr.md), [`tlg.count`](src/tlg/count.qvr.md) |
-| What does a proof mean? | [`tlg.semantics`](src/tlg/semantics.qvr.md) |
-| How is a discontinuous dependency derived? | [`tlg.discontinuity`](src/tlg/discontinuity.qvr.md), [`tlg.displacement`](src/tlg/displacement.qvr.md), [`tlg.hypersequent`](src/tlg/hypersequent.qvr.md), [`tlg.grishin`](src/tlg/grishin.qvr.md), [`tlg.first_order`](src/tlg/first_order.qvr.md) |
+| Deciding whether a lexicon derives a string under a given logic | [`tlg`](src/tlg.qvr.md), [`tlg.chart`](src/tlg/chart.qvr.md), [`tlg.multimodal`](src/tlg/multimodal.qvr.md) |
+| Deciding whether a sequent is derivable and checking a given proof | [`tlg.structure`](src/tlg/structure.qvr.md), [`tlg.postulate`](src/tlg/postulate.qvr.md), [`tlg.rules`](src/tlg/rules.qvr.md), [`tlg.proof`](src/tlg/proof.qvr.md), [`tlg.count`](src/tlg/count.qvr.md) |
+| Reading the meaning of a proof | [`tlg.semantics`](src/tlg/semantics.qvr.md) |
+| Deriving a discontinuous dependency | [`tlg.discontinuity`](src/tlg/discontinuity.qvr.md), [`tlg.displacement`](src/tlg/displacement.qvr.md), [`tlg.hypersequent`](src/tlg/hypersequent.qvr.md), [`tlg.grishin`](src/tlg/grishin.qvr.md), [`tlg.first_order`](src/tlg/first_order.qvr.md) |
 
 Start with [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md).
 This example extends different signatures from [`tlg.chart`](src/tlg/chart.qvr.md)

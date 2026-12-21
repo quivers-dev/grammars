@@ -148,68 +148,50 @@ it with [`realize`](src/mg/derivations.qvr.md#one-grammar-for-the-entire-tree).
 
 ## Examples
 
-The examples appear in the order of the manifest. Each entry gives the
-question that the example answers and the observation that its tests check.
+The examples appear in the order of the manifest. Each entry gives the problem that the example works through and the observation that its tests check.
 The derived strings and counts are illustrative output for small lexicons.
 
 - [Case, agreement, and lexical selection](src/mg/examples/agreement.qvr.md).
-  Which step of a derivation does each selectional requirement constrain? The
-  example derives *he helps him* and varies one mark at a time. Each mismatch
+  Each selectional requirement constrains a particular step of a derivation. The example derives *he helps him* and varies one mark at a time. Each mismatch
   blocks the derivation at the step that checks the mark, and two phrases with
   distinct case values still compete under the Shortest Move Constraint.
-- [Extending the chart signatures](src/mg/examples/charts.qvr.md). How does a
-  grammar add its own rules to the chart signatures? Three grammars count the
+- [Extending the chart signatures](src/mg/examples/charts.qvr.md). A grammar adds its own rules to the chart signatures. Three grammars count the
   derivations of a remnant-movement string, decide membership under the
   Boolean semiring with a local rule, and unify hypotheses, so that one overt
   wh phrase discharges a gap in each conjunct.
 - [Minimal pairs for coordination, remnants, proofs, and hypotheses](src/mg/examples/conformance_extensions.qvr.md).
-  What does each condition on across-the-board extraction, remnant movement,
-  adjuncts, proof checking, and hypotheses exclude? Each convergent derivation
+  The example isolates what each condition on across-the-board extraction, remnant movement, adjuncts, proof checking, and hypotheses excludes. Each convergent derivation
   yields its expected string, and each control, which differs in a single rule
   setting or lexical item, returns `D.None`.
-- [Minimal pairs for Merge and Move](src/mg/examples/conformance.qvr.md). What
-  does each setting of the rules change in word order, locality, extraction,
-  and adjunction? The tests pair each derivation with a control that differs
+- [Minimal pairs for Merge and Move](src/mg/examples/conformance.qvr.md). The example isolates what each setting of the rules changes in word order, locality, extraction, and adjunction. The tests pair each derivation with a control that differs
   in one setting or one lexical item, and the two differ in the derived string
   or in whether the derivation converges.
 - [Memory measures for movement variants](src/mg/examples/memory_variants.qvr.md).
-  How do the memory measures treat a choice among matching chains, a covert
-  dependency, and a chain discarded under shared extraction? A covert
-  dependency has a size though its object stays in place, and a discarded
+  The example applies the memory measures to a choice among matching chains, a covert dependency, and a chain discarded under shared extraction. A covert dependency has a size though its object stays in place, and a discarded
   chain has no location, so that the annotation returns `D.None`.
-- [Memory usage in a topicalization](src/mg/examples/memory.qvr.md). Does the
-  annotation reproduce published index and outdex values? For a topicalized
+- [Memory usage in a topicalization](src/mg/examples/memory.qvr.md). The example compares the annotation with published index and outdex values. For a topicalized
   object, the computed values equal those of Graf, Monette, & Zhang (2017),
   and every measure is higher than for the canonical word order.
-- [Selection and successive movement](src/mg/examples/movement.qvr.md). How
-  does a small chart grammar fix word order and move one phrase twice? The
-  chart counts a derivation only for the order that the direction of each
+- [Selection and successive movement](src/mg/examples/movement.qvr.md). A small chart grammar fixes word order and moves one phrase twice. The chart counts a derivation only for the order that the direction of each
   selector allows, and only when the licensees of the moving phrase match
   every licensor.
-- [Reading a small lexicon](src/mg/examples/notation.qvr.md). Does a quoted
-  feature sequence denote the same stack as the constructors? Six quotations
+- [Reading a small lexicon](src/mg/examples/notation.qvr.md). A quoted feature sequence should denote the same stack as the constructors build. Six quotations
   equal or differ from the expected stacks as predicted, and quoted items
   derive *dv*, *vd*, and *wv* under Merge and Move.
-- [Persistent features](src/mg/examples/persistence.qvr.md). What changes when
-  a licensor or a licensee persists after checking? Small dependency trees
+- [Persistent features](src/mg/examples/persistence.qvr.md). The example shows what changes when a licensor or a licensee persists after checking. Small dependency trees
   show a licensee checking successive licensors, a licensor attracting several
   wh phrases, and the order of jointly attracted phrases following their case
   ranks.
-- [Locating repeated and silent leaves](src/mg/examples/proof.qvr.md). Which
-  token does each leaf of a proof correspond to when a lexical entry is used
-  twice or is silent? The locations that `locate` computes agree with an
+- [Locating repeated and silent leaves](src/mg/examples/proof.qvr.md). The example finds the token of each leaf of a proof when a lexical entry is used twice or is silent. The locations that `locate` computes agree with an
   alignment written by hand.
-- [Searching the same grammar](src/mg/examples/recognition.qvr.md). Can the
-  recognizer find the proofs that the chart rules license from a lexicon given
-  at run time? It returns proofs that the checker replays for remnant
+- [Searching the same grammar](src/mg/examples/recognition.qvr.md). The recognizer should find the proofs that the chart rules license from a lexicon given at run time. It returns proofs that the checker replays for remnant
   movement, for a lexical goal, and for stores of three movers, and it
   saturates on a silent cycle.
 - [Rule profiles for the worked grammars](src/mg/examples/rule_profiles.qvr.md).
-  Which `Rules` records do the other examples share? The module defines the
+  The other examples share a small set of `Rules` records. The module defines the
   standard, head-initial, and directional records, each following a published
   formulation, and has no tests of its own.
-- [Amalgams and parasitic gaps](src/mg/examples/secondary.qvr.md). How does
-  Third Merge connect a second root to a derivation? Bare pivots, a Horn
+- [Amalgams and parasitic gaps](src/mg/examples/secondary.qvr.md). Third Merge connects a second root to a derivation. Bare pivots, a Horn
   amalgam, subextraction, and parasitic gaps converge, and each control fails
   the one requirement that it violates.
 

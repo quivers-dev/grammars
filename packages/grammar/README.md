@@ -18,8 +18,7 @@ grammars, but no package implements HPSG or LFG as a formalism.
 
 ## Getting started
 
-The package answers a practical question: which parts of a grammar can be
-written once and reused across formalisms? It requires Quivers 0.91 or later
+The package provides the parts of a grammar that can be written once and reused across formalisms. It requires Quivers 0.91 or later
 with the `layers` extra, on Python 3.14 or later. To use the published
 package, install Quivers and run `qvr add` from the directory that contains
 your project's `qvr.toml`, as below.
