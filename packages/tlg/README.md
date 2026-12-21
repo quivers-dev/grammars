@@ -37,9 +37,7 @@ discontinuous dependencies.
 
 ## Getting started
 
-Use Quivers 0.92 or later with its `layers` extra. To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`; to use a published release, follow [Add to a QVR project](#add-to-a-qvr-project). A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and [Choosing a calculus](#choosing-a-calculus) says which module answers which question.
-
-### Add to a QVR project
+Use Quivers 0.92 or later with its `layers` extra. To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`; to use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and [Choosing a calculus](#choosing-a-calculus) says which module answers which question.
 
 Install Quivers with the `layers` extra under Python 3.14 or later, and run
 `qvr add` from the directory containing the `qvr.toml` of the client project,
@@ -54,8 +52,6 @@ qvr add tlg
 it installs the newest published release, which may precede the version in a
 checkout. The [package guide](https://quivers.dev/reference/qvr/packages/)
 describes version constraints and lockfiles.
-
-### References
 
 The two works cited in this file are listed below. Each module lists the works
 it cites, and the root module
@@ -85,8 +81,6 @@ The table below links each public module with its role. A client supplies the at
 | [`tlg.grishin`](src/tlg/grishin.qvr.md) | States the Lambek–Grishin calculus as a chart, with residuation, coresiduation, and the four interaction rules relating them. |
 | [`tlg.first_order`](src/tlg/first_order.qvr.md) | Translates Lambek categories into position formulas and re-exports the proof checker of `linear_logic.first_order` for their proofs. |
 | [`tlg.count`](src/tlg/count.qvr.md) | Atom polarities and counts, category order, and a balance verdict that refutes an unbalanced sequent before proof search begins. |
-
-### Choosing a calculus
 
 The modules fall into four groups, according to the task they serve, as the table below shows.
 
@@ -167,8 +161,6 @@ Each example fixes a lexicon, a sequent, or a proof and varies one property of t
 Run `qvr ci source --member tlg` at the root of the workspace to stage the dependencies and check this package. With a lockfile in this directory, `qvr test --no-cache src` runs the literate tests alone, and `python -m pytest -q checks` runs the host checks alone.
 
 The literate tests compare verdicts, certificates, terms, and derivation counts with their expected values on the sequents and strings they name. The host checks compare the package with tables enumerated independently in Python. `checks/test_tlg_formalisms.py` requires both the prover and the charts to derive exactly the expected orders and bracketings of a product of three atoms under NL, NLP, L, and LP. `checks/test_tlg_count.py` requires the balance verdict to agree with an independent count, and with exhaustive search where search is feasible, on the sequents with one or two hypotheses that it enumerates over two atoms in NL, L, and LP. Both kinds of check establish agreement on the enumerated cases only.
-
-### Run the examples and tests
 
 Quivers reads the `.qvr.md` files directly, and the examples include the
 lexical entries they use. From the root of the

@@ -49,8 +49,6 @@ on the degree of composition, and the semiring. The package checks its
 operations on particular categories and sentences and proves no general
 property of the rules.
 
-### What the package provides
-
 The package has five public modules. The table below gives what each provides
 and links its examples. `categorial.interpretation` has no example, and no
 test in this package exercises it.
@@ -84,8 +82,6 @@ feature bundles and feature structures come from
 Each module lists the works it cites under its own References heading. The
 root module also collects every work cited in the package, each with the pages
 that cite it, under [Package references](src/categorial.qvr.md#package-references).
-
-### Writing a grammar
 
 Start with the [application example](src/categorial/examples/application.qvr.md).
 Both of its deductions use the same lexicon. Backward application suffices to

@@ -122,8 +122,6 @@ its role.
 | [`mg.memory.leaves`](src/mg/memory/leaves.qvr.md) | Recovers the position of every leaf of a converging proof in the derived string, including repeated and silent leaves. |
 | [`mg.memory.movement`](src/mg/memory/movement.qvr.md) | Pairs each moving subtree of a converging proof with the Move node at which it lands for the last time. |
 
-### Writing a grammar
-
 A client makes three kinds of choice. The first is the `Rules` record or, in a
 chart, the signatures that the grammar extends, which fix the order of
 selection, the bound on competing movers, and the extraction policy. The

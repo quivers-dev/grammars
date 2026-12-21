@@ -79,8 +79,6 @@ The works cited across the modules are collected, each with the modules that
 cite it, under [Package references](src/grammar.qvr.md#package-references) in
 the root module.
 
-### Representing constituents and features
-
 Use [`grammar`](src/grammar.qvr.md) for a chart whose constituents occupy one
 interval and [`grammar.yield`](src/grammar/yield.qvr.md) when constituents may
 occupy two. The [interleaving example](src/grammar/examples/interleaving.qvr.md)
@@ -105,8 +103,6 @@ matching a regular expression. The [structure sharing
 examples](src/grammar/examples/conformance.qvr.md) work through each of these
 on small graphs. A grammar defines its own sign types and structural
 constraints.
-
-### Inspecting derivations
 
 Use [`grammar.derivation`](src/grammar/derivation.qvr.md) to represent a proof as
 a tree whose leaves record input positions, and to
