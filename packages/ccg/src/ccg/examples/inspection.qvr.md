@@ -3,20 +3,9 @@ title: "Inspecting explicit CCG proofs"
 description: "Walks through the proof inspector's tree, reading intermediate judgments, coordinators, and type changes and locating the first failure."
 ---
 
-An explicit proof fixes the rules that are to combine a sequence of lexical
-signs, and [`check`](../proof.qvr.md#reading-the-result) reports only the
-sign it derives for the whole sequence. To see the category and
-interpretation at intermediate steps, or to learn where a rejected proof
-goes wrong, use the [proof inspector](../proof.qvr.md#inspecting-a-proof),
-which returns the judgment $\delta \rhd [i, j) : X : m$ at every node of an
-accepted proof and the first problem in a rejected one.
+What does a proof derive at each step, and where does a rejected proof go wrong? An explicit proof fixes the rules that are to combine a sequence of lexical signs, and [`check`](../proof.qvr.md#reading-the-result) reports only the sign it derives for the whole sequence. The [proof inspector](../proof.qvr.md#inspecting-a-proof) returns the judgment $\delta \rhd [i, j) : X : m$ at every node of an accepted proof and the first problem in a rejected one. Each test below compares its result with a tree or a problem written out by hand, under a permission function that admits every step.
 
-In the first test, a subject of category $NP$ precedes a verb of category
-$S\backslash NP$. Backward application places the functor second in the
-input, so the tree lists its argument before the functor even though the
-interpretation $f\ a$ applies the functor to the argument. If this
-derivation begins at the third token of a longer input, shifting the
-locations by two preserves the addresses of both premises in the tree.
+In the first test, a subject of category $NP$ precedes a verb of category $S\backslash NP$. Backward application places the functor second in the input, so the tree lists the argument before the functor even though the interpretation $f\ a$ applies the functor to the argument. The test also checks that `check` returns the sign at the root of the tree. If this derivation begins at the third token of a longer input, shifting the locations by two moves the leaves to positions two and three and preserves the addresses of both premises in the tree, which the last expectation checks.
 
 ```qvr
 import grammar.derivation as V
@@ -88,12 +77,7 @@ test "backward application reports the sign and lists its premises in surface or
 
 ## Recording the coordinator
 
-The two conjuncts below have the same lexical sign. Their token positions
-still differ because the words occur on opposite sides of the coordinator.
-The tree contains a leaf for the coordinator, whose meaning applies first
-to the left conjunct and then to the right. Without a second sign for the
-coordinator to occupy, inspection reports that the coordinator is missing at
-position one.
+The two conjuncts below have the same lexical sign. Their token positions still differ, since the words occur on opposite sides of the coordinator. The tree contains a leaf for the coordinator at position one, and the meaning of the coordinator applies first to the left conjunct and then to the right. When the assignment contains the first conjunct alone, no sign follows it, and inspection reports that the coordinator is missing at position one.
 
 ```qvr
 test "coordination distinguishes two occurrences of the same lexical sign" =
@@ -116,13 +100,9 @@ test "coordination distinguishes two occurrences of the same lexical sign" =
 
 ## Locating the first failure
 
-In the proof below, an initial mark could attach to a sentence, but the
-specified forward application fails to derive that sentence from $NP$ and
-$S\backslash NP$. Its span begins at position one, after the mark, and ends
-at position three, just after the verb, so the report is
-`RuleFailed(B(Right, 0), 1, 3)`. If we omit the verb, inspection reaches the
-missing word before it can try the application. A proof that stops after the
-mark instead leaves the remaining assignment unread.
+In the proof below, an initial mark could attach to a sentence, but the specified forward application fails to derive that sentence from $NP$ and $S\backslash NP$. The span of the failed step begins at position one, after the mark, and ends at position three, just after the verb, so the report is `RuleFailed(B(Right, 0), 1, 3)`. The failure of the inner step is reported, and the enclosing punctuation step is never tried.
+
+The other expectations change one thing each. Without the verb, inspection reaches the missing word at position two before it can try the application. A proof that consists of one `Word` stops after the mark and leaves the sign at position one unread. And `check` returns `None` for the first proof, without the report.
 
 ```qvr
 test "inspection locates a failing child before the enclosing rule" =
@@ -144,10 +124,7 @@ test "inspection locates a failing child before the enclosing rule" =
 
 ## Type changes
 
-A conversion from $N$ to $NP$ yields a branch with one child and a `Changed`
-judgment, whose interpretation applies the conversion's operator to that of
-the noun. Changing the index to one absent from the inventory fails at the
-current position, before the proof consumes the noun.
+A conversion from $N$ to $NP$ yields a branch with one child and a `Changed` judgment, whose interpretation applies the conversion's operator to that of the noun. Changing the index to one that is absent from the list of conversions fails at the current position, zero, before the proof consumes the noun.
 
 ```qvr
 test "a conversion contributes a unary judgment and must be in the inventory" =
@@ -166,9 +143,4 @@ test "a conversion contributes a unary judgment and must be in the inventory" =
     expect P.inspect_with_changes(D.Cons(change, D.Nil), R.Innermost, N.All, permit, P.Change(1, P.Word), words) == P.Rejected(P.MissingConversion(1, 0))
 ```
 
-The tree that inspection returns has the type shared by every grammar formalism
-in
-[`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md),
-so its leaves can be listed, folded over, and aligned with an input by the
-operations defined there. The [dependency analysis](../dependencies.qvr.md) uses
-the same tree to locate the coordinators of a proof.
+The tree that inspection returns has the type shared by every grammar formalism in [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md), so its leaves can be listed, folded over, and aligned with an input by the operations defined there. The [proof analysis](../analysis.qvr.md#analyzing-a-proof) uses the same tree to locate the coordinators of a proof.

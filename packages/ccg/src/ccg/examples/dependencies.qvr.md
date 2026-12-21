@@ -3,18 +3,9 @@ title: "Which word fills which argument?"
 description: "Checks the dependency analysis on raising, coordination, substitution, and ambiguous phrases against dependencies expected on linguistic grounds."
 ---
 
-The [dependency analysis](../analysis.qvr.md) relates the words of a
-derivation by the argument positions they fill. To check it, we give each
-proof below the dependencies we expect on linguistic grounds and compare
-them with the ones the analysis returns. We also vary the proof while
-holding the words fixed, since two proofs of the same string should agree in
-their dependencies exactly when they differ only in the order in which the
-same functors receive the same arguments.
+Does the [proof analysis](../analysis.qvr.md) return the dependencies that are expected on linguistic grounds? The analysis lists, for each word of a derivation, the argument positions that other words fill. Each test below supplies a proof, states the expected dependencies, and compares them with the ones the analysis returns. Several tests also vary the proof while holding the words fixed, since two proofs of the same string should agree in their dependencies when they differ only in the order in which the same functors receive the same arguments.
 
-In each test, the positions of the words follow their order in the string,
-beginning at zero. The grammar places no restriction on which categories a
-rule can combine, so every rejection below is due either to the categories
-themselves or to the [normal-form policy](../normal_form.qvr.md#local-restrictions).
+In each test, the positions of the words follow their order in the string, beginning at zero. The permission function admits every step, so every rejection below is due either to the categories themselves or to the [normal-form policy](../normal_form.qvr.md#local-restrictions).
 
 ```qvr
 import grammar.sign as G
@@ -54,18 +45,9 @@ define x(position : Int) : L.Lambda.Term !{} =
 
 ## One reading, two derivations
 
-*Jo likes Mo* has a derivation by two applications and a derivation in which
-the subject is raised and composed with the verb before the object arrives.
-In both, *Mo* fills the first argument position of *likes*, which
-corresponds to the outer slash of $(S\backslash NP)/NP$, and *Jo* fills the
-second. The two analyses are thus equivalent, and their common skeleton is
-$x_1\ x_2\ x_0$.
+*Jo likes Mo* has a derivation by two applications and a derivation in which the subject is raised and composed with the verb before the object arrives. In both, *Mo* fills the first argument position of *likes*, which corresponds to the outer slash of $(S\backslash NP)/NP$, and *Jo* fills the second. The two analyses are thus equivalent, and their common skeleton is $x_1\ x_2\ x_0$.
 
-Under the `Eisner` policy, the second derivation is rejected at its final
-step, whose primary premise is the result of a forward composition. The
-analysis reports that step and its span. Stopping the second derivation
-before the object arrives yields a constituent of category $S/NP$ in which
-only the subject position is filled.
+Under the `Eisner` policy, the second derivation is rejected at its final step, whose primary premise is the result of a forward composition. The analysis reports that step and its span, $[0, 3)$. In the second test, stopping the second derivation before the object arrives yields a constituent of category $S/NP$ in which only the subject position is filled.
 
 ```qvr
 test "application and raising with composition yield one skeleton" =
@@ -97,15 +79,9 @@ test "an incomplete constituent leaves the open position without a dependency" =
 
 ## Arguments shared under coordination
 
-In *Jo likes and Mo hates beans*, each conjunct has the category $S/NP$, and
-the object combines with the coordinate structure as a whole. Since the
-coordinator is interpreted [pointwise](../analysis.qvr.md#coordination),
-*beans* fills the object position of both verbs. The coordinator itself
-takes the two conjuncts as its arguments, each headed by its verb.
+In *Jo likes and Mo hates beans*, each conjunct has the category $S/NP$, and the object combines with the coordinate structure as a whole. Since the coordinator is interpreted [pointwise](../dependencies.qvr.md#coordination), *beans* fills the object position of both verbs. The coordinator itself takes the two conjuncts as its arguments, each headed by its verb.
 
-In *Jo cooked and ate beans*, the conjuncts are transitive verbs, so the
-coordinate structure passes on two arguments. Both the object and the
-subject are shared.
+In *Jo cooked and ate beans*, the conjuncts are transitive verbs, so the coordinate structure passes on two arguments. Both the object and the subject are shared, and the second test checks the skeleton as well as the six dependencies.
 
 ```qvr
 test "right-node raising relates the object to both verbs" =
@@ -138,13 +114,7 @@ test "coordinated transitive verbs share both of their arguments" =
 
 ## One word in two positions
 
-Backward crossed substitution combines *filed*, of category $VP/NP$, with
-*without reading*, of category $(VP\backslash VP)/NP$, into a constituent
-that seeks a single object ([Steedman, 1987](https://doi.org/10.1007/BF00134555)).
-We treat *without reading* as one word. Its meaning receives the object and
-then the verb phrase it modifies, and the verb receives the same object.
-*Articles* at position two thus fills an argument position of both of the
-other words.
+Backward crossed substitution combines *filed*, of category $VP/NP$, with *without reading*, of category $(VP\backslash VP)/NP$, into a constituent that seeks a single object ([Steedman, 1987](https://doi.org/10.1007/BF00134555)). The test treats *without reading* as one word. Its meaning receives the object and then the verb phrase it modifies, and the verb receives the same object. *Articles* at position two thus fills an argument position of both of the other words.
 
 ```qvr
 test "substitution gives the shared object two dependencies" =
@@ -163,12 +133,7 @@ test "substitution gives the shared object two dependencies" =
 
 ## Two readings
 
-The two derivations of *old men and women* differ in what the adjective
-modifies. When *old* applies to *men* alone, its argument is headed by
-*men*, and the first conjunct is headed by *old*, the functor of *old men*.
-When *old* applies to the coordinate structure, its argument is headed by
-the coordinator. The two analyses share the dependencies of the coordinator
-on the second conjunct and are not equivalent.
+The two derivations of *old men and women* differ in what the adjective modifies. When *old* applies to *men* alone, its argument is headed by *men*, and the first conjunct is headed by *old*, the functor of *old men*. When *old* applies to the coordinate structure, its argument is headed by the coordinator. The two analyses share the dependency of the coordinator on the second conjunct and are not equivalent.
 
 ```qvr
 test "an attachment ambiguity yields distinct dependencies" =
@@ -188,15 +153,9 @@ test "an attachment ambiguity yields distinct dependencies" =
 
 ## Raising in the lexicon and in the grammar
 
-A noun phrase that the grammar raises is recorded as an argument of the verb
-it combines with. A quantifier whose lexical category is already
-$S/(S\backslash NP)$ instead takes the verb as its argument, as its category
-states. The analysis reflects the lexical assignment in both cases, and so
-the direction of the dependency distinguishes them.
+A noun phrase that the grammar raises is recorded as an argument of the verb it combines with. A quantifier whose lexical category is already $S/(S\backslash NP)$ instead takes the verb as its argument, as its category states. The analysis reflects the lexical assignment in both cases, and so the direction of the dependency distinguishes them. The last expectation of the first test checks that the proof without raising is rejected for the plain noun phrase.
 
-A type change contributes a constant that is not a word. The bare noun in
-*dogs bark* thus fills the subject position even though the verb's argument
-is the result of applying the conversion's operator to the noun.
+A type change contributes a constant that is not a word. The bare noun in *dogs bark* thus fills the subject position even though the argument of the verb is the result of applying the conversion's operator to the noun. Without the list of conversions, the same proof is unresolved.
 
 ```qvr
 test "the direction of a dependency follows the lexical category" =
@@ -228,10 +187,7 @@ test "a type change is transparent to the dependency it mediates" =
 
 ## Rejected proofs
 
-An analysis is defined only for a proof that the checker accepts. When a
-step fails, a word is missing, or part of the assignment is left unread, the
-analysis carries the inspector's report, and it is equivalent to no other
-analysis, including itself.
+An analysis is defined only for a proof that the checker accepts. When a step fails, a word is missing, or part of the assignment is left unread, the analysis holds the inspector's report, and it is equivalent to no analysis, including itself.
 
 ```qvr
 test "an unresolved analysis reports the first problem and is equivalent to nothing" =
@@ -249,10 +205,9 @@ test "an unresolved analysis reports the first problem and is equivalent to noth
     expect not A.equivalent(good, unread)
 ```
 
-The [inspection examples](inspection.qvr.md) give the intermediate signs of
-proofs like these, and the [derivation tests](derivations.qvr.md) vary the
-grammar's restrictions on them.
+The [inspection examples](inspection.qvr.md) give the intermediate signs of proofs like these, and the [derivation tests](derivations.qvr.md) vary the grammar's restrictions on them.
 
 ## References
 
 - Steedman, M. (1987). Combinatory grammars and parasitic gaps. *Natural Language and Linguistic Theory*, 5(3), 403–439. [doi:10.1007/BF00134555](https://doi.org/10.1007/BF00134555)
+
