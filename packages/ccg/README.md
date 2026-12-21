@@ -81,7 +81,7 @@ Quivers reads the `.qvr.md` files directly, and the examples include the lexical
 
 ```sh
 qvr ci source --member ccg
-qvr test --root packages/grammar --root packages/categorial --root packages/ccg packages/ccg/ccg/examples/extensions.qvr.md
+qvr test --root packages/grammar/src --root packages/categorial/src --root packages/ccg/src packages/ccg/src/ccg/examples/extensions.qvr.md
 ```
 
 With a lockfile in this directory, `qvr test --no-cache src` runs the literate tests alone, and `python -m pytest -q checks` runs the host checks alone.

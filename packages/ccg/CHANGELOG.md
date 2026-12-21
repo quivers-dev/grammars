@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0
+## Unreleased
 
 The Grammars workspace publishes this version.
 
