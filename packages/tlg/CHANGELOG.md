@@ -2,23 +2,36 @@
 
 ## 0.4.0
 
-- Use the Logics position translation and proof checker in `tlg.first_order`.
-- Interpret a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign through `tlg.semantics.interpretation`, which reports why a reading is undefined.
-- Replace `tlg.chart.Sentences` and `tlg.grishin.Sentences` with `Goals`, which proves each category that a grammar declares with a `goal_category` fact. `tlg.grishin.Phrases` holds the lexical rules of the Lambek–Grishin chart without a goal.
-- Complete `tlg.displacement.PermutationClosure` at the categories declared by `goal_category` facts in place of `S`.
-
 The Grammars workspace publishes this version.
+
+### Added
+
+- `tlg.semantics.interpretation` interprets a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign. It returns the sign, or the reason that the reading is undefined.
+- `tlg.grishin.Phrases` holds the lexical rules of the Lambek–Grishin chart without a goal.
+
+### Changed
+
+- `tlg.first_order` uses the position translation and the proof checker of the Logics workspace, which it re-exports.
+- **Breaking.** `Goals` replaces `tlg.chart.Sentences` and `tlg.grishin.Sentences`. It proves each category that a grammar declares with a `goal_category` fact.
+- **Breaking.** `tlg.displacement.PermutationClosure` completes at the categories declared by `goal_category` facts in place of `S`.
 
 ## 0.3.0
 
-- Add `tlg.count` with the polarity occurrences, count, and order of a category.
-- Report with `balance` whether each atom has the same count on both sides of a sequent, naming the atom and the two counts when it does not.
-- Refute an unbalanced sequent without search through `count.search` and `count.prove`, and report when weakening, contraction, expansion, or an additive formula makes the count inapplicable.
-- State the inference rules, residuation laws, and translations of every module in mathematical notation.
-- Link each citation to its DOI and collect the references in `REFERENCES.md`.
+### Added
+
+- `tlg.count` gives the polarity occurrences, the count, and the order of a category.
+- `balance` reports whether each atom has the same count on both sides of a sequent, and names the atom and the two counts when it does not.
+- `count.search` and `count.prove` refute an unbalanced sequent without search, and report when weakening, contraction, expansion, or an additive formula makes the count inapplicable.
+- A statement in mathematical notation of the inference rules, residuation laws, and translations of every module.
+
+### Changed
+
+- Each citation links to its DOI, and the references are collected in `REFERENCES.md`.
 
 ## 0.2.0
 
-- Inspect an explicit proof to recover a shared derivation tree labelled with sequents and inferences.
-- Report the first rejected inference with its sequent and child path. Leave lexical locations to the analysis that aligns the proof.
-- Add package overviews and link the literate modules to related operations and examples.
+### Added
+
+- An inspector for explicit proofs, which recovers a shared derivation tree labelled with sequents and inferences.
+- A report of the first rejected inference, with its sequent and child path. Lexical locations are left to the analysis that aligns the proof.
+- Package overviews, and links from the literate modules to related operations and examples.
