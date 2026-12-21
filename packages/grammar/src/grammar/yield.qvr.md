@@ -22,17 +22,11 @@ Formalisms that derive discontinuous constituents let a nonterminal derive a
 tuple of strings where a context-free nonterminal derives one string. Two such
 formalisms are [linear context-free rewriting
 systems](https://en.wikipedia.org/wiki/Linear_context-free_rewriting_system)
-(Vijay-Shanker, Weir, and Joshi, ["Characterizing structural descriptions
-produced by various grammatical
-formalisms"](https://doi.org/10.3115/981175.981190), 1987) and the weakly
-equivalent multiple context-free grammars (Seki, Matsumura, Fujii, and Kasami,
-["On multiple context-free
-grammars"](https://doi.org/10.1016/0304-3975%2891%2990374-B), 1991). Two
+([Vijay-Shanker, Weir, and Joshi, 1987](https://doi.org/10.3115/981175.981190)) and the weakly
+equivalent multiple context-free grammars ([Seki, Matsumura, Fujii, and Kasami, 1991](https://doi.org/10.1016/0304-3975%2891%2990374-B)). Two
 quantities measure a grammar of this kind. The *fan-out* of a nonterminal is
 the number of components in its yield, and the *rank* of a rule is the number
-of nonterminals on its right-hand side (see van Cranenburgh, ["Efficient
-parsing with linear context-free rewriting
-systems"](https://aclanthology.org/E12-1047/), 2012, §2). A context-free
+of nonterminals on its right-hand side (see [van Cranenburgh, 2012, §2](https://aclanthology.org/E12-1047/)). A context-free
 grammar has fan-out one, and the item that this module adds has fan-out two.
 
 A constituent of fan-out two with yield $\langle x_1, x_2 \rangle$ is

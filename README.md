@@ -2,16 +2,10 @@
 
 Grammar formalisms differ in what they take a derivation to be. In
 [combinatory categorial grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar)
-(CCG; Steedman, [*The Syntactic Process*](https://doi.org/10.7551/mitpress/6591.001.0001),
-MIT Press, 2000), a derivation is a tree of combinator applications. In
-type-logical grammar (Moortgat,
-["Categorial type logics"](https://doi.org/10.1016/B978-044481714-3/50005-9),
-in J. van Benthem & A. ter Meulen (Eds.), *Handbook of Logic and Language*,
-Elsevier, 1997, pp. 93–177), it is a proof in a substructural logic. In
+(CCG; [Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001)), a derivation is a tree of combinator applications. In
+type-logical grammar ([Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)), it is a proof in a substructural logic. In
 [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar)
-(Stabler, ["Derivational minimalism"](https://doi.org/10.1007/BFb0052152), in
-C. Retoré (Ed.), *Logical Aspects of Computational Linguistics*, Lecture Notes
-in Computer Science 1328, Springer, 1997, pp. 68–95), it is a sequence of Merge
+([Stabler, 1997](https://doi.org/10.1007/BFb0052152)), it is a sequence of Merge
 and Move steps that check features. But a parser, a semantics, or a measure of
 processing difficulty asks similar questions of all three: which strings are
 derived and with what weight, whether a given derivation is well formed, and

@@ -14,8 +14,7 @@ must be understood as *Jo's sister*. Linear order does not distinguish the two
 sentences, since *Jo* comes before the reflexive in both. The standard
 generalization is stated instead in terms of
 [c-command](https://en.wikipedia.org/wiki/C-command): the antecedent of a
-reflexive must c-command it. Barker and Pullum, ["A theory of command
-relations"](https://doi.org/10.1007/BF00630515) (1990), study the family of
+reflexive must c-command it. [Barker and Pullum (1990)](https://doi.org/10.1007/BF00630515) study the family of
 command relations to which c-command belongs.
 
 This example tests the generalization on a [derivation

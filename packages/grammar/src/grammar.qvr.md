@@ -26,9 +26,7 @@ instance, a grammar that distinguishes singular from plural noun phrases might
 require that *the dog* combine only with a predicate that admits a singular
 subject. What the two grammars share is the form of the claim.
 
-I follow Shieber, Schabes, and Pereira, ["Principles and implementation of
-deductive parsing"](https://doi.org/10.1016/0743-1066%2895%2900035-I) (1995),
-in treating parsing as deduction. For an input $w = w_1 \cdots w_n$, an *item*
+I follow [Shieber, Schabes, and Pereira (1995)](https://doi.org/10.1016/0743-1066%2895%2900035-I) in treating parsing as deduction. For an input $w = w_1 \cdots w_n$, an *item*
 is a formula
 
 $$

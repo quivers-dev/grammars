@@ -12,8 +12,7 @@ tree](derivation.qvr.md) requires (i) a name for each node that is independent
 of its label; and (ii) the structural relations that hold between two such
 names.
 
-We follow Gorn, ["Explicit definitions and linguistic
-dominoes"](https://doi.org/10.3138/9781487592769-008) (1967), in naming a node
+We follow [Gorn (1967)](https://doi.org/10.3138/9781487592769-008) in naming a node
 by its *address*: the sequence of daughter indices on the path from the root.
 This module defines the operations that addresses support on a
 [`Tree`](derivation.qvr.md): selection and replacement of the subtree at an

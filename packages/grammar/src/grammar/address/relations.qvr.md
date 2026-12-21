@@ -94,8 +94,7 @@ neither dominates nor is dominated by the object, and the same holds of the
 possessor in *Jo's sister saw herself*, which cannot be the antecedent. The
 relation standardly used to separate the two cases is
 [c-command](https://en.wikipedia.org/wiki/C-command), a member of the family
-of command relations studied by Barker and Pullum, ["A theory of command
-relations"](https://doi.org/10.1007/BF00630515) (1990).
+of command relations studied by [Barker and Pullum (1990)](https://doi.org/10.1007/BF00630515).
 
 Let $\beta_t(u)$ be the longest proper prefix of $u$ that has at least two
 daughters in $t$, if there is one. Then $u$ c-commands $v$ in $t$ just in case
@@ -180,3 +179,7 @@ export define c_commands[A : Type](tree : V.Tree[A], a : D.List[Int], b : D.List
         _ =>
             return false
 ```
+
+## References
+
+- Barker, C., & Pullum, G. K. (1990). A theory of command relations. *Linguistics and Philosophy*, 13(1), 1–34. [doi:10.1007/BF00630515](https://doi.org/10.1007/BF00630515)
