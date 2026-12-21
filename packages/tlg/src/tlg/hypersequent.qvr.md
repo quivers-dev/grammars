@@ -3,22 +3,23 @@ title: "Checking displacement proofs at arbitrary sorts"
 description: "Checks sequent proofs in the displacement calculus D at any sort, with each wrap indexed by the separator it fills."
 ---
 
-The [lexical charts for displacement](displacement.qvr.md) handle a constituent
-with at most one separator. Analyses of cross-serial dependencies and of
-constructions with several interacting gaps need more: a string with $n$
-separators, and a way to say which of them an operation targets. The
+Is a given proof in the displacement calculus correct when its types have
+several separators? The [lexical charts for displacement](displacement.qvr.md)
+handle a constituent with at most one separator. Analyses of cross-serial
+dependencies and of constructions with several interacting gaps need a string
+with $n$ separators and a way to say which of them an operation targets. The
 displacement calculus $\mathbf{D}$ of [Morrill, Valentín, & Fadda
 (2011)](https://doi.org/10.1007/s10849-010-9129-2) provides both, by assigning every type a *sort* and indexing
 the wrapping operation by the separator it fills.
 
 This module is a checker for explicit proofs in a sequent presentation of
-$\mathbf{D}$. A constituent of sort $n$ consists of $n + 1$ segments with $n$
-separators. Concatenation combines two constituents end to end, and wrap
-inserts one constituent at the $k$th separator of another. Each operation gives
-rise to a residuated triple ([Morrill & Valentín, 2010, §2, (2)–(4) and Fig.
-1](https://aclanthology.org/W10-4406/)). A certificate can use either triple at any well-formed sort, and
-the checker rejects a proof that wraps at the wrong separator even when the
-sorts agree, as the
+$\mathbf{D}$. It does not search. A constituent of sort $n$ consists of $n + 1$
+segments with $n$ separators. Concatenation combines two constituents end to
+end, and wrap inserts one constituent at the $k$th separator of another. Each
+operation gives rise to a residuated triple ([Morrill & Valentín, 2010, §2,
+(2)–(4) and Fig. 1](https://aclanthology.org/W10-4406/)). A certificate can use either triple at any
+well-formed sort, and the checker rejects a proof that wraps at the wrong
+separator even when the sorts agree, as the
 [indexed displacement examples](examples/conformance.qvr.md#sorted-displacement)
 show.
 
@@ -44,7 +45,7 @@ A \odot_k B \vdash C \iff A \vdash C \uparrow_k B \iff B \vdash A \downarrow_k C
 $$
 
 and the sort of a residual is whatever makes the corresponding product well
-sorted:
+sorted, as the next two displays state for concatenation and for wrap.
 
 $$
 s(A \bullet B) = s(A) + s(B), \qquad s(C / B) = s(B \backslash C) = s(C) - s(B),
@@ -62,8 +63,9 @@ $C \uparrow_k B$, and the argument $A$ for $A \downarrow_k C$.
 
 Both residuals take the result first in the code, following the convention for
 the ordinary divisions. `Divide(Right, Wrap(k), C, B)` is $C \uparrow_k B$ and
-`Divide(Left, Wrap(k), C, A)` is $A \downarrow_k C$. `sort` returns $-1$ for an
-ill-sorted formula.
+`Divide(Left, Wrap(k), C, A)` is $A \downarrow_k C$. An atom carries its sort
+as its second field. `sort` is pure and returns $-1$ for an ill-sorted formula,
+including an atom declared with a negative sort.
 
 ```qvr
 import categorial as C
@@ -130,7 +132,8 @@ $$
 
 of its $n + 1$ segments with $n$ separators. Different descriptions can denote
 the same hyperconfiguration, and `flatten` computes the canonical sequence of
-pieces. Flattening preserves the formula and index of each segment. Thus
+pieces, returning `D.None` when a formula is ill sorted or a wrap index names
+no separator. Flattening preserves the formula and index of each segment. Thus
 reassociating a concatenation leaves the sequence unchanged, while inserting an
 expression at the wrong separator changes it. After a wrap, the remaining
 separators are numbered from one in order of occurrence for the next wrap.
@@ -214,11 +217,12 @@ export define flatten(x : Configuration) : D.Option[D.List[Piece]] !{} =
 
 A left rule acts on one occurrence within the antecedent. Because that
 occurrence may be discontinuous, its context is more than a prefix and a
-suffix: other material can sit in its gaps. We write $\Delta\langle\Gamma\rangle$
+suffix: other material can sit in its gaps. Write $\Delta\langle\Gamma\rangle$
 for a hyperconfiguration with the distinguished hyperoccurrence $\Gamma$. A
 `Context` records the path to the occurrence, and recording what fills its gaps
 amounts to applying `First(Wrap(k), ...)` to the context once for each
-insertion.
+insertion. The private function `fill` flattens a context around a given
+sequence of pieces.
 
 ```qvr
 #! A distinguished hyperoccurrence can surround any number of fixed infixes.
@@ -248,7 +252,9 @@ define fill(frame : Context, focus : D.Option[D.List[Piece]]) : D.Option[D.List[
 A proof is a term whose constructors are the rules of the calculus. With
 $\circ$ standing for either operation and $\vec{A} \circ \Gamma$ for the
 corresponding combination of hyperconfigurations, the rules that `infer`
-checks are the following, where $\Lambda$ is the empty configuration.
+checks are the following, where $\Lambda$ is the empty configuration. The
+first display gives the axioms and cut, the second the rules for a product, and
+the third the rules for a right residual.
 
 $$
 \frac{}{\vec{A} \Rightarrow A}\ \mathrm{Id}
@@ -278,10 +284,11 @@ $B \downarrow_k A$ have the mirror-image rules, with the argument on the other
 side of the operation. The unit left rules replace $\Lambda$ by $\vec{I}$, or
 $1$ by $\vec{J}$, at a distinguished position.
 
-In introducing a product, `ProductR` combines two premises, whereas in
-introducing a division, `DivisionR` specifies the antecedent that remains after
-we discharge the argument. For `DivisionL` we give the proof of the argument
-first and the continuation second.
+`ProductR` combines two premises. `DivisionR` records the antecedent that
+remains after the argument is discharged, since the premise alone does not
+determine where that argument was. `DivisionL` takes the proof of the argument
+first and the continuation second. The block below defines `Proof`, the
+`Judgment` that a checked proof concludes, and three private helpers.
 
 ```qvr
 export family Proof : Type deriving (Eq, Show)
@@ -328,11 +335,11 @@ define conclude(tape : D.Option[D.List[Piece]], a : Formula) : D.Option[Judgment
 
 In each left rule, and in cut, filling the specified frame with the
 distinguished occurrence must recover the entire antecedent of the continuation.
-To determine whether a substitution is licit, we first fill the frame with the
-original occurrence and compare the resulting sequence with the antecedent of
-the premise. Only if the two agree do we fill that same frame with the proposed
-replacement. This check can thus detect either an incorrect separator index or a
-continuation belonging to a different context.
+To determine whether a substitution is licit, `replace` first fills the frame
+with the original occurrence and compares the resulting sequence with the
+antecedent of the premise. Only if the two agree does it fill that same frame
+with the proposed replacement. This check thus detects both an incorrect
+separator index and a continuation belonging to a different context.
 
 ```qvr
 # Substituting for the distinguished hyperoccurrence in a left rule preserves the
@@ -355,10 +362,12 @@ define replace(frame : Context, before : D.Option[D.List[Piece]], after : D.Opti
 ## Checking the claimed conclusion
 
 Given a finite certificate, `infer` computes its conclusion, while `check`
-compares that conclusion with a specified hyperconfiguration and goal. The
-checker accepts cut, so a certificate may be assembled from lemmas. Since cut is
-admissible in the displacement calculus ([Morrill, Valentín, & Fadda,
-2011](https://doi.org/10.1007/s10849-010-9129-2)), accepting it does not enlarge the set of derivable sequents.
+compares that conclusion with a specified hyperconfiguration and goal. Both are
+pure, and `infer` returns `D.None` for a rejected proof without identifying the
+failing rule. The checker accepts cut, so a certificate may be assembled from
+lemmas. Since cut is admissible in the displacement calculus ([Morrill,
+Valentín, & Fadda, 2011](https://doi.org/10.1007/s10849-010-9129-2)), accepting it does not enlarge the set of
+sequents derivable in that calculus.
 
 ```qvr
 #! The conclusion of a finite proof depends on the validity of every premise,
@@ -450,8 +459,8 @@ export define check(p : Proof, x : Configuration, a : Formula) : Bool !{} =
 
 Wrapping a category of sort two around $I$ removes one of its two separators.
 Either separator can be selected, but selecting a third yields an ill-formed
-formula. The last line checks the axiom that proves $J$ from a bare
-separator.
+formula. The first two lines check the second separator and a third, and the
+last line checks the axiom that proves $J$ from a bare separator.
 
 ```qvr example
 let x = Atom("x", 2)

@@ -3,11 +3,13 @@ title: "Lexical charts for displacement"
 description: "Two lexical charts for the displacement calculus: wrapping around a single separator, and recognition of a permutation closure."
 ---
 
-Concatenation is the only mode of combination in the Lambek calculus, so an
-expression can combine only with what is adjacent to it. A discontinuous idiom,
-a quantifier that takes scope from inside its clause, or a verb cluster whose
-arguments are interleaved with its verbs all require an expression to act on
-material that it surrounds or that surrounds it. The displacement calculus
+Can a lexicon alone drive a chart for expressions that act on material they
+surround? Concatenation is the only mode of combination in the Lambek calculus,
+so an expression can combine only with what is adjacent to it. A discontinuous
+idiom, a quantifier that takes scope from inside its clause, and a verb cluster
+whose arguments are interleaved with its verbs each require an expression to
+act on material that it surrounds or that surrounds it. The displacement
+calculus
 ([Morrill & Valentín, 2010](https://aclanthology.org/W10-4406/); [Morrill, Valentín, & Fadda,
 2011](https://doi.org/10.1007/s10849-010-9129-2)) adds a second mode of combination for this purpose: a string
 may contain a *separator* that marks a position where another string can be
@@ -18,8 +20,10 @@ This module gives two charts for fragments of the calculus that a lexicon can
 drive directly. The first handles constituents with at most one separator and
 checks whether an argument can fill that position. The second recognizes the
 permutation closure that arises in a restricted fragment
-([Morrill & Valentín, 2010, §§2–5](https://aclanthology.org/W10-4406/)). For proofs at higher sorts and
-arbitrary separator indices, use the [hypersequent checker](hypersequent.qvr.md).
+([Morrill & Valentín, 2010, §§2–5](https://aclanthology.org/W10-4406/)). Neither chart implements
+hypothetical reasoning, and so neither is the full calculus. For proofs at
+higher sorts and arbitrary separator indices, use the
+[hypersequent checker](hypersequent.qvr.md).
 
 ## Coordinates and the discontinuous unit
 
@@ -27,14 +31,17 @@ A string with one separator consists of two segments. If a constituent of
 category $A$ occupies $[i,j)$ and $[k,l)$ with $j \leq k$, it leaves $[j,k)$
 available for an intervening expression, and the chart records it as the item
 $\mathsf{pair}(i, j, k, l, A)$ of
-[`grammar.yield`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/yield.qvr.md).
-An ordinary $\mathsf{span}(i, j, A)$ has no separator. In the terms of the
-calculus these are expressions of sort one and sort zero, respectively.
+[`grammar.yield`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/yield.qvr.md),
+which defines the signature `TwoSpans`. An ordinary $\mathsf{span}(i, j, A)$
+has no separator. In the terms of the calculus these are expressions of sort
+one and sort zero, respectively.
 
 The discontinuous unit $J$ is the separator by itself: two empty segments
 around a gap. The chart derives $\mathsf{pair}(i, i, j, j, \mathit{Sep})$ for
 every interval $[i,j)$ between boundaries of the input, including intervals
 with a nonempty gap ([Morrill & Valentín, 2010, Fig. 1](https://aclanthology.org/W10-4406/)).
+`Separators` derives the intervals from the spans of the input and then one
+separator for each interval.
 
 ```qvr
 import grammar.yield as Y
@@ -56,7 +63,8 @@ export deduction signature Separators
 ## Lexicalizing a split expression
 
 Assigning `Initial(A)` and `Final(A)` to two words allows the chart to combine
-lexical items sharing the category $A$ into one discontinuous constituent:
+lexical items sharing the category $A$ into one discontinuous constituent, by
+the following rule.
 
 $$
 \frac{[i,j) : \mathit{Initial}(A) \qquad [k,l) : \mathit{Final}(A) \qquad j \leq k}{\mathsf{pair}(i, j, k, l, A)}
@@ -65,7 +73,8 @@ $$
 If several split expressions have that category, a grammar can give each
 matching pair its own label and remove the label after the two halves combine.
 See the [derivation with split lexical
-entries](examples/wrapping.qvr.md#split-lexical-entries).
+entries](examples/wrapping.qvr.md#split-lexical-entries). `SplitLexicon` extends
+`Separators` with this one rule.
 
 ```qvr
 #! The two halves of a split lexical entry share the label A, which can include
@@ -96,7 +105,7 @@ extract $A \uparrow B$, a discontinuous functor that wraps around its argument
 $B$ to give $A$, written `Extract(A, B)`; and the infix $B \downarrow A$, a
 functor that is inserted into a discontinuous argument $B$ to give $A$, written
 `Infix(A, B)`. In either case the inserted expression must occupy exactly the
-interval between the components:
+interval between the components, as the two rules below require.
 
 $$
 \frac{\mathsf{pair}(i, j, k, l, A \uparrow B) \qquad \mathsf{span}(j, k, B)}{\mathsf{span}(i, l, A)}
@@ -104,13 +113,15 @@ $$
 \frac{\mathsf{pair}(i, j, k, l, B) \qquad \mathsf{span}(j, k, B \downarrow A)}{\mathsf{span}(i, l, A)}
 $$
 
-If the expression we insert itself contains a separator, that separator remains
+If the inserted expression itself contains a separator, that separator remains
 available in the result, and the two `open` rules yield a `pair` accordingly.
 
 These rules check the relative positions of the endpoints, presupposing that the
 grammar assigns a consistent sort to each category. The
 [hypersequent checker](hypersequent.qvr.md#sorts-and-residuals) computes sorts
-and rejects an ill-sorted formula.
+and rejects an ill-sorted formula. The block below defines `Concatenation`,
+with the four rules for the two divisions, and `Intercalation`, with the four
+rules for the two residuals of wrapping.
 
 ```qvr
 #! The one separator present in the two inputs to concatenation remains in the
@@ -136,7 +147,7 @@ export deduction signature Intercalation
 ## Closing a gap
 
 When the inner endpoints of a pair coincide, the continuous unit $I$ can fill
-the gap, yielding $X \odot I$, written `Wrap(X, Unit)`:
+the gap, yielding $X \odot I$, written `Wrap(X, Unit)`, by the rule
 
 $$
 \frac{\mathsf{pair}(i, k, k, j, X)}{\mathsf{span}(i, j, X \odot I)}
@@ -144,7 +155,8 @@ $$
 
 Which such product counts as a sentence depends on the grammar.
 [The block-language example](examples/wrapping.qvr.md#three-equal-blocks) takes
-$A \odot I$ as its goal.
+$A \odot I$ as its goal. `Close` contains this rule, and `OneSeparator`
+combines the four signatures defined so far.
 
 ```qvr
 #! In the discontinuous product X ⊙ I, the continuous unit fills the gap in X.
@@ -163,17 +175,18 @@ A grammar in the T fragment of [Morrill & Valentín (2010, §5)](https://aclanth
 assigns each word either an atomic category or a type of the form
 $(A \uparrow I) \downarrow B$, where $A$ and $B$ are atomic. A word of the
 latter type can be inserted anywhere in a string of type $A$, yielding a string
-of type $B$. We write this transition as `Insert(B, A)`, with the result first.
-The chart for this fragment thus disregards the order of the input and asks
-only which words occur and how often.
+of type $B$. The chart atom for this transition is `Insert(B, A)`, with the
+result first. The chart for this fragment thus disregards the order of the
+input and asks only which words occur and how often.
 
-By their Theorem 7, after choosing a seed we ask whether the remaining
-occurrences can be ordered into a sequence of transitions
-$A_0 \to A_1 \to \dots \to A_n$ that starts at the seed category and
-ends at a category declared by a `goal_category` fact. To try a
-transition out of order, `scan` sets aside the preceding occurrences in a second
-list. `consume` removes the chosen transition, and `rewind` restores the
-preceding ones before the next choice. Both lists must be empty at the end. The
+By their Theorem 7, recognition reduces to the following question: after a seed
+is chosen, can the remaining occurrences be ordered into a sequence of
+transitions $A_0 \to A_1 \to \dots \to A_n$ that starts at the seed category
+and ends at a category declared by a `goal_category` fact? To try a transition
+out of order, `scan` sets aside the preceding occurrences in a second list.
+`consume` removes the chosen transition, and `rewind` restores the preceding
+ones before the next choice. Both lists must be empty at the end, so exactly
+one word of the input is a seed. The
 [Mix example](examples/wrapping.qvr.md#mix) illustrates why the order of
 occurrences in the input can vary.
 
@@ -202,9 +215,11 @@ interval once for each way of splitting it, and an empty interval at a boundary
 follows from the token on either side, so the number of ways of obtaining a
 separator need not correspond to the number of proofs.
 
-The [labeled calculus](discontinuity.qvr.md) treats the same two discontinuous
-implications by natural deduction over string labels, and the
-[first-order checker](first_order.qvr.md) represents the positions of a
+This module contains no test of its own, and the
+[lexical tests for discontinuity](examples/wrapping.qvr.md) check both charts on
+particular strings. The [labeled calculus](discontinuity.qvr.md) treats the
+same two discontinuous implications by natural deduction over string labels,
+and the [first-order checker](first_order.qvr.md) represents the positions of a
 discontinuous constituent as arguments of a predicate.
 
 ## References

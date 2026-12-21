@@ -3,10 +3,11 @@ title: "Discontinuity by labeled natural deduction"
 description: "Checks labeled natural deductions in the style of Hepple, whose four implications let abstraction leave a medial gap."
 ---
 
-If a verb combines with its object and then with a modifier, abstracting over
-the object leaves a gap between the verb and the modifier. Since ordinary
-division introduction discharges a hypothesis only at the periphery of the
-antecedent, this derivation requires a different implication.
+How can abstraction discharge a hypothesis that is not at the edge of the
+string? If a verb combines with its object and then with a modifier,
+abstracting over the object leaves a gap between the verb and the modifier.
+Since ordinary division introduction discharges a hypothesis only at the
+periphery of the antecedent, this derivation requires a different implication.
 [Hepple (1994, pp. 1236–1238)](https://doi.org/10.3115/991250.991353) distinguishes two such
 implications according to whether it is the functor or the argument that
 contains the gap, and controls them by attaching to each formula in a
@@ -14,20 +15,21 @@ contains the gap, and controls them by attaching to each formula in a
 that records the string the proof has built.
 
 This module checks proposed deductions in that labeled calculus. A deduction is
-given as a term, and `infer` returns its type and its label or rejects it. We
-first define the four implications and their reserved encoding, then the
-labels and the equation that governs them, and then the side conditions on
-abstraction, application, and product elimination. An indexed separator
-represents the corresponding position in the
-[displacement calculus](hypersequent.qvr.md), which treats the same phenomena
-with a sequent calculus over sorted types.
+given as a term, and `infer` returns its type and its label or rejects it. The
+sections below define the four implications and their reserved encoding, then
+the labels and the equation that governs them, and then the side conditions on
+abstraction, application, and product elimination. The module does not search
+for a deduction. The [displacement calculus](hypersequent.qvr.md) treats the
+same phenomena with a sequent calculus over sorted types, in which an indexed
+separator marks the position that a split label leaves open here.
 
 ## Four implications
 
 Each implication is characterized by where the string of the argument,
-$\psi$, goes relative to the string of the functor, $\phi$. Writing $L(\phi)$
+$\psi$, goes relative to the string of the functor, $\phi$. Write $L(\phi)$
 and $R(\phi)$ for the initial and final parts of a string split at an
-unspecified point, the four cases are as follows.
+unspecified point. The table gives the label of an application for each of the
+four operators.
 
 | Operator | Type | Label of the application |
 |---|---|---|
@@ -41,7 +43,13 @@ surrounds its functor. The two discontinuous implications are encoded as
 [categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md)
 with the reserved mode `tlg.gap`, extraction as the forward and infixation as
 the backward division of that mode, and both take the result first. This
-interpretation of the mode is local to `arrow` and this module.
+interpretation of the mode is local to `arrow` and this module, and a grammar
+that uses the mode `tlg.gap` for another purpose will have its divisions read
+as these two implications here.
+
+The block below defines `Operator` and `arrow`, which builds the category of an
+implication from its result and argument. The private function `admitted`
+restricts formulas to atoms, products, and the four implications.
 
 ```qvr
 import std.data as D
@@ -115,7 +123,7 @@ occur.
 A label is a sequence of markers. A marker is a whole occurrence
 $\mathsf{Token}(i, A)$ or one half, $L(m)$ or $R(m)$, of a sequence of markers
 $m$ that has been split. A successful check yields a `Reading`, the pair of a
-type and a label.
+type and a label. The three families are defined as follows.
 
 ```qvr
 #! Integers distinguish occurrences of the same word.
@@ -140,7 +148,7 @@ export family Reading : Type deriving (Eq, Show)
 The markers $L(m)$ and $R(m)$ identify complementary parts of $m$ without
 specifying how many words belong to either part. When they become adjacent in
 that order, the calculus identifies their concatenation with $m$
-([Hepple, 1994, p. 1237, axiom 4](https://doi.org/10.3115/991250.991353)):
+([Hepple, 1994, p. 1237, axiom 4](https://doi.org/10.3115/991250.991353)), by the equation
 
 $$
 L(m) \cdot R(m) = m.
@@ -148,8 +156,8 @@ $$
 
 This reduction applies only to the two halves of the same sequence. Replacing
 $L(m) \cdot R(m)$ by $m$ can expose a further pair of adjacent halves, as can
-discharging a hypothesis that stood between them, so `reduce` normalizes a
-label with a stack.
+discharging a hypothesis that stood between them, so the private function
+`reduce` normalizes a label with a stack in one pass from left to right.
 
 ```qvr
 # Replacing L(m) R(m) by m can expose a further pair of adjacent markers, as can
@@ -179,8 +187,9 @@ Each rule that combines two proofs requires that they use disjoint resources,
 so that no occurrence is consumed twice. A label can mention both halves of a
 split resource, though the two halves share a number. Taking the intersection
 of the sets of numbers thus suffices to check the disjointness conditions in
-equations Σ.2–3 and Σ.10–11 of [Hepple (1994)](https://doi.org/10.3115/991250.991353). `order` then
-builds the label of an application according to the table above.
+equations Σ.2–3 and Σ.10–11 of [Hepple (1994)](https://doi.org/10.3115/991250.991353). The private
+function `order` then builds the label of an application according to the table
+above.
 
 ```qvr
 # Both halves of a split marker contribute the identifier of the same resource.
@@ -234,8 +243,8 @@ define order(op : Operator, f : D.List[Marker], y : D.List[Marker]) : D.List[Mar
 
 An ordinary division requires the discharged occurrence to be peripheral,
 whereas extraction allows a whole token to be discharged at any position. In
-the rules below, $i$ is the marker of the discharged hypothesis, whose type is
-$B$:
+the three rules below, $i$ is the marker of the discharged hypothesis, whose
+type is $B$.
 
 $$
 \frac{\phi \cdot i \cdot \chi : A}{\phi \cdot \chi : A \uparrow B}
@@ -247,7 +256,8 @@ $$
 
 In infixation it is the material outside a contiguous block that is discharged:
 the parts at opposite edges of the label must reduce to the bound occurrence
-when juxtaposed (Σ.8–9), and the block they enclose is the label of the result.
+when juxtaposed (Σ.8–9), and the block they enclose is the label of the result,
+as in the following rule.
 
 $$
 \frac{\chi_1 \cdot \phi \cdot \chi_2 : A \qquad \chi_1 \cdot \chi_2 = i}{\phi : B \downarrow A}
@@ -256,6 +266,9 @@ $$
 Each abstraction must leave at least one resource free, which is the labeled
 counterpart of the Lambek restriction on empty antecedents. Either outside
 piece of an infixation may itself be empty, provided the two together are not.
+The private function `discharge` tries each contiguous block of the label in
+turn, from the left and from the shortest, and returns the first reading that
+meets these conditions or `D.None` if there is none.
 
 ```qvr
 # Infixation discharges the outside of a split. The other implications discharge
@@ -305,10 +318,11 @@ implications, that its argument type equals the type of the second proof, and
 that the two labels are disjoint. It then orders the labels by the operator and
 reduces the result.
 
-In eliminating a product we replace two adjacent assumptions by the label of
-the proof of the product (Σ.7). This requires access to both assumptions as
-whole occurrences, in the order of the factors, ruling out a replacement that
-would reach inside one half of an unresolved marker.
+Product elimination replaces two adjacent assumptions by the label of the proof
+of the product (Σ.7). The two assumptions must be present as whole occurrences,
+in the order of the factors, which rules out a replacement that would reach
+inside one half of an unresolved marker. The private functions `splice` and
+`merge` implement these conditions and those of product introduction.
 
 ```qvr
 # The two hypotheses replaced by the product marker must occur next to one
@@ -365,17 +379,18 @@ define merge(p : Derivation, x : Reading, y : Reading) : D.Option[Reading] !{} =
 ## What a reading establishes
 
 A result of the form `Some(Labeled(a, xs))` establishes that the proposed
-deduction has type `a`. We can read off the word order when `xs` consists
+deduction has type `a`. The word order can be read off `xs` when it consists
 entirely of `Token` values. If some occurrences are still split, resolving their
 order requires an account of lexical string terms and of normalization of
 directional proof terms, as discussed by
-[Hepple (1994, p. 1238)](https://doi.org/10.3115/991250.991353). The
-[medial-gap proof](examples/conformance.qvr.md#a-medial-gap) illustrates when
-abstraction gives a label consisting entirely of tokens.
+[Hepple (1994, p. 1238)](https://doi.org/10.3115/991250.991353), which this module does not
+implement. The [medial-gap proof](examples/conformance.qvr.md#a-medial-gap)
+illustrates when abstraction gives a label consisting entirely of tokens.
 
 Hypotheses are restricted to atoms (with or without features), products, and
 the four implications, so a deduction over a modal, additive, or unit formula
-is rejected at its assumption.
+is rejected at its assumption. `infer` is pure and returns `D.None` for every
+rejection, without identifying the rule whose side condition failed.
 
 ```qvr
 #! A labeled natural deduction may establish a type while leaving the internal
