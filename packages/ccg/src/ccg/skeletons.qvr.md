@@ -3,31 +3,17 @@ title: "Skeletons of every proof"
 description: "Interprets each proof that a chart finds with one variable per word, so that the dependency relation can be read off all proofs of a sentence."
 ---
 
-The [dependency relation](dependencies.qvr.md) is defined on the *skeleton*
-of a proof, the term obtained by letting the free variable $x_i$ stand for
-the meaning of the word at position $i$. A
-[supplied proof](analysis.qvr.md) gets its skeleton by replacing the lexical
-meanings before replay. For the proofs that a chart finds, this module
-assigns the skeleton by a checked interpretation, in the same way that the
-[typed readings](readings.qvr.md) assign meanings.
+Which word fills which argument position in each proof that a chart finds? The [dependency relation](dependencies.qvr.md) is defined on the *skeleton* of a proof, that is, the term obtained by letting the free variable $x_i$ stand for the meaning of the word at position $i$. A [supplied proof](analysis.qvr.md) gets its skeleton by replacing the lexical meanings before replay. For the proofs that a chart finds, this module assigns the skeleton through a checked interpretation, as the [typed readings](readings.qvr.md) assign meanings.
 
-An interpretation assigns a lexical entry its value without knowing where
-the word occurs. We thus give each word the variable $x_0$ and let a
-skeleton record its *width*, the number of words it spans. When two
-skeletons combine, the variables of the right operand are shifted by the
-width of the left one. Since a skeleton over $[i, j)$ uses the variables
-$x_0 \ldots x_{j-i-1}$ in surface order, the skeleton of a whole sentence
-uses $x_i$ for the word at position $i$.
+An interpretation assigns a lexical entry its value without access to the position at which the word occurs. Each word thus receives the variable $x_0$, and a skeleton records its *width*, the number of words it spans. When two skeletons combine, the variables of the right operand are shifted by the width of the left one. A skeleton over the span from $i$ to $j$ then uses the variables $x_0, \ldots, x_{j-i-1}$ in surface order, and so the skeleton of a whole sentence uses $x_i$ for the word at position $i$.
 
-Coordination follows the
-[pointwise interpretation](dependencies.qvr.md#coordination) $\Phi_n$, whose
-index $n$ is the number of arguments the conjuncts take. A skeleton
-also records the *arity* of its semantic type, the number of
-arrows on the right spine of the type, so that $e \to (e \to t)$ has arity
-two. Each operation computes the arity of its result from those of its
-premises, and each lexical entry states its own.
+Coordination follows the [pointwise interpretation](dependencies.qvr.md#coordination) $\Phi_n$, whose index $n$ is the number of arguments the conjuncts take. To supply that index, a skeleton also records the *arity* of its semantic type, which is the number of arrows on the right spine of the type, so that $e \to (e \to t)$ has arity two. Each operation computes the arity of its result from the arities of its premises, and each lexical entry states its own.
 
 ## Skeletons
+
+A `Skeleton(t)` is a triple of a width, a term and an arity, indexed by a semantic type `t` of [`ccg.readings`](readings.qvr.md#semantic-types-and-readings). The type index is checked by the compiler, as it is for a reading. The arity is an integer that the grammar supplies with each lexical entry through `word`, and nothing checks it against the index, so an entry that states the wrong arity yields the wrong $\Phi_n$ under coordination without any error. For a raising marker of type `Raising(a, t)`, state the arity of the target `t`.
+
+The fence below defines the family, the constructor `word` for a single word, and the projection `skeleton_term`. The private `after` returns the term of a right operand shifted past the words of a left one.
 
 ```qvr
 import ccg.readings as R
@@ -65,14 +51,18 @@ define after[a : R.Ty, b : R.Ty](left : Skeleton(a), right : Skeleton(b)) : L.La
 
 ## Binary operations
 
-Every binary operation shifts the right term, applies the
-[term builder](readings.qvr.md#term-builders) of the rule to the two terms
-in the order that the rule's reading takes them, and adds the widths. The
-arity of the result follows from its type. Application removes one argument
-from the functor. Composition of degree $n$ keeps the $n$ arguments of the
-secondary functor and the arguments of the primary functor's result, so its
-arity is that of the primary functor plus $n - 1$. Substitution removes the
-argument it supplies, and D keeps the arity of the primary functor.
+Every binary operation shifts the right term, applies the [term builder](readings.qvr.md#term-builders) of the rule to the two terms in the order that the rule's reading takes them, and adds the widths. The arity of the result follows from its type, as the table below shows for a primary functor of arity $k$.
+
+| Rule | Arity of the result |
+| --- | --- |
+| Application | $k - 1$ |
+| Composition of degree $n$ | $k + n - 1$ |
+| Substitution | $k - 1$ |
+| D | $k$ |
+
+Application removes one argument from the functor. Composition of degree $n$ keeps the $n$ arguments of the secondary functor and the arguments of the primary functor's result. Substitution removes the argument it supplies, and D replaces the argument of the primary functor with another, which leaves the right spine unchanged.
+
+The operations below have the type signatures of the corresponding operations on readings. The private `forward_by` and `backward_by` implement composition, substitution and D for a primary functor that precedes or follows the secondary one, taking the degree, the change in arity and the builder as arguments.
 
 ```qvr
 define joined[a : R.Ty, b : R.Ty, c : R.Ty](left : Skeleton(a), right : Skeleton(b), t : L.Lambda.Term, arity : Int) : Skeleton(c) !{} =
@@ -167,15 +157,9 @@ export define backward_distribute_3[z1 : R.Ty, z2 : R.Ty, z3 : R.Ty, y : R.Ty, r
 
 ## Raising, coordination and punctuation
 
-Raising keeps the width and gives the raised term an arity one more than
-that of its target. The coordinator of a ternary coordination stands between
-its conjuncts. Its skeleton is the variable $x_0$ of width one, and the
-operation replaces it with $\Phi_n(x_0)$ for the arity $n$ of the conjuncts
-before shifting it and the right conjunct past the words to their left. In
-the binary analysis, the coordinator and the right conjunct form a function
-of the left conjunct, which ordinary application then completes. A
-punctuation mark counts as a word, so that positions in the skeleton remain
-positions in the string, but it contributes nothing to the term.
+`raise` keeps the width and gives the raised term an arity one more than that of its target. In a ternary coordination, the coordinator stands between its conjuncts. Its skeleton is the variable $x_0$ of width one, and `coordinate` replaces it with $\Phi_n(x_0)$, for $n$ the arity of the left conjunct, before shifting it and the right conjunct past the words to their left.
+
+In the binary analysis, `mark_conjunct` forms a function of the left conjunct from the coordinator and the right conjunct, and `finish_conjunction` completes it by backward application. A punctuation mark counts as a word, so that positions in the skeleton remain positions in the string, but `initial` and `final` discard its term.
 
 ```qvr
 export define raise[a : R.Ty, t : R.Ty](m : Skeleton(R.Raising(a, t))) : Skeleton(R.Arrow(R.Arrow(a, t), t)) !{} =
@@ -215,13 +199,6 @@ export define final[a : R.Ty](y : Skeleton(a), mark : Skeleton(R.Mark)) : Skelet
     return Skeletal(n + j, s, k)
 ```
 
-In `mark_conjunct`, the pending function binds the left conjunct, which
-precedes the coordinator. Its variable is thus the innermost binder, and
-the coordinator and the right conjunct are shifted past it as well as, for
-the conjunct, past the coordinator's own width. The application in
-`finish_conjunction` then shifts the pending function past the words of the
-left conjunct, which places every variable at its position in the string.
+In `mark_conjunct`, the pending function binds the left conjunct, which precedes the coordinator. Under that binder, the coordinator is shifted by one and the right conjunct by one plus the width of the coordinator. The application in `finish_conjunction` then shifts the free variables of the pending function past the words of the left conjunct, which places every variable at its position in the string.
 
-The [reading examples](examples/readings.qvr.md#dependencies-of-every-proof)
-attach these operations to a grammar and read the dependencies of every
-proof of a sentence with [`dependencies`](dependencies.qvr.md#reading-the-dependencies-off-a-normal-form).
+This module contains no tests. The [reading examples](examples/readings.qvr.md#dependencies-of-every-proof) attach `forward_apply`, `backward_apply`, the two compositions of degree one, `raise` and `coordinate` to a grammar and read the dependencies of the proofs of two sentences with [`dependencies`](dependencies.qvr.md#reading-the-dependencies-off-a-normal-form). No test in this package attaches the operations for substitution, D, composition of degree two or three, binary coordination or punctuation to a grammar.
