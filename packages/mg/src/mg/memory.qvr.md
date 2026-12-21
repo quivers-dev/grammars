@@ -3,39 +3,41 @@ title: "Memory measures over derivation trees"
 description: "Locates proof leaves in the string, assigns index and outdex, and computes tenure and size measures of parser memory."
 ---
 
-A derivation tree records which lexical items a proof combines and in what
-order, but it does not record where each item is pronounced, and so it cannot by
-itself say how much a parser working through the string from left to right
-would have to remember. Work on minimalist parsing that derives processing
-predictions from [minimalist grammars](https://en.wikipedia.org/wiki/Minimalist_grammar)
-answers this question with an annotation of the derivation tree: each node
-receives the step at which a top-down parser conjectures it and the step at
-which the parser has finished working on it, and measures of memory usage are
-then read off the annotated tree
+How much must a parser remember while it builds a particular derivation? A
+derivation tree records which lexical items a proof combines and in what
+order, but it does not record where each item is pronounced, and so it cannot
+by itself answer this question for a parser that works through the string from
+left to right. Work that derives processing predictions from
+[minimalist grammars](https://en.wikipedia.org/wiki/Minimalist_grammar)
+answers it with an annotation of the derivation tree: each node receives the
+step at which a top-down parser conjectures it and the step at which the
+parser has finished working on it, and measures of memory usage are then
+computed from the annotated tree
 ([Kobele, Gerth, & Hale, 2013](https://doi.org/10.1007/978-3-642-39998-5_3);
 [Graf & Marcinek, 2014](https://doi.org/10.3115/v1/W14-2004);
-[Graf, Monette, & Zhang, 2017](https://doi.org/10.15398/jlm.v5i1.157)).
+[Graf, Monette, & Zhang, 2017, §§2.3 and 3](https://doi.org/10.15398/jlm.v5i1.157)).
 
-This module computes that annotation for an explicit [`Tree`](derivations.qvr.md)
-checked against a lexicon. It provides (i) `annotate`, which assigns each node
-its index and outdex, and (ii) `memory`, which reports the tenure-based and
-size-based measures of [Graf, Monette, & Zhang (2017)](https://doi.org/10.15398/jlm.v5i1.157).
-Both rest on two analyses of the proof:
+This module computes that annotation for an explicit
+[`Tree`](derivations.qvr.md) checked against a lexicon. It exports (i)
+`annotate`, which assigns each node its index and outdex, and (ii) `memory`,
+which reports the tenure-based and size-based measures of
+Graf, Monette, & Zhang (2017, §3.2). Both depend on two analyses of the proof:
 [`mg.memory.leaves`](memory/leaves.qvr.md) recovers the position of every leaf
 in the derived string, including repeated and silent leaves, and
 [`mg.memory.movement`](memory/movement.qvr.md) pairs each moving subtree with
 the Move node at which it lands for the last time. Each function returns
-`D.None` for a proof that fails to converge at the start category, so a measure
-is only ever reported for a derivation that the
+`D.None` for a proof that fails to converge at the start category, and so a
+measure is reported only for a derivation that the
 [chain operations](operations.qvr.md) license.
 
-These measures are read off a completed proof. The outdex of a node is the step
-at which the parser finishes working on it, and that step is fixed only once the
-whole derivation is, so `memory` reports what a parser following the given
-derivation would have had to hold, not what an incremental parser holds at a
-given prefix of the string, where several derivations remain open. A measure
-over prefix states would need the parser's agenda, which records every analysis
-still under consideration, and not a single proof.
+The measures are defined on a completed proof. The outdex of a node is the
+step at which the parser finishes working on it, and that step is fixed only
+once the entire derivation is. `memory` thus reports what a parser following
+the given derivation would have had to hold. It does not report what an
+incremental parser holds at a given prefix of the string, where several
+derivations remain open: a measure over prefix states would need the parser's
+agenda, which records every analysis still under consideration, and a single
+proof does not determine that agenda.
 
 ```qvr
 import mg.chains as M
@@ -55,16 +57,19 @@ builds a derivation tree from the root downward, and it differs from [recursive
 descent](https://en.wikipedia.org/wiki/Recursive_descent_parser) for a
 context-free grammar in which daughter it expands first: the daughter that
 contains the leftmost unscanned word of the string, which may be the right
-daughter when that daughter contains a mover. [Graf, Monette, & Zhang (2017,
-§2.3)](https://doi.org/10.15398/jlm.v5i1.157) abstract away from the parser's
-items and describe its behavior as an annotation of the derivation tree, wherein
-the *index* of a node is the step at which the parser first conjectures it and
-the *outdex* is the step at which the parser has finished working on it.
+daughter when that daughter contains a mover. Graf, Monette, & Zhang (2017,
+§2.3, pp. 68–69) abstract away from the parser's items and describe its
+behavior as an annotation of the derivation tree, wherein the *index* of a
+node is the step at which the parser first conjectures it and the *outdex* is
+the step at which the parser has finished working on it.
 
-We compute the annotation by simulating the parser's
-[priority queue](https://en.wikipedia.org/wiki/Priority_queue) over the nodes of
-the proof. Let the *key* of a node $n$ be the least rank among the leaves it
-dominates,
+`annotate` computes the annotation by simulating the parser's
+[priority queue](https://en.wikipedia.org/wiki/Priority_queue) over the nodes
+of the proof. Let $\rho(l)$ be the rank of a leaf $l$, that is, its position
+in the derived string as
+[`ranks`](memory/leaves.qvr.md#reading-positions-off-indicator-spellings)
+computes it, with silent leaves counted. The *key* of a node $n$ is the least
+rank among the leaves it dominates:
 
 $$
 \kappa(n) = \min \{\, \rho(l) : l \text{ is a leaf and } n \text{ reflexively dominates } l \,\}.
@@ -72,7 +77,9 @@ $$
 
 The queue initially holds the root, whose index is $\iota(\mathrm{root}) = 1$.
 At step $c = 1, 2, \ldots$ the parser removes the node $n_c$ with the least key
-from the queue $Q_c$, finishes it, and conjectures its daughters:
+from the queue $Q_c$, finishes it, and conjectures its daughters. The display
+gives the node removed, its outdex $o(n_c)$, the index of its daughters, and
+the next queue:
 
 $$
 n_c = \operatorname*{arg\,min}_{n \in Q_c} \kappa(n),
@@ -84,23 +91,42 @@ o(n_c) = c + 1,
 Q_{c+1} = (Q_c \setminus \{n_c\}) \cup \mathrm{daughters}(n_c).
 $$
 
-Two nodes in the queue dominate disjoint sets of leaves, so their keys differ
-and the minimum is unique. A leaf is finished by scanning it, which also takes
-one step. The index of every node other than the root is thus the outdex of its
-mother, and a proof with $N$ nodes ends with outdices $2, \ldots, N + 1$, each
-assigned once.
+Two nodes in the queue dominate disjoint sets of leaves and distinct leaves
+have distinct ranks, so their keys differ and the minimum is unique. A leaf is
+finished by scanning it, which also takes one step. The index of every node
+other than the root is thus the outdex of its mother, and a proof with $N$
+nodes ends with outdices $2, \ldots, N + 1$, each assigned once.
 
-A potential worry is that this procedure is not the declarative definition that
-[Graf, Monette, & Zhang (2017, Definition 1)](https://doi.org/10.15398/jlm.v5i1.157)
-give, which is stated in terms of precedence among the counterparts of
-derivation nodes in the derived tree. While we do not prove the two equivalent,
-the simulation orders sister nodes by exactly the criterion they describe (the
-sister that dominates the leftmost leaf is expanded first), and it reproduces
-every index and outdex of the derivation in their Figure 7, which the
-[worked example](examples/memory.qvr.md) checks node by node.
+A potential worry is that this procedure is not the declarative one that
+Graf, Monette, & Zhang (2017, pp. 69–70) give, which is stated in four clauses
+over the s-precedence relation of their Definition 1, that is, precedence
+among the counterparts of derivation nodes in the phrase structure tree. I do
+not prove the two equivalent. But the simulation orders sister nodes by the
+criterion that those authors state on p. 68 (of two sisters, the one that
+dominates the leftmost leaf of the derived string is expanded first), and it
+reproduces every index and outdex of the derivation in their Figure 7, which
+the [worked example](examples/memory.qvr.md) checks node by node. The module's
+tests support the correspondence for that derivation and for the small
+[movement variants](examples/memory_variants.qvr.md) only.
 
-Since the key of a node is undefined when one of its leaves has no rank,
-`annotate` returns `D.None` for a proof with a discarded chain.
+The simulation departs from the source in one respect. Definition 1 places a
+node that moves at its final landing site, and the source does not consider
+covert movement. Since a rank is the position at which a leaf is pronounced, a
+chain that is checked covertly is ordered here by the position at which it is
+pronounced.
+
+The record `Visit` and the function `annotate` are the exported declarations
+of this section. A `Visit` gives one node of the proof: its `address`, which
+is the list of zero-based daughter indices on the path from the root; its
+`step`, which is the [`ProofStep`](derivations.qvr.md#inspecting-a-proof)
+label that `project` would assign, with a leaf labeled by its index in the
+caller's lexicon; and its `index` and `outdex`. `annotate` returns the visits
+in the order in which the parser finishes the nodes, so that outdices
+increase along the list. It returns `D.None` when the proof does not converge
+at `start`, and also when some leaf has no rank, since the key of a node above
+that leaf is undefined. A leaf lacks a rank just in case the derivation
+discards its chain (see
+[the limits of indicator spellings](memory/leaves.qvr.md#reading-positions-off-indicator-spellings)).
 
 ```qvr
 #! One node of the proof with the step at which the parser conjectures it and
@@ -237,12 +263,10 @@ export define annotate(rules : Rules, lexicon : D.List[T.Entry], start : String,
             return D.None
 ```
 
-
 ## Tenure and size
 
-[Graf, Monette, & Zhang (2017, Definition 2)](https://doi.org/10.15398/jlm.v5i1.157)
-define the *tenure* of a node $n$ as the number of steps for which the parser
-holds it,
+Graf, Monette, & Zhang (2017, Definition 2, p. 73) define the *tenure* of a
+node $n$ as the number of steps for which the parser holds it,
 
 $$
 \mathrm{ten}(n) = o(n) - \iota(n),
@@ -250,10 +274,11 @@ $$
 
 and call a tenure *trivial* when $\mathrm{ten}(n) \leq 2$. Of two sisters, the
 one that the parser expands second has a tenure of at least $2$ in any
-derivation, so a tenure of $2$ reflects nothing beyond binary branching (see
-[Graf & Marcinek, 2014](https://doi.org/10.3115/v1/W14-2004), for the choice of
-threshold). Writing $T$ for the set of nodes
-of the proof, the tenure-based measures are
+derivation, so a tenure of $2$ reflects nothing beyond binary branching (the
+source refers to [Graf & Marcinek, 2014](https://doi.org/10.3115/v1/W14-2004),
+for the choice of threshold). Writing $T$ for the set of nodes of the proof,
+the tenure-based measures are the largest tenure, the sum of the nontrivial
+tenures, and the number of nodes with a nontrivial tenure:
 
 $$
 \mathrm{MaxT} = \max_{n \in T} \mathrm{ten}(n),
@@ -266,15 +291,23 @@ $$
 $\mathrm{MaxT}$ and $\mathrm{SumT}$ are due to
 [Kobele, Gerth, & Hale (2013)](https://doi.org/10.1007/978-3-642-39998-5_3), and
 $\mathrm{Box}$, which measures the *payload* of the derivation, to
-[Graf & Marcinek (2014)](https://doi.org/10.3115/v1/W14-2004).
+[Graf & Marcinek (2014)](https://doi.org/10.3115/v1/W14-2004); I take both
+attributions from Graf, Monette, & Zhang (2017, §3.2, pp. 73–74).
 
-The size-based measures mirror these for movement dependencies. They are
-stated over the difference between the index of a mover and the index of its
-highest Move node, which grows with the number of steps that separate the point
-at which the parser commits to a landing site from the point at which it
-reaches the phrase that lands there. We refer to this difference as the size of
-the dependency, acknowledging that the same authors also use *size* for a
-property of individual parse items that we do not compute.
+The size-based measures are the counterparts of these for movement
+dependencies. Let $M$ be the set of nodes that are the root of a subtree
+undergoing movement, and for $m \in M$ let $f(m)$ be the highest Move node to
+which that subtree moves, as
+[`displacements`](memory/movement.qvr.md#movement-dependencies) computes it.
+The measures are stated over the difference between the index of a mover and
+the index of its highest Move node. This difference grows with the number of
+steps that separate the point at which the parser commits to a landing site
+from the point at which it reaches the phrase that lands there. I refer to
+the difference as the *size* of the dependency, though the source reserves
+*size* for a property of individual parse items (the third clause of its
+Definition 2), which this module does not compute. The source also writes
+$f(m)$ for the index of the Move node itself, where the display below writes
+$\iota(f(m))$.
 
 $$
 \mathrm{Movers} = |M|,
@@ -287,17 +320,28 @@ $$
 $\mathrm{SumS}$ is the measure that
 [Graf et al. (2015)](https://doi.org/10.3115/v1/W15-2301) introduce under the
 name Gap, and $\mathrm{Movers}$ and $\mathrm{MaxS}$ are its counterparts to
-$\mathrm{Box}$ and $\mathrm{MaxT}$
-([Graf, Monette, & Zhang, 2017, §3.2](https://doi.org/10.15398/jlm.v5i1.157)).
-A Move node dominates the phrase it attracts, so every size is positive, and we
-take the maximum over an empty $M$ to be $0$. The fields of `Memory` are these
-six quantities in the order $\mathrm{MaxT}$, $\mathrm{SumT}$, $\mathrm{Box}$,
-$\mathrm{Movers}$, $\mathrm{MaxS}$, $\mathrm{SumS}$. The averages
-$\mathrm{AvgT} = \mathrm{SumT} / \mathrm{Box}$ and
-$\mathrm{AvgS} = \mathrm{SumS} / \mathrm{Movers}$ are quotients of exported
-fields and are undefined for a derivation with no boxed node or no mover, which
-is why `Memory` reports the numerators and denominators and leaves the division
-to the caller.
+$\mathrm{Box}$ and $\mathrm{MaxT}$ (Graf, Monette, & Zhang, 2017, §3.2,
+pp. 74–75). A Move node dominates the phrase it attracts, so every size is
+positive, and I take the maximum over an empty $M$ to be $0$.
+
+The fields of `Memory` are these six quantities in the order $\mathrm{MaxT}$,
+$\mathrm{SumT}$, $\mathrm{Box}$, $\mathrm{Movers}$, $\mathrm{MaxS}$,
+$\mathrm{SumS}$. The averages $\mathrm{AvgT} = \mathrm{SumT} / \mathrm{Box}$
+and $\mathrm{AvgS} = \mathrm{SumS} / \mathrm{Movers}$ of the source are
+quotients of exported fields. They are undefined for a derivation with no
+boxed node or no mover, and so `Memory` reports the numerators and
+denominators and leaves the division to the caller.
+
+The block below defines the exported `tenure`, `Memory`, `dependency_size`,
+and `memory`. `tenure` is total on visits. `dependency_size` looks up the two
+addresses of a [`Displacement`](memory/movement.qvr.md#movement-dependencies)
+among the visits and returns `D.None` when either is absent, which cannot
+happen when both arguments come from the same converging proof. `memory`
+returns `D.None` exactly when `annotate` or `displacements` does, and so in
+particular for a proof with a discarded chain. The type checker establishes
+only that these functions are pure and that their results have the stated
+types. That the six fields equal the displayed quantities is checked on the
+derivations of the examples.
 
 ```qvr
 #! The number of steps for which the parser holds a node.
@@ -369,11 +413,14 @@ export define memory(rules : Rules, lexicon : D.List[T.Entry], start : String, p
             return D.None
 ```
 
-These measures idealize the parser as one that never pursues a wrong analysis,
-so they bear on the cost of building the correct derivation and not on the cost
-of finding it. They are also relative to an analysis: two lexicons that derive
-the same string by different proofs can differ on every measure, which is what
-allows the measures to compare syntactic proposals. The
+These measures idealize the parser as one that never pursues a wrong analysis
+(Graf, Monette, & Zhang, 2017, §3.1, p. 72), so they bear on the cost of
+building the correct derivation and do not measure the cost of finding it.
+They are also relative to an analysis: two lexicons that derive the same
+string by different proofs can differ on every measure, and it is this
+dependence that the cited work uses to compare syntactic proposals. The
+[worked example](examples/memory.qvr.md) applies the measures to a
+topicalization and to its canonical counterpart.
 
 ## References
 

@@ -3,14 +3,14 @@ title: "Where the leaves of a proof are pronounced"
 description: "Recovers the position of every leaf of a converging proof in the derived string, including repeated and silent leaves."
 ---
 
-The [memory measures](../memory.qvr.md) need to know where in the string each
-leaf of a proof is pronounced. A [`Tree`](../derivations.qvr.md) does not
-record this, since a leaf names an entry of the lexicon and the same entry can
-be used several times. This module provides `ranks`, which orders the
-occurrences of entries in a proof by their position in the derived string, and
-`locate`, which attaches each position to the corresponding tip of the
-projected tree. Each returns `D.None` for a proof that fails to converge at the
-start category.
+Where in the derived string is each leaf of a proof pronounced? The
+[memory measures](../memory.qvr.md) need the answer, and a
+[`Tree`](../derivations.qvr.md) does not record it, since a leaf gives only
+the index of an entry of the lexicon and the same entry can be used several
+times. This module exports `ranks`, which orders the occurrences of entries in
+a proof by their position in the derived string, and `locate`, which attaches
+each position to the corresponding tip of the projected tree. Each returns
+`D.None` for a proof that fails to converge at the start category.
 
 ```qvr
 import grammar.derivation as V
@@ -22,19 +22,43 @@ open M
 
 ## Occurrences of lexical entries
 
-A `Leaf` names an entry of the lexicon, and the same entry can be used several
-times in one proof. To talk about where a particular use is pronounced, we need
-the *occurrences* of a proof $t$: its leaves $l_0, \ldots, l_{n-1}$ in proof
-order, in which the selector of each [`Join`](../derivations.qvr.md) precedes the
-selected expression. We refer to the lexicon that has one entry per occurrence
-as the *occurrence lexicon* of $t$. In it, entry $i$ has the features of the
-entry that $l_i$ names, and the proof is relabeled so that $l_i$ is `Leaf(i)`.
+Since one entry can be used several times in a proof, a statement about where
+a particular use is pronounced has to refer to the *occurrences* of a proof
+$t$: its leaves $l_0, \ldots, l_{n-1}$ in proof order, in which the selector
+of each [`Join`](../derivations.qvr.md) precedes the selected expression. I
+refer to the lexicon that has one entry per occurrence as the *occurrence
+lexicon* of $t$, a label for a construct of this module only. In it, entry
+$i$ has the features of the entry whose index $l_i$ gives, and the proof is
+relabeled so that $l_i$ is `Leaf(i)`.
 
-The occurrence lexicon lets us choose a pronunciation for each occurrence
-separately. Writing $\mathrm{Lex}[\sigma]$ for the occurrence lexicon in which
-occurrence $i$ is spelled $\sigma(i)$, the functions below build
-$\mathrm{Lex}[\sigma]$ for the two-valued spellings that the rest of the module
-uses and pass it to [`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree).
+The occurrence lexicon makes it possible to choose a pronunciation for each
+occurrence separately. Writing $\mathrm{Lex}[\sigma]$ for the occurrence
+lexicon in which occurrence $i$ is spelled $\sigma(i)$, the functions below
+build $\mathrm{Lex}[\sigma]$ for the two-valued spellings that the rest of the
+module uses and pass it to
+[`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree).
+
+The exported declarations of the block have the following contracts, and none
+has an effect.
+
+- `relabel(proof, next)` returns the proof with its leaves renumbered from
+  `next` in proof order, paired with the first number it did not use.
+- `uses(proof, tail)` returns the lexical indices of the occurrences in proof
+  order, followed by `tail`.
+- `spelled(lexicon, used, position, target, on, off)` returns one entry per
+  element of `used`, with the features of the entry at that index. Counting
+  the first element as `position`, the element numbered `target` is spelled
+  `on` and every other element `off`, so a `target` of $-1$ spells every
+  occurrence `off`. The result is `D.None` when an index in `used` lies
+  outside the lexicon.
+- `child(address, which)` returns the address of daughter `which` of the node
+  at `address`.
+- `setting(rules, lexicon, start, proof)` returns a `Setting`, whose `proof`
+  field is the relabeled proof, whose `used` field is the result of `uses`,
+  and whose `size` field is the number $n$ of occurrences.
+- `spell(q, target, on, off)` evaluates the relabeled proof under the
+  occurrence lexicon that `spelled` builds. It returns the derived string, or
+  `D.None` when `spelled` fails or the proof does not converge at `q.start`.
 
 ```qvr
 # Give each leaf its own index, counting from zero in proof order.
@@ -102,21 +126,21 @@ export define spell(q : Setting, target : Int, on : String, off : String) : D.Op
 ## Reading positions off indicator spellings
 
 The idea behind `ranks` is that [`merge`](../operations.qvr.md#merge) and
-[`move_at`](../operations.qvr.md#move) only concatenate pronunciations. They never
-inspect the content of a pronunciation, with one exception discussed below, and
-so the string that a proof derives is a function of the pronunciations of its
-occurrences that commutes with any relabeling of those pronunciations. That is,
-there is a sequence $\pi(0), \ldots, \pi(m-1)$ of distinct occurrences,
-determined by the rules and the features alone, such that for every spelling
-$\sigma$
+[`move_at`](../operations.qvr.md#move) only concatenate pronunciations. They
+never inspect the content of a pronunciation, with one exception discussed
+below, and so the string that a proof derives is a function of the
+pronunciations of its occurrences that commutes with any relabeling of those
+pronunciations. That is, there is a sequence $\pi(0), \ldots, \pi(m-1)$ of
+distinct occurrences, determined by the rules and the features alone, such
+that for every spelling $\sigma$
 
 $$
 \mathrm{realize}(\mathrm{Lex}[\sigma], t) = \sigma(\pi(0)) \cdot \sigma(\pi(1)) \cdots \sigma(\pi(m-1)).
 $$
 
-We call $\pi$ the *surface order* of the proof and say that occurrence
+I refer to $\pi$ as the *surface order* of the proof and say that occurrence
 $\pi(r)$ has *rank* $r$. To recover $\pi$ without a second implementation of
-Merge and Move, we evaluate the proof under
+Merge and Move, `ranks` evaluates the proof under
 [indicator](https://en.wikipedia.org/wiki/Indicator_function) spellings. Let
 $\chi_i$ spell occurrence $i$ as `1` and every other occurrence as `0`, and let
 $\chi_\varnothing$ spell every occurrence as `0`. Then
@@ -130,20 +154,29 @@ $$
 The first equation gives the number $m$ of pronounced occurrences and the
 second gives the rank of occurrence $i$, at the cost of $n + 1$ evaluations of
 a proof with $n$ leaves. Because every occurrence receives a nonempty
-spelling, a silent head has a rank just as an overt word does.
+spelling, a silent head has a rank just as an overt word does. The existence
+of $\pi$ is argued here from the definitions of `merge` and `move_at` and is
+not checked by the type checker; the examples compare the ranks that the
+function returns with ranks worked out by hand.
 
-We note two limits on this construction. First, $m$ can be smaller than
+There are two limits on this construction. First, $m$ can be smaller than
 $n$: under the `Shared` extraction policy,
-[`inherit_movers`](../locality.qvr.md#extraction-across-a-boundary) discards a chain
-of the dependent once it has matched a chain of the governor, and the
+[`inherit_movers`](../locality.qvr.md#extraction-across-a-boundary) discards a
+chain of the dependent once it has matched a chain of the governor, and the
 occurrences inside a discarded chain are never pronounced. Such an occurrence
 has no rank, and `ranks` reports `D.None` for it. Second, the one place where
 the chain operations do inspect a pronunciation is the requirement in
-[`link`](../operations.qvr.md#merge) that a [hypothesis](../hypotheses.qvr.md) be empty.
-A lexicon that states a `Hypothesis` tail directly on an entry is thus rejected
-under an indicator spelling. This is the intended behavior insofar as a missing
-expression has no occurrence in the string, though it does mean that proofs of
-this kind fall outside the module.
+[`link`](../operations.qvr.md#merge) that a [hypothesis](../hypotheses.qvr.md)
+be empty. A lexicon that states a `Hypothesis` tail directly on an entry is
+thus rejected under an indicator spelling. This is the intended behavior
+insofar as a missing expression has no occurrence in the string, though it
+does mean that proofs of this kind fall outside the module.
+
+`ranks` is the only exported declaration of the block below. Its result has
+two layers of option. The outer one is `D.None` when the proof does not
+converge at `start` under the all-zero spelling. Otherwise the result lists,
+for each occurrence in proof order, `D.Some(r)` with its zero-based rank $r$,
+or `D.None` for an occurrence in a discarded chain.
 
 ```qvr
 define zeros(n : Int) : String !{} =
@@ -209,17 +242,18 @@ export define ranks(rules : Rules, lexicon : D.List[T.Entry], start : String, pr
 
 A rank orders all occurrences, but the shared
 [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md)
-tree distinguishes a token from a boundary between tokens. Following the
-convention of the [recognizer](../recognizer/facts.qvr.md#words-and-options), wherein a
-nonempty pronunciation corresponds to one input token, let $s_i$ be the
-pronunciation of occurrence $i$ in the original lexicon and let
+tree distinguishes a token from a boundary between tokens. I follow the
+convention of the [recognizer](../recognizer/facts.qvr.md#words-and-options),
+wherein a nonempty pronunciation corresponds to one input token. Let $s_i$ be
+the pronunciation of occurrence $i$ in the original lexicon, let $\rho(i)$ be
+the rank of $i$, and let
 
 $$
 c(i) = \bigl|\{\, j : s_j \neq \epsilon \text{ and } \rho(j) < \rho(i) \,\}\bigr|
 $$
 
-count the overt occurrences that precede $i$, where $\rho(i)$ is the rank of
-$i$. Then `locate` assigns
+count the overt occurrences that precede $i$. Then `locate` assigns each
+occurrence the location
 
 $$
 \lambda(i) =
@@ -230,11 +264,15 @@ $$
 \end{cases}
 $$
 
-The result is the tree that [`project`](../derivations.qvr.md#inspecting-a-proof)
-returns with every tip located, and so it can be passed directly to
-`grammar.derivation.align`. A proof with a discarded chain keeps an
-`Unlocated` tip, which `align` reports as a missing location instead of
-silently dropping the leaf.
+Token indices and boundaries are zero-based, and so a silent occurrence at
+boundary $c$ sits immediately before token $c$. For a proof that converges at
+`start`, `locate` returns the tree that
+[`project`](../derivations.qvr.md#inspecting-a-proof) returns, with each tip
+labeled by its index in the caller's lexicon and located by $\lambda$. The
+result can thus be passed directly to `grammar.derivation.align`. A proof with
+a discarded chain keeps an `Unlocated` tip, and `align` then reports the
+address of that tip as a missing location. `locate` returns `D.None` exactly
+when `ranks` does.
 
 ```qvr
 define overt(lexicon : D.List[T.Entry], index : Int) : Bool !{} =
@@ -318,7 +356,3 @@ export define locate(rules : Rules, lexicon : D.List[T.Entry], start : String, p
         _ =>
             return D.None
 ```
-
-## References
-
-
