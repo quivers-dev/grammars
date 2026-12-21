@@ -3,37 +3,17 @@ title: "Slash modalities"
 description: "Provides the four slash modes of Baldridge and Kruijff, with application, composition, substitution, D, and raising relativized to them."
 ---
 
-A grammar that admits crossed composition for one construction admits it for
-every category that fits the rule. English appears to need backward crossed
-composition for heavy noun phrase shift, for instance, but the unrestricted rule
-also derives orders that English does not allow. One response is to restrict the
-rule in the grammar, at the cost of a rule inventory that differs from language
-to language. [Baldridge and Kruijff
-(2003)](https://doi.org/10.3115/1067807.1067836) instead place the restriction
-in the lexicon. Each slash bears a *modality* that states which rules it may
-take part in, so that the rules themselves can be the same for every grammar.
+How can a lexicon say which of its slashes take part in composition? A grammar that admits crossed composition for one construction admits it for every category that fits the rule. English appears to need backward crossed composition for heavy noun phrase shift, for instance, but the unrestricted rule also derives orders that English does not allow. One response is to restrict the rule in the grammar, at the cost of a rule inventory that differs from language to language. [Baldridge and Kruijff (2003)](https://doi.org/10.3115/1067807.1067836) instead place the restriction in the lexicon: each slash bears a *modality* that states which rules it may take part in, so that the rules themselves can be the same for every grammar.
 
-This module provides the four modalities of that proposal and the rules
-relativized to them: application, composition at degrees one and two,
-substitution, the D combinator, and type raising. The signatures extend `Modalities` from
-[`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md),
-which defines the constructors `ModeFwd(p, X, Y)` and `ModeBwd(p, X, Y)` for a
-slash of mode `p`.
+This module defines the four modalities of that proposal and the rules relativized to them: application, composition at degrees one and two, substitution, the D combinator and type raising. The signatures extend `Modalities` from [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md), which defines the constructors `ModeFwd(p, X, Y)` and `ModeBwd(p, X, Y)` for a slash of mode `p`. Each signature is a set of rule declarations and their licensed instances. The module contains no tests, and the [combinator tests](examples/combinators.qvr.md#testing-permissions-on-the-two-premises) check the instances in a chart.
 
 ## The four modes
 
-Composition involves two structural capabilities: reassociating a sequence
-of functors, which harmonic composition requires, and permuting it, which
-crossed composition requires. A mode grants a subset of the two. Writing
-$\mathcal{L}(p)$ for the set of rule types that a slash of mode $p$
-licenses, in addition to application, we have
+Composition involves two structural capabilities: reassociating a sequence of functors, which harmonic composition requires, and permuting it, which crossed composition requires. A mode grants a subset of the two. Write $\mathcal{L}(p)$ for the set of rule types that a slash of mode $p$ licenses in addition to application. Then
 
 $$\mathcal{L}(\star) = \emptyset, \qquad \mathcal{L}(\diamond) = \lbrace \text{harmonic} \rbrace, \qquad \mathcal{L}(\times) = \lbrace \text{crossed} \rbrace, \qquad \mathcal{L}(\cdot) = \lbrace \text{harmonic}, \text{crossed} \rbrace.$$
 
-The signatures name the four `Star`, `Harmonic`, `Crossed`, and `Free`.
-Ordered by inclusion of their license sets, they form the hierarchy of
-[Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836),
-with $\star$ the most restrictive mode and $\cdot$ the most permissive:
+The signatures call the four `Star`, `Harmonic`, `Crossed` and `Free`. Ordered by inclusion of their license sets, they form the hierarchy of [Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836), which the diagram below draws with $\star$, the most restrictive mode, at the top and $\cdot$, the most permissive, at the bottom.
 
 ```mermaid
 graph TD
@@ -43,19 +23,13 @@ graph TD
     crossed --> free
 ```
 
-All four modes admit application. A rule of type $k$ applies to a primary
-slash of mode $p$ and a participating secondary slash of mode $q$ just in
-case $k \in \mathcal{L}(p) \cap \mathcal{L}(q)$. Thus even if the primary
-slash is free, a star on the participating slash of the secondary functor
-blocks composition. When both slashes license the rule, the resulting slash
-bears the mode of the rule itself, so that composing two free slashes
-harmonically yields a harmonic slash:
+All four modes admit application. A rule of type $k$ applies to a primary slash of mode $p$ and a participating secondary slash of mode $q$ just in case $k \in \mathcal{L}(p) \cap \mathcal{L}(q)$. Thus even if the primary slash is free, a star on the participating slash of the secondary functor blocks composition. When both slashes license the rule, the resulting slash bears the mode of the rule itself, so that composing two free slashes harmonically yields a harmonic slash:
 
 $$\frac{X/_{p} Y \qquad Y/_{q} Z}{X/_{\diamond} Z}\ {>}\mathbf{B} \quad p, q \in \lbrace \diamond, \cdot \rbrace \qquad\qquad \frac{X/_{p} Y \qquad Y\backslash_{q} Z}{X\backslash_{\times} Z}\ {>}\mathbf{B}_\times \quad p, q \in \lbrace \times, \cdot \rbrace$$
 
-The backward rules are symmetric. The
-[combinator tests](examples/combinators.qvr.md#testing-permissions-on-the-two-premises)
-vary the mode on one premise and check the mode on the result.
+The backward rules are symmetric. The [combinator tests](examples/combinators.qvr.md#testing-permissions-on-the-two-premises) vary the mode on one premise and check the mode on the result.
+
+The fence below declares the index `Permission`, the signature `Inventory` with the four modes as atoms, `ModalApplication` with one instance of each direction per mode, and `ModalComposition` with the four degree-one rules. A slash whose mode is not one of the four matches no instance, and so it does not license even application.
 
 ```qvr
 # Even when both slashes are free, the resulting slash bears the mode of the
@@ -87,23 +61,15 @@ export deduction signature ModalComposition
 
 ## Generalized composition
 
-In a composition of degree two, the secondary functor
-$(Y|_{q} Z)|_{m} W$ has two slashes that could bear on which rule applies.
-We check the inner one, which is adjacent to the category $Y$ that the
-primary seeks, and we preserve the direction and mode of the outer one
-([Kuhlmann, Koller, & Satta, 2010, §4.1, Figure 4](https://aclanthology.org/P10-1055/)):
+In a composition of degree two, the secondary functor $(Y|_{q} Z)|_{m} W$ has two slashes that could bear on which rule applies. `ModalGeneralized` checks the inner one, which is adjacent to the category $Y$ that the primary seeks, and preserves the direction and mode of the outer one ([Kuhlmann, Koller, & Satta, 2010, §4.1, Figure 4](https://aclanthology.org/P10-1055/)):
 
 $$\frac{X/_{p} Y \qquad (Y|_{q} Z)|_{m} W}{(X|_{k} Z)|_{m} W} \qquad k \in \mathcal{L}(p) \cap \mathcal{L}(q),$$
 
-where $k$ is harmonic if the inner slash points forward and crossed if it
-points backward, and the inner slash of the result bears the corresponding
-mode. A star on the outer slash thus survives the composition.
+where $k$ is harmonic if the inner slash points forward and crossed if it points backward, and the inner slash of the result bears the corresponding mode. The backward rule is the mirror image. The mode $m$ is unconstrained, so a star on the outer slash survives the composition.
 
-A composition whose transferred slashes point in different directions
-could also be classified by its outer slash or by all of its slashes. The
-[category operations](rules.qvr.md#harmonic-and-crossed-steps) provide the
-two other criteria, and the [recursive rules](spines.qvr.md#modal-b) extend
-the criterion used here to any degree.
+A composition whose transferred slashes point in different directions could also be classified by its outer slash or by all of its slashes. The [category operations](rules.qvr.md#harmonic-and-crossed-steps) provide the two other criteria, and the [recursive rules](spines.qvr.md#modal-b) extend the criterion used here to any degree.
+
+The fence below declares `ModalGeneralized`, which adds the degree-two instances to those of `ModalComposition`.
 
 ```qvr
 export index ModalDir = ModeFwd | ModeBwd
@@ -120,34 +86,17 @@ export deduction signature ModalGeneralized
 
 ## Modal substitution
 
-In substitution, three slashes are involved: the two that take the shared
-argument and the inner slash of the primary. We follow the
-[forward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/ForwardSubstitution.java#L42-L54)
-and
-[backward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/BackwardSubstitution.java#L42-L54)
-substitution rules of OpenCCG, which require both functors to seek the shared
-argument on the same side:
+In substitution, three slashes are involved: the two that take the shared argument and the inner slash of the primary. I follow the [forward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/ForwardSubstitution.java#L42-L54) and [backward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/BackwardSubstitution.java#L42-L54) substitution rules of OpenCCG, which require both functors to seek the shared argument on the same side:
 
 $$\frac{(X/_{r} Y)|_{p} Z \qquad Y|_{q} Z}{X|_{p} Z} \qquad\qquad \frac{Y|_{q} Z \qquad (X\backslash_{r} Y)|_{p} Z}{X|_{p} Z}$$
 
-The primary's inner slash determines which functor comes first. If this
-slash points in the same direction as the two outer slashes, the rule is
-harmonic, and all three modes must license harmonic combination. Otherwise
-the rule is crossed, and all three must license crossed combination.
+The primary's inner slash determines which functor comes first. If this slash points in the same direction as the two outer slashes, the rule is harmonic, and all three modes must license harmonic combination. Otherwise the rule is crossed, and all three must license crossed combination.
 
-As can be seen in the [three checks and the copy of the argument
-stack](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/AbstractSubstitutionRule.java#L65-L85),
-the result retains the mode $p$ of the outer primary slash, even if that slash
-is free. In this respect substitution differs from composition, whose result
-bears the mode of the rule.
+As the [three checks and the copy of the argument stack](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/AbstractSubstitutionRule.java#L65-L85) in OpenCCG show, the result retains the mode $p$ of the outer primary slash, even if that slash is free. In this respect substitution differs from composition, whose result bears the mode of the rule.
 
-We restrict OpenCCG's
-[inventory](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300)
-here to four modes, assuming that the slashes are active and that the two
-occurrences of the argument are syntactically identical. The [eight-mode
-signature](openccg.qvr.md) allows a slash to specify a preferred direction and
-an activity status. The comparison leaves aside variables over modes, head
-selection, and logical forms.
+`ModalSubstitution` restricts OpenCCG's [inventory](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300) to four modes, on the assumptions that the slashes are active and that the two occurrences of the argument are syntactically identical. The [eight-mode signature](openccg.qvr.md) allows a slash to specify a preferred direction and an activity status. The comparison with OpenCCG leaves aside variables over modes, head selection and logical forms.
+
+The fence below declares `ModalSubstitution`, with one harmonic and one crossed set of instances for each order of the two functors.
 
 ```qvr
 export deduction signature ModalSubstitution
@@ -160,27 +109,17 @@ export deduction signature ModalSubstitution
 
 ## D and type raising
 
-In the D rules of [Hoyt and Baldridge (2008, §3.4, (26)–(27))](https://aclanthology.org/P08-1038/),
-the direction of the secondary slash matters twice:
+In the D rules of [Hoyt and Baldridge (2008, §3.4, (26)–(27))](https://aclanthology.org/P08-1038/), the direction of the secondary slash matters twice:
 
 $$\frac{X/_{p}(Y|_{r} Z) \qquad Y|_{q} W}{X|_{a}(W|_{b} Z)}$$
 
-We compare the direction of the secondary slash with the direction of (i)
-the primary's outer slash, which determines whether the outer mode $a$ of
-the result is harmonic or crossed; and (ii) the slash embedded in the
-primary's argument, which determines the embedded mode $b$ in the same way.
-The primary's two slashes may specialize independently, so we require
-$a \in \mathcal{L}(p)$ and $b \in \mathcal{L}(r)$. The secondary slash takes
-part in both comparisons, so we require $a, b \in \mathcal{L}(q)$. If one
-comparison is harmonic and the other crossed, only a free secondary slash
-licenses the step.
+`ModalDistribution` compares the direction of the secondary slash with the direction of (i) the primary's outer slash, which determines whether the outer mode $a$ of the result is harmonic or crossed; and (ii) the slash embedded in the primary's argument, which determines the embedded mode $b$ in the same way. The primary's two slashes may specialize independently, so the rule requires $a \in \mathcal{L}(p)$ and $b \in \mathcal{L}(r)$. The secondary slash takes part in both comparisons, so the rule requires $a, b \in \mathcal{L}(q)$. If one comparison is harmonic and the other crossed, only a free secondary slash licenses the step.
 
-A lexical entry of the form `LiftRight(p, X, T)` or `LiftLeft(p, X, T)`
-specifies which way to raise `X` and to which target `T`. Both slashes
-introduced by raising bear the mode `p`, as in
-[Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836):
+A lexical entry of the form `LiftRight(p, X, T)` or `LiftLeft(p, X, T)` specifies which way to raise `X` and to which target `T`. Both slashes introduced by raising bear the mode `p`, as in [Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836):
 
 $$\frac{X}{T/_{p}(T\backslash_{p} X)}\ {>}\mathbf{T} \qquad\qquad \frac{X}{T\backslash_{p}(T/_{p} X)}\ {<}\mathbf{T}$$
+
+The fence below declares `ModalDistribution`, whose `where` clauses state the conditions on $a$, $b$, $p$, $r$ and $q$ just given, and `ModalRaising`, which fires only on a marker, as [unmarked raising](raising.qvr.md#type-raising) does.
 
 ```qvr
 #! The two slashes of the primary may specialize independently. Whenever p
@@ -201,11 +140,7 @@ export deduction signature ModalRaising
     rules lift_right[p in Permission], lift_left[p in Permission]
 ```
 
-The [permission test](permissions.qvr.md) reads the test on a single pair of
-modes off the composition rules above, for use by the
-[category operations](rules.qvr.md) outside a chart. For derivations in
-which a slash also prefers a direction or can become inert, see the
-[O-CCG signatures](openccg.qvr.md).
+The [permission test](permissions.qvr.md) derives the test on a single pair of modes from the composition rules above, for use by the [category operations](rules.qvr.md) outside a chart. For derivations in which a slash also prefers a direction or can become inert, see the [O-CCG signatures](openccg.qvr.md).
 
 ## References
 
