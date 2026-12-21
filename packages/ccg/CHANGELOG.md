@@ -2,22 +2,34 @@
 
 ## 0.4.0
 
-- Interpret a checked CCG proof and its lexical assignment through `ccg.proof.interpretation`, which returns the derived sign or the problem that the proof inspector reports.
-- Replace `PredictiveInventory` and `PredictiveSubject` with `SubjectPrediction`, which takes the sentence and subject categories from a `subject_categories` fact. It no longer includes `PredictiveComposition` or declares `NP`, so a grammar extends both signatures and declares its own atoms.
-- Remove `ccg.openccg.Composition`. For finite O-CCG composition, extend `ccg.openccg.Schema` and instantiate `rules transfer[n <= k] where n > 0`.
-
 The Grammars workspace publishes this version.
+
+### Added
+
+- `ccg.proof.interpretation` interprets a checked CCG proof and its lexical assignment. It returns the derived sign, or the problem that the proof inspector reports.
+
+### Changed
+
+- **Breaking.** `SubjectPrediction` replaces `PredictiveInventory` and `PredictiveSubject` in `ccg.prediction`. It takes the sentence and subject categories from a `subject_categories` fact. Unlike the signatures it replaces, it neither includes `PredictiveComposition` nor declares `NP`, so a grammar extends both `SubjectPrediction` and `PredictiveComposition` and declares its own atoms.
+
+### Removed
+
+- **Breaking.** `ccg.openccg.Composition` is removed. For finite O-CCG composition, extend `ccg.openccg.Schema` and instantiate `rules transfer[n <= k] where n > 0`.
 
 ## 0.3.0
 
-- Analyze an explicit derivation with `ccg.dependencies` to list which word fills which argument position of which other word, resolving composition, type raising, substitution, and coordination.
-- Test whether two derivations of the same words are spuriously ambiguous by comparing their normalized skeletons.
-- State each combinatory rule, normal-form policy, and slash-mode condition as a displayed inference or definition beside the code that implements it.
-- Relate the choice of rules, degree bounds, and rule restrictions to the generative capacity and parsing complexity of the resulting grammar.
-- Cite every source in one format with DOI links, and collect the references of all modules in `REFERENCES.md`.
+### Added
+
+- `ccg.dependencies` analyzes an explicit derivation and lists which word fills which argument position of which other word. It resolves composition, type raising, substitution, and coordination.
+- A test of whether two derivations of the same words are spuriously ambiguous, which compares their normalized skeletons.
+- A displayed inference or definition for each combinatory rule, normal-form policy, and slash-mode condition, beside the code that implements it.
+- A section of the root module that relates the choice of rules, degree bounds, and rule restrictions to the generative capacity and parsing complexity of the resulting grammar.
+- One citation format with DOI links for every source, and a `REFERENCES.md` that collects the references of all modules.
 
 ## 0.2.0
 
-- Inspect an explicit derivation to recover its sign and a shared derivation tree labelled with rule histories and derived signs.
-- Report the first rejected step with the relevant input position or span, using the same replay as the proof checker.
-- Add package overviews and link the literate modules to related operations and examples.
+### Added
+
+- An inspector for an explicit derivation, which recovers its sign and a shared derivation tree labelled with rule histories and derived signs.
+- A report of the first rejected step with the relevant input position or span, computed by the same replay as the proof checker.
+- Package overviews, and links from the literate modules to related operations and examples.
