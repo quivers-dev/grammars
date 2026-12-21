@@ -3,8 +3,7 @@ title: "Where the leaves of a proof are pronounced"
 description: "Recovers the position of every leaf of a converging proof in the derived string, including repeated and silent leaves."
 ---
 
-Where in the derived string is each leaf of a proof pronounced? The
-[memory measures](../memory.qvr.md) need the answer, and a
+The [memory measures](../memory.qvr.md) need to know where in the derived string each leaf of a proof is pronounced, and a
 [`Tree`](../derivations.qvr.md) does not record it, since a leaf gives only
 the index of an entry of the lexicon and the same entry can be used several
 times. This module exports `ranks`, which orders the occurrences of entries in

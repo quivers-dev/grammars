@@ -3,8 +3,7 @@ title: "Adjuncts, conjuncts, incorporation, and hypotheses"
 description: "Chart signatures for operations that are not driven by an ordinary selector: adjunction, coordination with shared movers, head movement, and missing expressions."
 ---
 
-How does a chart grammar state an operation that neither a selector nor a
-licensor drives? The rules of [the chart](../chart.qvr.md) check a selector
+Some operations are driven by neither a selector nor a licensor, and a chart grammar must still state them. The rules of [the chart](../chart.qvr.md) check a selector
 against a category and a licensor against a licensee. The four operations in
 this module each leave part of an item unchanged. An adjunct preserves the
 category of its host, coordination keeps one copy of the movers that two

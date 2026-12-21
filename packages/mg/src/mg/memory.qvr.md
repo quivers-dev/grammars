@@ -3,10 +3,8 @@ title: "Memory measures over derivation trees"
 description: "Locates proof leaves in the string, assigns index and outdex, and computes tenure and size measures of parser memory."
 ---
 
-How much must a parser remember while it builds a particular derivation? A
-derivation tree records which lexical items a proof combines and in what
-order, but it does not record where each item is pronounced, and so it cannot
-by itself answer this question for a parser that works through the string from
+A parser must remember part of what it has built while it builds a particular derivation, and the amount can be measured. A derivation tree records which lexical items a proof combines and in what
+order, but it does not record where each item is pronounced, and so it cannot by itself give that amount for a parser that works through the string from
 left to right. Work that derives processing predictions from
 [minimalist grammars](https://en.wikipedia.org/wiki/Minimalist_grammar)
 answers it with an annotation of the derivation tree: each node receives the

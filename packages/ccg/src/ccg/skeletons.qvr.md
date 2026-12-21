@@ -81,7 +81,7 @@ define after[a : R.Ty, b : R.Ty](left : Skeleton(a), right : Skeleton(b)) : L.La
 
 ## Binary operations
 
-Every binary operation shifts the right term, applies the [term builder](readings.qvr.md#term-builders) of the rule to the two terms in the order that the rule's reading takes them, and adds the widths. The arity of the result follows from its type, as the table below shows for a primary functor of arity $k$. Since each operation must build evidence for the type of its result, the type checker enforces the table.
+Every binary operation shifts the right term, applies the [term builder](readings.qvr.md#term-builders) of the rule to the two terms in the order that the rule's reading takes them, and adds the widths. The arity of the result follows from its type, as the table below shows for a primary functor of arity $k$. Since each operation must build evidence for the type of its result, the type checker enforces the table. Since each operation must build evidence for the type of its result, the type checker enforces the table.
 
 | Rule | Arity of the result |
 | --- | --- |

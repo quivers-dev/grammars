@@ -3,8 +3,7 @@ title: "Movement dependencies in a proof"
 description: "Pairs each moving subtree of a converging proof with the Move node at which it lands for the last time."
 ---
 
-Which subtree does each Move node of a proof displace, and where does that
-subtree land for the last time? The size-based
+The size-based memory measures need to know which subtree each Move node of a proof displaces and where that subtree lands for the last time. The size-based
 [memory measures](../memory.qvr.md) count the steps between the point at which
 a parser conjectures the final landing site of a moving phrase and the point
 at which it conjectures the phrase itself, and so they need these pairs of

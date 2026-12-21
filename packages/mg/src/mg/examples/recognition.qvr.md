@@ -3,8 +3,7 @@ title: "Searching the same grammar"
 description: "Runs the recognizer on remnant movement, silent cycles, token boundaries, and stores holding more than two movers, and replays hand-written proofs of a copying grammar."
 ---
 
-Does a search over strings find the derivations that the chart counts, and
-where does the search stop? The [recognizer](../recognizer.qvr.md) runs the
+A search over strings should find the derivations that the chart counts, and it must stop somewhere. The [recognizer](../recognizer.qvr.md) runs the
 rules of the [chart](../chart.qvr.md) on a lexicon supplied at run time, and
 the two should agree wherever both apply. This example runs the recognizer on
 the remnant-movement grammar that the

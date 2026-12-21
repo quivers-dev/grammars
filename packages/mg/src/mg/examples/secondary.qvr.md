@@ -3,8 +3,7 @@ title: "Amalgams and parasitic gaps"
 description: "Derives bare pivots, a Horn amalgam, subextraction, and parasitic gaps with Third Merge, alongside controls that each fail one requirement."
 ---
 
-What does a selector in the main clause find when it connects to a pivot?
-[Third Merge](../third.qvr.md) relates such a selector to a pivot that belongs
+A selector in the main clause that connects to a pivot can find the pivot in several states. [Third Merge](../third.qvr.md) relates such a selector to a pivot that belongs
 to a secondary root, and the outcome depends on the state of that root in one
 of three ways: (i) a bare pivot is selected directly; (ii) a pivot that stays
 in place inside a completed clause yields an amalgam; and (iii) a pivot that

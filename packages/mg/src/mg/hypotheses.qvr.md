@@ -3,8 +3,7 @@ title: "Missing expressions"
 description: "Assumes a hypothesis in place of a selected expression and later discharges it, so one filler can satisfy several gaps."
 ---
 
-How can one wh phrase correspond to a gap in each conjunct of a coordination,
-as in (1)?
+One wh phrase can correspond to a gap in each conjunct of a coordination, as in (1).
 
 1. *Who did Jo praise and Bo criticize?*
 

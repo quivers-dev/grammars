@@ -3,7 +3,7 @@ title: "Chains, selection, and movement"
 description: "Features, lexical items, and expressions as tuples of chains, with the Rules record fixing argument order, locality, and extraction."
 ---
 
-How much of a phrase can a later step of a derivation still see? The original
+A later step of a derivation can see only part of a phrase. The original
 definition of a
 [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) builds
 trees, with Merge joining two trees and Move raising a subtree to the root

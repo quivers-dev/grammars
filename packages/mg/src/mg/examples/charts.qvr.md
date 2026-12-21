@@ -3,8 +3,7 @@ title: "Extending the chart signatures"
 description: "Three grammars built from the chart signatures: remnant-movement counts, Boolean membership with a local rule, and unification of hypotheses."
 ---
 
-How does a grammar use the chart signatures, and what does each choice among
-them change? The [chart signatures](../chart.qvr.md) state rules without a
+A grammar chooses among the chart signatures, and each choice changes what it derives. The [chart signatures](../chart.qvr.md) state rules without a
 lexicon. A grammar is a deduction that extends the signatures it needs, adds
 its lexical entries, declares its goal category with a `goal_category` fact,
 and chooses a [semiring](https://quivers.dev/reference/qvr/semirings/) for the

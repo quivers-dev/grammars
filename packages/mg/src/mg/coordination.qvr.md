@@ -3,9 +3,7 @@ title: "Coordination and across-the-board movement"
 description: "Coordination that identifies matching chains across conjuncts so one wh phrase fills both gaps, including under head movement."
 ---
 
-How can one moved phrase correspond to a gap in each of two conjuncts? In
-across-the-board (ATB) movement, a single overt phrase does so, as with *who*
-in (1).
+In across-the-board (ATB) movement, a single overt phrase corresponds to a gap in each of two conjuncts, as with *who* in (1).
 
 1. *Who did Jo praise and Bo criticize?*
 

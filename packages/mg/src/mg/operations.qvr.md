@@ -3,8 +3,7 @@ title: "Merge and Move on chains"
 description: "Merge and Move as functions on tuples of chains, with the Rules record fixing argument order, pronunciation, head movement, and case valuation."
 ---
 
-What does one step of Merge or Move do to an expression, and under which
-conditions is the step defined? This module states the two operations as
+One step of Merge or Move transforms an expression, and the step is defined only under certain conditions. This module states the two operations as
 functions on the [expressions of `mg.chains`](chains.qvr.md#expressions). The
 function `merge` takes the selector first and the selected expression second,
 `move_at` takes the expression to be updated, and each returns `D.None` when

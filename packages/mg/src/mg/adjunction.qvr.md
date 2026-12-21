@@ -3,8 +3,7 @@ title: "Adjunction with and without ordering restrictions"
 description: "Asymmetric adjunction, which leaves the host unchanged, and ordered adjunction governed by a partial order on modifier categories."
 ---
 
-How does a minimalist grammar attach a modifier that its host does not select?
-An adjunct differs from an argument in two respects. It is optional, so
+A minimalist grammar must attach modifiers that their hosts do not select. An adjunct differs from an argument in two respects. It is optional, so
 nothing on its host selects it, and it leaves the category of its host
 unchanged, so a noun modified by an adjective is still selected as a noun.
 Merge provides neither property, since every application of Merge checks a

@@ -318,6 +318,8 @@ export define trace[A : Type](changes : D.List[Conversion], spine : R.Spine, pol
 
 `trace` makes the replay available to other modules. It takes the functions `tip` and `branch`, which build a value at each leaf and at each internal node, and it returns the derived sign with the value at the root, or the first problem.
 
+`trace` makes the replay available to other modules. It takes the functions `tip` and `branch`, which build a value at each leaf and at each internal node, and it returns the derived sign with the value at the root, or the first problem.
+
 `interpretation` runs the same replay through the [interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md) that the grammar packages share. Its evidence is the pair of a proof and its lexical assignment, and it returns either the derived sign or the `Problem` that [`inspect`](inspection.qvr.md#inspecting-a-proof) reports for the same arguments. `check_with_changes` is this interpreter with the problem discarded.
 
 This module contains no tests of its own. The [derivation tests](examples/derivations.qvr.md) hold a lexical assignment fixed and vary the rules, the policy, and the permission function, and the [inspection examples](examples/inspection.qvr.md) compare the tree and each kind of problem with expected values. Both check particular proofs over assignments of at most six signs, and so they support the claims above for those cases only. To relate the words of an accepted proof by the argument positions they fill, or to test whether two proofs differ only in bracketing, see the [proof analysis](analysis.qvr.md) and the [dependency relation](dependencies.qvr.md).

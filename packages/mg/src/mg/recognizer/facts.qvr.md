@@ -3,8 +3,7 @@ title: "A lexicon as input facts"
 description: "Translates a runtime lexicon, a token list, and a Rules record into the facts of the recognizer's deduction."
 ---
 
-How does a deduction with a fixed set of rules parse with a lexicon that is
-known only at run time? The [recognizer](../recognizer.qvr.md) runs the rules
+A deduction with a fixed set of rules must sometimes parse with a lexicon that is known only at run time. The [recognizer](../recognizer.qvr.md) runs the rules
 of [the chart](../chart.qvr.md) on such a lexicon, and its deduction thus has
 no lexical rules of its own. A lexical entry becomes a fact that places the
 entry at a position of the input, and the choices of a `Rules` record become

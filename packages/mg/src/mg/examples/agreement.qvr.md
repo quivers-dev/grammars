@@ -3,8 +3,7 @@ title: "Case, agreement, and lexical selection"
 description: "Derives he helps him with selectional marks, varying one property at a time to find which step each requirement constrains."
 ---
 
-Which step of a derivation does each selectional requirement constrain? In *he
-helps him*, three requirements hold at once. The verb requires its object to
+Each selectional requirement constrains a particular step of a derivation. In *he helps him*, three requirements hold at once. The verb requires its object to
 be accusative, tense requires the subject to be nominative, and the verb
 requires the subject to be third person singular, though the verb and the
 subject never combine directly. This example derives the sentence with the

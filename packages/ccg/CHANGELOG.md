@@ -16,11 +16,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Breaking.** `ccg.dependencies.conjunction(n, c)` is now `conjunction[A](arguments, c)`, which takes the list of the conjuncts' arguments. A client that holds an integer arity calls `pointwise`.
 - **Breaking.** `ccg.skeletons.word[a](n)` is now `word[a](arity)`, which takes a value of `Arity(a)`, for instance `ArrowArity(ArrowArity(TruthArity))` for a transitive verb.
 - **Breaking.** `inspect`, `inspect_with_changes`, `Judgment`, `Judged`, `Inspection`, `Accepted` and `Rejected` move from `ccg.proof` to the new module `ccg.inspection`.
+- **Breaking.** `ccg.dependencies.conjunction(n, c)` is now `conjunction[A](arguments, c)`, which takes the list of the conjuncts' arguments. A client that holds an integer arity calls `pointwise`.
+- **Breaking.** `ccg.skeletons.word[a](n)` is now `word[a](arity)`, which takes a value of `Arity(a)`, for instance `ArrowArity(ArrowArity(TruthArity))` for a transitive verb.
+- **Breaking.** `inspect`, `inspect_with_changes`, `Judgment`, `Judged`, `Inspection`, `Accepted` and `Rejected` move from `ccg.proof` to the new module `ccg.inspection`.
 - **Breaking.** `SubjectPrediction` replaces `PredictiveInventory` and `PredictiveSubject` in `ccg.prediction`. It takes the sentence and subject categories from a `subject_categories` fact. Unlike the signatures it replaces, it neither includes `PredictiveComposition` nor declares `NP`, so a grammar extends both `SubjectPrediction` and `PredictiveComposition` and declares its own atoms.
 
 ### Removed
 
 - **Breaking.** `ccg.openccg.Composition` is removed. For finite O-CCG composition, extend `ccg.openccg.Schema` and instantiate `rules transfer[n <= k] where n > 0`.
+
+### Fixed
+
+- A lexical skeleton can no longer state an arity that disagrees with its semantic type, which previously selected the wrong pointwise coordination without an error.
 
 ### Fixed
 

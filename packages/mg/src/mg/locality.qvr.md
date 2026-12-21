@@ -3,8 +3,7 @@ title: "Locality and extraction"
 description: "The Shortest Move Constraint on stores of movers and the policies that decide whether movers escape a specifier or adjunct."
 ---
 
-Which chains may wait to move at the same time, and what may move out of a
-specifier or an adjunct? Merge and Move in [`mg.operations`](operations.qvr.md)
+A grammar restricts which chains may wait to move at the same time and what may move out of a specifier or an adjunct. Merge and Move in [`mg.operations`](operations.qvr.md)
 build stores of movers, and the functions in this module decide which stores
 are allowed. The bound on competing movers applies to every derived
 expression, and the extraction policy decides how the store of a specifier or
