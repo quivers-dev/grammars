@@ -3,30 +3,31 @@ title: "Interpreting a checked proof"
 description: "Computes the lambda term that a checked certificate assigns to its sequent, tracking hypotheses through structural and logical steps."
 ---
 
-A derivation in a Lambek calculus does more than certify that a string is
-grammatical. Under the
+What does a proof of a sequent say about the meaning of the string it
+analyzes? Under the
 [Curry-Howard correspondence](https://ncatlab.org/nlab/show/propositions+as+types),
-each rule of the calculus is an operation on
+each rule of a Lambek calculus is an operation on
 [lambda terms](https://en.wikipedia.org/wiki/Lambda_calculus), so that a proof
 of $A_1, \dots, A_n \vdash C$ determines how the meanings of the $n$ words
 combine into a meaning of type $C$
 ([van Benthem, 1991](https://doi.org/10.1016/S0049-237X(09)X7024-2); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)). Two
-proofs of the same sequent may determine different terms, which is how a
-type-logical grammar derives, for instance, two scope readings from one string.
+proofs of the same sequent may determine different terms, and a type-logical
+grammar derives two scope readings from one string, for instance, in just this
+way.
 
 This module computes that term for a [certificate](proof.qvr.md#certificates).
 The direction and mode of a slash constrain which constituent can serve as an
-argument, and the syntactic proof has already resolved those constraints. What
-remains is bookkeeping: each hypothesis is assigned a term, in left-to-right
-order and irrespective of the brackets enclosing it
+argument, and the syntactic proof has already resolved those constraints. The
+interpreter thus needs only to track terms: each hypothesis is assigned a term,
+in left-to-right order and irrespective of the brackets enclosing it
 ([Hepple, 1995, §§2, 6](https://doi.org/10.3115/976973.976992)), and each inference transforms the list
 of terms as it transforms the antecedent.
 
 ## Term assignment
 
-We write $x_1 : A_1, \dots, x_n : A_n \vdash t : C$ for a sequent whose
-hypotheses are labeled by variables and whose goal is labeled by a term over
-them. The rules for the divisions are abstraction and application:
+Write $x_1 : A_1, \dots, x_n : A_n \vdash t : C$ for a sequent whose hypotheses
+are labeled by variables and whose goal is labeled by a term over them. The
+rules for the divisions are abstraction and application,
 
 $$
 \frac{\Gamma \circ x : B \vdash t : A}{\Gamma \vdash \lambda x.\thinspace t : A/B}
@@ -35,8 +36,10 @@ $$
 $$
 
 and likewise for $\backslash$, since direction constrains the antecedent and
-not the term. The products are pairing and projection, with the multiplicative
-product splitting the context and the additive conjunction sharing it:
+leaves the term unaffected. The products are pairing and projection, with the
+multiplicative product splitting the context and the additive conjunction
+sharing it. The first display below gives the rules for $\bullet$ and the
+second those for $\wedge$.
 
 $$
 \frac{\Gamma \vdash t : A \qquad \Delta \vdash u : B}{\Gamma \circ \Delta \vdash \langle t, u \rangle : A \bullet B}
@@ -52,7 +55,8 @@ $$
 
 Additive disjunction is interpreted by its
 [Church encoding](https://en.wikipedia.org/wiki/Church_encoding), in which a
-value of type $A \vee B$ is a function of two case continuations:
+value of type $A \vee B$ is a function of two case continuations. Its right and
+left rules are the following.
 
 $$
 \frac{\Gamma \vdash t : A_i}{\Gamma \vdash \lambda k_1. \lambda k_2.\thinspace k_i\thinspace t : A_1 \vee A_2}
@@ -62,19 +66,22 @@ $$
 
 The unit axiom is assigned the identity function $\lambda x.\thinspace x$, the left
 rule for the unit discards the term of the unit hypothesis, and the modal rules
-leave every term unchanged.
+leave every term unchanged. The identity function for the unit is a choice of
+this package, made so that every closed proof has a term.
 
 The implementation does not name variables. It carries a list of terms, one per
-hypothesis, and performs each substitution at once by rewriting the entry at
-the affected position. Bound variables are
+hypothesis, and performs each substitution by rewriting the entry at the
+affected position. Bound variables are
 [de Bruijn indices](https://en.wikipedia.org/wiki/De_Bruijn_index) over
 [`std.syntax.lambda`](https://quivers.dev/reference/stdlib/syntax/lambda.qvr/),
 so an abstraction shifts the free indices of every term already in the list.
 
 ## From a frame to a position
 
-To locate the term assigned to a hypothesis, we count the hypotheses in the left
-siblings recorded by the [frame](structure.qvr.md#the-distinguished-occurrence):
+The term assigned to a hypothesis is located by counting the hypotheses in the
+left siblings recorded by the
+[frame](structure.qvr.md#the-distinguished-occurrence). The offset of a frame is
+defined by
 
 $$
 \mathrm{offset}([\ ]) = 0, \qquad
@@ -84,7 +91,10 @@ $$
 
 where $|\Gamma|$ is the [width](structure.qvr.md#antecedents) of $\Gamma$.
 Replacing terms at the resulting offset preserves the assignments outside the
-distinguished subtree.
+distinguished subtree. The block below imports the modules that this one builds
+on and defines three private helpers: `offset`, `replace_at`, which substitutes
+a list of terms for a block of the list, and `weaken`, which shifts every free
+index by one.
 
 ```qvr
 import std.data as D
@@ -147,7 +157,8 @@ must also agree if the single occurrence in the premise is to stand for both.
 The interpreter thus returns `None` when two merged sisters carry different
 terms, as the [test of nonlinear
 rules](examples/conformance.qvr.md#proof-interpretations-beyond-application)
-shows.
+shows. The private function `reorder` implements each of these cases for the
+block of terms that begins at the offset of the rewritten subtree.
 
 ```qvr
 define permute(order : D.List[Int], xs : D.List[L.Lambda.Term]) : D.Option[D.List[L.Lambda.Term]] !{} =
@@ -225,12 +236,18 @@ define reorder(law : Law, k : Int, selected : Structure, xs : D.List[L.Lambda.Te
 
 ## Logical steps
 
-In eliminating a product we have access to both projections of the pair
-interpreting the product, whereas in eliminating an additive meet we select just
-one projection. A directional abstraction introduces a new variable, requiring
-that we first shift each open term by one de Bruijn index. The new variable is
-placed at the right edge of the list for $/$ and at the left edge for
-$\backslash$, matching the position of the hypothetical argument in the premise.
+The left rule for a product replaces the term of the product hypothesis by both
+of its projections, whereas the left rule for an additive conjunction replaces
+it by the one projection that the rule selects. A directional abstraction
+introduces a new variable, so each open term is first shifted by one de Bruijn
+index. The new variable is placed at the right edge of the list for $/$ and at
+the left edge for $\backslash$, matching the position of the hypothetical
+argument in the premise.
+
+The private function `transform` gives the term list of the premise of a
+one-premise inference, and `enclose` wraps the term of that premise where the
+rule requires it, in an abstraction for a division and in a Church injection
+for a disjunction.
 
 ```qvr
 # The left rule for product yields both projections and the left rule for meet
@@ -300,14 +317,19 @@ define enclose(inference : Inference, term : L.Lambda.Term) : L.Lambda.Term !{} 
 
 In application, a single term for the applied functor replaces the terms for the
 functor and its argument in the continuation. Product introduction partitions
-the terms between the two premises, one for each factor. Meet introduction makes
-the same terms available to both premises. The [examples with projections and
-the unit](examples/conformance.qvr.md#proof-interpretations-beyond-application)
+the terms between the two premises, one for each factor. Introduction of an
+additive conjunction makes the same terms available to both premises. The
+[examples with projections and the
+unit](examples/conformance.qvr.md#proof-interpretations-beyond-application)
 compare the terms these rules produce.
 
-We encode disjunction using Church injections and two case continuations. In
-this interpretation the unit denotes the identity function, and the modal rules
-leave the term unchanged.
+The left rule for a disjunction interprets each premise with a fresh variable
+in place of the disjunction and applies the term of the disjunction to the two
+resulting abstractions. A `Close` node returns the single term in its list, or
+the identity function when the list is empty. The private function
+`interpret_proof` returns `D.None` for a certificate whose shape does not match
+its term list, a case that cannot arise for a certificate that has passed
+`check` with one term per hypothesis.
 
 ```qvr
 define interpret_proof(p : P.Proof, xs : D.List[L.Lambda.Term]) : D.Option[L.Lambda.Term] !{} =
@@ -395,18 +417,25 @@ where
 ## Interpreting the root
 
 Given the original sequent, its certificate, and the lexical assignment,
-`meaning` checks the [syntactic proof](proof.qvr.md#certificates) and verifies
-that each hypothesis has an assigned term. The resulting term of
-`std.syntax.lambda` may still contain redexes. The check leaves the semantic
-types of lexical constants unspecified, and termination of normalization may
-depend on the term.
+`meaning` verifies that each hypothesis has an assigned term and checks the
+[syntactic proof](proof.qvr.md#certificates). The resulting term of
+`std.syntax.lambda` may still contain redexes, since the interpreter does not
+normalize. The check leaves the semantic types of lexical constants
+unspecified, and termination of normalization may depend on the term.
 
-A potential worry is that an untyped interpretation gives up the guarantee that
-makes the correspondence attractive, namely that a well-typed proof term
-normalizes. While a typed target would recover that guarantee, it would also
-require a map from every category to a semantic type, which is a property of a
-particular grammar and not of the calculus. The interpreter thus fixes only the
-shape of the term, which is the part that the proof determines.
+An untyped target gives up a guarantee that a typed one would provide, namely
+that a well-typed proof term normalizes. A typed target would also require a
+map from every category to a semantic type, which is a property of a particular
+grammar and not of the calculus. The interpreter thus fixes only the shape of
+the term, which is the part that the proof determines.
+
+The block below defines `meaning`, the family `InterpretationProblem`, and
+`interpretation`. `meaning` returns `D.None` for every failure.
+`interpretation(calc)` distinguishes three: `HypothesisCount(n, k)` when the
+antecedent has $n$ hypotheses and the assignment has $k$ terms, which is
+tested first; `InvalidProof` when `check` rejects the certificate; and
+`UndefinedProofMeaning` when the proof is valid but has no term, as with an
+expansion over unequal terms.
 
 ```qvr
 #! A reading requires a well-formed sequent, a valid proof, and one meaning for
@@ -451,15 +480,16 @@ where
 ```
 
 `interpretation` returns the same reading as an interpreter in the sense of
-the [shared interpretation interface](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md),
+the [interpretation interface of `grammar`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md),
 which takes the sequent, its proof, and the hypothesis meanings together and
 reports why a reading is undefined. A successful result is a sign of
 [`grammar.sign`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/sign.qvr.md),
 the representation that the CCG package also returns.
 
-The [conformance tests](examples/conformance.qvr.md#from-a-proof-to-a-lambda-term)
-read terms off proofs of lifting and composition, and
-[`inspect`](proof.qvr.md#inspecting-a-proof) exposes the same proof as a tree of
+This module contains no test of its own. The
+[conformance tests](examples/conformance.qvr.md#from-a-proof-to-a-lambda-term)
+compute the terms of proofs of lifting and composition, and
+[`inspect`](proof.qvr.md#inspecting-a-proof) returns the same proof as a tree of
 sequents.
 
 ## References
