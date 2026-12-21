@@ -3,33 +3,36 @@ title: "One lexicon under several calculi"
 description: "Holds one lexicon fixed across NL, L, and LP charts to isolate association and exchange, then counts derivations."
 ---
 
-A claim that a construction requires a particular structural rule is a claim
-about a pair of grammars: the same lexical entries derive the construction with
-the rule and fail to derive it without. Stating such a pair is only convincing
-if the lexicon really is held fixed, since otherwise a difference in the
-derivable strings could be due to a difference in the entries.
+Does a construction require a particular structural rule? A claim that it does
+is a claim about a pair of grammars: the same lexical entries derive the
+construction with the rule and fail to derive it without. Such a pair supports
+the claim only if the lexicon is held fixed, since otherwise a difference in
+the derivable strings could be due to a difference in the entries.
 
-We make the comparison with the [sequent chart signatures](../chart.qvr.md),
-which let several grammars inherit one lexicon. The entries below are used
-under the nonassociative calculus $\mathbf{NL}$, the associative calculus
-$\mathbf{L}$, and the calculus $\mathbf{LP}$ with exchange. We then add a
-structural rule for one mode, test the unit, the additives, and the modalities
-within a single enriched grammar, and finally count derivations in an
-application grammar.
+This example makes the comparison with the
+[sequent chart signatures](../chart.qvr.md), which let several grammars inherit
+one lexicon. The entries below are used under the nonassociative calculus
+$\mathbf{NL}$, the associative calculus $\mathbf{L}$, and the calculus
+$\mathbf{LP}$ with exchange. Later sections add a structural rule for one mode,
+test the unit, the additives, and the modalities within a single enriched
+grammar, and finally count derivations in an application grammar. Each test
+checks the strings it names, and the grammars are constructed for these tests.
+They are not a fragment of English.
 
 ## Lexical choices
 
-To use the same lexicon in several grammars, we declare the atomic categories in
-a signature extending `Sequents`. Each grammar inherits the entries in `Words`
-in the same order. Enclosing a lexical category in `Lex` distinguishes an $S$
-introduced by the lexicon from an $S$ derived in the chart, so that the latter
-cannot serve as a further lexical axiom.
+To use the same lexicon in several grammars, the atomic categories are declared
+in a signature extending `Sequents`. Each grammar inherits the entries in
+`Words` in the same order. Enclosing a lexical category in `Lex` distinguishes
+an $S$ introduced by the lexicon from an $S$ derived in the chart, so that the
+latter cannot serve as a further lexical axiom.
 
 The entries include the name *Kim* of category $N$, the intransitive verb
 *runs* of category $N \backslash S$, and a word *lift* of category
 $(S/(N \backslash S)) \backslash S$, which seeks a type-lifted subject on its
 left. The entries *ab*, *bz*, and *take* have the categories $A/B$, $B/Z$, and
-$(A/Z) \backslash S$, and *flip* has $S/N$.
+$(A/Z) \backslash S$, and *flip* has $S/N$. The signature `Sentences` declares
+$S$ as the goal category.
 
 ```qvr
 import tlg as T
@@ -62,12 +65,12 @@ lexicon Words for Vocabulary
 
 The two grammars differ in whether they admit reassociation, with `Tree`
 extending $\mathbf{NL}$ and `Sequence` adding association. Since a series of
-rotations can return us to a previous tree, several paths through the chart may
-lead to the same sequent. We thus use
-[Boolean saturation](../chart.qvr.md#saturation) in both grammars and encode
-this Boolean result numerically in `tree`. A third grammar, `Nouns`, declares
-$N$ in place of $S$ as its goal category, so that *Kim* alone is accepted by
-`Nouns` and not by `Tree`, while *Kim runs* shows the opposite pattern.
+rotations can return to a previous tree, several paths through the chart may
+lead to the same sequent. Both grammars thus use
+[Boolean saturation](../chart.qvr.md#saturation), and the program `tree`
+encodes the Boolean result as 1 or 0. A third grammar, `Nouns`, declares $N$ in
+place of $S$ as its goal category, so that *Kim* alone is accepted by `Nouns`
+and not by `Tree`, while *Kim runs* shows the opposite pattern.
 
 ```qvr
 deduction Tree[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
@@ -105,7 +108,8 @@ test "the caller chooses the goal category" [numbers=float64] =
 Pass an empty list of additional facts to `goals` to retrieve the complete goals
 for an input. The two grammars generate distinct item types, so the constructors
 are qualified by their grammar. In each test, `n` fixes the length of the word
-tensor.
+tensor. The helpers `closed` and `flexible` report whether `Tree` and
+`Sequence`, respectively, derive a goal for the whole input.
 
 ```qvr
 define closed[n : Nat](words : String[Fin n]) : Bool !{} =
@@ -127,18 +131,19 @@ define flexible[n : Nat](words : String[Fin n]) : Bool !{} =
 
 ## Hypothetical reasoning
 
-In *Kim runs*, the verb applies directly to the $N$ on its left. To derive *Kim
-lift*, we must show that *Kim* has the lifted category that *lift* seeks:
+In *Kim runs*, the verb applies directly to the $N$ on its left. A derivation
+of *Kim lift* must show that *Kim* has the lifted category that *lift* seeks,
+by the following proof.
 
 $$
 \frac{\dfrac{N \vdash N \qquad S \vdash S}{N \circ N \backslash S \vdash S}\ {\backslash}L}{N \vdash S/(N \backslash S)}\ {/}R
 $$
 
-We first combine the $N$ with a hypothetical $N \backslash S$ on its right to
-obtain $S$, and discharging the hypothesis yields $S/(N \backslash S)$ from
-*Kim* alone. The inference uses a right rule but no structural rule, and so it
-is already available in $\mathbf{NL}$. Neither derivation licenses reversing
-the order of *Kim* and *runs*.
+The $N$ first combines with a hypothetical $N \backslash S$ on its right to
+give $S$, and discharging the hypothesis yields $S/(N \backslash S)$ from *Kim*
+alone. The inference uses a right rule but no structural rule, and so it is
+available in $\mathbf{NL}$. Neither derivation licenses reversing the order of
+*Kim* and *runs*.
 
 ```qvr
 test "a lexicon can require right introduction under NL" [numbers=float64] =
@@ -149,13 +154,13 @@ test "a lexicon can require right introduction under NL" [numbers=float64] =
 
 ## Isolating association
 
-To satisfy the requirement that the last word take an $A/Z$ on its left, we
-must be able to derive $A/Z$ from $A/B$ and $B/Z$. Introducing a hypothetical
-$Z$ gives us $(A/B \circ B/Z) \circ Z$, which we can reassociate as
+To satisfy the requirement that the last word take an $A/Z$ on its left, the
+grammar must derive $A/Z$ from $A/B$ and $B/Z$. Introducing a hypothetical $Z$
+gives $(A/B \circ B/Z) \circ Z$, which reassociates to
 $A/B \circ (B/Z \circ Z)$ in $\mathbf{L}$. This makes $B/Z$ and $Z$ sisters
 while preserving the order of the two functors. The string *ab bz take* is thus
 derivable under `Sequence` and not under `Tree`, and reversing the two functors
-fails under both.
+fails under `Sequence` as well.
 
 ```qvr
 test "the same lexicon distinguishes L from NL" [numbers=float64] =
@@ -169,9 +174,11 @@ test "the same lexicon distinguishes L from NL" [numbers=float64] =
 A grammar can add structural rules of its own to those of the package. The rule
 `borrow_mobile` allows a conclusion at a plain fork to follow from a premise in
 the mobile mode. The second lexicon adds entries for both the mobile and fixed
-modes, letting us test the effect of a link restricted to one mode
+modes, which test the effect of a link restricted to one mode
 ([Hepple, 1995, §5](https://doi.org/10.3115/976973.976992)). It also adds entries that exercise the
-unit, an empty argument, the additives, and the unary modalities.
+unit, an empty argument, the additives, and the unary modalities. The helper
+`admitted` reports whether the grammar `Enriched` derives a goal for the whole
+input.
 
 ```qvr
 deduction signature Extended
@@ -212,9 +219,9 @@ define admitted[n : Nat](words : String[Fin n]) : Bool !{} =
 Given `borrow_mobile`, the mobile slash should be able to take its argument at a
 plain fork, provided the argument occurs on the appropriate side. The fixed
 slash should still fail there. For the unary counit
-$\Diamond_m \Box_m^{\downarrow} S \vdash S$, we vary whether the two modal
-indices agree: the entry *ok* has matching modes and derives $S$, while *bad*
-pairs a mobile diamond with a fixed box and does not.
+$\Diamond_m \Box_m^{\downarrow} S \vdash S$, the test varies whether the two
+modal indices agree: the entry *ok* has matching modes and derives $S$, while
+*bad* pairs a mobile diamond with a fixed box and does not.
 
 ```qvr
 test "a downstream mode postulate enables just the chosen residual" =
@@ -227,10 +234,10 @@ test "a downstream mode postulate enables just the chosen residual" =
 
 ## Empty subproofs
 
-The entry for *empty* requires an argument of type $A/A$, which we can derive
+The entry for *empty* requires an argument of type $A/A$, which is derivable
 from the empty antecedent. The entry for *unit* has type $S \bullet \mathbf{1}$,
-so that we must eliminate the unit to obtain $S$. In the two longer strings we
-vary only the order of the factors of the product that *pair* selects.
+so that the unit must be eliminated to obtain $S$. The two longer strings
+differ only in the order of the factors of the product that *pair* selects.
 
 ```qvr
 test "empty proofs, product and unit are available inside a nonempty input" =
@@ -245,7 +252,7 @@ test "empty proofs, product and unit are available inside a nonempty input" =
 If *runs* requires an $N$, an expression of category $N \wedge A$ can satisfy
 that requirement by projection. An expression of category $N \vee A$ would
 require the verb to accept $A$ as well, and so *choice runs* is not derivable.
-Substituting $N \vee N$ lets us check that the difficulty lies with the second
+Substituting $N \vee N$ checks that the difficulty lies with the second
 disjunct.
 
 When $N \vee A$ is itself the category that a functor requires, as with *some*,
@@ -263,7 +270,8 @@ test "a join on the left requires both readings of the lexical item" =
 
 The entry for *flip* takes an $N$ to its right by ordinary application. Holding
 the two lexical assignments fixed while adding exchange should thus make *Kim
-flip* available alongside *flip Kim*, and only in the grammar with exchange.
+flip* derivable under `Free`, the grammar with exchange, and leave it
+underivable under `Sequence`.
 
 ```qvr
 deduction Free[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
@@ -296,6 +304,7 @@ policy for cyclic dependencies.
 
 *Kim* can receive $N$ from a lexical entry or through `local_name`. This yields
 two derivations of *Kim runs*, each of which requires *Kim* to precede *runs*.
+The count of two is a property of this constructed lexicon.
 
 ```qvr
 deduction Counted[W = std.semiring.Counting] : Word -> Word [start=S, depth=5]

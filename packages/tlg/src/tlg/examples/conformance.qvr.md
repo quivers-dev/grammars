@@ -3,19 +3,21 @@ title: "Sequent and interpretation tests"
 description: "Contrasts sequents differing in one premise, order, modality, or structural permission, and checks certificates, lambda terms, and displacement proofs."
 ---
 
-A positive test of a calculus is weak evidence on its own. Reversing two words
-can leave a sentence derivable for a different reason, and a prover that
-accepted every sequent would pass every positive test. To isolate the
-contribution of a particular inference, each section below thus states a
-contrast: we vary a premise, an order, a modality, or a structural permission,
-and require the result to change.
+Which inference is responsible for a given derivation? A positive test of a
+calculus is weak evidence on its own. Reversing two words can leave a sentence
+derivable for a different reason, and a prover that accepted every sequent
+would pass every positive test. To isolate the contribution of a particular
+inference, each section below thus states a contrast: it varies a premise, an
+order, a modality, or a structural permission, and requires the result to
+change.
 
 For each positive result, `proved` requires a certificate returned by search
-that passes the [proof checker](../proof.qvr.md). For each negative result we
-require `Refuted`, which reports an exhausted search, or `Invalid`, which
-reports a query outside the signature, and we distinguish the two. The sections
-follow the order of the modules: the [cut-free rules](../rules.qvr.md) and
-their structural variants, certificates, the
+that passes the [proof checker](../proof.qvr.md). Each negative result is
+either `Refuted`, which reports an exhausted search, or `Invalid`, which
+reports a query outside the signature, and the tests distinguish the two. Every
+test bears on the sequents it names and on no others. The sections follow the
+order of the modules: the [cut-free rules](../rules.qvr.md) and their
+structural variants, certificates, the
 [semantic interpretation](../semantics.qvr.md), the
 [labeled calculus](../discontinuity.qvr.md), and the
 [displacement checker](../hypersequent.qvr.md). [The lexicon
@@ -24,10 +26,12 @@ tests](lexicons.qvr.md) make related comparisons with fixed lexical assignments.
 ## Initial sequents
 
 An atomic identity $a \vdash a$ in $\mathbf{NL}$ closes the proof, and it is
-the only step available at that sequent. If search returns a certificate, we
-check it against the rules of the calculus. Otherwise, the result distinguishes
-an ill-formed sequent, a search that exhausted its alternatives, and one that
-exhausted its contraction budget.
+the only step available at that sequent. The first test checks both facts. The
+helper `witnessed` then defines what a positive result means in the remaining
+tests: search returns a certificate, and the certificate passes `check` under
+the same calculus. Any other outcome of search, whether an ill-formed sequent,
+an exhausted set of alternatives, or an exhausted contraction budget, counts as
+a failure of `witnessed`.
 
 ```qvr
 import std.data as D
@@ -89,10 +93,11 @@ $$
 a \vdash b/(a \backslash b) \qquad\text{and}\qquad a \vdash (b/a) \backslash b,
 $$
 
-require us to introduce a hypothetical argument, though neither requires
+require the introduction of a hypothetical argument, though neither requires
 association. The direction of the inner division determines whether the
-hypothesis can combine with the original argument, as we can see by reversing
-that division in the first lifting: $a \vdash b/(b/a)$ is refuted.
+hypothesis can combine with the original argument. Reversing that division in
+the first lifting gives $a \vdash b/(b/a)$, which the test requires to be
+refuted.
 
 ```qvr
 test "both type liftings require hypothetical reasoning even in NL" =
@@ -125,13 +130,13 @@ test "association licenses harmonic composition without changing order" =
 
 ## Products and structure
 
-If we allow only association, the factors must retain their order, whereas if we
-allow only exchange, the tree must retain its unordered structure. We test each
-prediction by varying the property that the rule preserves:
+With association alone, the factors must retain their order, whereas with
+exchange alone, the tree must retain its unordered structure. The test varies
+the property that each rule preserves:
 $(a \bullet b) \bullet c \vdash a \bullet (b \bullet c)$ holds with association
 and fails with exchange alone, and $a \bullet b \vdash b \bullet a$ shows the
-opposite pattern. In the product-free fragment we also need to rule out the use
-of product in an identity.
+opposite pattern. The last expectation checks that the product-free fragment
+rejects a product even in an identity, as a query outside its signature.
 
 ```qvr
 test "product respects association and permutation independently" =
@@ -176,10 +181,10 @@ test "ordinary L refuses empty hypotheses even inside a nonempty goal" =
 ```
 
 Adding `AllowEmpty` licenses empty antecedents, while adding `WithUnit` also
-makes the unit available as a formula. If we could discard an arbitrary word in
-proving the unit, a single atomic hypothesis would suffice, and
-$a \vdash \mathbf{1}$ would be derivable. It is refuted, a prediction we can
-check independently of what follows from the empty antecedent.
+makes the unit available as a formula. If a proof of the unit could discard an
+arbitrary word, a single atomic hypothesis would suffice, and
+$a \vdash \mathbf{1}$ would be derivable. The test requires it to be refuted,
+independently of what follows from the empty antecedent.
 
 ```qvr
 test "the multiplicative unit and the empty antecedent are independent options" =
@@ -196,17 +201,17 @@ test "the multiplicative unit and the empty antecedent are independent options" 
 
 ## Unary and binary modes
 
-From the adjunction between $\Diamond$ and $\Box^{\downarrow}$ we obtain the
-counit and the unit,
+The adjunction between $\Diamond$ and $\Box^{\downarrow}$ yields the counit and
+the unit,
 
 $$
 \Diamond_m \Box_m^{\downarrow} A \vdash A \qquad\text{and}\qquad A \vdash \Box_m^{\downarrow} \Diamond_m A.
 $$
 
 Deriving either converse or using different modes for the two modalities would
-require further assumptions. The scope of the bracket also matters, as we can
-see by enclosing either the entire application or just its argument
-([Kuznetsov, 2017, §2](https://doi.org/10.48550/arXiv.1711.06361)).
+require further assumptions. The scope of the bracket also matters: the test
+encloses first just the argument of an application and then the entire
+application ([Kuznetsov, 2017, §2](https://doi.org/10.48550/arXiv.1711.06361)).
 
 ```qvr
 test "brackets protect boundaries and distinguish diamond from its right adjoint" =
@@ -227,10 +232,11 @@ test "brackets protect boundaries and distinguish diamond from its right adjoint
 
 Given a single link between two modes, [Hepple (1995, §5, rule
 4)](https://doi.org/10.3115/976973.976992) predicts opposite directions of entailment for the indexed
-product and a division of those modes: with `Link(j, i)` we have
-$a \bullet_j b \vdash a \bullet_i b$ and $a \slash_i b \vdash a \slash_j b$, and neither
-converse. We can further test the locality of a structural permission by asking
-whether exchange in one mode licenses exchange in the other.
+product and a division of those modes: with `Link(j, i)`,
+$a \bullet_j b \vdash a \bullet_i b$ and $a \slash_i b \vdash a \slash_j b$ hold, and neither
+converse does. The last expectation tests the locality of a structural
+permission by asking whether exchange in one mode licenses exchange in the
+other.
 
 ```qvr
 test "hybrid linkage is directional for products and contravariant for division" =
@@ -274,11 +280,12 @@ argument on its right. For a leftward functor, the bracket must also cross a
 sister. In the composition case, reassociation makes the second functor the
 sister that the bracket must cross.
 
-We express each rule as a sequent using the [shared Lambek
-notation](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial/notation.qvr.md),
+The test states each rule as a sequent in the [Lambek
+notation of `categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial/notation.qvr.md),
 in which the argument of a leftward slash occurs first. If crossing depends on
 both the movement postulate and the mark, removing either should block crossed
-composition.
+composition. The test checks the sequents that correspond to the rules. It
+does not run the `Control` signature itself.
 
 ```qvr
 test "the weighted control rules have distinct structural premises" =
@@ -307,7 +314,7 @@ test "the weighted control rules have distinct structural premises" =
 A single occurrence of $a$ can establish both conjuncts of $a \wedge a$, though
 it cannot establish both factors of $a \bullet a$ in a linear calculus. The
 corresponding requirement for a disjunction in the antecedent is that the goal
-follow whichever disjunct we substitute
+follow whichever disjunct is substituted
 ([Kuznetsov & Okhotin, 2017, Fig. 6](https://doi.org/10.18653/v1/W17-3414)).
 
 ```qvr
@@ -327,11 +334,11 @@ test "the additives share context and product splits it" =
 
 ## Structural changes in resource count
 
-Expansion allows us to identify identical sisters, whereas weakening allows us to
-discard a sister on the designated side even when the two differ. Proving
-$a \bullet a$ from $a$ requires a second copy of $a$. Since contraction licenses
-this step, a search with a contraction budget of zero must return `Incomplete`
-for this query, and a budget of one suffices.
+Expansion identifies identical sisters, whereas weakening discards a sister on
+the designated side even when the two differ. Proving $a \bullet a$ from $a$
+requires a second copy of $a$. Since contraction licenses this step, a search
+with a contraction budget of zero must return `Incomplete` for this query, and
+a budget of one suffices.
 
 ```qvr
 test "weakening, expansion and contraction act in their declared directions" =
@@ -375,8 +382,9 @@ A lexical assignment consisting of one free variable at index zero gives the
 [interpretation of lifting](../semantics.qvr.md#logical-steps) a variable that
 must remain free under abstraction. The new binder thus shifts this variable to
 index one, and the reading of $a \vdash b/(a \backslash b)$ is
-$\lambda k.\thinspace k\thinspace x$. The interpreter also checks that the lexical assignment
-includes a term for the sole hypothesis.
+$\lambda k.\thinspace k\thinspace x$. The second expectation checks that the
+interpreter returns no reading when the lexical assignment lacks a term for the
+sole hypothesis.
 
 ```qvr
 define read_proof(calc : Calculus, s : Sequent, terms : D.List[L.Lambda.Term]) : D.Option[L.Lambda.Term] !{} =
@@ -398,9 +406,9 @@ test "division introduction shifts free variables before abstraction" =
     expect read_proof(calc=NL, s=lifted, terms=D.Nil) == D.None
 ```
 
-The variable we abstract over in a proof of composition serves as the argument
-of $g$, whose result in turn serves as the argument of $f$, giving
-$\lambda x.\thinspace f\thinspace (g\thinspace x)$. We can check both dependencies by comparing the
+The variable abstracted over in a proof of composition is the argument of $g$,
+whose result is in turn the argument of $f$, giving
+$\lambda x.\thinspace f\thinspace (g\thinspace x)$. The test checks both dependencies by comparing the
 entire term, including the position of the binder.
 
 ```qvr
@@ -419,9 +427,9 @@ test "composition binds the argument of the second function" =
 
 ## A medial gap
 
-In adapting [Hepple (1994, p. 1238, (6))](https://doi.org/10.3115/991250.991353) to the clause level, we
-let the transitive predicate combine first with its object and then with an
-adjective. The object hypothesis thus occurs between its governor and the
+The next test adapts [Hepple (1994, p. 1238, (6))](https://doi.org/10.3115/991250.991353) to the clause
+level: the transitive predicate combines first with its object and then with
+an adjective. The object hypothesis thus occurs between its governor and the
 adjective, precluding abstraction by either ordinary division. Extraction
 discharges it and yields the type $s \uparrow np$.
 
@@ -441,9 +449,9 @@ test "a discharged gap can be medial, an ordinary slash cannot" =
 
 Discharging the intervening argument brings the two halves of the split resource
 into contact, so the calculus can replace them by the original resource.
-Infixation allows us to discharge the peripheral pieces together, whereas a
-single split marker is insufficient as a whole occurrence (p. 1237, Σ.8–11). See
-the [definitions of extraction and
+Infixation discharges the peripheral pieces together, whereas a single split
+marker is insufficient as a whole occurrence (p. 1237, Σ.8–11). See the
+[definitions of extraction and
 infixation](../discontinuity.qvr.md#abstraction).
 
 ```qvr
@@ -470,7 +478,8 @@ test "complementary markers rejoin only when their contents are adjacent" =
 For product elimination the two assumptions must be adjacent and occur in the
 order of the factors. The other cases ask whether an abstraction retains a free
 resource and whether an application uses distinct occurrences whose categories
-satisfy the argument requirement.
+satisfy the argument requirement. The last expectation checks that an
+assumption of the unit is rejected.
 
 ```qvr
 test "a labeled proof tracks occurrences, discharges and product substitution" =
@@ -494,8 +503,9 @@ test "a labeled proof tracks occurrences, discharges and product substitution" =
 ## The boundary of the formula language
 
 Since `Forward(Plain, a, b)` and `Over(a, b)` represent the same category,
-identity should relate the two. A new mode requires a declaration even when it
-could first appear in a premise introduced by a structural rule.
+identity should relate the two. A mode other than the plain one requires a
+declaration even when it could first appear in a premise introduced by a
+structural rule.
 
 ```qvr
 test "plain notational variants normalize and undeclared modes stay unavailable" =
@@ -512,11 +522,11 @@ test "plain notational variants normalize and undeclared modes stay unavailable"
 ## Proof interpretations beyond application
 
 Eliminating a product and exchanging the factors should reverse the order of the
-two projections, so that $a \bullet b \vdash b \bullet a$ reads a term $u$ as
-$\langle \pi_2 u, \pi_1 u \rangle$. A meet on the left gives access to one
-projection, while a meet on the right allows both premises to use the same
-assignment. For the unit axiom the empty assignment yields the designated unit
-reading.
+two projections, so that the proof of $a \bullet b \vdash b \bullet a$ maps a
+term $u$ to $\langle \pi_2 u, \pi_1 u \rangle$. An additive conjunction on the
+left gives access to one projection, while one on the right lets both premises
+use the same assignment. For the unit axiom the empty assignment yields the
+identity function.
 
 ```qvr
 test "product, exchange and meet preserve lexical assignments" =
@@ -554,10 +564,10 @@ test "nonlinear rules track lexical equality and weakening" =
 
 Adding a single directional postulate permits the marked constituent to move to
 the other side. The resulting pair must have the meaning of the second
-hypothesis first. We also test how [postulate
+hypothesis first. The test also checks how [postulate
 validation](../structure.qvr.md#checking-a-structural-postulate) handles an
 undeclared mode, deletion of a resource, growth in structural depth, and a
-repeated variable.
+repeated variable, each of which must yield `Invalid`.
 
 ```qvr
 test "a structural postulate can move a marked constituent across just one sibling" =
@@ -585,8 +595,8 @@ test "a structural postulate can move a marked constituent across just one sibli
 
 A singular noun and a noun underspecified for number can agree, though their
 categories differ. This difference suffices to block identity. Assigning both
-singular and plural to the same noun yields an ill-formed category even if we
-repeat it on both sides of the turnstile.
+singular and plural to the same noun yields an ill-formed category even when it
+is repeated on both sides of the turnstile.
 
 ```qvr
 test "compatible lexical features do not prove an identity" =
@@ -645,8 +655,8 @@ test "discontinuous operations check the indexed outer separator" =
 
 Selecting the first separator in place of the second preserves the sort while
 changing the hyperconfiguration. The same product proof licenses two
-abstractions, depending on which input we discharge. For each corresponding left
-rule the argument and functor must occupy the positions determined by that
+abstractions, depending on which input is discharged. For each corresponding
+left rule the argument and functor must occupy the positions determined by that
 choice.
 
 ```qvr

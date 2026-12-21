@@ -426,9 +426,10 @@ the absence of a result leaves the derivability of the sequent unresolved.
 The rules stated here are those of the [explicit sequent
 checker](rules.qvr.md), which represents antecedents as values, searches
 depth-first, and returns a [certificate](proof.qvr.md#certificates). No test
-in this module compares the two implementations, though the
-[conformance tests](examples/conformance.qvr.md) run both on the sequents they
-name. The [Lambek–Grishin chart](grishin.qvr.md) reuses `Obligations` for a
+in the package compares the two implementations on a common sequent: the
+[lexicon examples](examples/lexicons.qvr.md) exercise the chart on strings, and
+the [conformance tests](examples/conformance.qvr.md) exercise the checker on
+sequents. The [Lambek–Grishin chart](grishin.qvr.md) reuses `Obligations` for a
 calculus whose antecedents are single formulas.
 
 ## References
