@@ -3,14 +3,22 @@ title: "Interpreting categorial signs"
 description: "Turns a CCG or type-logical interpreter of signs into one returning a meaning computed from category and term."
 ---
 
-The interpreters of `ccg.proof` and `tlg.semantics` return a
-[sign](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/sign.qvr.md):
-the category that a proof derives, paired with the lambda term that the proof
-determines. A consumer that needs another meaning representation, for instance
-a typed term whose type is computed from the category, needs both fields.
-`map_sign` turns such an interpreter into one that applies a function of the
-category and the term to each successful result, while the evidence and the
-diagnostic remain those of the grammar that produced the sign.
+How does a client obtain a meaning representation other than the lambda term
+that a categorial proof determines, for instance a typed term whose type is
+computed from the category? The interpreters of `ccg.proof` and `tlg.semantics`
+return a
+[sign](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/sign.qvr.md),
+that is, the category that a proof derives paired with the lambda term that the
+proof determines, and such a client needs both fields.
+
+`map_sign` takes an
+[interpreter](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/interpretation.qvr.md)
+that returns a sign over `Category` and a function `translate` of the category
+and the term. It returns an interpreter over the same evidence that applies
+`translate` to each successful result and returns each diagnostic unchanged.
+Since `translate` is pure and total, `map_sign` adds no failure of its own: the
+resulting interpreter fails exactly where `read` does. The type checker
+establishes these types, and no test in this package exercises `map_sign`.
 
 ```qvr
 import categorial as C

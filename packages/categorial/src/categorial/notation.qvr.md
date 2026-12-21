@@ -4,29 +4,32 @@ description: "Declares a formula language with CCG and Lambek notations, which w
 ---
 
 In *Kim likes Sandy*, *likes* takes *Sandy* to its right to form a verb phrase,
-which in turn takes *Kim* to its left to form a sentence. The category of this
-verb is written in two ways in the literature, which differ in the category of
-the verb phrase. In the convention that [Eisner (1996,
-§2)](https://doi.org/10.3115/981863.981874) adopts for [combinatory categorial
-grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar) (CCG), we
-write $(S \backslash NP) / NP$ for the verb, with the result of each slash on
+which in turn takes *Kim* to its left to form a sentence. Which of
+$(S \backslash NP) / NP$ and $(NP \backslash S) / NP$ is the category of this
+verb? Both are, under different conventions. In the convention that [Eisner
+(1996, §2)](https://doi.org/10.3115/981863.981874) adopts for [combinatory
+categorial
+grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar) (CCG),
+the verb is written $(S \backslash NP) / NP$, with the result of each slash on
 its left. In the convention of [Lambek
-(1958)](https://doi.org/10.1080/00029890.1958.11989160), we write
+(1958)](https://doi.org/10.1080/00029890.1958.11989160), it is written
 $(NP \backslash S) / NP$, with the argument of the backward slash on its left.
 
-We can localize this difference to the interpretation of the backward slash.
-This module declares an [object
+The difference is confined to how the backward slash is read. This module
+declares an [object
 language](https://quivers.dev/reference/qvr/object-languages/) of formulas and
 two [notations](https://quivers.dev/reference/qvr/notation/) for it. Whichever
-notation we open, the [category](../categorial.qvr.md) we obtain from the
-quotation has `S` as the result and `NP` as the argument of that slash.
+notation is open, the [category](../categorial.qvr.md) obtained from a quoted
+verb phrase has `S` as the result and `NP` as the argument of that slash.
 
 ## Formulas
 
 A formula is a category as written, before its atoms and modes are interpreted.
-It has one constructor for each connective of the [category
+`Formula` has one constructor for each connective of the [category
 grammar](../categorial.qvr.md#categories), with a separate constructor for
-each connective that bears a named mode.
+each connective that bears a named mode. Atoms and mode names belong to the
+data sort `Name`, and every other constructor builds a term of the object sort
+`Cat`.
 
 ```qvr
 import categorial as C
@@ -66,10 +69,14 @@ either direction has the precedence of the forward slash.
 | `X ∧ Y` | $X \wedge Y$ | |
 | `X ∨ Y` | $X \vee Y$ | loosest |
 
-In particular, a product binds more tightly than a slash, and a slash more tightly than
-either additive connective, so that `"S" / "NP" ⊗ "NP"` is
-$S / (NP \bullet NP)$. The unit is written `𝟙`. A mode restricts the occurrence
-of the connective on which we write it.
+In particular, a product binds more tightly than a slash, and a slash more
+tightly than either additive connective, so that `"S" / "NP" ⊗ "NP"` is
+$S / (NP \bullet NP)$. The unit is written `𝟙`. A mode written on a connective
+marks that occurrence only.
+
+`Connectives` declares the forms of Table 1 and the precedence relations among
+them. It contains no backward slash, and so a client opens it together with
+one of the two notations of the next section.
 
 ```qvr
 export notation Connectives for Formula
@@ -110,7 +117,9 @@ r_{\mathrm{L}}(\alpha \backslash \beta) = \mathrm{Under}(r_{\mathrm{L}}(\beta), 
 $$
 
 and the two readings agree on every other connective. A formula written
-without a backward slash thus denotes the same category under both.
+without a backward slash thus denotes the same category under both. In each
+notation, the backward slash has the precedence of the forward slash and
+associates to the left as written.
 
 ```qvr
 export notation CCG for Formula
@@ -132,12 +141,14 @@ export notation Lambek for Formula
 [`Category`](../categorial.qvr.md#categories) connective by connective. A
 plain slash or product becomes the corresponding plain constructor, and a
 connective written with a mode $i$ becomes the constructor that bears the mode
-`Restricted(i)`. The unary operators are always written with a mode.
+`Restricted(i)`. The unary operators are always written with a mode. The
+function is total and pure, and it never returns a marked constructor with the
+mode `Plain`.
 
 A grammar might allow exactly the same combinations for a slash bearing a
 particular mode as for a plain slash. Since changing the rules of that grammar
-could distinguish the two, we retain the mode when interpreting the quotation.
-The examples illustrate this point for both the [CCG
+could distinguish the two, `category` retains the mode. The examples check
+particular formulas under both the [CCG
 convention](examples/notation.qvr.md) and the [Lambek
 convention](examples/lambek.qvr.md).
 

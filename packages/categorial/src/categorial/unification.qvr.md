@@ -3,19 +3,19 @@ title: "Application over feature structures"
 description: "Applies a functor encoded as a feature structure to its argument, letting argument and result share values such as number."
 ---
 
-If a modifier combines with a plural noun, how do we ensure that the resulting
+If a modifier combines with a plural noun, what ensures that the resulting
 phrase is plural? The [unification of
 categories](../categorial.qvr.md#unification) cannot express this requirement,
 since it constrains the argument and the result of a slash separately. Following
-[Uszkoreit (1986, §§1.2–1.3)](https://doi.org/10.3115/991365.991422), we instead
+[Uszkoreit (1986, §§1.2–1.3)](https://doi.org/10.3115/991365.991422), I instead
 represent the argument and result of a functor as parts of a single [feature
-structure](https://en.wikipedia.org/wiki/Feature_structure). We can then
-identify their values for number while leaving their other attributes
+structure](https://en.wikipedia.org/wiki/Feature_structure), in which their
+values for number can be identified while their other attributes remain
 independent.
 
-This module defines application for functors represented in this way. We first
-give two layouts for the attributes of a functor, then state application for
-two expressions in surface order, and finally show why the result must be
+This module defines application for functors represented in this way. It first
+gives two layouts for the attributes of a functor, then states application for
+two expressions in surface order, and finally shows why the result must be
 extracted only after the argument has been unified with the functor.
 
 ## Two layouts for a functor
@@ -24,8 +24,8 @@ A functor is a graph, in the sense of
 [`grammar.structures`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/structures.qvr.md),
 with three distinguished paths: `arg` leads to the description of the argument
 it seeks, `val` to the description of the result, and `dir` to a symbol, `left`
-or `right`, naming the side on which the argument occurs. A functor of category
-$X / Y$ thus corresponds to the structure in (1).
+or `right`, that gives the side on which the argument occurs. A functor of
+category $X / Y$ thus corresponds to the structure in (1).
 
 $$
 \begin{bmatrix}
@@ -36,13 +36,17 @@ $$
 \tag{1}
 $$
 
-We consider two ways of placing these attributes. In the `Direct` layout,
+`Layout` offers two ways of placing these attributes. In the `Direct` layout,
 `arg`, `val`, and `dir` are attributes of the functor itself. In the `Nested`
 layout, they are attributes of its `function` value, so that each of the three
-paths is prefixed with `function`. This latter representation allows us to
-distinguish the grammatical properties of a modifier from the properties of the
-function it denotes: a modifier can be an adjective at its root while its
-argument and result are both nominal.
+paths is prefixed with `function`. The nested layout separates the grammatical
+properties of a modifier from the properties of the function it denotes: a
+modifier can be an adjective at its root while its argument and result are both
+nominal.
+
+The attribute names `arg`, `val`, `dir`, and `function` and the symbols `left`
+and `right` are fixed by this module. A client chooses the layout and builds
+its functors with those names.
 
 ```qvr
 import std.data as D
@@ -71,10 +75,10 @@ define orientation(side : C.Direction) : S.Sort !{} =
 
 ## Application in surface order
 
-Let $F$ be the graph of a functor and $A$ the graph of its argument. We write
+Let $F$ be the graph of a functor and $A$ the graph of its argument. Write
 $F \sqcup_\pi G$ for the result of unifying $G$ with the value of the path
 $\pi$ in $F$, which is defined only if $\pi$ is defined in $F$ and the two
-descriptions are consistent, and we write $F|_\pi$ for the subgraph of $F$
+descriptions are consistent, and write $F|_\pi$ for the subgraph of $F$
 reachable from the value of $\pi$. Application on the side $\delta$ is then
 given by (2).
 
@@ -90,10 +94,14 @@ result. Each unification is carried out under the acyclic policy of
 requirement is the counterpart for graphs of the occurs check in the
 unification of terms ([Robinson, 1965](https://doi.org/10.1145/321250.321253)).
 
-The arguments `left` and `right` of `apply` occur in surface order, and the
-direction determines which of the two is the functor. In *the dog*, for
-instance, the functor is the first argument of `apply`, while in *Kim sleeps*
-it is the second.
+`apply` takes a sort hierarchy, a layout, a direction, and two graphs. The
+arguments `left` and `right` occur in surface order, and the direction
+determines which of the two is the functor. In *the dog*, for instance, the
+functor is the first of the two, while in *Kim sleeps* it is the second.
+`apply` returns `None`, with no diagnostic, when (i) either graph has no
+solution under the hierarchy, or the argument has more than one root; (ii) the path to `dir`, `arg`, or `val` is
+undefined in the functor; (iii) the functor's `dir` is inconsistent with the
+requested side; or (iv) the argument is inconsistent with the value of `arg`.
 
 ```qvr
 #! Given two expressions in surface order, check the direction of application
@@ -108,16 +116,17 @@ export define apply(h : S.Hierarchy, layout : Layout, side : C.Direction, left :
 
 ## Projecting the value
 
-Suppose we were to extract the result from the modifier before unifying the
-argument with a plural noun. The two occurrences of the agreement feature would
-then belong to distinct graphs, and learning that the noun is plural would tell
-us nothing about the number of the phrase. We thus project the subgraph rooted
-at `val` only after unification, as the order of operations in (2) requires.
+Suppose that the result were extracted from the modifier before the argument
+was unified with a plural noun. The two occurrences of the agreement feature
+would then belong to distinct graphs, and the plurality of the noun would have
+no bearing on the number of the phrase. `combine` thus projects the subgraph
+rooted at `val` only after unification, as the order of operations in (2)
+requires.
 
-Reentrancy carries the information from the argument to the result.
-When the paths `arg.agr` and `val.agr` lead to the same node of $F$, a
-constraint that $A$ imposes on the first holds of the second, and the
-projection retains that node because it is reachable from `val`. The [agreement
+Reentrancy is what relates the argument to the result. When the paths
+`arg.agr` and `val.agr` lead to the same node of $F$, a constraint that $A$
+imposes on the first holds of the second, and the projection retains that node
+because it is reachable from `val`. The [agreement
 tests](examples/conformance.qvr.md) check which value survives projection in
 each direction of application.
 
@@ -148,10 +157,10 @@ define combine(h : S.Hierarchy, layout : Layout, side : C.Direction, functor : G
 
 Application over feature structures generalizes the [application
 rules](../categorial.qvr.md#selecting-the-directions-of-application) over
-categories: the rules in the
-root module require the argument to have exactly the category the functor
-seeks, while (2) requires only that the two descriptions be consistent and
-passes the result of reconciling them on to the value.
+categories: the rules in the root module require the argument to have exactly
+the category that the functor seeks, while (2) requires only that the two
+descriptions be consistent and passes the result of reconciling them on to the
+value.
 
 ## References
 

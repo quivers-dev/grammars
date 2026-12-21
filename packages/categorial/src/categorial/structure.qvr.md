@@ -3,33 +3,33 @@ title: "The argument structure of a category"
 description: "Summarizes a category by its shape, spine, arity, order, polarity, and atom counts, independently of any deduction."
 ---
 
-A [category](../categorial.qvr.md) is a tree of connectives, but many of the
-questions a grammar asks about it concern only a summary of that tree. How many
-arguments does a verb seek, and in what order? Does a functor take another
-functor as its argument, as a relative pronoun takes a clause that is missing a
-noun phrase? Could the categories of the words in a sentence combine into a
-sentence at all, whatever the rules?
+How many arguments does a verb seek, and in what order? Does a functor take
+another functor as its argument, as a relative pronoun takes a clause that is
+missing a noun phrase? Could the categories of the words in a sentence combine
+into a sentence at all, whatever the rules? A
+[category](../categorial.qvr.md) is a tree of connectives, but each of these
+questions concerns only a summary of that tree.
 
-This module answers such questions without reference to any deduction. We define
-(i) the *shape* of a category, which classifies its outermost connective apart
-from direction and mode; (ii) its *spine*, which lists the arguments a functor
-seeks and the target it yields; (iii) its *order*, which measures how deeply
-arguments are nested inside arguments; (iv) the *polarity* of each occurrence of
-an atomic category; and (v) the *count* of each atomic category, which every
-derivation in the Lambek calculus preserves ([van Benthem,
-1991](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)). As in the root
-module, we write the result of either slash before its argument, and we write
-$X \mid Y$ for a slash of either direction and any mode.
+This module answers such questions without reference to any deduction. It
+defines (i) the *shape* of a category, which classifies its outermost
+connective apart from direction and mode; (ii) its *spine*, which lists the
+arguments that a functor seeks and the target it yields; (iii) its *order*,
+which measures how deeply arguments are nested inside arguments; (iv) the
+*polarity* of each occurrence of an atomic category; and (v) the *count* of
+each atomic category, which every derivation in the Lambek calculus preserves
+([van Benthem, 1991](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)). As in
+the root module, the result of either slash is written before its argument,
+and $X \mid Y$ stands for a slash of either direction and any mode.
 
 ## Shapes
 
 Order, polarity, and count are insensitive to the direction and mode of a
-connective, and they treat the two constructors for a plain connective alike. We
-thus define these three measures over six shapes: an atomic category with or
-without features, the unit, a unary operator applied to its body, a slash with
-its result and argument, a product, and an additive connective. Since `shape` is
-total and has one clause for each constructor of `Category`, an operation
-defined by cases on shapes is defined for every category.
+connective, and they treat the two constructors for a plain connective alike.
+These three measures are thus defined over six shapes: an atomic category with
+or without features, the unit, a unary operator applied to its body, a slash
+with its result and argument, a product, and an additive connective. Since
+`shape` is total and has one clause for each constructor of `Category`, an
+operation defined by cases on shapes is defined for every category.
 
 ```qvr
 import std.data as D
@@ -85,7 +85,7 @@ export define shape(c : C.Category) : Shape !{} =
 
 ## The spine
 
-Consider *gives* in *Kim gives Sandy books*, to which we might assign
+Consider *gives* in *Kim gives Sandy books*, which might be assigned
 $((S \backslash NP) / NP) / NP$. This category seeks three arguments and yields
 a sentence. In general, every category $X$ can be written in exactly one way as
 
@@ -93,12 +93,12 @@ $$
 X = (\cdots(T \mid_n Y_n) \cdots) \mid_1 Y_1, \tag{1}
 $$
 
-where $n \ge 0$ and $T$ is not headed by a slash. We refer to $T$ as the
-*target* of $X$ and to the sequence $Y_1, \ldots, Y_n$, each paired with the
-direction and mode of its slash, as the *spine* of $X$. The spine lists the
-arguments in the order in which a functor of category $X$ combines with them,
-so that the outermost argument comes first, and its length $n$ is the *arity*
-of $X$. Equivalently, with $\varepsilon$ the empty sequence,
+where $n \ge 0$ and $T$ is not headed by a slash. $T$ is the *target* of $X$,
+and the sequence $Y_1, \ldots, Y_n$, each paired with the direction and mode of
+its slash, is the *spine* of $X$. The spine lists the arguments in the order in
+which a functor of category $X$ combines with them, so that the outermost
+argument comes first, and its length $n$ is the *arity* of $X$. Equivalently,
+with $\varepsilon$ the empty sequence,
 
 $$
 \begin{aligned}
@@ -108,19 +108,22 @@ $$
 \tag{2}
 $$
 
-The operation `curried` inverts this decomposition up to the choice of
-constructor for a plain slash: it folds a spine
-back onto a target, so that
+`curried` inverts this decomposition up to the choice of constructor for a
+plain slash: it folds a spine back onto a target, so that
 $\mathrm{curried}(\mathrm{target}(X), \mathrm{arguments}(X))$ is $X$ with each
-plain slash on its spine written in its own constructor.
+plain slash on its spine written in its own constructor. The target and the
+arguments themselves are returned as they were written.
 
 The spine is the structure over which the root module states [harmonic
 composition](../categorial.qvr.md#composition): a composition of degree $n$
 requires the secondary functor to have arity at least $n$ and transfers the
-first $n$ entries of its spine to the result. Note that the spine does not look
-inside a product. The category $S / (NP \bullet NP)$ has arity one, while the
+first $n$ entries of its spine to the result. The spine does not extend into a
+product, though. The category $S / (NP \bullet NP)$ has arity one, while the
 category $(S / NP) / NP$ that the [currying
 rules](../categorial.qvr.md#currying-a-product) derive from it has arity two.
+
+The four operations below are total and pure, and each documented example
+checks its operation on one or two categories.
 
 ```qvr
 #! Return the category that remains once every argument on the spine has been
@@ -181,7 +184,7 @@ export define curried(result : C.Category, spine : D.List[C.Direction * C.Mode *
 A verb seeks arguments that are themselves complete, but a relative pronoun
 like *who* in *the dog who Kim likes* seeks a clause that is missing a noun
 phrase, as in $(N \backslash N) / (S / NP)$. The order of a category
-distinguishes these cases. We define it in (3), where the clause for the
+distinguishes these cases. It is defined in (3), where the clause for the
 slashes is the usual one for categories built from slashes alone.
 
 $$
@@ -194,11 +197,11 @@ $$
 \tag{3}
 $$
 
-The last two lines of (3) extend the definition to the remaining connectives on
-the assumption that only a slash embeds an argument, and so a product, an
-additive connective, or a unary operator contributes no depth of its own. In
-terms of (1), the order of a functor exceeds the order of each of its
-arguments:
+The last two lines of (3) are my extension of the definition to the remaining
+connectives. They assume that only a slash embeds an argument, and so a
+product, an additive connective, or a unary operator contributes no depth of
+its own. In terms of (1), the order of a functor exceeds the order of each of
+its arguments:
 
 $$
 \mathrm{ord}(X) = \max\bigl(\mathrm{ord}(T),\ \max_{1 \le i \le n} \mathrm{ord}(Y_i) + 1\bigr). \tag{4}
@@ -211,6 +214,10 @@ raising](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar#Type-raisi
 assigns to a subject. Categories of order two or more tend to be those involved
 in extraction and in quantifier scope, since these constructions require a
 functor to bind an argument position inside its own argument.
+
+`order` computes (3) by cases on the shape of its argument. The [structure
+examples](examples/structure.qvr.md) check (4) on particular categories by
+computing the order a second time from the spine.
 
 ```qvr
 define larger(a : Int, b : Int) : Int !{} =
@@ -254,25 +261,24 @@ export define order(c : C.Category) : Int !{} =
 
 ## Polarity
 
-In $(N \backslash N) / (S / NP)$, the relative pronoun seeks not a noun
-phrase but a clause that seeks one, and so it must itself fill the position
-that the clause leaves open. The polarity of an occurrence records this
-difference. An occurrence of an atomic category is
-*positive* if it lies in the argument of an even number of slashes and
-*negative* otherwise, a distinction that corresponds to the one between
+In $(N \backslash N) / (S / NP)$, the relative pronoun seeks a clause that
+itself seeks a noun phrase, and so the pronoun must fill the position that the
+clause leaves open. The polarity of an occurrence records this difference from
+a noun phrase that the pronoun would consume. An occurrence of an atomic
+category is *positive* if it lies in the argument of an even number of slashes
+and *negative* otherwise, a distinction that corresponds to the one between
 [covariant and contravariant
 positions](https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science))
-in a function type. The root of a
-category is positive, the argument of a slash has the opposite polarity from
-the slash itself, and every other operand has the same polarity as its
-connective.
+in a function type. The root of a category is positive, the argument of a slash
+has the opposite polarity from the slash itself, and every other operand has
+the same polarity as its connective.
 
 `occurrences` lists the atomic categories in a category from left to right in
 the order of the constructors, that is, with the result of a slash before its
 argument. For the relative pronoun, it returns $N^{+}$, $N^{-}$, $S^{-}$, and
 $NP^{+}$: the pronoun yields a noun modifier, consumes a noun and a clause, and
 provides the noun phrase that corresponds to the gap. A featured atom is listed
-under its name.
+under its name, and the unit contributes no occurrence.
 
 ```qvr
 export family Polarity : Type deriving (Eq, Ord, Show)
@@ -326,12 +332,12 @@ export define occurrences(c : C.Category) : D.List[Polarity * String] !{} =
 
 ## Counting atoms
 
-We can see that *the sleeps* is not a sentence without trying any rule, since
-the determiner $NP / N$ requires a noun and the input contains none. We make
-this reasoning general with the count of [van Benthem
-(1991)](https://doi.org/10.1016/S0049-237X%2809%29X7024-2). For an atomic
-category $p$, the count $\mathrm{count}_p(X)$ is the number of positive
-occurrences of $p$ in $X$ minus the number of negative ones, or equivalently
+*The sleeps* can be seen not to be a sentence without trying any rule, since
+the determiner $NP / N$ requires a noun and the input contains none. The count
+of [van Benthem (1991)](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)
+makes this reasoning general. For an atomic category $p$, the count
+$\mathrm{count}_p(X)$ is the number of positive occurrences of $p$ in $X$ minus
+the number of negative ones, or equivalently
 
 $$
 \begin{aligned}
@@ -359,14 +365,17 @@ shared category $Y$, forming a product adds the counts of its factors, and
 currying replaces
 $\mathrm{count}_p(X) - (\mathrm{count}_p(A) + \mathrm{count}_p(B))$ with an
 equal difference. A sentence can thus be derived by those rules only if the
-categories of its words balance against the category of the sentence.
+categories of its words balance against the category of the sentence. This
+argument is given in prose only: the package checks balance on instances of
+each rule and does not prove the invariant.
 
-`counts` returns the count of every atomic category at once as a finite map
-that omits the atomic categories whose count is zero. Two categories thus have
-the same counts just in case they have equal maps, and `balanced` compares the
-map for the antecedents taken together with the map for the succedent. Since
-features and modes play no role in (5), a category and its unification with
-another always have the same counts.
+`count` returns the count of one atomic category. `counts` returns the count
+of every atomic category at once as a finite map that omits the atomic
+categories whose count is zero. Two categories thus have the same counts just
+in case they have equal maps, and `balanced` compares the map for the
+antecedents taken together with the map for the succedent. Since features and
+modes play no role in (5), a category and its unification with another always
+have the same counts.
 
 ```qvr
 define weight(p : Polarity) : Int !{} =
@@ -453,16 +462,18 @@ calculus in which the antecedents could be permuted freely, and so a balanced
 sequence of categories must still be parsed.
 
 Second, (5) has no clause for the additive connectives, and none could be
-added. From the antecedent $X \wedge Y$ we can derive the succedent $X$ and,
-equally, the succedent $Y$ ([Kanazawa, 1992](https://doi.org/10.1007/BF00171695)), and so a count
-that every derivation preserved would have to assign $X \wedge Y$, $X$, and
-$Y$ the same value. A potential worry is thus that
-`count` and `balanced` accept categories containing $\wedge$ and $\vee$ at all.
-We keep them total because polarity is well defined for every category: an
-additive connective passes its polarity to both operands, and `count` reports
-the resulting difference. While this difference is a faithful summary of the
-occurrences, it cannot bear on derivability, and so `multiplicative` should
-hold of every category in a sequent before an imbalance is taken to refute it.
+added. The antecedent $X \wedge Y$ derives the succedent $X$ and, equally, the
+succedent $Y$ ([Kanazawa, 1992](https://doi.org/10.1007/BF00171695)), and so a
+count that every derivation preserved would have to assign $X \wedge Y$, $X$,
+and $Y$ the same value.
+
+A potential worry is thus that `count` and `balanced` accept categories
+containing $\wedge$ and $\vee$ at all. I keep them total because polarity is
+well defined for every category: an additive connective passes its polarity to
+both operands, and `count` reports the resulting difference. While this
+difference is a faithful summary of the occurrences, it cannot bear on
+derivability, and so `multiplicative` should hold of every category in a
+sequent before an imbalance is taken to refute it.
 
 ```qvr
 #! Check that a category contains neither additive connective.
@@ -498,11 +509,13 @@ define both_multiplicative(x : C.Category, y : C.Category) : Bool !{} =
 ```
 
 The [structure examples](examples/structure.qvr.md) apply these measures to
-verbs, raised subjects, and relative pronouns, and they compare the verdict of
-`balanced` with the number of derivations a deduction finds. The spine is built
-from [`slash` and `unslash`](../categorial.qvr.md#slashes-and-their-arguments),
-and [`canonical`](../categorial.qvr.md#testing-compatibility) gives the form of
-a category that `curried` reconstructs.
+verbs, raised subjects, and relative pronouns, and they compare the result of
+`balanced` with the number of derivations that a deduction finds. The spine is
+built from [`slash` and
+`unslash`](../categorial.qvr.md#slashes-and-their-arguments). When every plain
+slash of a category lies on its spine and its bundles are already in canonical
+form, the category that `curried` reconstructs is the one that
+[`canonical`](../categorial.qvr.md#testing-compatibility) returns.
 
 ## References
 
