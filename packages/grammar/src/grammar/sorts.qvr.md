@@ -1,5 +1,5 @@
 ---
-title: "Which refinements are compatible?"
+title: "Sort hierarchies"
 description: "Represents sort hierarchies with multiple inheritance, with subtype tests, an acyclicity check, and the meet and join of sorts."
 ---
 

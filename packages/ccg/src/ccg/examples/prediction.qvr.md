@@ -1,5 +1,5 @@
 ---
-title: "Which pair combines first?"
+title: "The order of combination under prediction"
 description: "Tests predictive composition for subjects and several arguments, finding one analysis per string without ordinary composition and two with it."
 ---
 

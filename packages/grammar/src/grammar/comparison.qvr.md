@@ -1,5 +1,5 @@
 ---
-title: "What information do two descriptions share?"
+title: "Subsumption and generalization"
 description: "Decides subsumption between two feature structures and computes their generalization, the most informative graph that subsumes both."
 ---
 

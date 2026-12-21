@@ -1,5 +1,5 @@
 ---
-title: "Which combinations reach the chart goal?"
+title: "The category that each combinator derives"
 description: "Adds a selecting third word to check the exact category that each combinator yields in the unmarked and four-mode charts."
 ---
 

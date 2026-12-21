@@ -1,5 +1,5 @@
 ---
-title: "Which attributes can a sign have?"
+title: "Appropriate attributes"
 description: "Declares which attributes each sort bears and with what value sorts, and checks feature structures against the declarations."
 ---
 

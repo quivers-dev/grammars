@@ -53,7 +53,7 @@ export deduction signature Composition
     rules forward_slot[n <= 2, m <= 3, p in {EitherSide, OnRight}], backward_slot[n <= 2, m <= 3, p in {EitherSide, OnLeft}]
 ```
 
-## Which argument fills which role?
+## The argument that fills each role
 
 The two arguments of a verb can belong to the same category without filling the same semantic role, and a set of categories would conflate them. The operations thus represent the multiset as a list of *slots*, so that an occurrence of a category is identified by its index, and a proof specifies which compatible slot an expression fills even if the category and permitted direction are the same for both. The index also fixes the correspondence with the interpretation: counting from zero, the slot at index $j$ is argument $j$ of the functor's meaning. The [scrambling examples](examples/scrambling.qvr.md#multiplicity) fill two indistinguishable slots in both orders and obtain two interpretations.
 

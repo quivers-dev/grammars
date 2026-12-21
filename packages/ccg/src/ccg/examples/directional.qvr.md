@@ -1,5 +1,5 @@
 ---
-title: "When does a slash become inert?"
+title: "Inert slashes under crossed composition"
 description: "Tests when crossed composition in O-CCG makes transferred slashes inert, starting from a published example and varying the degree bound."
 ---
 

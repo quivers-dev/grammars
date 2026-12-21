@@ -1,5 +1,5 @@
 ---
-title: "Which noun phrases can bind a reflexive?"
+title: "The noun phrases that can bind a reflexive"
 description: "Finds the noun phrases that c-command a reflexive in a derivation tree and builds a minimal pair by replacing the subject."
 ---
 

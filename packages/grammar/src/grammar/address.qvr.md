@@ -1,5 +1,5 @@
 ---
-title: "Which node of a derivation is which?"
+title: "Addresses of derivation tree nodes"
 description: "Names derivation tree nodes by Gorn address, with subtree selection and replacement, dominance, precedence, and c-command."
 ---
 

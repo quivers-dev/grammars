@@ -1,5 +1,5 @@
 ---
-title: "Which paths have the same value?"
+title: "Solving descriptions into feature structures"
 description: "Solves descriptions of sorts, arcs, and path identities into rooted feature structures, and unifies them at a root or path."
 ---
 

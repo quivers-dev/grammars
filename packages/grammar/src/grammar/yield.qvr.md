@@ -1,5 +1,5 @@
 ---
-title: "How many intervals does a constituent occupy?"
+title: "Constituents that occupy two intervals"
 description: "Extends the chart signature with constituents that occupy two intervals, for discontinuous patterns such as Dutch cross-serial dependencies."
 ---
 

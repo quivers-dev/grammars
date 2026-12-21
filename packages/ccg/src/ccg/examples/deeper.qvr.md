@@ -71,7 +71,7 @@ test "a primary argument with two slashes is lifted in either direction" [number
     expect lift(sentence=["p", "fun", "zero"]) == 0 within 1e-9
 ```
 
-## Which slash licenses each step?
+## The slash that licenses each step
 
 The grammar `Marked` gives the same words slash modes. When `p` and `g` compose at degree three, the innermost slash changes from free to harmonic, while the two outer slashes retain their stars. Replacing the free innermost slash with a star, as in `g*`, blocks the composition.
 

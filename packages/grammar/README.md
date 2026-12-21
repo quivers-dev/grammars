@@ -134,11 +134,11 @@ them failed.
   asks what two partial descriptions of one constituent jointly require. It
   unifies a person description with a number description in both orders, and
   the result rejects a conflicting plural.
-- [Which noun phrases can bind a reflexive?](src/grammar/examples/command.qvr.md)
+- [The noun phrases that can bind a reflexive](src/grammar/examples/command.qvr.md)
   finds the noun phrases that c-command a reflexive in a derivation tree. Only
   the subject remains, and replacing the subject yields the other member of a
   minimal pair.
-- [What does a successful unification preserve?](src/grammar/examples/conformance.qvr.md)
+- [Properties of feature structures](src/grammar/examples/conformance.qvr.md)
   tests eight properties of feature structures, from sharing across the roots
   of a rule to inherited appropriateness and unbounded paths.
 - [Aligning repeated entries and silent leaves](src/grammar/examples/derivation.qvr.md)

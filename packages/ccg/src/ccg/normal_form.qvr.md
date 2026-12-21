@@ -1,5 +1,5 @@
 ---
-title: "Which derivations does a normal form retain?"
+title: "Normal forms for derivations"
 description: "Implements the Eisner normal form and the Hockenmaier and Bisk extensions, for charts and for checking explicit proofs."
 ---
 

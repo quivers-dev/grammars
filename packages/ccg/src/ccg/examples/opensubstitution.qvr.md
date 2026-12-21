@@ -29,7 +29,7 @@ lexicon Probes for Cases
     "active" : ModeBwd(Mark(Active, Star), S, ModeBwd(Mark(Active, FreeLeft), A, U)) = c
 ```
 
-## Does composition change the result?
+## Substitution with composition added
 
 Both `same` and `active` require a category whose outer slash is backward and has the mode `FreeLeft`. Since they differ only in the activity they require of this slash, the choice of final word shows whether substitution has preserved the activity of the primary's outer slash.
 

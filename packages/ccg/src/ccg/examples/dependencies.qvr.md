@@ -1,5 +1,5 @@
 ---
-title: "Which word fills which argument?"
+title: "The word that fills each argument"
 description: "Checks the dependency analysis on raising, coordination, substitution, and ambiguous phrases against dependencies expected on linguistic grounds."
 ---
 

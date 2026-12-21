@@ -1,5 +1,5 @@
 ---
-title: "How far away can an object be?"
+title: "Regular path expressions"
 description: "Evaluates regular path expressions on solved feature structures to state functional uncertainty, such as a topic embedded at any depth."
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: "When do two descriptions agree?"
+title: "Feature bundles with atomic values"
 description: "Unifies, compares, and generalizes feature bundles with atomic values, using a canonical form to decide agreement."
 ---
 

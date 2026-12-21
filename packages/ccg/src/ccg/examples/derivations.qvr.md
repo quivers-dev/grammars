@@ -1,5 +1,5 @@
 ---
-title: "What does a proof establish?"
+title: "Minimal pairs of accepted and rejected proofs"
 description: "Pairs accepted CCG proofs with minimally different rejected ones to isolate the assignment, policy, or restriction each relies on."
 ---
 
