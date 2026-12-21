@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.4.0] - Unreleased
 
 The Grammars workspace publishes this version.
 
@@ -15,7 +17,7 @@ The Grammars workspace publishes this version.
 - **Breaking.** `Goals` replaces `tlg.chart.Sentences` and `tlg.grishin.Sentences`. It proves each category that a grammar declares with a `goal_category` fact.
 - **Breaking.** `tlg.displacement.PermutationClosure` completes at the categories declared by `goal_category` facts in place of `S`.
 
-## 0.3.0 - 2026-12-13
+## [0.3.0] - 2026-12-13
 
 ### Added
 
@@ -28,10 +30,16 @@ The Grammars workspace publishes this version.
 
 - Each citation links to its DOI, and the references are collected in `REFERENCES.md`.
 
-## 0.2.0 - 2026-12-12
+## [0.2.0] - 2026-12-12
 
 ### Added
 
 - An inspector for explicit proofs, which recovers a shared derivation tree labelled with sequents and inferences.
 - A report of the first rejected inference, with its sequent and child path. Lexical locations are left to the analysis that aligns the proof.
 - Package overviews, and links from the literate modules to related operations and examples.
+
+## [0.1.0] - 2026-12-11
+
+### Added
+
+- Initial release.
