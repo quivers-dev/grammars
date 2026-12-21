@@ -24,17 +24,20 @@ type-logical grammar in
 
 Use Quivers >=0.91 with its `layers` extra. In a checkout, set the `categorial` dependency of a local project to the path of this package before running `qvr lock`, and then import `categorial` in a QVR module. The [first worked example](src/categorial/examples/application.qvr.md) contains a runnable QVR test that counts the derivations of two sentences.
 
+Install Quivers with the `layers` extra using Python 3.14 or later. Run
+`qvr add` from the directory containing your project's `qvr.toml`. The commands
+below install Quivers and add the registry release of `categorial`.
+
+```sh
+python -m pip install 'quivers[layers]>=0.91'
+qvr add categorial
+```
+
+Quivers resolves `categorial` through its default atproto index. See the
+[package guide](https://quivers.dev/reference/qvr/packages/) for version
+constraints and lockfiles.
+
 ## Interface
-
-The table below gives the role of each public module, in the order of the manifest.
-
-| Module | Role |
-| --- | --- |
-| [`categorial`](src/categorial.qvr.md) | Defines categories with slashes, products, and modalities, their unification with diagnostics, and deduction signatures for grammars to extend. |
-| [`categorial.unification`](src/categorial/unification.qvr.md) | Applies a functor encoded as a feature structure to its argument, letting argument and result share values such as number. |
-| [`categorial.notation`](src/categorial/notation.qvr.md) | Declares a formula language with CCG and Lambek notations, which write the backward slash in opposite argument orders. |
-| [`categorial.structure`](src/categorial/structure.qvr.md) | Summarizes a category by its shape, spine, arity, order, polarity, and atom counts, independently of any deduction. |
-| [`categorial.interpretation`](src/categorial/interpretation.qvr.md) | Turns a CCG or type-logical interpreter of signs into one returning a meaning computed from category and term. |
 
 The principal abstraction is the datatype `Category`. Every operation on
 categories is a pure, total function, and an operation that can fail returns an
@@ -75,20 +78,9 @@ combinatory categorial grammar and type-logical grammar, respectively, and the
 feature bundles and feature structures come from
 [`grammar`](https://github.com/quivers-dev/grammars/tree/main/packages/grammar).
 
-### Add to a QVR project
-
-Install Quivers with the `layers` extra using Python 3.14 or later. Run
-`qvr add` from the directory containing your project's `qvr.toml`. The commands
-below install Quivers and add the registry release of `categorial`.
-
-```sh
-python -m pip install 'quivers[layers]>=0.87'
-qvr add categorial
-```
-
-Quivers resolves `categorial` through its default atproto index. See the
-[package guide](https://quivers.dev/reference/qvr/packages/) for version
-constraints and lockfiles.
+Each module lists the works it cites under its own References heading. The
+root module also collects every work cited in the package, each with the pages
+that cite it, under [Package references](src/categorial.qvr.md#package-references).
 
 ### Writing a grammar
 
@@ -117,30 +109,6 @@ relative pronoun, computes its order, and checks that the categories of *the
 sleeps* cannot combine into a sentence because they leave a noun unaccounted
 for.
 
-### Run the examples and tests
-
-Quivers reads the `.qvr.md` files directly, and the examples include the
-lexical entries they use. From the root of the
-[workspace repository](https://github.com/quivers-dev/grammars), the first
-command below links `categorial` to `grammar` by path, then locks, builds, and
-runs every literate test of the package. The second runs one example in place,
-with the package directories as module roots.
-
-```sh
-qvr ci source --member categorial
-qvr test --root packages/grammar --root packages/categorial packages/categorial/categorial/examples/application.qvr.md
-```
-
-### References
-
-Each module lists the works it cites under its own References heading. The
-root module also collects every work cited in the package, each with the pages
-that cite it, under [Package references](src/categorial.qvr.md#package-references).
-
-### License
-
-[MIT](LICENSE)
-
 ## Examples
 
 - [Directions of application](src/categorial/examples/application.qvr.md) How many derivations do two short sentences have when a grammar admits backward application alone or both directions, over one lexicon? *Kim sleeps* has one under either choice, and *the dog sleeps* has one only with both directions.
@@ -151,6 +119,18 @@ that cite it, under [Package references](src/categorial.qvr.md#package-reference
 - [Structural measures of lexical categories](src/categorial/examples/structure.qvr.md) What do four lexical categories determine before any rule applies? Their spines, orders, polarities, and atom counts are computed, and an unbalanced sequence has no derivation while a balanced one may have none.
 
 ## Checks
+
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below links `categorial` to `grammar` by path, then locks, builds, and
+runs every literate test of the package. The second runs one example in place,
+with the package directories as module roots.
+
+```sh
+qvr ci source --member categorial
+qvr test --root packages/grammar/src --root packages/categorial/src packages/categorial/src/categorial/examples/application.qvr.md
+```
 
 Run `qvr ci source --member categorial` at the workspace root to stage the `grammar` dependency by path and run the literate checks of this package. With a lockfile in this package directory, `qvr test --no-cache src` runs the same literate checks. Each test checks particular categories or sentences. The only numerical comparisons are derivation counts in the counting semiring, compared with whole numbers within 1e-9.
 

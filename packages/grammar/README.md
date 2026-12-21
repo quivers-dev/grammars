@@ -25,7 +25,7 @@ package, install Quivers and run `qvr add` from the directory that contains
 your project's `qvr.toml`, as below.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.87'
+python -m pip install 'quivers[layers]>=0.91'
 qvr add grammar
 ```
 
@@ -157,7 +157,7 @@ root.
 
 ```sh
 qvr ci source --member grammar
-qvr test --root packages/grammar packages/grammar/grammar/examples/attributes.qvr.md
+qvr test --root packages/grammar/src packages/grammar/src/grammar/examples/attributes.qvr.md
 ```
 
 With a lockfile in this package directory, `qvr test --no-cache src` runs the
