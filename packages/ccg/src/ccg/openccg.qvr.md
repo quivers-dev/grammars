@@ -129,4 +129,4 @@ This module contains no QVR tests of its own. The two example modules count proo
 
 ## References
 
-- Kuhlmann, M., Koller, A., & Satta, G. (2015). Lexicalization and generative power in CCG. *Computational Linguistics*, 41(2), 215–247. [doi:10.1162/COLI_a_00219](https://doi.org/10.1162/COLI_a_00219)
+- Kuhlmann, M., Koller, A., & Satta, G. (2015). Lexicalization and generative power in CCG. *Computational Linguistics*, 41(2), 187–219. [doi:10.1162/COLI_a_00219](https://doi.org/10.1162/COLI_a_00219)
