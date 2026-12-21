@@ -179,8 +179,7 @@ hypothesis $\lVert A_i\rVert^{i,i+1}$, and the goal is $\lVert C\rVert^{0,n}$.
 
 ```qvr
 export define boundary(i : Int) : Logic.Term !{} =
-    let label <- D.show_int(i)
-    return Fun(label, End)
+    Positions.boundary(i)
 
 export define check_sentence(xs : D.List[C.Category], p : Proof, goal : C.Category) : Bool !{} =
     let n <- D.length[C.Category](xs)
