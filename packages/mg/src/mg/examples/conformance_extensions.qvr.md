@@ -6,7 +6,8 @@ description: "Sets convergent derivations beside ones differing in a single rule
 These minimal pairs continue those of the
 [first set](conformance.qvr.md), with the same baseline verb and the same
 helper functions. Each pair sets a derivation that converges beside one that
-differs from it in a single property of the grammar or the lexicon.
+differs from it in a single property of the grammar or the lexicon, and each
+test supports its claim for the derivations it lists.
 
 ```qvr
 import mg.chains as M
@@ -69,11 +70,12 @@ test "excorporation leaves one mobile head and ATB leaves one mobile phrase" =
 ## Movement of a remnant
 
 The noun *N* selects *M* and bears ${-}\mathit{wh}$. Without incorporation,
-the whole phrase moves: *N M V*. When *N* incorporates into the verb, the
+the entire phrase moves: *N M V*. When *N* incorporates into the verb, the
 phrase that later moves contains only *M*, a remnant. Reversing the direction
 of incorporation changes the relative order of the two heads and leaves the
 remnant where it was, which gives *M N V* and *M V N*. A covert licensor
-cannot check a remnant that is awaiting pronunciation.
+cannot check a remnant that is awaiting pronunciation, which is the fourth
+case of the test.
 
 ```qvr
 define remnant(incorporate : Incorporation, mode : Strength) : D.Option[String] !{} =
@@ -108,7 +110,7 @@ The second test follows
 [Fowlie (2013, Definition 5.3 and Figure 10)](https://aclanthology.org/W13-3002/).
 A modifier takes a specifier after attaching, and then both the host and the
 modifier move, with the level preserved at each step by `select_specifier`
-and `attract`.
+and `attract`. The test checks the derived string of this one derivation.
 
 ```qvr
 define focus(level : String, host_tail : Tail, adj_tail : Tail, delayed : Bool) : D.Option[String] !{} =
@@ -183,10 +185,11 @@ The remaining sections test the [derivation interpreter](../derivations.qvr.md),
 whose proofs correspond to the derivation trees of
 [Fowlie & Koller (2017, Figures 2–4)](https://aclanthology.org/W17-6202/). The
 proof of *who laughed* has three leaves, of which the complementizer is
-silent. The controls show the two halves of acceptance separately. A proof
-can be well formed at every step and fail to converge, because the root has
-the wrong category or a mover or a selector is left unchecked. And a proof can
-fail at a step, because a leaf names an index outside the lexicon or because
+silent. The controls show the two halves of acceptance separately. First, a
+proof can be well formed at every step and fail to converge: the root has the
+wrong category, a mover is left in the store, or a lexical item still has a
+licensee or a selector to check. Second, a proof can fail at a step, because a
+leaf gives an index outside the lexicon (too large or negative) or because
 Merge is undefined for its daughters.
 
 ```qvr
@@ -215,10 +218,14 @@ Under the `Shared` policy, a specifier's chains are identified with matching
 chains of its governor, and the governor may have chains that the specifier
 lacks. In the first derivation, both contain a wh chain, and one copy is
 pronounced: *w n v*. In the second, only the governor does, and the
-specifier's *w* is pronounced in place. Coordination would reject the second
-derivation, since it requires the stores to match in full. The two other
-policies reject the first: `Transparent` pools the stores and obtains two wh
-chains, and `Island` does not admit a specifier that has a mover.
+specifier's *w* is pronounced in place. In the third, the specifier's chain
+has a further licensee, no chain of the governor matches it, and the
+derivation is undefined.
+
+Coordination would reject the second derivation, since it requires the stores
+to match in full, though the test here does not call `coordinate`. The two
+other policies reject the first: `Transparent` pools the stores and obtains
+two wh chains, and `Island` does not admit a specifier that has a mover.
 
 ```qvr
 define nonconjunct(policy : Extraction, tail : Tail) : D.Option[String] !{} =
@@ -312,8 +319,8 @@ identical hypotheses, and one filler then discharges the result. The first
 derivation does this with one overt nominal for the arguments of both *h* and
 *v*. Replacing the lower hypothesis with an actual mover gives two chains
 with the same exposed licensee, which is the collision of his Figure 3, and
-this holds whether or not the mover is pronounced. A hypothesis that is never
-discharged leaves the final licensor without a mover.
+the derivation is rejected whether the mover is overt or silent. A hypothesis
+that is never discharged leaves the final licensor without a mover.
 
 ```qvr
 define controller(hypothetical : Bool, overt : String, fill : Bool) : D.Option[String] !{} =

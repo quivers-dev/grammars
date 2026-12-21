@@ -7,14 +7,17 @@ Each setting of a [`Rules`](../chains.qvr.md#choosing-the-rules) record, and
 each operation that the other modules add to Merge and Move, makes a claim
 about which derivations converge. This example tests those claims as minimal
 pairs: a derivation that converges is set beside one that differs from it in a
-single property of the grammar or the lexicon and does not. The strings are
-schematic, with *s*, *v*, and *o* standing for a subject, a verb, and an
-object, and the lexical entries determine everything else.
+single property of the grammar or the lexicon and does not converge. The
+strings are schematic, with *s*, *v*, and *o* standing for a subject, a verb,
+and an object, and the lexical entries determine everything else. Each test
+supports its claim for the derivations it lists and for no others.
 
 The baseline is a verb that selects two nominals under the
-[`standard()`](rule_profiles.qvr.md) rules.
-As a lexical head it takes its first argument, the complement, on the right,
-and as a derived head it takes the second, the specifier, on the left.
+[`standard()`](rule_profiles.qvr.md) rules. As a lexical head it takes its
+first argument, the complement, on the right, and as a derived head it takes
+the second, the specifier, on the left. The block below defines the verb and
+the derivation of *s v o*, both of which the
+[second set of minimal pairs](conformance_extensions.qvr.md) reuses.
 
 ```qvr
 import mg.chains as M
@@ -48,18 +51,23 @@ test "lexical complements follow and specifiers precede" =
 
 [Stabler (1997, §§2.1–2.3)](https://doi.org/10.1007/BFb0052152) derives
 subject-verb-object, subject-object-verb, and verb-subject-object orders from
-one underlying structure by varying the strength of features. We hold the
-overt vocabulary fixed and vary (i) whether the licensor that checks the
-object's case is strong, in which case the object is pronounced in the
-position to which it moves, and (ii) whether the verb incorporates into the
-heads above it. A weak licensor with the object in place gives *S V O*, a
-strong one gives *S O V*, and incorporation into the silent heads above the
-subject gives *V S O*.
+one underlying structure by varying the strength of features. The function
+`order_example` holds the overt vocabulary fixed and varies (i) whether the
+licensor that checks the object's case is strong, in which case the object is
+pronounced in the position to which it moves, and (ii) whether the verb
+incorporates into the heads above it. A weak licensor with the object in place
+gives *S V O*, a strong one gives *S O V*, and incorporation into the silent
+heads above the subject gives *V S O*.
 
-In the last two derivations, the pronunciation chosen for the object's chain
-at Merge is incompatible with the licensor that has to check it: a chain
-already pronounced in place cannot be attracted overtly, and a chain awaiting
-pronunciation cannot be checked covertly.
+In the last two derivations of the test, the pronunciation chosen for the
+object's chain at Merge is incompatible with the licensor that has to check
+it: a chain already pronounced in place cannot be attracted overtly, and a
+chain awaiting pronunciation cannot be checked covertly.
+
+The block below also defines three helpers that later sections use: `options`
+builds a `Rules` record with head movement, covert movement, and rightward
+movement all enabled; `d` builds a lexical nominal with a given sequence of
+licensees; and `accepted` tests whether an operation was defined.
 
 ```qvr
 export define options(order : Order, locality : Locality, extraction : Extraction) : Rules !{} =
@@ -102,12 +110,15 @@ test "overt case and incorporation change order independently" =
 ## Choosing a complement
 
 Under `Structural` order, whether the head is lexical or derived determines
-the side of its argument, and a selector that names a side is rejected. Under
-`Directional` order the selector must name the side, and one that does not is
-rejected. The last three assertions concern incorporation. It requires
-`heads = true`, and when a head incorporates its complement's head as a prefix
-or a suffix, the order of the two is that of the affix and no longer that of
-the selector's side.
+the side of its argument, and a selector that states a side is rejected. Under
+`Directional` order the selector must state the side, and one that does not is
+rejected. The first four assertions of the test below check these two
+conditions on a lexical head.
+
+The last three assertions concern incorporation. It requires `heads = true`,
+and when a head incorporates its complement's head as a prefix or a suffix,
+the affix determines the order of the two heads, whichever side the selector
+states.
 
 ```qvr
 family Setup : Type
@@ -192,10 +203,10 @@ undefined. Under `UniqueAtMove`, they can coexist after Merge, but a licensor
 for $k$ cannot attract either.
 
 With `Capacity(2)`, either can move, and a derivation has to say which:
-`move_at` takes the index of the chain in the store, and the two choices
-yield *O S V* and *S O V*. An index beyond the store is rejected. The use of
-an index follows the observation of
-[Fowlie (2013, §2, footnote 2)](https://aclanthology.org/W13-3002/) that
+`move_at` takes the index of the chain among those in the store that match
+the licensor, and the two choices yield *O S V* and *S O V*. An index beyond
+the matching chains is rejected. The use of an index follows the observation
+of [Fowlie (2013, §2, footnote 2)](https://aclanthology.org/W13-3002/) that
 without the constraint Move is a relation and not a function.
 
 ```qvr
@@ -224,7 +235,9 @@ Merge, their exposed licensees differ. It is the checking of $k$ that exposes
 a second ${-}\mathit{wh}$, and so a grammar that examined the store only at
 Merge would not detect the violation. Under `Capacity(1)`, the Move step is
 undefined. Under `UniqueAtMove`, it is defined, and the violation would arise
-only when a licensor for wh tried to attract one of the two.
+only when a licensor for wh tried to attract one of the two. The test below
+stops at the Move step that checks $k$ and does not include that later
+licensor.
 
 ```qvr
 define collision(limit : Locality) : Bool !{} =
@@ -293,12 +306,16 @@ category of prepositional phrases incomparable with all three, following
 A *small* modifier can thus attach outside a *green* one, and the reverse
 order is undefined, as with *small green ball* and the degraded
 *green small ball*. A prepositional phrase attaches on the right after an
-adjective and leaves the [level](../adjunction.qvr.md#the-partial-order)
+adjective and, by the definition of
+[`ordered`](../adjunction.qvr.md#the-partial-order), leaves the level
 unchanged; forcing it to the left is also possible. A category that is not
 eligible to modify nouns cannot attach at all.
 
 In each converging case the determiner selects the modified noun as an $n$,
-since the order constrains adjunction and is invisible to Merge.
+since the order constrains adjunction and is invisible to Merge. The block
+below defines the two relations that `ordered` takes from its caller,
+`type_allowed` for eligibility and `above` for the order, and the test checks
+the five cases in the order of the preceding paragraph.
 
 ```qvr
 export define type_allowed(w : String, y : String) : Bool !{} =
@@ -333,9 +350,9 @@ test "ordered adjunction tracks the last comparable level while Merge sees the h
 [`adjoin`](../adjunction.qvr.md#asymmetric-adjunction) is applied twice to one
 host. The first adjunct is pronounced to the right of the host. The second
 bears a licensee, and so it is stored and pronounced where a higher licensor
-attracts it. The derivation uses the `Island` policy throughout, which
-establishes that the restriction on extraction from an adjunct does not limit
-movement of the adjunct.
+attracts it. The derivation uses the `Island` policy throughout, and so it
+shows, for this one case, that the restriction on extraction from an adjunct
+does not limit movement of the adjunct.
 
 ```qvr
 define moving_adjunct() : D.Option[String] !{} =
