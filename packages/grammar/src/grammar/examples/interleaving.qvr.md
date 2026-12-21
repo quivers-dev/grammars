@@ -123,7 +123,7 @@ lexicon Pieces for Halves
     "y" : Half(S) = y
     "z" : C = z
 
-deduction Joined[W = std.semiring.Counting] : Letter -> Letter [start=S, depth=3]
+deduction Joined[W = std.semiring.Counting] : Letter -> Letter [start=S, depth=3, tolerance=0.0]
     extends Halves
     lexicon Pieces
     rule pair_halves : span(I, J, Half(X)), span(K, L, Half(X)) |- pair(I, J, K, L, X)
