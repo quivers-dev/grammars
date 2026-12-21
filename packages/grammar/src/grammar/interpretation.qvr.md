@@ -121,3 +121,34 @@ expect run_linked(1, 1, "sleep") == D.Ok(true)
 expect run_linked(2, 1, "sleep") == D.Err(EvidenceRejected(2))
 expect run_linked(1, 1, "") == D.Err(MeaningRejected("missing predicate"))
 ```
+
+```qvr
+define nonempty(value : String) : Bool !{} =
+    return value != ""
+
+define unchanged(value : String) : String !{} =
+    return value
+
+define run_mapped(requested : Int, occurrence : Int, value : String) : D.Result[Int, Bool] !{} =
+    let assignment : Assignment = {occurrence = occurrence, value = value}
+    let read <- map_meaning[Int * Assignment, Int, String, Bool](lookup, nonempty)
+    read((requested, assignment))
+
+define run_unchanged(requested : Int, occurrence : Int, value : String) : D.Result[Int, String] !{} =
+    let assignment : Assignment = {occurrence = occurrence, value = value}
+    let read <- map_meaning[Int * Assignment, Int, String, String](lookup, unchanged)
+    read((requested, assignment))
+
+define run_lookup(requested : Int, occurrence : Int, value : String) : D.Result[Int, String] !{} =
+    let assignment : Assignment = {occurrence = occurrence, value = value}
+    lookup((requested, assignment))
+```
+
+```qvr example
+expect run_mapped(1, 1, "sleep") == D.Ok(true)
+expect run_mapped(1, 1, "") == D.Ok(false)
+expect run_mapped(2, 1, "sleep") == D.Err(2)
+expect run_unchanged(1, 1, "sleep") == run_lookup(1, 1, "sleep")
+expect run_unchanged(2, 1, "sleep") == run_lookup(2, 1, "sleep")
+expect run_unchanged(1, 1, "") == run_lookup(1, 1, "")
+```

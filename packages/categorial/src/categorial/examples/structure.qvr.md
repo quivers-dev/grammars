@@ -31,7 +31,7 @@ the relative pronoun directly.
 The second test checks that a plain slash written with the constructor for a
 marked slash is rebuilt in its own constructor. Both slashes of the category
 tested lie on its spine, and so the rebuilt category is the [canonical
-form](../../categorial.qvr.md#testing-compatibility) of the original.
+form](../compatibility.qvr.md#testing-compatibility) of the original.
 
 ```qvr
 import std.data as D

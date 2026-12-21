@@ -99,6 +99,108 @@ test "path sharing across daughters and mother" =
     expect not agree("sg", "pl")
 ```
 
+```qvr
+define singular() : G.Graph !{} =
+    G.rooted(D.Cons(G.Arc(0, "number", 1), D.Cons(G.Typed(1, S.Symbol("sg")), D.Nil)))
+
+define refined_at_path() : Bool !{} =
+    let rule <- rule_graph()
+    let agr = D.Cons("head", D.Cons("agr", D.Nil))
+    let number = D.Cons("head", D.Cons("agr", D.Cons("number", D.Nil)))
+    let result <- G.unify_path(S.Flat, G.Acyclic, rule, 0, agr, singular())
+    case result
+        D.Some(g) =>
+            let shared <- G.shared(g, 0, number, 1, number)
+            let mother <- G.shared(g, 2, number, 1, number)
+            let value <- G.at(g, 1, number)
+            case value
+                D.Some(i) =>
+                    let sort <- G.label(g, i)
+                    let singular_value <- S.Sort.eq(sort, S.Symbol("sg"))
+                    return shared && mother && singular_value
+                D.None =>
+                    return false
+        D.None =>
+            return false
+
+define undefined_cases() : Bool !{} =
+    let rule <- rule_graph()
+    let missing <- G.unify_path(S.Flat, G.Acyclic, rule, 0, D.Cons("head", D.Cons("tense", D.Nil)), singular())
+    let beyond <- G.unify_path(S.Flat, G.Acyclic, rule, 3, D.Nil, singular())
+    let negative <- G.unify_at(S.Flat, G.Acyclic, rule, -1, singular())
+    let two_roots <- G.unify_at(S.Flat, G.Acyclic, singular(), 0, rule)
+    let a <- D.is_some[G.Graph](missing)
+    let b <- D.is_some[G.Graph](beyond)
+    let c <- D.is_some[G.Graph](negative)
+    let d <- D.is_some[G.Graph](two_roots)
+    return not a && not b && not c && not d
+
+define single_rooted() : Bool !{} =
+    let left = G.rooted(D.Cons(G.Arc(0, "n", 1), D.Cons(G.Typed(1, S.Symbol("sg")), D.Nil)))
+    let right = G.rooted(D.Cons(G.Arc(0, "p", 1), D.Cons(G.Typed(1, S.Symbol("3")), D.Nil)))
+    let clash = G.rooted(D.Cons(G.Arc(0, "n", 1), D.Cons(G.Typed(1, S.Symbol("pl")), D.Nil)))
+    let both <- G.unify(S.Flat, G.Acyclic, left, right)
+    let conflict <- G.unify(S.Flat, G.Acyclic, left, clash)
+    let multirooted <- G.unify(S.Flat, G.Acyclic, rule_graph(), left)
+    case both
+        D.Some(g) =>
+            let n <- G.at(g, 0, D.Cons("n", D.Nil))
+            let p <- G.at(g, 0, D.Cons("p", D.Nil))
+            let has_n <- D.is_some[Int](n)
+            let has_p <- D.is_some[Int](p)
+            let c <- D.is_some[G.Graph](conflict)
+            let m <- D.is_some[G.Graph](multirooted)
+            return has_n && has_p && not c && not m
+        D.None =>
+            return false
+
+define projected() : Bool !{} =
+    let entry <- G.solve(S.Flat, G.Acyclic, inflected("sg"))
+    case entry
+        D.Some(g) =>
+            let agr <- G.at(g, 0, D.Cons("head", D.Cons("agr", D.Nil)))
+            case agr
+                D.Some(i) =>
+                    let part <- G.project(g, i)
+                    case part
+                        D.Some(p) =>
+                            let kept <- G.nodes(p)
+                            let size <- D.set_size[Int](kept)
+                            let value <- G.at(p, 0, D.Cons("number", D.Nil))
+                            let head <- G.at(p, 0, D.Cons("head", D.Nil))
+                            case value
+                                D.Some(j) =>
+                                    let sort <- G.label(p, j)
+                                    let same <- S.Sort.eq(sort, S.Symbol("sg"))
+                                    let no_head <- D.is_some[Int](head)
+                                    return size == 2 && same && not no_head
+                                D.None =>
+                                    return false
+                        D.None =>
+                            return false
+                D.None =>
+                    return false
+        D.None =>
+            return false
+
+define projected_missing() : Bool !{} =
+    let entry <- G.solve(S.Flat, G.Acyclic, inflected("sg"))
+    case entry
+        D.Some(g) =>
+            let part <- G.project(g, 99)
+            let found <- D.is_some[G.Graph](part)
+            return not found
+        D.None =>
+            return false
+
+test "unification at a path, on single roots, and projection" =
+    expect refined_at_path()
+    expect undefined_cases()
+    expect single_rooted()
+    expect projected()
+    expect projected_missing()
+```
+
 ## Identifications and cycles
 
 A path that leads back to the node at which it started induces a cycle. Two
@@ -125,6 +227,8 @@ test "a cycle is distinct from structure sharing" =
     expect not feasible(G.Acyclic, D.Cons(G.Arc(0, "next", 1), D.Cons(G.Same(1, 0), D.Nil)))
     expect feasible(G.Acyclic, D.Cons(G.Arc(0, "i", 1), D.Cons(G.Arc(0, "j", 1), D.Nil)))
     expect not feasible(G.Acyclic, D.Cons(G.Typed(1, S.Kind("unreachable")), D.Nil))
+    expect not feasible(G.Acyclic, D.Cons(G.Same(5, 6), D.Nil))
+    expect not feasible(G.Rational, D.Cons(G.Same(5, 6), D.Nil))
     expect not feasible(G.Acyclic, D.Cons(G.Same(0, -1), D.Nil))
     expect not feasible(G.Rational, D.Cons(G.Typed(0, S.Symbol("x")), D.Cons(G.Arc(0, "a", 1), D.Nil)))
 ```
@@ -150,6 +254,8 @@ show that longer chains of identifications are followed to a fixed point.
 ```qvr
 test "unique values are enforced after equating parents" =
     expect not feasible(G.Acyclic, D.Cons(G.Arc(0, "p", 1), D.Cons(G.Arc(0, "p", 2), D.Cons(G.Arc(1, "v", 3), D.Cons(G.Arc(2, "v", 4), D.Cons(G.Typed(3, S.Symbol("sg")), D.Cons(G.Typed(4, S.Symbol("pl")), D.Nil)))))))
+    expect not feasible(G.Acyclic, D.Cons(G.Arc(0, "p", 1), D.Cons(G.Arc(0, "p", 2), D.Cons(G.Arc(1, "q", 3), D.Cons(G.Arc(2, "q", 4), D.Cons(G.Arc(3, "v", 5), D.Cons(G.Arc(4, "v", 6), D.Cons(G.Typed(5, S.Symbol("sg")), D.Cons(G.Typed(6, S.Symbol("pl")), D.Nil)))))))))
+    expect feasible(G.Acyclic, D.Cons(G.Arc(0, "p", 1), D.Cons(G.Arc(0, "p", 2), D.Cons(G.Arc(1, "q", 3), D.Cons(G.Arc(2, "q", 4), D.Cons(G.Arc(3, "v", 5), D.Cons(G.Arc(4, "v", 6), D.Cons(G.Typed(5, S.Symbol("sg")), D.Cons(G.Typed(6, S.Symbol("sg")), D.Nil)))))))))
 ```
 
 ## Control and shared paths
@@ -230,6 +336,21 @@ test "appropriateness is inherited and covers terminal nodes" =
     expect agreement(A.Total, D.Cons(G.Arc(0, "agr", 1), D.Cons(G.Typed(1, S.Kind("singular")), D.Nil)))
     expect not agreement(A.Partial, D.Cons(G.Arc(0, "agr", 1), D.Cons(G.Typed(1, S.Kind("case")), D.Nil)))
     expect not agreement(A.Partial, D.Cons(G.Arc(0, "unknown", 1), D.Nil))
+    expect not agreement(A.Partial, D.Cons(G.Arc(0, "agr", 1), D.Nil))
+    expect not agreement(A.Total, D.Cons(G.Arc(0, "agr", 1), D.Nil))
+    expect not agreement(A.Total, D.Cons(G.Arc(0, "agr", 1), D.Cons(G.Typed(1, S.Kind("singular")), D.Cons(G.Arc(0, "unknown", 2), D.Nil))))
+```
+
+```qvr
+define doubly_required(value : S.Sort) : Bool !{} =
+    let h = S.Below("word", "sign", S.Below("singular", "number", S.Flat))
+    let schema = A.Field(S.Kind("sign"), "agr", S.Kind("number"), A.Field(S.Kind("word"), "agr", S.Kind("singular"), A.End))
+    let g <- G.rooted(D.Cons(G.Typed(0, S.Kind("word")), D.Cons(G.Arc(0, "agr", 1), D.Cons(G.Typed(1, value), D.Nil))))
+    A.well_typed(h, G.Acyclic, schema, A.Partial, g)
+
+test "a node must satisfy every declaration it inherits for one attribute" =
+    expect doubly_required(S.Kind("singular"))
+    expect not doubly_required(S.Kind("number"))
 ```
 
 ## Following arbitrarily many complements

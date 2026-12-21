@@ -21,6 +21,7 @@ resulting interpreter fails exactly where `read` does. The type checker
 establishes these types, and no test in this package exercises `map_sign`.
 
 ```qvr
+import std.data as D
 import categorial as C
 import grammar.interpretation as I
 import grammar.sign as G
@@ -41,3 +42,25 @@ where
 The function that constructs each interpreter, `ccg.proof.interpretation` or
 `tlg.semantics.interpretation`, determines how the grammar checks its proof
 and assigns meanings to its hypotheses.
+
+```qvr
+define read_sign(evidence : Int) : D.Result[String, G.Sign[C.Category]] !{} =
+    if evidence == 0 then
+        return D.Ok(G.Paired(C.Atom("NP"), L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("kim", L.Base("e")))))
+    else
+        return D.Err("no proof")
+
+define reduce(pair : C.Category * L.Lambda.Term) : C.Category * L.Lambda.Term !{} =
+    let (category, term) = pair
+    let normal <- L.Lambda.Term.normalize(term)
+    return (category, normal)
+
+define interpreted(evidence : Int) : D.Result[String, C.Category * L.Lambda.Term] !{} =
+    let read <- map_sign[Int, String, C.Category * L.Lambda.Term](read_sign, reduce)
+    read(evidence)
+```
+
+```qvr example
+expect interpreted(0) == D.Ok((C.Atom("NP"), L.Const("kim", L.Base("e"))))
+expect interpreted(1) == D.Err("no proof")
+```

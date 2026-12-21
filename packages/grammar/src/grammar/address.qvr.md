@@ -21,427 +21,15 @@ address, the size and depth of a tree, and the relations of dominance,
 precedence, and c-command. Its last section tests each of them on one small
 tree.
 
-## Tree domains
-
-Let $\mathbb{N}^{\ast}$ be the set of finite sequences of natural numbers,
-with $\varepsilon$ the empty sequence and $uv$ the concatenation of $u$ and
-$v$. A *tree domain* is a finite, nonempty set $D \subseteq
-\mathbb{N}^{\ast}$ that satisfies two closure conditions.
-
-$$
-uv \in D \implies u \in D
-\qquad\qquad
-ui \in D \text{ and } j < i \implies uj \in D
-$$
-
-The first condition says that every node other than the root $\varepsilon$
-has a mother, and the second that the daughters of a node are numbered
-consecutively from zero. A tree with labels in $A$ is then a function $t : D
-\to A$. The address stored in an
-[`Occurrence`](derivation.qvr.md) by [`leaves`](derivation.qvr.md) and
-[`fold`](derivation.qvr.md) is an element of this domain, represented as a
-list of integers.
-
-`label` and `children` give uniform access to the label and the daughters of
-a node. A leaf has no daughters, and so `children` returns the empty list for
-it.
-
 ```qvr
 import std.data as D
 import grammar.derivation as V
-
-#! Return the label at the root of the tree.
-export define label[A : Type](tree : V.Tree[A]) : A !{} =
-    case tree
-        V.Tip(a, _) =>
-            return a
-        V.DerivationBranch(a, _) =>
-            return a
-
-#! Return the daughters of the root in order. A leaf has none.
-export define children[A : Type](tree : V.Tree[A]) : D.List[V.Tree[A]] !{} =
-    case tree
-        V.Tip(_, _) =>
-            return D.Nil
-        V.DerivationBranch(_, daughters) =>
-            return daughters
-```
-
-## Selecting a subtree
-
-The subtree of $t$ at $u \in D$, written $t/u$, has the domain $\lbrace v :
-uv \in D \rbrace$ and the labeling $(t/u)(v) = t(uv)$. Selection is thus a
-partial operation on arbitrary sequences: it is defined exactly when $u \in
-D$. `subtree` computes it by following one daughter index at a time, and it
-returns `D.None` as soon as an index is negative, falls beyond the last
-daughter, or would descend below a leaf. `label_at` returns the label of the
-selected node under the same condition.
-
-```qvr
-#! Return the subtree at the address, or `D.None` if the address lies outside
-#! the tree's domain.
-export define subtree[A : Type](tree : V.Tree[A], address : D.List[Int]) : D.Option[V.Tree[A]] !{} =
-    case address
-        D.Nil =>
-            return D.Some(tree)
-        D.Cons(i, rest) =>
-            let daughters <- children[A](tree)
-            let daughter <- D.nth[V.Tree[A]](daughters, i)
-            case daughter
-                D.None =>
-                    return D.None
-                D.Some(child) =>
-                    subtree[A](child, rest)
-
-#! Return the label of the node at the address, if the address is in the domain.
-export define label_at[A : Type](tree : V.Tree[A], address : D.List[Int]) : D.Option[A] !{} =
-    let found <- subtree[A](tree, address)
-    case found
-        D.None =>
-            return D.None
-        D.Some(node) =>
-            let a <- label[A](node)
-            return D.Some(a)
-```
-
-## Replacing a subtree
-
-The dual operation $t[u \mapsto s]$ replaces the subtree at $u$ with $s$ and
-leaves every node that $u$ does not dominate in place. Substitution of this
-kind is what combines elementary structures in tree-rewriting formalisms, and
-it also states a minimal pair: two derivations that differ in exactly one
-constituent. The two operations satisfy the following laws for every $u \in
-D$.
-
-$$
-t[u \mapsto s]/u = s
-\qquad\qquad
-t[u \mapsto t/u] = t
-$$
-
-As with selection, replacement is undefined when $u \notin D$, and `replace`
-then returns `D.None`. In particular, it does not extend a tree by replacing
-at an address one step beyond its last daughter, since the result of doing so
-would depend on a position that the tree does not contain. The replacement
-keeps the locations of its own leaves, and the locations of the other leaves
-are unchanged.
-
-```qvr
-#! Replace the subtree at the address, or return `D.None` if the address lies
-#! outside the tree's domain.
-export define replace[A : Type](tree : V.Tree[A], address : D.List[Int], replacement : V.Tree[A]) : D.Option[V.Tree[A]] !{} =
-    case (address, tree)
-        (D.Nil, _) =>
-            return D.Some(replacement)
-        (D.Cons(i, rest), V.DerivationBranch(a, daughters)) =>
-            let updated <- replace_child[A](daughters, i, rest, replacement)
-            case updated
-                D.None =>
-                    return D.None
-                D.Some(changed) =>
-                    return D.Some(V.DerivationBranch(a, changed))
-        _ =>
-            return D.None
-
-define replace_child[A : Type](daughters : D.List[V.Tree[A]], index : Int, rest : D.List[Int], replacement : V.Tree[A]) : D.Option[D.List[V.Tree[A]]] !{} =
-    case daughters
-        D.Nil =>
-            return D.None
-        D.Cons(first, others) =>
-            if index == 0 then
-                let changed <- replace[A](first, rest, replacement)
-                case changed
-                    D.None =>
-                        return D.None
-                    D.Some(child) =>
-                        return D.Some(D.Cons(child, others))
-            else
-                if index < 0 then
-                    return D.None
-                else
-                    let later <- replace_child[A](others, index - 1, rest, replacement)
-                    case later
-                        D.None =>
-                            return D.None
-                        D.Some(changed) =>
-                            return D.Some(D.Cons(first, changed))
-```
-
-Testing the second law requires a comparison of two trees. Since the type of
-labels is a parameter, `equal` takes the equality on labels as an argument.
-Two trees are equal just in case they have the same domain, the same label at
-each address, and the same location at each leaf.
-
-```qvr
-#! Check whether two trees have the same shape, labels, and leaf locations.
-export define equal[A : Type](eq : A * A -> Bool !{}, left : V.Tree[A], right : V.Tree[A]) : Bool !{} =
-    case (left, right)
-        (V.Tip(a, p), V.Tip(b, q)) =>
-            let same_label <- eq(a, b)
-            let same_place <- V.Location.eq(p, q)
-            return same_label && same_place
-        (V.DerivationBranch(a, xs), V.DerivationBranch(b, ys)) =>
-            let same_label <- eq(a, b)
-            if same_label then
-                equal_children[A](eq, xs, ys)
-            else
-                return false
-        _ =>
-            return false
-
-define equal_children[A : Type](eq : A * A -> Bool !{}, xs : D.List[V.Tree[A]], ys : D.List[V.Tree[A]]) : Bool !{} =
-    case (xs, ys)
-        (D.Nil, D.Nil) =>
-            return true
-        (D.Cons(x, xx), D.Cons(y, yy)) =>
-            let same <- equal[A](eq, x, y)
-            if same then
-                equal_children[A](eq, xx, yy)
-            else
-                return false
-        _ =>
-            return false
-```
-
-## Size and depth
-
-The *size* of a tree is the number of its nodes, $|D|$, and its *depth* is
-the length of its longest address, $\max_{u \in D} |u|$. Both are instances
-of [`fold`](derivation.qvr.md): a leaf contributes one node at depth zero, and
-a branch adds one to the sum, or to the maximum, of the values computed for
-its daughters. A branch without daughters has depth zero under this
-definition, since its only address is $\varepsilon$.
-
-```qvr
-#! Count the nodes of the tree.
-export define size[A : Type](tree : V.Tree[A]) : Int !{} =
-    V.fold[A, Int](tree, one, count)
-where
-    define one(occurrence : V.Occurrence[A]) : Int !{} =
-        return 1
-
-    define count(a : A, address : D.List[Int], results : D.List[Int]) : Int !{} =
-        let below <- D.fold_left[Int, Int](plus, 0, results)
-        return below + 1
-
-    define plus(x : Int, y : Int) : Int !{} =
-        return x + y
-
-#! Return the length of the longest address in the tree.
-export define depth[A : Type](tree : V.Tree[A]) : Int !{} =
-    V.fold[A, Int](tree, zero, deepest)
-where
-    define zero(occurrence : V.Occurrence[A]) : Int !{} =
-        return 0
-
-    define deepest(a : A, address : D.List[Int], results : D.List[Int]) : Int !{} =
-        case results
-            D.Nil =>
-                return 0
-            _ =>
-                let below <- D.fold_left[Int, Int](larger, 0, results)
-                return below + 1
-
-    define larger(x : Int, y : Int) : Int !{} =
-        if x < y then
-            return y
-        else
-            return x
-```
-
-## Enumerating the domain
-
-`domain` lists every address of a tree in
-[preorder](https://en.wikipedia.org/wiki/Tree_traversal): a node comes before
-its daughters, and the daughters follow in order. The length of the result is
-the size of the tree, and each of its elements selects a subtree.
-
-```qvr
-#! List the addresses of the tree in preorder.
-export define domain[A : Type](tree : V.Tree[A]) : D.List[D.List[Int]] !{} =
-    V.fold[A, D.List[D.List[Int]]](tree, single, gather)
-where
-    define single(occurrence : V.Occurrence[A]) : D.List[D.List[Int]] !{} =
-        let V.Occurs(_, _, address) = occurrence
-        return D.Cons(address, D.Nil)
-
-    define gather(a : A, address : D.List[Int], results : D.List[D.List[D.List[Int]]]) : D.List[D.List[Int]] !{} =
-        let below <- D.concat[D.List[Int]](results)
-        return D.Cons(address, below)
-```
-
-## Dominance and precedence
-
-Two relations on addresses express most of the structural content of a tree.
-An address $u$ *dominates* $v$, written $u \trianglelefteq v$, just in case
-$u$ is a prefix of $v$. An address $u$ *precedes* $v$, written $u \prec v$,
-just in case the two diverge and $u$ takes the earlier daughter at the point
-of divergence.
-
-$$
-u \trianglelefteq v \iff \exists w.\ v = uw
-\qquad\qquad
-u \prec v \iff \exists w, u', v', i < j.\ u = wiu' \text{ and } v = wjv'
-$$
-
-Dominance is a [partial order](https://ncatlab.org/nlab/show/partial+order),
-with strict part $u \triangleleft v$. The meet of two addresses in this order
-is their longest common prefix, which is the address of the lowest node that
-dominates both, and `common_ancestor` returns it.
-
-```qvr
-#! Return the longest common prefix of the two addresses, i.e. the address of
-#! the lowest node that dominates both.
-export define common_ancestor(a : D.List[Int], b : D.List[Int]) : D.List[Int] !{} =
-    case (a, b)
-        (D.Cons(i, aa), D.Cons(j, bb)) if i == j =>
-            let rest <- common_ancestor(aa, bb)
-            return D.Cons(i, rest)
-        _ =>
-            return D.Nil
-```
-
-Dominance and precedence are mutually exclusive and jointly exhaustive. That
-is, for any two addresses $u$ and $v$, exactly one of the following holds.
-
-$$
-u = v \qquad u \triangleleft v \qquad v \triangleleft u \qquad u \prec v
-\qquad v \prec u
-$$
-
-This follows from comparing the two sequences at the first position where
-they differ. If there is no such position within the shorter sequence, one is
-a prefix of the other, and otherwise the daughter indices at that position
-order them. The preorder that `domain` returns is the linear order in which
-$u$ comes before $v$ just in case $u \triangleleft v$ or $u \prec v$.
-
-The three relations below are defined on addresses alone, so they take no
-tree and do not check that either address lies in a domain.
-
-```qvr
-#! Check whether the first address is a prefix of the second. Dominance is
-#! reflexive.
-export define dominates(a : D.List[Int], b : D.List[Int]) : Bool !{} =
-    case (a, b)
-        (D.Nil, _) =>
-            return true
-        (D.Cons(i, aa), D.Cons(j, bb)) if i == j =>
-            dominates(aa, bb)
-        _ =>
-            return false
-
-#! Check whether the first address is a proper prefix of the second.
-export define properly_dominates(a : D.List[Int], b : D.List[Int]) : Bool !{} =
-    let above <- dominates(a, b)
-    let below <- dominates(b, a)
-    return above && not below
-
-#! Check whether the two addresses diverge with the first taking the earlier
-#! daughter. Neither address then dominates the other.
-export define precedes(a : D.List[Int], b : D.List[Int]) : Bool !{} =
-    case (a, b)
-        (D.Cons(i, aa), D.Cons(j, bb)) =>
-            if i == j then
-                precedes(aa, bb)
-            else
-                return i < j
-        _ =>
-            return false
-```
-
-## C-command
-
-Dominance and precedence do not by themselves determine which noun phrases can
-serve as the antecedent of a reflexive. In *Jo saw herself*, the subject
-neither dominates nor is dominated by the object, and the same holds of the
-possessor in *Jo's sister saw herself*, which cannot be the antecedent. The
-relation standardly used to separate the two cases is
-[c-command](https://en.wikipedia.org/wiki/C-command), a member of the family
-of command relations studied by Barker and Pullum, ["A theory of command
-relations"](https://doi.org/10.1007/BF00630515) (1990).
-
-Let $\beta_t(u)$ be the longest proper prefix of $u$ that has at least two
-daughters in $t$, if there is one. Then $u$ c-commands $v$ in $t$ just in case
-the following three conditions hold.
-
-$$
-u, v \in D
-\qquad\qquad
-u \not\trianglelefteq v \text{ and } v \not\trianglelefteq u
-\qquad\qquad
-\beta_t(u) \trianglelefteq v
-$$
-
-Unlike dominance and precedence, c-command depends on the tree as well as on
-the two addresses, because whether a node branches is a fact about the tree's
-domain. Passing over the nonbranching nodes matters for derivations that
-contain unary steps: a word that is the sole daughter of its phrase c-commands
-whatever that phrase c-commands.
-
-One might instead define the relation on the mother of $u$, which requires no
-reference to the tree. While this simpler relation coincides with c-command
-on trees in which every branch has at least two daughters, it would make the
-result depend on whether a grammar records a unary step, and so I use the
-branching-node definition. This choice does not settle which command relation
-a particular analysis of binding should use.
-
-`parent` returns the mother of an address, and `branching_ancestor` computes
-$\beta_t(u)$ for $u \in D$ by ascending from the mother until it reaches a
-node with two daughters. `c_commands` returns false whenever either address
-lies outside the domain or the first has no branching ancestor, as at the
-root.
-
-```qvr
-#! Return the address of the mother, or `D.None` at the root.
-export define parent(a : D.List[Int]) : D.Option[D.List[Int]] !{} =
-    case a
-        D.Nil =>
-            return D.None
-        D.Cons(_, D.Nil) =>
-            return D.Some(D.Nil)
-        D.Cons(i, rest) =>
-            let above <- parent(rest)
-            case above
-                D.None =>
-                    return D.None
-                D.Some(p) =>
-                    return D.Some(D.Cons(i, p))
-
-#! Return the longest proper prefix of the address whose node has at least two
-#! daughters, if there is one.
-export define branching_ancestor[A : Type](tree : V.Tree[A], a : D.List[Int]) : D.Option[D.List[Int]] !{} =
-    let above <- parent(a)
-    case above
-        D.None =>
-            return D.None
-        D.Some(p) =>
-            let node <- subtree[A](tree, p)
-            case node
-                D.None =>
-                    return D.None
-                D.Some(mother) =>
-                    let daughters <- children[A](mother)
-                    case daughters
-                        D.Cons(_, D.Cons(_, _)) =>
-                            return D.Some(p)
-                        _ =>
-                            branching_ancestor[A](tree, p)
-
-#! Check whether the node at the first address c-commands the node at the
-#! second: both are in the domain, neither dominates the other, and the lowest
-#! branching node properly dominating the first dominates the second.
-export define c_commands[A : Type](tree : V.Tree[A], a : D.List[Int], b : D.List[Int]) : Bool !{} =
-    let commander <- subtree[A](tree, a)
-    let commanded <- subtree[A](tree, b)
-    let over <- dominates(a, b)
-    let under <- dominates(b, a)
-    let branching <- branching_ancestor[A](tree, a)
-    case (commander, commanded, branching)
-        (D.Some(_), D.Some(_), D.Some(p)) =>
-            let reaches <- dominates(p, b)
-            return reaches && not over && not under
-        _ =>
-            return false
+export import grammar.address.trees
+export import grammar.address.relations
+import grammar.address.trees as T
+import grammar.address.relations as R
+open T
+open R
 ```
 
 ## A transitive clause
@@ -582,26 +170,16 @@ define exclusive(a : D.List[Int], b : D.List[Int]) : Bool !{} =
     return n1 + n2 + n3 + n4 + n5 == 1
 
 define exclusive_with(a : D.List[Int], others : D.List[D.List[Int]]) : Bool !{} =
-    case others
-        D.Nil =>
-            return true
-        D.Cons(b, rest) =>
-            let ok <- exclusive(a, b)
-            if ok then
-                exclusive_with(a, rest)
-            else
-                return false
+    D.all[D.List[Int]](against, others)
+where
+    define against(b : D.List[Int]) : Bool !{} =
+        exclusive(a, b)
 
 define exclusive_over(todo : D.List[D.List[Int]], all : D.List[D.List[Int]]) : Bool !{} =
-    case todo
-        D.Nil =>
-            return true
-        D.Cons(a, rest) =>
-            let ok <- exclusive_with(a, all)
-            if ok then
-                exclusive_over(rest, all)
-            else
-                return false
+    D.all[D.List[Int]](row, todo)
+where
+    define row(a : D.List[Int]) : Bool !{} =
+        exclusive_with(a, all)
 
 define partitions() : Bool !{} =
     let t <- clause()
@@ -655,6 +233,58 @@ define commands() : Bool !{} =
 
 test "c-command passes over unary steps and excludes dominance" =
     expect commands()
+```
+
+```qvr
+define ascends() : Bool !{} =
+    let t <- clause()
+    let top : D.List[Int] = D.Nil
+    let outside <- branching_ancestor[String](t, D.Cons(0, D.Cons(0, D.Cons(0, D.Cons(5, D.Nil)))))
+    let object <- branching_ancestor[String](t, D.Cons(1, D.Cons(1, D.Nil)))
+    let reflexive <- branching_ancestor[String](t, D.Cons(1, D.Cons(1, D.Cons(0, D.Nil))))
+    let root <- branching_ancestor[String](t, top)
+    let a <- D.Option.eq[D.List[Int]](same_address, outside, D.Some(top))
+    let b <- D.Option.eq[D.List[Int]](same_address, object, D.Some(D.Cons(1, D.Nil)))
+    let c <- D.Option.eq[D.List[Int]](same_address, reflexive, D.Some(D.Cons(1, D.Nil)))
+    let d <- D.is_some[D.List[Int]](root)
+    return a && b && c && not d
+
+test "the branching ancestor is the longest branching proper prefix, inside or outside the domain" =
+    expect ascends()
+```
+
+```qvr
+define laws_at(t : V.Tree[String], u : D.List[Int]) : Bool !{} =
+    let pronoun = V.Tip("her", V.AtToken(2))
+    let original <- subtree[String](t, u)
+    let changed <- replace[String](t, u, pronoun)
+    case (original, changed)
+        (D.Some(s), D.Some(c)) =>
+            let restored <- replace[String](t, u, s)
+            let selected <- subtree[String](c, u)
+            case (restored, selected)
+                (D.Some(r), D.Some(x)) =>
+                    let first <- equal[String](D.eq_string, x, pronoun)
+                    let second <- equal[String](D.eq_string, r, t)
+                    return first && second
+                _ =>
+                    return false
+        _ =>
+            return false
+
+define laws_everywhere(t : V.Tree[String]) : Bool !{} =
+    let addresses <- domain[String](t)
+    let listed <- D.length[D.List[Int]](addresses)
+    let nodes <- size[String](t)
+    let all_hold <- D.all[D.List[Int]](holds, addresses)
+    return all_hold && listed == nodes
+where
+    define holds(u : D.List[Int]) : Bool !{} =
+        laws_at(t, u)
+
+test "both laws hold at every address of the domain" =
+    expect laws_everywhere(clause())
+    expect laws_everywhere(V.Tip("Jo", V.AtToken(0)))
 ```
 
 The [binding example](examples/command.qvr.md) applies these relations to the

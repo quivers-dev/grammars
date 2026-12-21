@@ -26,7 +26,7 @@ verb phrase has `S` as the result and `NP` as the argument of that slash.
 
 A formula is a category as written, before its atoms and modes are interpreted.
 `Formula` has one constructor for each connective of the [category
-grammar](../categorial.qvr.md#categories), with a separate constructor for
+grammar](category.qvr.md#categories), with a separate constructor for
 each connective that bears a named mode. Atoms and mode names belong to the
 data sort `Name`, and every other constructor builds a term of the object sort
 `Cat`.
@@ -138,7 +138,7 @@ export notation Lambek for Formula
 ## From a quotation to a category
 
 `category` maps a formula to a value of
-[`Category`](../categorial.qvr.md#categories) connective by connective. A
+[`Category`](category.qvr.md#categories) connective by connective. A
 plain slash or product becomes the corresponding plain constructor, and a
 connective written with a mode $i$ becomes the constructor that bears the mode
 `Restricted(i)`. The unary operators are always written with a mode. The
@@ -201,7 +201,7 @@ export define category(t : Formula.Cat) : C.Category !{} =
 
 The categories that `category` returns can be decomposed with the
 [structural measures](structure.qvr.md) and compared by
-[unification](../categorial.qvr.md#unification) regardless of the convention in
+[unification](compatibility.qvr.md#unification) regardless of the convention in
 which they were written.
 
 ## References

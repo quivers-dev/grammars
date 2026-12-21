@@ -86,31 +86,33 @@ position by position and returns `D.None` if their lengths differ.
 
 ```qvr
 define prior(table : D.List[Int * Int * Int], check : Bool, a : Int, b : Int) : D.Option[Int] !{} =
-    case table
-        D.Nil =>
+    let found <- D.find[Int * Int * Int](relevant, table)
+    case found
+        D.None =>
             return D.None
-        D.Cons((x, y, i), tail) =>
-            if x == a && y == b then
+        D.Some((_, y, i)) =>
+            if y == b then
                 return D.Some(i)
             else
-                if check && x == a then
-                    return D.Some(-1)
-                else
-                    prior(tail, check, a, b)
+                return D.Some(-1)
+where
+    define relevant(entry : Int * Int * Int) : Bool !{} =
+        let (x, y, _) = entry
+        return x == a && (y == b || check)
 
 define roots(xs : D.List[Int], ys : D.List[Int]) : D.Option[D.List[Task]] !{} =
-    case (xs, ys)
-        (D.Nil, D.Nil) =>
-            return D.Some(D.Nil)
-        (D.Cons(x, xx), D.Cons(y, yy)) =>
-            let more <- roots(xx, yy)
-            case more
-                D.Some(rest) =>
-                    return D.Some(D.Cons(PairRoots(x, y), rest))
-                D.None =>
-                    return D.None
-        _ =>
-            return D.None
+    let m <- D.length[Int](xs)
+    let n <- D.length[Int](ys)
+    if m == n then
+        let pairs <- D.zip[Int, Int](xs, ys)
+        let tasks <- D.List.map[Int * Int, Task](as_task, pairs)
+        return D.Some(tasks)
+    else
+        return D.None
+where
+    define as_task(pair : Int * Int) : Task !{} =
+        let (x, y) = pair
+        return PairRoots(x, y)
 ```
 
 ## Following attributes
@@ -130,20 +132,24 @@ of the result, and `pair` extracts the two nodes of a task.
 
 ```qvr
 define children(search : Search, i : Int, b : Int, edges : D.List[String * Int], pending : D.List[Task]) : D.Option[D.List[Task]] !{} =
-    let Compare(_, check, _, right) = search
-    case edges
-        D.Nil =>
-            return D.Some(pending)
-        D.Cons((k, x), rest) =>
-            let target <- G.follow(right, b, k)
-            case target
-                D.Some(y) =>
-                    children(search, i, b, rest, D.Cons(PairArc(i, k, x, y), pending))
-                D.None =>
-                    if check then
-                        return D.None
-                    else
-                        children(search, i, b, rest, pending)
+    D.fold_left[String * Int, D.Option[D.List[Task]]](pair_arc, D.Some(pending), edges)
+where
+    define pair_arc(so_far : D.Option[D.List[Task]], edge : String * Int) : D.Option[D.List[Task]] !{} =
+        let Compare(_, check, _, right) = search
+        let (k, x) = edge
+        case so_far
+            D.None =>
+                return D.None
+            D.Some(tasks) =>
+                let target <- G.follow(right, b, k)
+                case target
+                    D.Some(y) =>
+                        return D.Some(D.Cons(PairArc(i, k, x, y), tasks))
+                    D.None =>
+                        if check then
+                            return D.None
+                        else
+                            return D.Some(tasks)
 
 define record_link(task : Task, i : Int, output : Output) : Output !{} =
     let Product(table, rs, fs) = output
@@ -282,12 +288,21 @@ define compare_graphs(h : S.Hierarchy, cycles : G.Cycles, left : G.Graph, right 
 
 #! The first graph subsumes the second iff a map taking each root to the
 #! corresponding root preserves arcs, structure sharing, and sort constraints.
+#! example "sorts and roots":
+#!     expect subsumes(S.Below("word", "sign", S.Flat), G.Acyclic, G.rooted(D.Cons(G.Typed(0, S.Kind("sign")), D.Nil)), G.rooted(D.Cons(G.Typed(0, S.Kind("word")), D.Nil)))
+#!     expect not subsumes(S.Below("word", "sign", S.Flat), G.Acyclic, G.rooted(D.Cons(G.Typed(0, S.Kind("word")), D.Nil)), G.rooted(D.Cons(G.Typed(0, S.Kind("sign")), D.Nil)))
+#!     expect not subsumes(S.Flat, G.Acyclic, G.Roots(D.Cons(0, D.Cons(1, D.Nil)), D.Nil), G.rooted(D.Nil))
+#!     expect not subsumes(S.Flat, G.Acyclic, G.rooted(D.Nil), G.Roots(D.Cons(0, D.Cons(1, D.Nil)), D.Nil))
 export define subsumes(h : S.Hierarchy, cycles : G.Cycles, general : G.Graph, specific : G.Graph) : Bool !{} =
     let mapping <- compare_graphs(h, cycles, general, specific, true)
     D.is_some[G.Graph](mapping)
 
 #! Return the least general generalization up to renaming, provided that the
 #! necessary joins exist in the sort hierarchy.
+#! example "joins of sorts":
+#!     expect generalize(S.Below("a", "p", S.Below("b", "p", S.Flat)), G.Acyclic, G.rooted(D.Cons(G.Typed(0, S.Kind("a")), D.Nil)), G.rooted(D.Cons(G.Typed(0, S.Kind("b")), D.Nil))) == D.Some(G.Roots(D.Cons(0, D.Nil), D.Cons(G.Typed(0, S.Kind("p")), D.Nil)))
+#!     expect generalize(S.Below("c", "a", S.Below("c", "b", S.Below("d", "a", S.Below("d", "b", S.Flat)))), G.Acyclic, G.rooted(D.Cons(G.Typed(0, S.Kind("c")), D.Nil)), G.rooted(D.Cons(G.Typed(0, S.Kind("d")), D.Nil))) == D.None
+#!     expect generalize(S.Flat, G.Acyclic, G.Roots(D.Cons(0, D.Cons(1, D.Nil)), D.Nil), G.rooted(D.Nil)) == D.None
 export define generalize(h : S.Hierarchy, cycles : G.Cycles, left : G.Graph, right : G.Graph) : D.Option[G.Graph] !{} =
     compare_graphs(h, cycles, left, right, false)
 ```

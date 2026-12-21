@@ -53,20 +53,22 @@ can fail.
 ```qvr
 import std.data as D
 
-export family Bundle : Type deriving (Eq, Ord, Show)
+export family Bundle : Type deriving (Eq, Ord, Show, Fold)
     constructor Empty : Bundle
     constructor Feature : String * String * Bundle -> Bundle
 
 export define lookup(key : String, bundle : Bundle) : D.Option[String] !{} =
-    case bundle
-        Empty =>
-            return D.None
-        Feature(name, value, rest) =>
-            if key == name then
-                return D.Some(value)
-            else
-                let found <- lookup(key, rest)
-                return found
+    Bundle.fold[D.Option[String]](absent, first_match, bundle)
+where
+    define absent(nothing : Unit) : D.Option[String] !{} =
+        return D.None
+
+    define first_match(fields : String * String * D.Option[String]) : D.Option[String] !{} =
+        let (name, value, later) = fields
+        if key == name then
+            return D.Some(value)
+        else
+            return later
 ```
 
 ## A canonical form
@@ -111,17 +113,18 @@ define insert(key : String, value : String, into : Bundle) : D.Option[Bundle] !{
                             return D.Some(Feature(k, v, rest))
 
 define collect(source : Bundle, into : Bundle) : D.Option[Bundle] !{} =
-    case source
-        Empty =>
-            return D.Some(into)
-        Feature(k, v, rest) =>
-            let next <- insert(k, v, into)
-            case next
-                D.None =>
-                    return D.None
-                D.Some(checked) =>
-                    let result <- collect(rest, checked)
-                    return result
+    Bundle.fold[D.Option[Bundle]](start, add, source)
+where
+    define start(nothing : Unit) : D.Option[Bundle] !{} =
+        return D.Some(into)
+
+    define add(fields : String * String * D.Option[Bundle]) : D.Option[Bundle] !{} =
+        let (k, v, rest) = fields
+        case rest
+            D.None =>
+                return D.None
+            D.Some(checked) =>
+                insert(k, v, checked)
 ```
 
 ## Unification
@@ -175,6 +178,8 @@ pair of descriptions, person and number.
 #!     expect unify(Empty, Feature("n", "sg", Feature("n", "pl", Empty))) == D.None
 #!     expect unify(Feature("n", "sg", Feature("n", "pl", Empty)), Empty) == D.None
 #!     expect unify(Feature("n", "sg", Empty), Feature("case", "acc", Feature("n", "sg", Empty))) == D.Some(Feature("case", "acc", Feature("n", "sg", Empty)))
+#!     expect unify(Feature("n", "sg", Feature("p", "3", Empty)), Feature("case", "nom", Empty)) == D.Some(Feature("case", "nom", Feature("n", "sg", Feature("p", "3", Empty))))
+#!     expect unify(Feature("n", "sg", Empty), Feature("case", "nom", Feature("p", "3", Empty))) == D.Some(Feature("case", "nom", Feature("n", "sg", Feature("p", "3", Empty))))
 export define unify(left : Bundle, right : Bundle) : D.Option[Bundle] !{} =
     let checked <- collect(right, Empty)
     case checked
@@ -217,6 +222,8 @@ on the left.
 #!     expect subsumes(Empty, Feature("n", "sg", Empty))
 #!     expect not subsumes(Feature("n", "sg", Empty), Empty)
 #!     expect not subsumes(Empty, Feature("n", "sg", Feature("n", "pl", Empty)))
+#!     expect not subsumes(Feature("n", "sg", Feature("n", "pl", Empty)), Feature("n", "sg", Empty))
+#!     expect subsumes(Feature("p", "3", Empty), Feature("n", "sg", Feature("p", "3", Empty)))
 export define subsumes(general : Bundle, specific : Bundle) : Bool !{} =
     let common <- unify(general, specific)
     let checked <- collect(specific, Empty)
@@ -252,6 +259,9 @@ case just described.
 #! common.
 #! example "common attributes":
 #!     expect generalize(Feature("n", "sg", Feature("p", "3", Empty)), Feature("n", "pl", Feature("p", "3", Empty))) == D.Some(Feature("p", "3", Empty))
+#!     expect generalize(Feature("n", "sg", Feature("n", "pl", Empty)), Feature("n", "sg", Empty)) == D.None
+#!     expect generalize(Feature("n", "sg", Empty), Feature("n", "sg", Feature("n", "pl", Empty))) == D.None
+#!     expect generalize(Feature("p", "3", Feature("n", "sg", Empty)), Feature("n", "sg", Feature("p", "3", Empty))) == D.Some(Feature("n", "sg", Feature("p", "3", Empty)))
 export define generalize(left : Bundle, right : Bundle) : D.Option[Bundle] !{} =
     let a <- collect(left, Empty)
     let b <- collect(right, Empty)
@@ -261,19 +271,21 @@ export define generalize(left : Bundle, right : Bundle) : D.Option[Bundle] !{} =
             return D.Some(shared)
         _ =>
             return D.None
+
+define intersection(x : Bundle, y : Bundle) : Bundle !{} =
+    Bundle.fold[Bundle](none, keep, x)
 where
-    define intersection(x : Bundle, y : Bundle) : Bundle !{} =
-        case x
-            Empty =>
-                return Empty
-            Feature(k, v, rest) =>
-                let found <- lookup(k, y)
-                let shared <- intersection(rest, y)
-                let equal <- D.Option.eq[String](D.eq_string, found, D.Some(v))
-                if equal then
-                    return Feature(k, v, shared)
-                else
-                    return shared
+    define none(nothing : Unit) : Bundle !{} =
+        return Empty
+
+    define keep(fields : String * String * Bundle) : Bundle !{} =
+        let (k, v, shared) = fields
+        let found <- lookup(k, y)
+        let equal <- D.Option.eq[String](D.eq_string, found, D.Some(v))
+        if equal then
+            return Feature(k, v, shared)
+        else
+            return shared
 ```
 
 Consistent bundles, taken up to canonical form, thus form a partial order

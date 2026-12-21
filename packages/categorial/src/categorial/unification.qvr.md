@@ -5,7 +5,7 @@ description: "Applies a functor encoded as a feature structure to its argument, 
 
 If a modifier combines with a plural noun, what ensures that the resulting
 phrase is plural? The [unification of
-categories](../categorial.qvr.md#unification) cannot express this requirement,
+categories](compatibility.qvr.md#unification) cannot express this requirement,
 since it constrains the argument and the result of a slash separately. Following
 [Uszkoreit (1986, §§1.2–1.3)](https://doi.org/10.3115/991365.991422), I instead
 represent the argument and result of a functor as parts of a single [feature
@@ -156,7 +156,7 @@ define combine(h : S.Hierarchy, layout : Layout, side : C.Direction, functor : G
 ```
 
 Application over feature structures generalizes the [application
-rules](../categorial.qvr.md#selecting-the-directions-of-application) over
+rules](rules.qvr.md#selecting-the-directions-of-application) over
 categories: the rules in the root module require the argument to have exactly
 the category that the functor seeks, while (2) requires only that the two
 descriptions be consistent and passes the result of reconciling them on to the

@@ -71,18 +71,13 @@ smaller than the starting set. The private `advance` computes this case,
 adding the value of the attribute at each node of `todo` to `targets`.
 
 ```qvr
-define advance(g : G.Graph, k : String, todo : D.Set[Int], targets : D.Set[Int]) : D.Set[Int] !{} =
-    case todo
-        D.SetNil =>
-            return targets
-        D.SetCons(i, rest) =>
-            let next <- G.follow(g, i, k)
-            case next
-                D.None =>
-                    advance(g, k, rest, targets)
-                D.Some(j) =>
-                    let more <- D.set_insert[Int](D.ord_int, j, targets)
-                    advance(g, k, rest, more)
+define advance(g : G.Graph, k : String, todo : D.Set[Int]) : D.Set[Int] !{} =
+    let sources <- D.set_to_list[Int](todo)
+    let targets <- D.filter_map[Int, Int](step, sources)
+    D.set_from_list[Int](D.ord_int, targets)
+where
+    define step(i : Int) : D.Option[Int] !{} =
+        G.follow(g, i, k)
 ```
 
 ## Iteration
@@ -126,7 +121,7 @@ define run(g : G.Graph, path : Path, sources : D.Set[Int]) : D.Set[Int] !{} =
         Epsilon =>
             return sources
         Step(k) =>
-            advance(g, k, sources, D.SetNil)
+            advance(g, k, sources)
         Either(a, b) =>
             let left <- run(g, a, sources)
             let right <- run(g, b, sources)

@@ -59,13 +59,17 @@ it.
 | Module | Provides | Mathematical content |
 |---|---|---|
 | [`grammar`](src/grammar.qvr.md) | chart items over one interval; goal categories; quotation of atoms | items $[i, j, X]$ of a deductive parser |
-| [`grammar.address`](src/grammar/address.qvr.md) | subtrees, replacement, size, depth, and structural relations | tree domains; dominance, precedence, and c-command |
+| [`grammar.address`](src/grammar/address.qvr.md) | re-exports `grammar.address.trees` and `grammar.address.relations` | |
+| [`grammar.address.trees`](src/grammar/address/trees.qvr.md) | subtrees, replacement, size, depth, and domain | tree domains |
+| [`grammar.address.relations`](src/grammar/address/relations.qvr.md) | structural relations between addresses | dominance, precedence, and c-command |
 | [`grammar.features`](src/grammar/features.qvr.md) | flat feature bundles | partial functions under extension; unification as join, generalization as meet |
 | [`grammar.sign`](src/grammar/sign.qvr.md) | category–meaning pairs | lambda terms compared by normal form |
 | [`grammar.yield`](src/grammar/yield.qvr.md) | chart items over two intervals; concatenation and interleaving | fan-out two; linear, nonerasing yield functions |
 | [`grammar.notation`](src/grammar/notation.qvr.md) | a notation for bundles | interpretation by structural recursion |
 | [`grammar.sorts`](src/grammar/sorts.qvr.md) | sort hierarchies with multiple inheritance | the subtype order; meets and joins of finite sets of sorts |
-| [`grammar.structures`](src/grammar/structures.qvr.md) | feature structures with shared values | rooted graphs; congruence closure; unification at a path |
+| [`grammar.structures`](src/grammar/structures.qvr.md) | solving and unifying feature structures with shared values; re-exports `grammar.structures.graphs` | unification at a path |
+| [`grammar.structures.graphs`](src/grammar/structures/graphs.qvr.md) | descriptions, graphs, and reading a solved graph | rooted graphs |
+| [`grammar.structures.closure`](src/grammar/structures/closure.qvr.md) | the stages of the solver | congruence closure |
 | [`grammar.comparison`](src/grammar/comparison.qvr.md) | subsumption and generalization of graphs | morphisms of feature structures; the product construction |
 | [`grammar.appropriateness`](src/grammar/appropriateness.qvr.md) | attribute declarations inherited through the hierarchy | well-typed and totally well-typed structures |
 | [`grammar.paths`](src/grammar/paths.qvr.md) | regular path expressions over a solved graph | functional uncertainty as reachability |

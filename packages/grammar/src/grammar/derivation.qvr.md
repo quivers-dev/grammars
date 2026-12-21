@@ -46,7 +46,7 @@ export family Location : Type deriving (Eq, Show)
     constructor AtBoundary : Int -> Location
     constructor Unlocated : Location
 
-export family Tree[A : Type] : Type
+export family Tree[A : Type] : Type deriving (Eq)
     constructor Tip : A * Location -> Tree[A]
     constructor DerivationBranch : A * D.List[Tree[A]] -> Tree[A]
 
@@ -68,24 +68,14 @@ the order of the proof, and the locations give the order of the input. A
 branch without daughters contributes no occurrence, since it is not a `Tip`.
 
 ```qvr
-define visit[A : Type](tree : Tree[A], backward : D.List[Int], tail : D.List[Occurrence[A]]) : D.List[Occurrence[A]] !{} =
-    case tree
-        Tip(label, location) =>
-            let address <- D.reverse[Int](backward)
-            return D.Cons(Occurs(label, location, address), tail)
-        DerivationBranch(_, children) =>
-            visit_children[A](children, backward, 0, tail)
-
-define visit_children[A : Type](children : D.List[Tree[A]], backward : D.List[Int], index : Int, tail : D.List[Occurrence[A]]) : D.List[Occurrence[A]] !{} =
-    case children
-        D.Nil =>
-            return tail
-        D.Cons(child, remaining) =>
-            let rest <- visit_children[A](remaining, backward, index + 1, tail)
-            visit[A](child, D.Cons(index, backward), rest)
-
 export define leaves[A : Type](tree : Tree[A]) : D.List[Occurrence[A]] !{} =
-    visit[A](tree, D.Nil, D.Nil)
+    fold[A, D.List[Occurrence[A]]](tree, single, gather)
+where
+    define single(occurrence : Occurrence[A]) : D.List[Occurrence[A]] !{} =
+        return D.Cons(occurrence, D.Nil)
+
+    define gather(label : A, address : D.List[Int], results : D.List[D.List[Occurrence[A]]]) : D.List[Occurrence[A]] !{} =
+        D.concat[Occurrence[A]](results)
 ```
 
 ## Computing over a derivation
@@ -125,13 +115,14 @@ define fold_at[A : Type, B : Type](tree : Tree[A], backward : D.List[Int], tip :
             branch(label, address, results)
 
 define fold_children[A : Type, B : Type](children : D.List[Tree[A]], backward : D.List[Int], index : Int, tip : Occurrence[A] -> B !{}, branch : A * D.List[Int] * D.List[B] -> B !{}) : D.List[B] !{} =
-    case children
-        D.Nil =>
-            return D.Nil
-        D.Cons(child, remaining) =>
-            let current <- fold_at[A, B](child, D.Cons(index, backward), tip, branch)
-            let rest <- fold_children[A, B](remaining, backward, index + 1, tip, branch)
-            return D.Cons(current, rest)
+    let n <- D.length[Tree[A]](children)
+    let positions <- D.range(index, index + n)
+    let indexed <- D.zip[Int, Tree[A]](positions, children)
+    D.List.map[Int * Tree[A], B](descend, indexed)
+where
+    define descend(entry : Int * Tree[A]) : B !{} =
+        let (position, child) = entry
+        fold_at[A, B](child, D.Cons(position, backward), tip, branch)
 
 export define fold[A : Type, B : Type](tree : Tree[A], tip : Occurrence[A] -> B !{}, branch : A * D.List[Int] * D.List[B] -> B !{}) : B !{} =
     fold_at[A, B](tree, D.Nil, tip, branch)

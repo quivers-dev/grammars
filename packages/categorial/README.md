@@ -57,10 +57,13 @@ test in this package exercises it.
 
 | Module | Provides | Examples |
 |---|---|---|
-| [`categorial`](src/categorial.qvr.md) | Categories over atoms, slashes, products, unary operators, and additive connectives; unification with a diagnostic; deduction signatures for application, harmonic composition, products, and modalities | [application](src/categorial/examples/application.qvr.md), [diagnostics](src/categorial/examples/diagnostics.qvr.md) |
+| [`categorial`](src/categorial.qvr.md) | Re-exports `categorial.category`, `categorial.compatibility`, and `categorial.rules` | [application](src/categorial/examples/application.qvr.md), [diagnostics](src/categorial/examples/diagnostics.qvr.md) |
+| [`categorial.category`](src/categorial/category.qvr.md) | Categories over atoms, slashes, products, unary operators, and additive connectives | |
+| [`categorial.compatibility`](src/categorial/compatibility.qvr.md) | Unification with a diagnostic | [diagnostics](src/categorial/examples/diagnostics.qvr.md) |
+| [`categorial.rules`](src/categorial/rules.qvr.md) | Deduction signatures for application, harmonic composition, products, and modalities | [application](src/categorial/examples/application.qvr.md) |
+| [`categorial.unification`](src/categorial/unification.qvr.md) | Application over feature structures, in which a functor can share values between its argument and result | [agreement](src/categorial/examples/conformance.qvr.md) |
 | [`categorial.notation`](src/categorial/notation.qvr.md) | Two notations for writing categories, which differ in the order of the operands of the backward slash | [result first](src/categorial/examples/notation.qvr.md), [argument first](src/categorial/examples/lambek.qvr.md) |
 | [`categorial.structure`](src/categorial/structure.qvr.md) | The spine, arity, and order of a category, the polarity of its atomic categories, and the count that every derivation preserves | [structure](src/categorial/examples/structure.qvr.md) |
-| [`categorial.unification`](src/categorial/unification.qvr.md) | Application over feature structures, in which a functor can share values between its argument and result | [agreement](src/categorial/examples/conformance.qvr.md) |
 | [`categorial.interpretation`](src/categorial/interpretation.qvr.md) | `map_sign`, which turns an interpreter returning a category paired with a lambda term into one returning another meaning computed from both | |
 
 The rules that the root module states follow from the residuation laws of
@@ -99,7 +102,7 @@ values between a functor's argument and result. In the
 [modifier example](src/categorial/examples/conformance.qvr.md), a modified noun
 inherits the number of the noun that the modifier combines with. When two
 categories do not unify, [the unification
-diagnostic](src/categorial.qvr.md#explaining-a-mismatch) gives the path to the
+diagnostic](src/categorial/compatibility.qvr.md#explaining-a-mismatch) gives the path to the
 first feature, atom, or connective at which they differ.
 
 Use [`categorial.structure`](src/categorial/structure.qvr.md) to ask what a

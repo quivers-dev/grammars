@@ -2,7 +2,7 @@
 name = "grammar"
 version = "0.4.0"
 quivers = ">=0.91"
-modules = ["grammar", "grammar.address", "grammar.features", "grammar.sign", "grammar.yield", "grammar.notation", "grammar.sorts", "grammar.structures", "grammar.comparison", "grammar.appropriateness", "grammar.paths", "grammar.derivation", "grammar.interpretation"]
+modules = ["grammar", "grammar.address", "grammar.address.trees", "grammar.address.relations", "grammar.features", "grammar.sign", "grammar.yield", "grammar.notation", "grammar.sorts", "grammar.structures", "grammar.structures.graphs", "grammar.structures.closure", "grammar.comparison", "grammar.appropriateness", "grammar.paths", "grammar.derivation", "grammar.interpretation"]
 description = "Declares the span item and goal category that grammar formalisms share, and quotes signature atoms so computations can inspect categories."
 source = "src"
 examples = ["attributes", "command", "conformance", "derivation", "interleaving"]

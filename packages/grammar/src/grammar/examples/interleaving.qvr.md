@@ -106,3 +106,32 @@ with a wide margin. For the complexity of rules with this many endpoints, see
 the discussion of [rank and fan-out](../yield.qvr.md), and for the
 single-interval items that the premises of `repeat_letter` use, see [the chart
 signature](../../grammar.qvr.md).
+
+```qvr
+object Letter : FinSet 3
+
+deduction signature Halves
+    extends Y.Concatenate
+    atoms C, Half
+
+lexicon Pieces for Halves
+    atoms x, y, z
+    "x" : Half(S) = x
+    "y" : Half(S) = y
+    "z" : C = z
+
+deduction Joined[W = std.semiring.Counting] : Letter -> Letter [start=S, depth=3]
+    extends Halves
+    lexicon Pieces
+    rule pair_halves : span(I, J, Half(X)), span(K, L, Half(X)) |- pair(I, J, K, L, X)
+
+program joins : Letter -> Mass
+    let chart = parse(Joined, sentence)
+    score count = chart.goal_weight()
+    return count
+
+test "concatenation joins only adjacent components" [numbers=float64] =
+    expect joins(sentence=["x", "y"]) == 1 within 1e-9
+    expect joins(sentence=["x", "z", "y"]) == 0 within 1e-9
+    expect joins(sentence=["x"]) == 0 within 1e-9
+```

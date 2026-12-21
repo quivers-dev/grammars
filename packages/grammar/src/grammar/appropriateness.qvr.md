@@ -44,7 +44,7 @@ import grammar.structures as G
 import grammar.sorts as S
 import std.data as D
 
-export family Fields : Type deriving (Eq, Show)
+export family Fields : Type deriving (Eq, Show, Fold)
     constructor End : Fields
     constructor Field : S.Sort * String * S.Sort * Fields -> Fields
 
@@ -75,20 +75,20 @@ declaration.
 
 ```qvr
 define requirements(h : S.Hierarchy, g : G.Graph, i : Int, source : S.Sort, typing : Typing, fields : Fields) : Bool !{} =
-    case fields
-        End =>
-            return true
-        Field(owner, k, expected, rest) =>
-            let applies <- S.subtype(h, source, owner)
-            if applies then
-                let edge <- G.follow(g, i, k)
-                let ok <- licenses(h, g, edge, expected, typing)
-                if ok then
-                    requirements(h, g, i, source, typing, rest)
-                else
-                    return false
-            else
-                requirements(h, g, i, source, typing, rest)
+    Fields.fold[Bool](none, satisfied, fields)
+where
+    define none(nothing : Unit) : Bool !{} =
+        return true
+
+    define satisfied(declaration : S.Sort * String * S.Sort * Bool) : Bool !{} =
+        let (owner, k, expected, rest) = declaration
+        let applies <- S.subtype(h, source, owner)
+        if applies then
+            let edge <- G.follow(g, i, k)
+            let ok <- licenses(h, g, edge, expected, typing)
+            return ok && rest
+        else
+            return rest
 
 define licenses(h : S.Hierarchy, g : G.Graph, edge : D.Option[Int], expected : S.Sort, typing : Typing) : Bool !{} =
     case edge
@@ -117,26 +117,22 @@ that are declared at $\top$.
 
 ```qvr
 define introduced(h : S.Hierarchy, source : S.Sort, key : String, fields : Fields) : Bool !{} =
-    case fields
-        End =>
-            return false
-        Field(owner, k, _, rest) =>
-            let applies <- S.subtype(h, source, owner)
-            if k == key && applies then
-                return true
-            else
-                introduced(h, source, key, rest)
+    Fields.fold[Bool](none, declares, fields)
+where
+    define none(nothing : Unit) : Bool !{} =
+        return false
+
+    define declares(declaration : S.Sort * String * S.Sort * Bool) : Bool !{} =
+        let (owner, k, _, rest) = declaration
+        let applies <- S.subtype(h, source, owner)
+        return (k == key && applies) || rest
 
 define permitted(h : S.Hierarchy, source : S.Sort, arcs : D.List[String * Int], fields : Fields) : Bool !{} =
-    case arcs
-        D.Nil =>
-            return true
-        D.Cons((k, _), rest) =>
-            let ok <- introduced(h, source, k, fields)
-            if ok then
-                permitted(h, source, rest, fields)
-            else
-                return false
+    D.all[String * Int](licensed, arcs)
+where
+    define licensed(arc : String * Int) : Bool !{} =
+        let (k, _) = arc
+        introduced(h, source, k, fields)
 ```
 
 ## Checking a solution
@@ -172,21 +168,18 @@ export define well_typed(h : S.Hierarchy, cycles : G.Cycles, fields : Fields, ty
             return false
         D.Some(g) =>
             let ids <- G.nodes(g)
-            validate(g, ids)
+            validate(h, fields, typing, g, ids)
+
+define validate(h : S.Hierarchy, fields : Fields, typing : Typing, graph : G.Graph, todo : D.Set[Int]) : Bool !{} =
+    let ids <- D.set_to_list[Int](todo)
+    D.all[Int](conforms, ids)
 where
-    define validate(graph : G.Graph, todo : D.Set[Int]) : Bool !{} =
-        case todo
-            D.SetNil =>
-                return true
-            D.SetCons(i, rest) =>
-                let source <- G.label(graph, i)
-                let arcs <- G.outgoing(graph, i)
-                let known <- permitted(h, source, arcs, fields)
-                let ok <- requirements(h, graph, i, source, typing, fields)
-                if known && ok then
-                    validate(graph, rest)
-                else
-                    return false
+    define conforms(i : Int) : Bool !{} =
+        let source <- G.label(graph, i)
+        let arcs <- G.outgoing(graph, i)
+        let known <- permitted(h, source, arcs, fields)
+        let ok <- requirements(h, graph, i, source, typing, fields)
+        return known && ok
 ```
 
 `well_typed` decides whether a given graph conforms to the declarations. It

@@ -6,7 +6,7 @@ description: "Checks that the unifier reports each feature, direction, mode, ato
 When a functor does not combine with the expression next to it, where do their
 categories differ? The cause may lie anywhere in the two categories: in a
 feature of an atom, in the direction or mode of a slash, or in the choice of
-connective. The [unifier](../../categorial.qvr.md#explaining-a-mismatch)
+connective. The [unifier](../compatibility.qvr.md#explaining-a-mismatch)
 reports the first position at which two categories are incompatible along with
 the reason. The tests here check that one instance of each kind of
 incompatibility is reported at the position where it arises.
@@ -59,7 +59,7 @@ $S \wedge N$ with $S \vee N$, which share their operands but not their
 connective.
 
 The last test checks, for one pair, that the diagnostic agrees with [ordinary
-unification](../../categorial.qvr.md#unification) where unification succeeds: a
+unification](../compatibility.qvr.md#unification) where unification succeeds: a
 plain slash written with a mode unifies with one written without.
 
 ```qvr

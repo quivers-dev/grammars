@@ -93,6 +93,14 @@ export define normal_meaning[C : Type](s : Sign[C]) : L.Lambda.Term !{} =
     return normal
 ```
 
+```qvr example
+expect category[String](Paired("NP", L.Const("dog", L.Base("e")))) == "NP"
+expect meaning[String](Paired("NP", L.Const("dog", L.Base("e")))) == L.Const("dog", L.Base("e"))
+expect meaning[String](Paired("NP", L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e"))))) == L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e")))
+expect normal_meaning[String](Paired("NP", L.App(L.Lam(L.Lambda.Term.var(0)), L.Const("dog", L.Base("e"))))) == L.Const("dog", L.Base("e"))
+expect normal_meaning[String](Paired("S", L.App(L.Lam(L.App(L.Const("bark", L.Arrow(L.Base("e"), L.Base("t"))), L.Lambda.Term.var(0))), L.Const("dog", L.Base("e"))))) == L.App(L.Const("bark", L.Arrow(L.Base("e"), L.Base("t"))), L.Const("dog", L.Base("e")))
+```
+
 ## Binding in a deduction
 
 A rule that introduces a lambda abstraction binds a variable in the meaning of

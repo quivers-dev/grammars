@@ -43,7 +43,7 @@ test "the shared proof checks a one-word grammar analysis" =
     expect M.MILL1.check(D.Cons(lexical, D.Nil), evidence, lexical)
     expect not T.check_sentence(D.Cons(C.Atom("n"), D.Nil), evidence, C.Atom("s"))
 
-test "the kernel refuses a duplicate lexical hypothesis" =
+test "the kernel refuses to use one hypothesis twice" =
     let lexical = noun()
     expect not M.check(D.Cons(lexical, D.Cons(lexical, D.Nil)), T.Pair(T.Hyp(0), T.Hyp(0)), T.Tensor(lexical, lexical), 0)
 ```

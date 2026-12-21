@@ -115,12 +115,12 @@ plain slash on its spine written in its own constructor. The target and the
 arguments themselves are returned as they were written.
 
 The spine is the structure over which the root module states [harmonic
-composition](../categorial.qvr.md#composition): a composition of degree $n$
+composition](rules.qvr.md#composition): a composition of degree $n$
 requires the secondary functor to have arity at least $n$ and transfers the
 first $n$ entries of its spine to the result. The spine does not extend into a
 product, though. The category $S / (NP \bullet NP)$ has arity one, while the
 category $(S / NP) / NP$ that the [currying
-rules](../categorial.qvr.md#currying-a-product) derive from it has arity two.
+rules](rules.qvr.md#currying-a-product) derive from it has arity two.
 
 The four operations below are total and pure, and each documented example
 checks its operation on one or two categories.
@@ -170,13 +170,12 @@ export define arity(c : C.Category) : Int !{} =
 #!     expect curried(C.Atom("S"), D.Cons((C.Right, C.Plain, C.Atom("NP")), D.Cons((C.Left, C.Plain, C.Atom("NP")), D.Nil))) == C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("NP"))
 #!     expect curried(C.Atom("S"), D.Nil) == C.Atom("S")
 export define curried(result : C.Category, spine : D.List[C.Direction * C.Mode * C.Category]) : C.Category !{} =
-    case spine
-        D.Nil =>
-            return result
-        D.Cons((d, m, y), rest) =>
-            let x <- curried(result, rest)
-            let c <- C.slash(d, m, x, y)
-            return c
+    let innermost_first <- D.reverse[C.Direction * C.Mode * C.Category](spine)
+    D.fold_left[C.Direction * C.Mode * C.Category, C.Category](wrap, result, innermost_first)
+where
+    define wrap(inner : C.Category, argument : C.Direction * C.Mode * C.Category) : C.Category !{} =
+        let (d, m, y) = argument
+        C.slash(d, m, inner, y)
 ```
 
 ## Order
@@ -427,14 +426,8 @@ export define counts(c : C.Category) : D.FiniteMap[String, Int] !{} =
     return m
 
 define all_occurrences(cs : D.List[C.Category]) : D.List[Polarity * String] !{} =
-    case cs
-        D.Nil =>
-            return D.Nil
-        D.Cons(c, rest) =>
-            let first <- occurrences(c)
-            let others <- all_occurrences(rest)
-            let both <- D.append[Polarity * String](first, others)
-            return both
+    let each <- D.List.map[C.Category, D.List[Polarity * String]](occurrences, cs)
+    D.concat[Polarity * String](each)
 
 #! Check that every atomic category has the same count in the antecedents,
 #! taken together, as in the succedent.
@@ -512,10 +505,10 @@ The [structure examples](examples/structure.qvr.md) apply these measures to
 verbs, raised subjects, and relative pronouns, and they compare the result of
 `balanced` with the number of derivations that a deduction finds. The spine is
 built from [`slash` and
-`unslash`](../categorial.qvr.md#slashes-and-their-arguments). When every plain
+`unslash`](category.qvr.md#slashes-and-their-arguments). When every plain
 slash of a category lies on its spine and its bundles are already in canonical
 form, the category that `curried` reconstructs is the one that
-[`canonical`](../categorial.qvr.md#testing-compatibility) returns.
+[`canonical`](compatibility.qvr.md#testing-compatibility) returns.
 
 ## References
 

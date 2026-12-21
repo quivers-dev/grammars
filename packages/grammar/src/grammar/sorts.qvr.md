@@ -38,7 +38,7 @@ export family Sort : Type deriving (Eq, Show)
     constructor Kind : String -> Sort
     constructor Symbol : String -> Sort
 
-export family Hierarchy : Type deriving (Eq, Show)
+export family Hierarchy : Type deriving (Eq, Show, Fold)
     constructor Flat : Hierarchy
     constructor Below : String * String * Hierarchy -> Hierarchy
 ```
@@ -69,6 +69,14 @@ returns `true` just in case some chain of declarations leads from $a$ to $b$.
 ```qvr
 #! Check whether `x` is a subtype of `y`, visiting each named sort at most once
 #! along a path.
+#! example "the subtype order":
+#!     expect subtype(Below("word", "sign", Below("sign", "top", Flat)), Kind("word"), Kind("top"))
+#!     expect not subtype(Below("word", "sign", Flat), Kind("sign"), Kind("word"))
+#!     expect subtype(Flat, Symbol("x"), AnySort)
+#!     expect not subtype(Flat, AnySort, Symbol("x"))
+#!     expect subtype(Flat, Kind("x"), Kind("x"))
+#!     expect not subtype(Below("x", "y", Below("y", "x", Flat)), Kind("x"), Kind("z"))
+#!     expect subtype(Below("x", "y", Below("y", "x", Flat)), Kind("y"), Kind("x"))
 export define subtype(h : Hierarchy, x : Sort, y : Sort) : Bool !{} =
     case (x, y)
         (_, AnySort) =>
@@ -117,19 +125,24 @@ bound that the search returns then depends on the order of the declarations.
 
 ```qvr
 #! Check the strict subtype declarations for cycles.
+#! example "acyclic and cyclic declarations":
+#!     expect valid(Flat)
+#!     expect valid(Below("c", "a", Below("c", "b", Below("d", "a", Below("d", "b", Flat)))))
+#!     expect not valid(Below("a", "b", Below("b", "c", Below("c", "a", Flat))))
+#!     expect not valid(Below("a", "a", Flat))
 export define valid(h : Hierarchy) : Bool !{} =
     check(h, h)
 
 define check(h : Hierarchy, edges : Hierarchy) : Bool !{} =
-    case edges
-        Flat =>
-            return true
-        Below(x, y, tail) =>
-            let cycle <- subtype(h, Kind(y), Kind(x))
-            if cycle then
-                return false
-            else
-                check(h, tail)
+    Hierarchy.fold[Bool](none, strict, edges)
+where
+    define none(nothing : Unit) : Bool !{} =
+        return true
+
+    define strict(fields : String * String * Bool) : Bool !{} =
+        let (x, y, rest) = fields
+        let cycle <- subtype(h, Kind(y), Kind(x))
+        return rest && not cycle
 ```
 
 ## Finding a bound
@@ -175,26 +188,25 @@ define bound(h : Hierarchy, down : Bool, requirements : D.List[Sort]) : D.Option
     greatest(h, down, options, options)
 
 define endpoints(down : Bool, edges : Hierarchy, names : D.List[Sort]) : D.List[Sort] !{} =
-    case edges
-        Flat =>
-            return names
-        Below(child, parent, tail) =>
-            if down then
-                endpoints(down, tail, D.Cons(Kind(child), names))
-            else
-                endpoints(down, tail, D.Cons(Kind(parent), names))
+    let declared <- Hierarchy.fold[D.List[Sort]](none, side, edges)
+    let latest_first <- D.reverse[Sort](declared)
+    D.append[Sort](latest_first, names)
+where
+    define none(nothing : Unit) : D.List[Sort] !{} =
+        return D.Nil
+
+    define side(fields : String * String * D.List[Sort]) : D.List[Sort] !{} =
+        let (child, parent, rest) = fields
+        if down then
+            return D.Cons(Kind(child), rest)
+        else
+            return D.Cons(Kind(parent), rest)
 
 define candidates(h : Hierarchy, down : Bool, requirements : D.List[Sort], names : D.List[Sort]) : D.List[Sort] !{} =
-    case names
-        D.Nil =>
-            return D.Nil
-        D.Cons(c, tail) =>
-            let more <- candidates(h, down, requirements, tail)
-            let fits <- dominates(h, not down, c, requirements)
-            if fits then
-                return D.Cons(c, more)
-            else
-                return more
+    D.filter[Sort](fits, names)
+where
+    define fits(c : Sort) : Bool !{} =
+        dominates(h, not down, c, requirements)
 ```
 
 ## More than two constraints
@@ -231,26 +243,16 @@ export define meet_all(h : Hierarchy, requirements : D.List[Sort]) : D.Option[So
             bound(h, true, requirements)
 
 define greatest(h : Hierarchy, down : Bool, all : D.List[Sort], rest : D.List[Sort]) : D.Option[Sort] !{} =
-    case rest
-        D.Nil =>
-            return D.None
-        D.Cons(candidate, tail) =>
-            let ok <- dominates(h, down, candidate, all)
-            if ok then
-                return D.Some(candidate)
-            else
-                greatest(h, down, all, tail)
+    D.find[Sort](bounds_all, rest)
+where
+    define bounds_all(candidate : Sort) : Bool !{} =
+        dominates(h, down, candidate, all)
 
 define dominates(h : Hierarchy, down : Bool, candidate : Sort, xs : D.List[Sort]) : Bool !{} =
-    case xs
-        D.Nil =>
-            return true
-        D.Cons(x, tail) =>
-            let ok <- before(h, down, x, candidate)
-            if ok then
-                dominates(h, down, candidate, tail)
-            else
-                return false
+    D.all[Sort](below_candidate, xs)
+where
+    define below_candidate(x : Sort) : Bool !{} =
+        before(h, down, x, candidate)
 ```
 
 ## Failure and underspecification
@@ -300,6 +302,8 @@ export define meet(h : Hierarchy, x : Sort, y : Sort) : D.Option[Sort] !{} =
 #! example "a common supertype":
 #!     expect join(Below("a", "p", Below("b", "p", Flat)), Kind("a"), Kind("b")) == D.Some(Kind("p"))
 #!     expect join(Flat, Symbol("sg"), Symbol("pl")) == D.Some(AnySort)
+#!     expect join(Below("c", "a", Below("c", "b", Below("d", "a", Below("d", "b", Flat)))), Kind("c"), Kind("d")) == D.None
+#!     expect join(Below("a", "p", Below("p", "q", Flat)), Kind("a"), Kind("q")) == D.Some(Kind("q"))
 export define join(h : Hierarchy, x : Sort, y : Sort) : D.Option[Sort] !{} =
     bound(h, false, D.Cons(x, D.Cons(y, D.Nil)))
 ```

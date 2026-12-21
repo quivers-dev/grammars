@@ -10,7 +10,7 @@ requires of its subject. In *the dog sleeps*, an expression of that category
 must be derived from *the* and *dog*, and the determiner seeks its noun on the
 right. This example runs both sentences through two deductions built from the
 [application
-signatures](../../categorial.qvr.md#selecting-the-directions-of-application),
+signatures](../rules.qvr.md#selecting-the-directions-of-application),
 which share a lexicon and differ only in their rules.
 
 ## A lexicon of four words
