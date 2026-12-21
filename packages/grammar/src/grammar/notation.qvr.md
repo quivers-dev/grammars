@@ -66,7 +66,7 @@ $$
 Since `bundle` preserves the order in which the pairs are written, it
 distinguishes two descriptions that differ only in the order of their fields.
 It also accepts a description that repeats an attribute with conflicting
-values. I intend both properties. The interpretation transcribes a
+values. We intend both properties. The interpretation transcribes a
 description and never fails, and it is [unification](features.qvr.md) that
 identifies reordered descriptions and rejects inconsistent ones.
 

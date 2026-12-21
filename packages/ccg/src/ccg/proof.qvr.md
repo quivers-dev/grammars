@@ -105,7 +105,7 @@ $$\frac{\delta \rhd [i, j) : X : a}{\mathsf{Raise}({>}, p, T, \delta) \rhd [i, j
 
 and the backward instance exchanges the two slashes. A `Raise` fails with `RuleFailed` over $[i, j)$ if the [raising operation](rules.qvr.md#type-raising) is undefined for the source and target, if the policy rejects the step given the history of the subproof, or if the permission function returns `None`.
 
-For a unary type change, I adopt a restricted version of the rule in [Hockenmaier and Bisk (2010, p. 467)](https://aclanthology.org/C10-1053/). The grammar lists a finite set of conversions, each of which specifies a source category $Y$, a target category $Z$, and an operator $o$ on meanings:
+For a unary type change, we adopt a restricted version of the rule in [Hockenmaier and Bisk (2010, p. 467)](https://aclanthology.org/C10-1053/). The grammar lists a finite set of conversions, each of which specifies a source category $Y$, a target category $Z$, and an operator $o$ on meanings:
 
 $$\frac{\delta \rhd [i, j) : X : m \qquad X \text{ and } Y \text{ unify}}{\mathsf{Change}(k, \delta) \rhd [i, j) : Z : o\ m}$$
 

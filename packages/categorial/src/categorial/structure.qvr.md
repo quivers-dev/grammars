@@ -191,7 +191,7 @@ $$
 \tag{3}
 $$
 
-The last two lines of (3) are my extension of the definition to the remaining
+The last two lines of (3) are our extension of the definition to the remaining
 connectives. They assume that only a slash embeds an argument, and so a
 product, an additive connective, or a unary operator contributes no depth of
 its own. In terms of (1), the order of a functor exceeds the order of each of
@@ -456,7 +456,7 @@ count that every derivation preserved would have to assign $X \wedge Y$, $X$,
 and $Y$ the same value.
 
 A potential worry is thus that `count` and `balanced` accept categories
-containing $\wedge$ and $\vee$ at all. I keep them total because polarity is
+containing $\wedge$ and $\vee$ at all. We keep them total because polarity is
 well defined for every category: an additive connective passes its polarity to
 both operands, and `count` reports the resulting difference. While this
 difference is a faithful summary of the occurrences, it cannot bear on

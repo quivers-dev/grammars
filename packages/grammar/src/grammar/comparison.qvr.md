@@ -248,7 +248,7 @@ exists in principle, since the graph with unconstrained roots subsumes
 everything. While returning that graph, or using $\top$ in place of a missing
 join, would make the operation total, the result would no longer be the
 greatest lower bound, and a caller could not tell the two situations apart.
-I thus let the operation fail, which leaves the caller free to make the
+We thus let the operation fail, which leaves the caller free to make the
 hierarchy [bounded
 complete](https://en.wikipedia.org/wiki/Bounded_complete_poset) for joins.
 

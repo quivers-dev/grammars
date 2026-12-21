@@ -268,7 +268,7 @@ hierarchies, stated there for the dual order.
 One might object that the module should enforce the condition when a
 hierarchy is declared. While doing so would make unification fail only on
 inconsistency, it would also reject hierarchies whose problematic pairs never
-co-occur on a node. I thus leave the condition unchecked, and the failure is
+co-occur on a node. We thus leave the condition unchecked, and the failure is
 reported at the point where a description requires the missing meet. In an
 acyclic hierarchy the order of the declarations cannot resolve a choice
 between incomparable bounds.

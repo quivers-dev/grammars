@@ -19,7 +19,7 @@ policies on whether a declared attribute must be present.
 
 ## Appropriateness declarations
 
-Following [Carpenter (1992)](https://doi.org/10.1017/CBO9780511530098), I
+Following [Carpenter (1992)](https://doi.org/10.1017/CBO9780511530098), we
 call the declarations an *appropriateness specification*. Here it is a finite
 list of triples $(\sigma, k, \tau)$, each of which states that the attribute
 $k$ is introduced at the sort $\sigma$ with values of sort $\tau$. A

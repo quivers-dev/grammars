@@ -23,7 +23,7 @@ $$
 p[\phi] \sqcup p[\psi] &= p[\phi \sqcup \psi] \\
 (X_1 \circ X_2) \sqcup (Y_1 \circ Y_2) &= (X_1 \sqcup Y_1) \circ (X_2 \sqcup Y_2) \\
 \triangle X \sqcup \triangle Y &= \triangle (X \sqcup Y) \\
-I \sqcup I &= I
+I \sqcup I &= we
 \end{aligned}
 \tag{3}
 $$

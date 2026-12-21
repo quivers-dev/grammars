@@ -11,7 +11,7 @@ several: if nominative and accusative were different licensees, a subject and
 an object would not compete for the same licensor, and the Shortest Move
 Constraint would not constrain them.
 
-I follow [Torr (2018, §§3.1–3.3)](https://doi.org/10.18653/v1/P18-1055) in
+We follow [Torr (2018, §§3.1–3.3)](https://doi.org/10.18653/v1/P18-1055) in
 treating case, agreement, and lexical selection as *subcategories* of a
 structure-building feature. A subcategory constrains whether two features can
 check each other while leaving the base feature, and thus

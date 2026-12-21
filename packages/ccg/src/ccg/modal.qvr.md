@@ -86,7 +86,7 @@ export deduction signature ModalGeneralized
 
 ## Modal substitution
 
-In substitution, three slashes are involved: the two that take the shared argument and the inner slash of the primary. I follow the [forward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/ForwardSubstitution.java#L42-L54) and [backward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/BackwardSubstitution.java#L42-L54) substitution rules of OpenCCG, which require both functors to seek the shared argument on the same side:
+In substitution, three slashes are involved: the two that take the shared argument and the inner slash of the primary. We follow the [forward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/ForwardSubstitution.java#L42-L54) and [backward](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/grammar/BackwardSubstitution.java#L42-L54) substitution rules of OpenCCG, which require both functors to seek the shared argument on the same side:
 
 $$\frac{(X/_{r} Y)|_{p} Z \qquad Y|_{q} Z}{X|_{p} Z} \qquad\qquad \frac{Y|_{q} Z \qquad (X\backslash_{r} Y)|_{p} Z}{X|_{p} Z}$$
 

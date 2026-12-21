@@ -22,7 +22,7 @@ A slash is marked `Mark(s, p)`, where the status `s` is `Active` or `Inert` and 
 | `FreeLeft` | Left | Yes | Yes | Yes |
 | `FreeRight` | Right | Yes | Yes | Yes |
 
-As shorthand, I say that a slash *agrees* with its type if its mode prefers either direction or prefers the direction in which the slash points, so that a forward slash agrees with `CrossRight` and conflicts with `CrossLeft`.
+As shorthand, we say that a slash *agrees* with its type if its mode prefers either direction or prefers the direction in which the slash points, so that a forward slash agrees with `CrossRight` and conflicts with `CrossLeft`.
 
 ## Application
 
@@ -107,7 +107,7 @@ $$\frac{(X/^{+}_{r} Y)|^{s}_{p} Z \qquad Y|^{t}_{q} Z}{X|^{s}_{p} Z}$$
 
 The backward counterpart is as in the [four-mode rule](modal.qvr.md#modal-substitution), and all three modes are required to license harmonic or crossed combination as the directions dictate.
 
-One might expect `CrossLeft` and `CrossRight` to behave alike in crossed substitution, since both license crossed composition in the published table. But in the [mode matcher of OpenCCG](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300), the branch for `PermutativeLeft` accepts `APLeft` and rejects `Permutative` when [the lexical mode is checked against the rule mode](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/BasicArg.java#L74-L76). For crossed substitution I follow the implementation's conditions, which admit `CrossRight` and exclude `CrossLeft`. For crossed composition both modes license the combination, as in the published table. The [substitution examples](examples/opensubstitution.qvr.md) vary mode and activity independently.
+One might expect `CrossLeft` and `CrossRight` to behave alike in crossed substitution, since both license crossed composition in the published table. But in the [mode matcher of OpenCCG](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/SlashMode.java#L245-L300), the branch for `PermutativeLeft` accepts `APLeft` and rejects `Permutative` when [the lexical mode is checked against the rule mode](https://github.com/OpenCCG/openccg/blob/9968e814a490975b9570f5184730f41e4ab1e64e/src/opennlp/ccg/synsem/BasicArg.java#L74-L76). For crossed substitution we follow the implementation's conditions, which admit `CrossRight` and exclude `CrossLeft`. For crossed composition both modes license the combination, as in the published table. The [substitution examples](examples/opensubstitution.qvr.md) vary mode and activity independently.
 
 `Substitution` extends `Application` and does not include composition. For either premise, `Eligible` records the combinations licensed by the outer slash along with its original marking, whatever its status. Once `RightS` or `LeftS` has checked that the inner slash of the primary is active and licenses the same kind of combination, the final step matches the two occurrences of the shared argument and restores the primary's marking.
 

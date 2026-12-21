@@ -116,7 +116,7 @@ whatever that phrase c-commands.
 One might instead define the relation on the mother of $u$, which requires no
 reference to the tree. While this simpler relation coincides with c-command
 on trees in which every branch has at least two daughters, it would make the
-result depend on whether a grammar records a unary step, and so I use the
+result depend on whether a grammar records a unary step, and so we use the
 branching-node definition. This choice does not settle which command relation
 a particular analysis of binding should use.
 

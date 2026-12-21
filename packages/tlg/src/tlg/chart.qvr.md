@@ -199,7 +199,7 @@ export deduction signature Product
 
 ## Association and permutation
 
-Following [Hepple (1995, §§2, 5)](https://doi.org/10.3115/976973.976992), I distinguish four calculi
+Following [Hepple (1995, §§2, 5)](https://doi.org/10.3115/976973.976992), we distinguish four calculi
 according to whether they permit association and whether they permit exchange.
 The table below names the calculus for each combination.
 

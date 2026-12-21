@@ -6,7 +6,7 @@ description: "Declares the facts that describe a feature structure, the graphs t
 ## Graphs and descriptions
 
 Following [Kasper and Rounds (1986)](https://doi.org/10.3115/981131.981166)
-and [Carpenter (1992)](https://doi.org/10.1017/CBO9780511530098), I take a
+and [Carpenter (1992)](https://doi.org/10.1017/CBO9780511530098), we take a
 feature structure over attributes $\mathrm{Attr}$ and
 [sorts](../sorts.qvr.md) $\mathrm{Sort}$ to be a tuple
 

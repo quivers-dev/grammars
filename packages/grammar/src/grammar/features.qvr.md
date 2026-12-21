@@ -16,7 +16,7 @@ makes this reasoning precise ([Kay,
 descriptions into the least informative description that entails both, and it
 fails when no such description exists. This module implements unification,
 the information order that it respects, and its dual for *feature bundles*,
-by which I mean descriptions wherein every attribute has an atomic value. A
+by which we mean descriptions wherein every attribute has an atomic value. A
 description whose values have attributes of their own, or which requires two
 paths to lead to the same value, is a [feature structure](structures.qvr.md).
 
@@ -209,7 +209,7 @@ inconsistent description is the greatest element $\top$ of the order,
 subsumed by everything. While adding $\top$ would turn the order into a
 lattice, it would also make `subsumes` true of a pair whose second member
 describes no expression at all, and a grammar that checks subsumption before
-combining two constituents would need to exclude that case separately. I thus
+combining two constituents would need to exclude that case separately. We thus
 leave $\top$ out.
 
 The documentation example checks the least element in both directions and

@@ -118,7 +118,7 @@ export define analyze(spine : R.Spine, policy : N.Policy, permit : N.History * C
 
 ## Equivalent derivations
 
-I refer to two proofs over the same assignment as *equivalent* if they derive the same category and their skeletons have the same β-normal form. Since β-equality is preserved by substitution, equivalent proofs receive β-equal interpretations under every choice of lexical meanings, provided that coordinators are interpreted pointwise. Equivalent proofs thus have the same dependencies. The converse can fail, since two skeletons that apply a bound variable to the same words in different orders are distinct terms that relate no word to another.
+We refer to two proofs over the same assignment as *equivalent* if they derive the same category and their skeletons have the same β-normal form. Since β-equality is preserved by substitution, equivalent proofs receive β-equal interpretations under every choice of lexical meanings, provided that coordinators are interpreted pointwise. Equivalent proofs thus have the same dependencies. The converse can fail, since two skeletons that apply a bound variable to the same words in different orders are distinct terms that relate no word to another.
 
 This is the relation whose classes a [normal form](normal_form.qvr.md) is meant to reduce to one derivation each. The [`Eisner`](normal_form.qvr.md#local-restrictions) policy, for instance, rejects the derivation of *Jo likes Mo* that raises the subject and composes it with the verb, and it accepts the equivalent derivation by two applications. The [dependency examples](examples/dependencies.qvr.md#one-reading-two-derivations) check both facts against the same assignment.
 

@@ -200,7 +200,7 @@ multiset of hypotheses, and so each preserves the count.
 Three laws do change that multiset. Read from conclusion to premise, `Weaken`
 discards a hypothesis, `Contract` duplicates a subtree, and `Expand` merges two
 equal sisters. Under any of them (2) fails: $a, b \vdash a$ is derivable with
-weakening though $\sharp_b$ differs. I refer to these three as *resource laws*,
+weakening though $\sharp_b$ differs. We refer to these three as *resource laws*,
 as descriptive shorthand for the laws of the package that alter the number of
 copies of a hypothesis.
 

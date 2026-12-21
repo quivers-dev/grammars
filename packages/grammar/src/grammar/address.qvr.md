@@ -12,7 +12,7 @@ tree](derivation.qvr.md) requires (i) a name for each node that is independent
 of its label; and (ii) the structural relations that hold between two such
 names.
 
-I follow Gorn, ["Explicit definitions and linguistic
+We follow Gorn, ["Explicit definitions and linguistic
 dominoes"](https://doi.org/10.3138/9781487592769-008) (1967), in naming a node
 by its *address*: the sequence of daughter indices on the path from the root.
 This module defines the operations that addresses support on a

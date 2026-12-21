@@ -15,7 +15,7 @@ come from four *interaction* rules that relate them.
 This module states $\mathbf{LG}$ as a chart. Sequents relate one formula to
 another, so residuation and monotonicity are rules on pairs of formulas. In the
 notation of [the common chart rules](chart.qvr.md#chart-items), `need(A, B)`
-asks whether $A \vdash B$ and `done(A, B)` records a proof of it. I follow the
+asks whether $A \vdash B$ and `done(A, B)` records a proof of it. We follow the
 residuation-monotonicity system formalized by
 [Kokke (2017, §2)](https://doi.org/10.48550/arXiv.1709.00728). The sections below state the residuated
 family, then the coresiduated family, then the interaction rules, and finally

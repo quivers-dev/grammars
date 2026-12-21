@@ -6,7 +6,7 @@ description: "Applies a functor encoded as a feature structure to its argument, 
 If a modifier combines with a plural noun, something must ensure that the resulting phrase is plural. The [unification of
 categories](compatibility.qvr.md#unification) cannot express this requirement,
 since it constrains the argument and the result of a slash separately. Following
-[Uszkoreit (1986, §§1.2–1.3)](https://doi.org/10.3115/991365.991422), I instead
+[Uszkoreit (1986, §§1.2–1.3)](https://doi.org/10.3115/991365.991422), we instead
 represent the argument and result of a functor as parts of a single [feature
 structure](https://en.wikipedia.org/wiki/Feature_structure), in which their
 values for number can be identified while their other attributes remain

@@ -47,7 +47,7 @@ export deduction signature SubjectPrediction
 
 ## Predicting generalized composition
 
-Wittenburg (1987, p. 78) considers prediction for forward composition of degree one. I generalize the analysis to both directions of composition and to a secondary functor that takes a nonempty sequence $\Gamma$ of arguments whose slashes all point the same way, writing $W\Gamma$ for the category $W$ followed by those arguments.
+Wittenburg (1987, p. 78) considers prediction for forward composition of degree one. We generalize the analysis to both directions of composition and to a secondary functor that takes a nonempty sequence $\Gamma$ of arguments whose slashes all point the same way, writing $W\Gamma$ for the category $W$ followed by those arguments.
 
 The table below lists the four predictions. Each row specifies a pair that would compose to yield $Y\Gamma$, and the two columns give the prediction made by a functor that seeks $Y\Gamma$ from the left of the pair and from its right, respectively.
 
