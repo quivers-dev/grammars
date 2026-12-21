@@ -169,5 +169,5 @@ qvr provenance workspace --kind gathered \
 ## License
 
 The workspace is released under the MIT License, copyright Aaron Steven White
-([LICENSE](LICENSE)). Each member carries its own copy of the license, and
-its README links to that copy.
+([LICENSE](LICENSE)). Each member directory contains its own copy of the
+license, and its README links to that copy.
