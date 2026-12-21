@@ -3,8 +3,7 @@ title: "Result first on a leftward slash"
 description: "Parses five formulas in the CCG notation to fix operator precedence, the slash a mode marks, and the backward slash's result."
 ---
 
-How does a written formula group, and which operand of a backward slash is its
-result? Once a transitive verb combines with its object, the resulting verb
+A written formula does not show by itself how it groups or which operand of a backward slash is its result. Once a transitive verb combines with its object, the resulting verb
 phrase still requires a subject. With the result written first, the verb is
 thus $(S \backslash NP) / NP$ and the verb phrase is $S \backslash NP$.
 

@@ -3,7 +3,7 @@ title: "Readings and dependencies of every proof"
 description: "Attaches typed readings and skeletons to small grammars and checks the meaning and the dependencies of the proofs that the chart finds."
 ---
 
-Do the proofs of a sentence agree on what it means and on which word fills which argument? The [typed readings](../readings.qvr.md) and the [skeletons](../skeletons.qvr.md) are interpretations of proofs, and so a grammar obtains them by declaring an index map and an `interpret` block. Each example below parses one sentence with `parse_proofs`, which returns every proof up to a limit together with its interpretation, and counts the proofs whose interpretation equals an expected value. When a grammar is spuriously ambiguous, several proofs have the same normal form.
+The proofs of a sentence may or may not agree on what it means and on which word fills which argument. The [typed readings](../readings.qvr.md) and the [skeletons](../skeletons.qvr.md) are interpretations of proofs, and so a grammar obtains them by declaring an index map and an `interpret` block. Each example below parses one sentence with `parse_proofs`, which returns every proof up to a limit together with its interpretation, and counts the proofs whose interpretation equals an expected value. When a grammar is spuriously ambiguous, several proofs have the same normal form.
 
 ## A raised subject
 

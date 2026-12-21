@@ -3,7 +3,7 @@ title: "Testing a pair of slash modes"
 description: "Derives the test on a single pair of slash modes from the rule instances of the modal composition chart, and checks that permissions meet by intersection."
 ---
 
-Given the modes of two slashes, may they take part in harmonic composition, in crossed composition, in both or in neither? The [modal signatures](modal.qvr.md) answer rule by rule, through the instances they license in a chart. The [category operations](rules.qvr.md) need the same information outside a chart, as a test on one pair of modes. Writing that test out a second time would leave two statements of the licensing condition that could come to disagree.
+The modes of two slashes determine whether they may take part in harmonic composition, in crossed composition, in both or in neither. The [modal signatures](modal.qvr.md) state this rule by rule, through the instances they license in a chart. The [category operations](rules.qvr.md) need the same information outside a chart, as a test on one pair of modes. Writing that test out a second time would leave two statements of the licensing condition that could come to disagree.
 
 This module thus generates the test from the chart. It reflects the proof constructors of a grammar that extends `ModalComposition`, checks that each has the shape of a composition or an application, and builds the test from the permissions in the composition instances, so that a change to the licensed instances changes the test. It then checks, on all sixteen pairs, that the permissions so derived combine by intersection, as [Baldridge and Kruijff (2003, §4)](https://doi.org/10.3115/1067807.1067836) state.
 

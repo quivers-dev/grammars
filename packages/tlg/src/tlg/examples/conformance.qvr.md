@@ -3,7 +3,7 @@ title: "Sequent and interpretation tests"
 description: "Contrasts sequents differing in one premise, order, modality, or structural permission, and checks certificates, lambda terms, and displacement proofs."
 ---
 
-Which inference is responsible for a given derivation? A positive test of a
+A test of a calculus should identify the inference that is responsible for a given derivation. A positive test of a
 calculus is weak evidence on its own. Reversing two words can leave a sentence
 derivable for a different reason, and a prover that accepted every sequent
 would pass every positive test. To isolate the contribution of a particular

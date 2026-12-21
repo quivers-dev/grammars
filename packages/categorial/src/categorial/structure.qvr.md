@@ -3,12 +3,7 @@ title: "The argument structure of a category"
 description: "Summarizes a category by its shape, spine, arity, order, polarity, and atom counts, independently of any deduction."
 ---
 
-How many arguments does a verb seek, and in what order? Does a functor take
-another functor as its argument, as a relative pronoun takes a clause that is
-missing a noun phrase? Could the categories of the words in a sentence combine
-into a sentence at all, whatever the rules? A
-[category](../categorial.qvr.md) is a tree of connectives, but each of these
-questions concerns only a summary of that tree.
+Some properties of a category do not depend on its full structure: how many arguments a verb seeks and in what order, whether a functor takes another functor as its argument, as a relative pronoun takes a clause that is missing a noun phrase, and whether the categories of the words in a sentence could combine into a sentence at all, whatever the rules. A [category](../categorial.qvr.md) is a tree of connectives, but each of these properties concerns only a summary of that tree.
 
 This module answers such questions without reference to any deduction. It
 defines (i) the *shape* of a category, which classifies its outermost

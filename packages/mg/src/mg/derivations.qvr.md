@@ -3,8 +3,7 @@ title: "Checking a derivation"
 description: "Explicit proof trees over a finite lexicon, an interpreter that checks them, and their projection to shared derivation trees."
 ---
 
-Is a given analysis of a sentence licensed by a given lexicon and set of
-rules? The [chain operations](operations.qvr.md) apply one step of Merge or
+A grammar writer needs to know whether a given analysis of a sentence is licensed by a given lexicon and set of rules. The [chain operations](operations.qvr.md) apply one step of Merge or
 Move to expressions that the caller has already built. A complete analysis of
 a sentence is a tree of such steps, and comparing analyses, replaying the
 output of a parser, or computing a measure over a derivation requires that

@@ -3,8 +3,7 @@ title: "Lambek–Grishin calculus"
 description: "States the Lambek–Grishin calculus as a chart, with residuation, coresiduation, and the four interaction rules relating them."
 ---
 
-What does a grammar derive when the succedent of a sequent has as much
-structure as the antecedent? The Lambek calculus is asymmetric: an antecedent
+A grammar derives more when the succedent of a sequent has as much structure as the antecedent. The Lambek calculus is asymmetric: an antecedent
 is a structure built by a product, and a succedent is a single formula. The
 Lambek–Grishin calculus $\mathbf{LG}$
 ([Moortgat, 2009](https://doi.org/10.1007/s10992-009-9118-6)) restores the symmetry by adding a coproduct

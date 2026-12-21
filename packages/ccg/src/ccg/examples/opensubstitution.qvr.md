@@ -3,7 +3,7 @@ title: "Substitution with directional slashes"
 description: "Probes OpenCCG substitution with words that vary slash activity and mode, then checks that composition leaves the judgments unchanged."
 ---
 
-Which properties of its premises does [OpenCCG substitution](../openccg.qvr.md#substitution-in-the-openccg-implementation) check? The rule checks the activity of the primary's inner slash and the modes of the two slashes that take the shared argument, and it does not check the activity of those two slashes. The primary functor can thus have an inert outer slash, as `s` does. The inner slash of `s` is active, and the two slashes taking the shared argument admit crossed combination, so `s` and `right` combine by forward crossed substitution into $A\backslash U$.
+[OpenCCG substitution](../openccg.qvr.md#substitution-in-the-openccg-implementation) checks some properties of its premises and not others. The rule checks the activity of the primary's inner slash and the modes of the two slashes that take the shared argument, and it does not check the activity of those two slashes. The primary functor can thus have an inert outer slash, as `s` does. The inner slash of `s` is active, and the two slashes taking the shared argument admit crossed combination, so `s` and `right` combine by forward crossed substitution into $A\backslash U$.
 
 Each of the other probes changes one property. Replacing `s` with `off` makes the inner slash inert. Changing the secondary functor from `right` to `left` changes its mode to `CrossLeft`, which tests the asymmetry in OpenCCG's mode matcher while holding the activity of the slashes fixed.
 

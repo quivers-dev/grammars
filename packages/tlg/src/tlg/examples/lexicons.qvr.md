@@ -3,8 +3,7 @@ title: "One lexicon under several calculi"
 description: "Holds one lexicon fixed across NL, L, and LP charts to isolate association and exchange, then counts derivations."
 ---
 
-Does a construction require a particular structural rule? A claim that it does
-is a claim about a pair of grammars: the same lexical entries derive the
+A claim that a construction requires a particular structural rule is a claim about a pair of grammars: the same lexical entries derive the
 construction with the rule and fail to derive it without. Such a pair supports
 the claim only if the lexicon is held fixed, since otherwise a difference in
 the derivable strings could be due to a difference in the entries.

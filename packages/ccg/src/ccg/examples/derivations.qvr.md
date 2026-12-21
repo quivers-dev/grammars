@@ -3,7 +3,7 @@ title: "What does a proof establish?"
 description: "Pairs accepted CCG proofs with minimally different rejected ones to isolate the assignment, policy, or restriction each relies on."
 ---
 
-Which change to a lexical assignment, a normal-form policy, or a restriction of the grammar makes an accepted proof fail? Given a derivation and a lexical assignment, the [proof checker](../proof.qvr.md) determines whether the rules apply to the premises as stated and what category and interpretation they derive, and it checks that the derivation consumes the entire assignment. The [chart examples](extensions.qvr.md) fix the sequence of words and count the proofs the grammar licenses. The tests here fix a proof instead, and each pairs an accepted proof with minimally different ones that are rejected.
+A change to a lexical assignment, a normal-form policy, or a restriction of the grammar can make an accepted proof fail. Given a derivation and a lexical assignment, the [proof checker](../proof.qvr.md) determines whether the rules apply to the premises as stated and what category and interpretation they derive, and it checks that the derivation consumes the entire assignment. The [chart examples](extensions.qvr.md) fix the sequence of words and count the proofs the grammar licenses. The tests here fix a proof instead, and each pairs an accepted proof with minimally different ones that are rejected.
 
 To examine the categories and interpretations of intermediate steps, use an [annotated derivation](inspection.qvr.md). To relate the words of a proof by the arguments they fill, see the [dependency examples](dependencies.qvr.md).
 

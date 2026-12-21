@@ -3,10 +3,7 @@ title: "Which refinements are compatible?"
 description: "Represents sort hierarchies with multiple inheritance, with subtype tests, an acyclicity check, and the meet and join of sorts."
 ---
 
-Can a sign be both nominal and verbal? An English gerund such as *Jo's
-singing the song* suggests that it can, since the phrase has the external
-distribution of a noun phrase and the internal structure of a verb phrase.
-The answer for a particular grammar depends on which sorts, if any, that
+An English gerund such as *Jo's singing the song* suggests that a sign can be both nominal and verbal, since the phrase has the external distribution of a noun phrase and the internal structure of a verb phrase. Whether a particular grammar allows this depends on which sorts, if any, that
 grammar allows to be subtypes of both *nominal* and *verbal*.
 
 This module represents a sort hierarchy as a list of declared subtype

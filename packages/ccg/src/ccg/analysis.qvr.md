@@ -3,7 +3,7 @@ title: "Analyzing a supplied proof"
 description: "Replays one CCG proof over word variables, interprets coordinators pointwise, and tests whether two proofs differ only in bracketing."
 ---
 
-Do two proofs of the same words differ in which word fills which argument, or only in the order in which the rules apply? The [dependency relation](dependencies.qvr.md) is defined on the normal skeleton of a proof. This module computes that skeleton for one proof given together with its lexical assignment, as the [proof checker](proof.qvr.md) receives it, and uses the skeleton to compare two such proofs.
+Two proofs of the same words may differ in which word fills which argument, or only in the order in which the rules apply. The [dependency relation](dependencies.qvr.md) is defined on the normal skeleton of a proof. This module computes that skeleton for one proof given together with its lexical assignment, as the [proof checker](proof.qvr.md) receives it, and uses the skeleton to compare two such proofs.
 
 Two derivations with the same normal skeleton are instances of what is often termed *spurious ambiguity* ([Eisner, 1996](https://doi.org/10.3115/981863.981874)), and so the skeleton also gives a test for whether two proofs differ in more than their bracketing. The first section fixes the variables that stand for the words. The second analyzes a proof, giving each coordinator the [pointwise interpretation](dependencies.qvr.md#coordination), and the third states the test for equivalence.
 

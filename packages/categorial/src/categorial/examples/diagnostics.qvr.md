@@ -3,8 +3,7 @@ title: "Diagnostics for failed unification"
 description: "Checks that the unifier reports each feature, direction, mode, atom, or connective conflict at the path where it arises."
 ---
 
-When a functor does not combine with the expression next to it, where do their
-categories differ? The cause may lie anywhere in the two categories: in a
+When a functor does not combine with the expression next to it, a grammar writer needs to know where their categories differ. The cause may lie anywhere in the two categories: in a
 feature of an atom, in the direction or mode of a slash, or in the choice of
 connective. The [unifier](../compatibility.qvr.md#explaining-a-mismatch)
 reports the first position at which two categories are incompatible along with

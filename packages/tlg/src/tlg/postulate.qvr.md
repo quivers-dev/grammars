@@ -3,8 +3,7 @@ title: "Instantiating structural postulates"
 description: "Matches a structural postulate against an antecedent, returning the rewritten structure and the permutation of lexical meanings."
 ---
 
-What does a structural postulate do to a particular antecedent, and to the
-meanings of the words in it? A postulate is stated once, over variables, and
+A structural postulate acts on a particular antecedent and on the meanings of the words in it. A postulate is stated once, over variables, and
 applied to whatever subtree of an antecedent matches it. Applying it has two
 consequences that must stay aligned: the antecedent changes shape, and the
 lexical meanings attached to its hypotheses change order. Moving a marked

@@ -3,7 +3,7 @@ title: "Predictive composition"
 description: "States Wittenburg's predictive combinators, their generalization to both directions and longer argument sequences, and subject prediction."
 ---
 
-Can a grammar keep the constituents that composition derives without also deriving each of them twice? Composition adds derivations that have the same interpretation as one using application alone. [Wittenburg (1987)](https://doi.org/10.3115/981175.981186) proposes to avoid these semantically equivalent derivations by replacing composition with specialized *predictive* combinators, which apply only where the result of a composition is sought.
+A grammar may want the constituents that composition derives without also deriving each of them twice. Composition adds derivations that have the same interpretation as one using application alone. [Wittenburg (1987)](https://doi.org/10.3115/981175.981186) proposes to avoid these semantically equivalent derivations by replacing composition with specialized *predictive* combinators, which apply only where the result of a composition is sought.
 
 This module states those combinators as deduction signatures over the slashes of the [root module](../ccg.qvr.md). It first gives Wittenburg's two binary rules and his rule predicting a verb phrase from a subject. It then generalizes the binary rules to both directions and to secondary functors with up to three arguments, and it ends with the lambda terms that interpret the rules.
 

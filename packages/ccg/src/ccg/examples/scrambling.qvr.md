@@ -3,7 +3,7 @@ title: "Checking argument and information structure"
 description: "Replays each order of a scrambled transitive clause with Multiset-CCG operations and confirms that all yield one meaning."
 ---
 
-The [Multiset-CCG charts](word_order.qvr.md) can assign different numbers of proofs to different orders of the same three words. Does word order also affect their interpretation? In a language with scrambling it should not, since the orders of a verb and its arguments differ in information structure and agree in who did what to whom.
+The [Multiset-CCG charts](word_order.qvr.md) can assign different numbers of proofs to different orders of the same three words. In a language with scrambling, word order should not also affect their interpretation, since the orders of a verb and its arguments differ in information structure and agree in who did what to whom.
 
 To check this on a small case, the tests below replay each order with the [operations on single constituents](../multiset.qvr.md#which-argument-fills-which-role) and compare the normalized meanings. Each test builds its constituents from constants, so it supports a claim about those constituents only. The operations take the side of each argument as a parameter and never inspect a string, and so an order is replayed here by the sequence of sides and slot indices passed to `combine`.
 

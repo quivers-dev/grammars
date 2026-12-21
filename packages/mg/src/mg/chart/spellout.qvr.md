@@ -3,7 +3,7 @@ title: "Where a mover is pronounced"
 description: "Chart signatures for covert checking, pronunciation at an intermediate landing site, rightward movement, and successive-cyclic licensors."
 ---
 
-Where in the input is a moved phrase pronounced? The rules of
+A chart must fix where in the input a moved phrase is pronounced. The rules of
 [the chart](../chart.qvr.md) pronounce a mover at the position where it checks
 its last licensee. The options that
 [Torr & Stabler (2016, §§2.3.2–2.3.4)](https://aclanthology.org/W16-3301/)

@@ -3,8 +3,7 @@ title: "Count invariance"
 description: "Atom polarities and counts, category order, and a balance verdict that refutes an unbalanced sequent before proof search begins."
 ---
 
-Can a sequent be shown underivable without searching for a proof of it? A
-[sequent](https://ncatlab.org/nlab/show/sequent+calculus) of the
+Some sequents can be shown underivable without searching for a proof. A [sequent](https://ncatlab.org/nlab/show/sequent+calculus) of the
 [Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus) uses each
 hypothesis once, so a derivation can neither lose an argument that a functor
 seeks nor introduce one that no functor seeks. [van Benthem

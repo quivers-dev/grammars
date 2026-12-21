@@ -3,9 +3,7 @@ title: "Checking a first-order analysis"
 description: "Tests linearity and quantifier side conditions separately, then checks a Dutch verb cluster and a sentence derived from a lexicon."
 ---
 
-Does a proposed analysis in first-order linear logic fail because it misuses a
-resource or because it misplaces a constituent? An analysis can go wrong in
-these two unrelated ways. It can account for the position of every constituent
+A proposed analysis in first-order linear logic can fail because it misuses a resource or because it misplaces a constituent, and the two failures are unrelated. It can account for the position of every constituent
 while using one of its lexical occurrences twice, or it can use each occurrence
 once while allowing a witness to escape its scope. A test that fails for one
 reason might pass for the other, and so the two conditions need separate

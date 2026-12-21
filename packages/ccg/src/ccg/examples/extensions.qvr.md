@@ -3,7 +3,7 @@ title: "Adding a lexicon and a local rule"
 description: "Builds a bare-noun grammar with a local rule and raising markers, then varies its semiring and its normal form."
 ---
 
-How does a grammar add its own rule and lexicon to the signatures of this package, and how does it change the way derivations are weighted? A grammar makes three choices that the [rule signatures](../../ccg.qvr.md) leave open: which rules it admits, what its lexicon assigns, and how it weights derivations. The first two sections illustrate each choice with a small grammar for bare nouns, and the third compares two normal forms on a fixed lexicon.
+A grammar can add its own rule and lexicon to the signatures of this package and change the way derivations are weighted. A grammar makes three choices that the [rule signatures](../../ccg.qvr.md) leave open: which rules it admits, what its lexicon assigns, and how it weights derivations. The first two sections illustrate each choice with a small grammar for bare nouns, and the third compares two normal forms on a fixed lexicon.
 
 To let a bare noun occur where a noun phrase is expected, as *dogs* does in *dogs bark*, the signature `Nominals` adds a rule `bare_noun` taking $N$ to $NP$. The lexicon `Names` specifies which entries can undergo forward or backward [type raising](../raising.qvr.md#type-raising). The entry for `a` bears the marker `RaiseRight(NP, S)`, which licenses $S/(S\backslash NP)$, and the entry for `b` bears `RaiseLeft(NP, S)`, which licenses $S\backslash(S/NP)$. The verbs `v` and `t` have the categories $S\backslash NP$ and $S/NP$, so each combines with one of the raised categories by application.
 

@@ -3,8 +3,7 @@ title: "Testing Lambek–Grishin interaction"
 description: "Two grammars sharing a lexicon, with and without the interaction rules, tested on sequents mixing product and coproduct."
 ---
 
-Which sequents does the Lambek–Grishin chart derive only because of its
-[interaction rules](../grishin.qvr.md#interaction)? A test of a rule should
+The Lambek–Grishin chart derives some sequents only because of its [interaction rules](../grishin.qvr.md#interaction). A test of a rule should
 fail when the rule is removed, and for these rules that requires some care,
 since a sentence built from the residuated connectives alone is derivable with
 or without them. The residuated connectives suffice, for instance, to derive

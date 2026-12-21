@@ -3,8 +3,7 @@ title: "Inspecting a proof and its premises"
 description: "Reads premise order, hypothetical arguments, rejected inferences, and word alignment off the tree that inspecting a certificate returns."
 ---
 
-Which inference stands at which sequent of a proof, and where does a rejected
-proof first go wrong? A goal can follow from an antecedent by several proofs,
+A grammar writer often needs to see which inference stands at which sequent of a proof and where a rejected proof first goes wrong. A goal can follow from an antecedent by several proofs,
 each of which specifies how its premises establish the goal. When two such
 proofs assign different meanings, or when a hand-written proof fails, the
 Boolean answer from [`check`](../proof.qvr.md#certificates) does not say why. To

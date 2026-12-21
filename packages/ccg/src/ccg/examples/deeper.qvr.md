@@ -3,7 +3,7 @@ title: "Composing across four mixed slashes"
 description: "Derives a degree-four composition with the recursive chart, lifts D twice, and checks which slash modes license each step."
 ---
 
-How does a grammar compose at a degree beyond the [finite schemata](../../ccg.qvr.md#mixed-directions), which stop at degree three? The last word of the first test, `check`, requires a functor with four arguments whose slashes alternate in direction, $(((A/U)\backslash V)/U)\backslash V$. Deriving this category from `p`, of category $A/B$, and `g`, of category $(((B/U)\backslash V)/U)\backslash V$, takes a composition of degree four, and so the grammar `Deep` extends the [recursive chart](../spines.qvr.md).
+Some derivations need composition at a degree beyond the [finite schemata](../../ccg.qvr.md#mixed-directions), which stop at degree three. The last word of the first test, `check`, requires a functor with four arguments whose slashes alternate in direction, $(((A/U)\backslash V)/U)\backslash V$. Deriving this category from `p`, of category $A/B$, and `g`, of category $(((B/U)\backslash V)/U)\backslash V$, takes a composition of degree four, and so the grammar `Deep` extends the [recursive chart](../spines.qvr.md).
 
 The chart checker treats the unary rules as potential cycles. Each application of these rules, though, consumes either a slash on the secondary functor or a stack entry, so `Deep` sets the tolerance to zero and allows enough iterations to remove and restore the four arguments.
 

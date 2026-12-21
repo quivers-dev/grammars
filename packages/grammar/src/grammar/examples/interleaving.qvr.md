@@ -8,8 +8,7 @@ expression, as do the two occurrences of *b*. This is the pattern of
 [cross-serial
 dependencies](https://en.wikipedia.org/wiki/Cross-serial_dependencies) in
 miniature: each *a* is paired with the *b* that occupies the same position
-in its own sequence. How can a rule license this order of the four components
-while excluding both *a b b a* and *a a b b*?
+in its own sequence. A rule must license this order of the four components while excluding both *a b b a* and *a a b b*.
 
 The [yield signature](../yield.qvr.md) supplies a chart item with two
 intervals for each constituent and the rule

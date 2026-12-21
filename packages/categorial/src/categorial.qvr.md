@@ -5,8 +5,7 @@ description: "Defines categories with slashes, products, and modalities, their u
 
 Suppose that two grammars assign *likes* the same category. Both might combine
 *likes* with *Sandy* to form a verb phrase, but only one might combine *likes*
-with an expression that still requires an argument. Where in a grammar is this
-difference stated?
+with an expression that still requires an argument. A grammar must state this difference somewhere.
 
 In a [categorial grammar](https://en.wikipedia.org/wiki/Categorial_grammar), the
 category of an expression records which expressions it combines with and what

@@ -3,7 +3,7 @@ title: "A shared lexicon for two Multiset-CCG grammars"
 description: "Counts Multiset-CCG analyses of several word orders with and without composition to find which scrambling needs composition."
 ---
 
-Which scrambled orders can application alone derive, and which require composition? In [Multiset-CCG](../multiset.qvr.md), a predicate can combine with its arguments in different orders because the application rules can discharge different elements of the multiset first. For an argument to scramble across a clause boundary, two predicates may also have to compose before either has combined with all its arguments ([Hoffman, 1995, §§3 and 5.2](https://doi.org/10.3115/976973.977008)). To see which word orders depend on composition, this example gives two grammars the same lexicon and withholds composition from one of them.
+Application alone derives some scrambled orders, and others require composition. In [Multiset-CCG](../multiset.qvr.md), a predicate can combine with its arguments in different orders because the application rules can discharge different elements of the multiset first. For an argument to scramble across a clause boundary, two predicates may also have to compose before either has combined with all its arguments ([Hoffman, 1995, §§3 and 5.2](https://doi.org/10.3115/976973.977008)). To see which word orders depend on composition, this example gives two grammars the same lexicon and withholds composition from one of them.
 
 ## The inventory
 

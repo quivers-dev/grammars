@@ -3,8 +3,7 @@ title: "Lexical tests for discontinuity"
 description: "Displacement grammars for three equal blocks and for MIX, plus a split lexical entry serving as functor or argument."
 ---
 
-Can a lexicon written for the displacement charts recognize languages that are
-not context-free? The languages $\lbrace a^n b^n c^n \mid n \geq 1\rbrace$ and
+A lexicon written for the displacement charts can recognize languages that are not context-free. The languages $\lbrace a^n b^n c^n \mid n \geq 1\rbrace$ and
 MIX, the set of strings with equal numbers of *a*, *b*, and *c* in any order,
 are standard tests of the capacity of a formalism beyond the
 [context-free](https://en.wikipedia.org/wiki/Context-free_grammar) languages.

@@ -3,8 +3,7 @@ title: "Weighted structural control"
 description: "Compiles three patterns of modal structural control into weighted forward rules, so derivations with non-peripheral gaps can be counted."
 ---
 
-How many derivations does a string have when one of its arguments is extracted
-from a position that an ordinary division cannot reach? A relative pronoun
+An argument is sometimes extracted from a position that an ordinary division cannot reach. A relative pronoun
 selects a clause that is missing an argument, and the missing argument is not
 always at the edge of the clause. The multimodal analysis of
 [Moortgat (1996)](https://doi.org/10.1007/BF00159344) marks the missing argument with a pair of

@@ -3,7 +3,7 @@ title: "Licensing a binary step"
 description: "States the four conditions under which the proof checker combines two premises by a named binary rule, and the order in which it passes them."
 ---
 
-When does a named binary rule combine two derived items? The [proof checker](proof.qvr.md) replays a derivation one node at a time. At a binary node it holds two items, each of which pairs a category and an interpretation with the history of the rule that derived it, and it must decide whether the rule given at the node combines them. This module states that decision. The decision is local, since it consults the two premises and the grammar's settings and nothing else about the proof, and so it is stated apart from the replay.
+A checker must decide when a named binary rule combines two derived items. The [proof checker](proof.qvr.md) replays a derivation one node at a time. At a binary node it holds two items, each of which pairs a category and an interpretation with the history of the rule that derived it, and it must decide whether the rule given at the node combines them. This module states that decision. The decision is local, since it consults the two premises and the grammar's settings and nothing else about the proof, and so it is stated apart from the replay.
 
 ## The four conditions
 

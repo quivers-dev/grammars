@@ -3,8 +3,7 @@ title: "Structural measures of lexical categories"
 description: "Computes spines, order, polarity, and atom counts for four lexical categories and relates count balance to derivability."
 ---
 
-How much does a lexical category alone determine about what its word can do in
-a sentence? The category of *likes* fixes how many arguments the verb takes and
+A lexical category alone determines a good deal about what its word can do in a sentence. The category of *likes* fixes how many arguments the verb takes and
 on which sides, and the category of the relative pronoun in *the dog who Kim
 likes* requires its clause to be missing a noun phrase. This example applies the
 [structural measures](../structure.qvr.md) to the four categories in (1) and

@@ -3,8 +3,7 @@ title: "Persistent features and the order of movement"
 description: "Checks and linearizes dependency trees with persistent licensors and licensees, as in multiple wh-fronting in Bulgarian."
 ---
 
-How can one licensor attract several phrases, and in which order are those
-phrases pronounced? In multiple wh-fronting languages such as Bulgarian, one
+One licensor can attract several phrases, which are then pronounced in a fixed order. In multiple wh-fronting languages such as Bulgarian, one
 position at the left edge of the clause hosts every wh phrase, as in (1).
 
 1. *Koj kogo vižda?* (who whom sees) 'Who sees whom?'

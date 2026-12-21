@@ -3,8 +3,7 @@ title: "Reading a small lexicon"
 description: "Confirms that quoted feature sequences equal stacks built from constructors, then runs Merge and Move on quoted items."
 ---
 
-Does a quoted feature sequence denote the same value as the stack that the
-constructors build? The [feature notation](../notation.qvr.md) is a second way
+A quoted feature sequence should denote the same value as the stack that the constructors build. The [feature notation](../notation.qvr.md) is a second way
 of writing the stacks of [`mg.chains`](../chains.qvr.md), and it is useful only
 if the two agree. This example checks the agreement on six quotations and then
 gives quoted lexical items to Merge and Move. The tests establish the

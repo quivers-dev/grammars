@@ -6,8 +6,7 @@ description: "Aligns a proof that reuses one lexical entry around a silent head 
 Consider a proof whose first and last leaves both use the lexical entry
 `noun`, with a silent head between them. Because the leaves occur in reverse
 surface order, the address of a leaf differs from the index of the token it
-pronounces. Two questions arise: (i) which token does each leaf pronounce?;
-and (ii) does the proof account for every token of the input exactly once?
+pronounces. The example thus computes two things: (i) which token each leaf pronounces; and (ii) whether the proof accounts for every token of the input exactly once.
 
 Both are answered with [derivation trees](../derivation.qvr.md). The first
 section assigns locations from the addresses and checks the resulting

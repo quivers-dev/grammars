@@ -3,7 +3,7 @@ title: "Which derivations does a normal form retain?"
 description: "Implements the Eisner normal form and the Hockenmaier and Bisk extensions, for charts and for checking explicit proofs."
 ---
 
-How can a parser keep one derivation of each reading when composition supplies many? There are two ways to derive $X$ from the sequence $X/Y$, $Y/Z$, $Z$: compose the first two functors and apply the result to $Z$, or apply $Y/Z$ to $Z$ and then apply $X/Y$ to the resulting $Y$. Both assign the sequence the interpretation $f\ (g\ a)$. For a chain of $n$ such functors followed by their final argument, every binary bracketing is a derivation, and the number of bracketings of $n + 1$ items is the [Catalan number](https://en.wikipedia.org/wiki/Catalan_number)
+Composition supplies many derivations of each reading, and a parser should keep one. There are two ways to derive $X$ from the sequence $X/Y$, $Y/Z$, $Z$: compose the first two functors and apply the result to $Z$, or apply $Y/Z$ to $Z$ and then apply $X/Y$ to the resulting $Y$. Both assign the sequence the interpretation $f\ (g\ a)$. For a chain of $n$ such functors followed by their final argument, every binary bracketing is a derivation, and the number of bracketings of $n + 1$ items is the [Catalan number](https://en.wikipedia.org/wiki/Catalan_number)
 
 $$C_n = \frac{1}{n+1}\binom{2n}{n},$$
 

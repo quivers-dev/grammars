@@ -3,8 +3,7 @@ title: "Finding and checking a proof"
 description: "Proof certificates with functions that replay, inspect, and search for them, including search with a per-branch contraction budget."
 ---
 
-Is a sequent derivable, and is a given derivation of it correct? The two
-questions have different costs. Deciding derivability in the associative Lambek
+Deciding whether a sequent is derivable and checking that a given derivation of it is correct have different costs. Deciding derivability in the associative Lambek
 calculus is [NP-complete](https://en.wikipedia.org/wiki/NP-completeness)
 ([Pentus, 2006](https://doi.org/10.1016/j.tcs.2006.03.018)), and with contraction a backward search need not
 terminate at all, whereas checking a finite derivation takes one pass over it.

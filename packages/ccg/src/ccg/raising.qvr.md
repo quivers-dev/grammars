@@ -3,7 +3,7 @@ title: "Type raising, binary coordination, and punctuation"
 description: "States type raising licensed by a marker, the binary analysis of coordination, and the attachment of punctuation as chart signatures."
 ---
 
-How does a chart admit a rule that changes one category, or one that combines a category with a word whose contribution is fixed in advance? The composition, substitution and D rules of the [root module](../ccg.qvr.md) each combine two functor categories. This module states three rules of another kind as deduction signatures over the categories of `categorial`: (i) type raising, which changes the category of one constituent; (ii) the binary analysis of coordination, which combines a coordinator with one conjunct before the other arrives; and (iii) the attachment of punctuation, which leaves the category of the adjacent constituent unchanged.
+Some rules change one category, and some combine a category with a word whose contribution is fixed in advance. The composition, substitution and D rules of the [root module](../ccg.qvr.md) each combine two functor categories. This module states three rules of another kind as deduction signatures over the categories of `categorial`: (i) type raising, which changes the category of one constituent; (ii) the binary analysis of coordination, which combines a coordinator with one conjunct before the other arrives; and (iii) the attachment of punctuation, which leaves the category of the adjacent constituent unchanged.
 
 ## Type raising
 

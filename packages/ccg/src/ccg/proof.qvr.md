@@ -3,7 +3,7 @@ title: "Checking a derivation"
 description: "Replays an explicit CCG proof against a lexical assignment, returning the derived sign, each intermediate judgment, or the first failure."
 ---
 
-A chart reports how many derivations a grammar licenses for a string and what the best of them weighs. It does not report whether one particular derivation, such as the one drawn in a paper or proposed by an annotator, is among them. Given a derivation, which assignments of categories to the words license it, and what interpretation does each assignment yield?
+A chart reports how many derivations a grammar licenses for a string and what the best of them weighs. It does not report whether one particular derivation, such as the one drawn in a paper or proposed by an annotator, is among them. A proof checker settles this: given a derivation, it determines which assignments of categories to the words license it and what interpretation each assignment yields.
 
 This module answers the question for an explicit *proof*, that is, a tree that gives the rule used at each node and leaves the words implicit. Replaying a proof against a sequence of lexical signs either derives a sign for the whole sequence or locates the first step that fails. Changing the category assigned to a single word can thus prevent a rule in the proof from applying, and holding the assignment fixed while varying the restrictions of the grammar shows which restriction a derivation depends on.
 

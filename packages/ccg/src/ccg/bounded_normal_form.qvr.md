@@ -3,7 +3,7 @@ title: "Normal forms under a degree bound"
 description: "Compares two chart normal forms for composition bounded at degree two, which differ on whether a degree-two composition may feed another."
 ---
 
-Does a normal form still retain a derivation of every reading once the grammar bounds the degree of composition? The [directional restriction](normal_form.qvr.md#the-directional-restriction) excludes a derivation on the assumption that an equivalent one survives. This module gives two chart signatures over the same degree-two rules that answer the question differently, so that a grammar can run both on one lexicon.
+A normal form may fail to retain a derivation of every reading once the grammar bounds the degree of composition. The [directional restriction](normal_form.qvr.md#the-directional-restriction) excludes a derivation on the assumption that an equivalent one survives. This module gives two chart signatures over the same degree-two rules that answer the question differently, so that a grammar can run both on one lexicon.
 
 ## Comparing charts
 

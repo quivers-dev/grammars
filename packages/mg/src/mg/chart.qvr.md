@@ -3,8 +3,7 @@ title: "A chart with a store of movers"
 description: "Deduction signatures for Merge and Move over input positions, with a recursive store that holds any number of movers under the Shortest Move Constraint."
 ---
 
-How can a chart parser keep track of several phrases that are waiting to move
-at once? Remnant movement requires two: a phrase moves out of a larger phrase,
+A chart parser must keep track of several phrases that are waiting to move at once. Remnant movement requires two: a phrase moves out of a larger phrase,
 and the larger phrase then moves in turn. A clause in which a subject, an
 object, and a wh phrase all move requires three. This module states Merge and
 Move as rules of a [deduction](https://quivers.dev/guides/deduction/) whose

@@ -3,8 +3,7 @@ title: "Checking displacement proofs at arbitrary sorts"
 description: "Checks sequent proofs in the displacement calculus D at any sort, with each wrap indexed by the separator it fills."
 ---
 
-Is a given proof in the displacement calculus correct when its types have
-several separators? The [lexical charts for displacement](displacement.qvr.md)
+A proof in the displacement calculus whose types have several separators needs a checker. The [lexical charts for displacement](displacement.qvr.md)
 handle a constituent with at most one separator. Analyses of cross-serial
 dependencies and of constructions with several interacting gaps need a string
 with $n$ separators and a way to say which of them an operation targets. The

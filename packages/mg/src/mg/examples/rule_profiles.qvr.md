@@ -3,8 +3,7 @@ title: "Rule profiles for the worked grammars"
 description: "Defines the standard, head-initial, and directional Rules records shared by the other examples, each following a published formulation."
 ---
 
-Which settings of Merge and Move do the worked examples assume? Minimalist
-grammars in the literature differ in how a head orders its arguments, when an
+The worked examples assume particular settings of Merge and Move. Minimalist grammars in the literature differ in how a head orders its arguments, when an
 attractor may choose among movers, and whether material can be extracted from
 a specifier. A [`Rules`](../chains.qvr.md#choosing-the-rules) record states one
 choice for each, and the examples use the three combinations below. All three

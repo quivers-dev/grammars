@@ -3,8 +3,7 @@ title: "Discontinuity by labeled natural deduction"
 description: "Checks labeled natural deductions in the style of Hepple, whose four implications let abstraction leave a medial gap."
 ---
 
-How can abstraction discharge a hypothesis that is not at the edge of the
-string? If a verb combines with its object and then with a modifier,
+Abstraction must sometimes discharge a hypothesis that is not at the edge of the string. If a verb combines with its object and then with a modifier,
 abstracting over the object leaves a gap between the verb and the modifier.
 Since ordinary division introduction discharges a hypothesis only at the
 periphery of the antecedent, this derivation requires a different implication.

@@ -3,9 +3,7 @@ title: "Memory measures for movement variants"
 description: "Applies the memory measures to a choice among matching chains, a covert dependency, and a chain discarded under shared extraction."
 ---
 
-Do the [memory measures](../memory.qvr.md) follow a chain correctly when it
-does not move in the ordinary way? The
-[topicalization example](memory.qvr.md) checks the measures against published
+The [memory measures](../memory.qvr.md) should follow a chain correctly when it does not move in the ordinary way. The [topicalization example](memory.qvr.md) checks the measures against published
 values for a derivation in which every chain has a unique licensor and is
 pronounced where it lands. The three derivations below vary those conditions:
 a Move node chooses between two matching chains, a dependency is checked

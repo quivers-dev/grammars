@@ -3,8 +3,7 @@ title: "Third Merge and secondary roots"
 description: "An interpreter for derivations with a secondary root, where Third Merge links a selector to a pivot, as in amalgams."
 ---
 
-How can two clauses share a constituent when neither contains the other?
-Merge and Move build one tree with one root, but some constructions appear to
+In some constructions, two clauses appear to share a constituent though neither contains the other. Merge and Move build one tree with one root, but some constructions appear to
 involve exactly this configuration, as in the Horn amalgam in (1), where
 *cats* is at once the object of
 *adores* and the predicate nominal of *I think it was*.

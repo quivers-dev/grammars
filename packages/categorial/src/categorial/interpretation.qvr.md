@@ -3,9 +3,7 @@ title: "Interpreting categorial signs"
 description: "Turns a CCG or type-logical interpreter of signs into one returning a meaning computed from category and term."
 ---
 
-How does a client obtain a meaning representation other than the lambda term
-that a categorial proof determines, for instance a typed term whose type is
-computed from the category? The interpreters of `ccg.proof` and `tlg.semantics`
+A client may want a meaning representation other than the lambda term that a categorial proof determines, for instance a typed term whose type is computed from the category. The interpreters of `ccg.proof` and `tlg.semantics`
 return a
 [sign](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/sign.qvr.md),
 that is, the category that a proof derives paired with the lambda term that the

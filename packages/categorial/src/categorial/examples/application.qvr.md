@@ -3,8 +3,7 @@ title: "Directions of application"
 description: "Counts derivations of two short sentences when a grammar admits backward application alone or both directions, over one lexicon."
 ---
 
-How many derivations does a grammar assign a sentence when it admits one
-direction of application, and how many when it admits both? In *Kim sleeps*,
+The number of derivations that a grammar assigns a sentence depends on whether it admits one direction of application or both. In *Kim sleeps*,
 the expression to the left of *sleeps* already has the category that the verb
 requires of its subject. In *the dog sleeps*, an expression of that category
 must be derived from *the* and *dog*, and the determiner seeks its noun on the

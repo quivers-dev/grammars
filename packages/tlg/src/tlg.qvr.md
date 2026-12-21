@@ -3,8 +3,7 @@ title: "Type-logical grammar"
 description: "Weighted forward rules for application, composition, currying, and products, for counting derivations under any semiring."
 ---
 
-Which strings does a lexicon derive when the rules that combine its entries
-change? A [type-logical grammar](https://en.wikipedia.org/wiki/Categorial_grammar)
+The strings that a lexicon derives change with the rules that combine its entries. A [type-logical grammar](https://en.wikipedia.org/wiki/Categorial_grammar)
 assigns each word a formula and identifies the grammaticality of a string with
 the derivability of a sequent: a string $w_1 \dots w_n$ has category $C$ just in
 case $A_1, \dots, A_n \vdash C$ is provable for some choice of lexical formulas

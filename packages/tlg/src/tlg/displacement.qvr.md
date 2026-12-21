@@ -3,8 +3,7 @@ title: "Lexical charts for displacement"
 description: "Two lexical charts for the displacement calculus: wrapping around a single separator, and recognition of a permutation closure."
 ---
 
-Can a lexicon alone drive a chart for expressions that act on material they
-surround? Concatenation is the only mode of combination in the Lambek calculus,
+Some expressions act on material that they surround, and a lexicon alone should be able to drive a chart for them. Concatenation is the only mode of combination in the Lambek calculus,
 so an expression can combine only with what is adjacent to it. A discontinuous
 idiom, a quantifier that takes scope from inside its clause, and a verb cluster
 whose arguments are interleaved with its verbs each require an expression to

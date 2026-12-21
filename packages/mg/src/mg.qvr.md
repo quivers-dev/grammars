@@ -3,10 +3,8 @@ title: "Minimalist grammars"
 description: "The formalism, the feature notation shared by the chart signatures, and a generator of typed slots for licensees."
 ---
 
-How is a sentence derived when everything particular to a language is stated
-in its lexicon? A
-[minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) (MG;
-[Stabler, 1997](https://doi.org/10.1007/BFb0052152)) answers with lexical items
+In a minimalist grammar, everything particular to a language is stated in its lexicon. A [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) (MG;
+[Stabler, 1997](https://doi.org/10.1007/BFb0052152)) derives sentences from lexical items
 that pair a pronunciation with an ordered sequence of features and with two
 operations, Merge and Move, that are the same for every grammar and check
 those features one at a time. What a phrase combines with, where it moves, and

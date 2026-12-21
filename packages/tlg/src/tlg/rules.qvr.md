@@ -3,8 +3,7 @@ title: "Cut-free inference"
 description: "One enumeration of cut-free rule instances for multimodal Lambek sequents, consulted by both proof search and certificate checking."
 ---
 
-How can a prover and a proof checker for one calculus be kept from disagreeing?
-If each encodes the rules separately, the prover may find proofs that the
+A prover and a proof checker for one calculus must be kept from disagreeing. If each encodes the rules separately, the prover may find proofs that the
 checker rejects, or miss proofs that the checker would accept. This module
 defines one function, `steps`, that enumerates every rule instance whose
 conclusion is a given sequent. [Search](proof.qvr.md#search) explores the

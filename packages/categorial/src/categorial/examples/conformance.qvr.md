@@ -3,8 +3,7 @@ title: "A modifier that agrees with its argument"
 description: "Builds a modifier whose argument and result share a number value, then checks that application recovers that number."
 ---
 
-Does [application over feature structures](../unification.qvr.md) pass the
-number of a noun on to the phrase that a modifier forms with it? The phrase may
+[Application over feature structures](../unification.qvr.md) should pass the number of a noun on to the phrase that a modifier forms with it. The phrase may
 differ from the noun in many respects while agreeing with it in number. In
 *small dogs*, for instance, the phrase is plural because the noun is. This
 example builds such a modifier, following the representation of functors in

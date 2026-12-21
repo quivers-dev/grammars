@@ -3,7 +3,7 @@ title: "Which word fills which argument?"
 description: "Checks the dependency analysis on raising, coordination, substitution, and ambiguous phrases against dependencies expected on linguistic grounds."
 ---
 
-Does the [proof analysis](../analysis.qvr.md) return the dependencies that are expected on linguistic grounds? The analysis lists, for each word of a derivation, the argument positions that other words fill. Each test below supplies a proof, states the expected dependencies, and compares them with the ones the analysis returns. Several tests also vary the proof while holding the words fixed, since two proofs of the same string should agree in their dependencies when they differ only in the order in which the same functors receive the same arguments.
+The [proof analysis](../analysis.qvr.md) should return the dependencies that are expected on linguistic grounds. The analysis lists, for each word of a derivation, the argument positions that other words fill. Each test below supplies a proof, states the expected dependencies, and compares them with the ones the analysis returns. Several tests also vary the proof while holding the words fixed, since two proofs of the same string should agree in their dependencies when they differ only in the order in which the same functors receive the same arguments.
 
 In each test, the positions of the words follow their order in the string, beginning at zero. The permission function admits every step, so every rejection below is due either to the categories themselves or to the [normal-form policy](../normal_form.qvr.md#local-restrictions).
 

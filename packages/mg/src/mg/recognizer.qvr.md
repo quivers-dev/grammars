@@ -3,8 +3,7 @@ title: "Recognizing a string and recovering a proof"
 description: "Runs the chart rules on a runtime lexicon, checks the certificate of a goal, and folds it into a replayable proof."
 ---
 
-Does a list of tokens form an expression of a given category, and if so, by
-which derivation? The [derivation interpreter](derivations.qvr.md) checks a
+A recognizer decides whether a list of tokens forms an expression of a given category and, if it does, by which derivation. The [derivation interpreter](derivations.qvr.md) checks a
 proof that has already been found, and this module searches for one. Given a
 `Rules` record, a finite lexicon, a start category, and a list of tokens,
 `recognize` decides the first question within its limits and, on success,

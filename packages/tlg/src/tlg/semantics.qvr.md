@@ -3,8 +3,7 @@ title: "Interpreting a checked proof"
 description: "Computes the lambda term that a checked certificate assigns to its sequent, tracking hypotheses through structural and logical steps."
 ---
 
-What does a proof of a sequent say about the meaning of the string it
-analyzes? Under the
+A proof of a sequent determines a meaning for the string that it analyzes. Under the
 [Curry-Howard correspondence](https://ncatlab.org/nlab/show/propositions+as+types),
 each rule of a Lambek calculus is an operation on
 [lambda terms](https://en.wikipedia.org/wiki/Lambda_calculus), so that a proof

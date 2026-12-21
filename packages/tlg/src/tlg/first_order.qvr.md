@@ -3,8 +3,7 @@ title: First-order analyses of Lambek categories
 description: Translate Lambek categories into position formulas and check their proofs with the shared linear-logic kernel.
 ---
 
-How can a categorial analysis be checked when its constituents are not
-contiguous? A lexical entry assigns a category to an occurrence in a string,
+A categorial analysis whose constituents are not contiguous still needs a check. A lexical entry assigns a category to an occurrence in a string,
 and the first-order translation of [Moot & Piazza (2001)](https://doi.org/10.1023/A:1008399708659)
 records the left and right boundaries of that occurrence as arguments of a
 predicate. A proof in first-order multiplicative intuitionistic linear logic

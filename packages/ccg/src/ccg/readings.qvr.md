@@ -3,7 +3,7 @@ title: "Typed readings of proofs"
 description: "Assigns each proof that a chart finds a lambda term indexed by the semantic type of its category, through a checked interpretation with one operation per rule instance."
 ---
 
-Which meaning does each proof of a sentence have? A chart over the [combinatory rules](../ccg.qvr.md) finds proofs, and each proof determines a meaning by the [Curry-Howard reading of the rules](semantics.qvr.md#the-combinators-as-lambda-terms). Finding a proof and computing its meaning are separate computations, since the same chart can be read for its count, its best weight, its meanings or its dependencies.
+A chart over the [combinatory rules](../ccg.qvr.md) finds proofs, and each proof determines a meaning by the [Curry-Howard reading of the rules](semantics.qvr.md#the-combinators-as-lambda-terms). Finding a proof and computing its meaning are separate computations, since the same chart can be read for its count, its best weight, its meanings or its dependencies.
 
 This module supplies the operations for reading meanings off proofs through a checked interpretation. A grammar declares an [index map](https://quivers.dev/guides/deduction/#reindexed-proof-interpretations) from its categories to semantic types and an `interpret` declaration that gives one operation per rule instance and one meaning per lexical entry. For every rule instance the grammar can use, the compiler then checks that the operation takes readings indexed by the types of the premises to a reading indexed by the type of the conclusion, and `parse_proofs` returns each proof together with its reading.
 

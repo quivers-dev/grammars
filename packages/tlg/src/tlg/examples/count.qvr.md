@@ -3,8 +3,7 @@ title: "Screening sequents by count"
 description: "Compares screened and exhaustive search, separating count failures, order failures, and sequents to which counting does not apply."
 ---
 
-Which underivable sequents can be recognized as such before any search? A
-relative pronoun of category $(n \backslash n)/(s/np)$ selects a clause that
+Some underivable sequents can be recognized as such before any search. A relative pronoun of category $(n \backslash n)/(s/np)$ selects a clause that
 lacks a noun phrase. In *book that Kim read*, the transitive verb leaves its
 object position open, and the sequent for the noun phrase is derivable in the
 associative [Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus)

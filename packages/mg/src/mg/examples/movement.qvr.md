@@ -3,8 +3,7 @@ title: "Selection and successive movement"
 description: "Builds a small chart grammar in which selector direction fixes word order and a phrase with two licensees moves twice."
 ---
 
-How do the direction of a selector and the licensees of a phrase determine
-where the phrase is pronounced? A small grammar with movement has a verb, an
+The direction of a selector and the licensees of a phrase determine where the phrase is pronounced. A small grammar with movement has a verb, an
 argument, and a licensor that fronts the argument. This example builds such a
 grammar on the [chart signatures](../chart.qvr.md) and uses it to check, on
 seven strings, (i) that the direction of a selector determines word order;

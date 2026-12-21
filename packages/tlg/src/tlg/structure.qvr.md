@@ -3,8 +3,7 @@ title: "Structures and calculi"
 description: "Calculi as lists of structural permissions added to NL, structured sequents with modes and brackets, and their validation."
 ---
 
-What must an antecedent record once association is a permission that a grammar
-may withhold? In the associative Lambek calculus the antecedent of a sequent is
+An antecedent must record more once association is a permission that a grammar may withhold. In the associative Lambek calculus the antecedent of a sequent is
 a list of formulas, and the comma that separates them is associative by
 convention. Without that convention the antecedent must record how its formulas
 are grouped: a binary tree with hypotheses $A$ and $B$ is distinct from a single

@@ -3,7 +3,7 @@ title: "Minimal pairs for category operations"
 description: "Compares calls to the category operations that differ in one direction, mode, degree, or crossing policy."
 ---
 
-How does a combinator order the arguments it transfers, and what directions and modes does it assign them? The [category operations](../rules.qvr.md) return the category that a rule derives from a pair of premises, or `None` when the rule does not apply. The tests below compare the returned categories in minimal pairs: two calls that differ in a single direction, mode, degree or policy, one of which succeeds. Each expectation is a claim about one pair of categories built from arbitrary atoms, and no test here quantifies over categories. In the [chart tests](combinators.qvr.md), a final word selects one of these categories to derive the goal.
+A combinator orders the arguments that it transfers and assigns them directions and modes. The [category operations](../rules.qvr.md) return the category that a rule derives from a pair of premises, or `None` when the rule does not apply. The tests below compare the returned categories in minimal pairs: two calls that differ in a single direction, mode, degree or policy, one of which succeeds. Each expectation is a claim about one pair of categories built from arbitrary atoms, and no test here quantifies over categories. In the [chart tests](combinators.qvr.md), a final word selects one of these categories to derive the goal.
 
 ## Three readings of a mixed spine
 

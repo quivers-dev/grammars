@@ -3,8 +3,7 @@ title: "Feature sequences"
 description: "A compact quotation syntax for lexical feature sequences, with a checker that returns the corresponding stack of constructors."
 ---
 
-How can a lexicon be written so that its entries read as they do in the
-literature? The constructors of
+A lexicon is easier to check when its entries read as they do in the literature. The constructors of
 [`mg.chains`](chains.qvr.md#features-and-lexical-items) make every choice
 explicit, and a lexicon written with them is long: the head that the
 literature writes ${=}d\ {+}\mathit{wh}\ c$ is

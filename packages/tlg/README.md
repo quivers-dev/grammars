@@ -1,7 +1,6 @@
 # Type-logical grammar
 
-Which strings does a lexicon derive under one substructural logic and not
-under another? A claim that a construction requires a structural rule, such as
+A lexicon may derive a string under one substructural logic and not under another. A claim that a construction requires a structural rule, such as
 association or exchange, is hard to test when the lexicon and the rules of
 combination are stated together, since a change to either can change which
 strings a grammar derives. [Type-logical grammar](src/tlg.qvr.md) separates the

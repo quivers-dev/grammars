@@ -3,8 +3,7 @@ title: "Extending a sequent chart with a lexicon"
 description: "Turns sequent proof obligations into chart items, so one lexicon can be paired with whichever calculus a grammar extends."
 ---
 
-How can a grammar state its lexicon once and choose its logic by naming it?
-Changing the structural rules can change which strings a grammar accepts even
+A grammar should be able to state its lexicon once and choose its logic by naming it. Changing the structural rules can change which strings a grammar accepts even
 when every lexical assignment stays fixed, and that comparison is direct only
 if the two are declared separately. The difficulty is that the usual
 presentation of a [Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus), a

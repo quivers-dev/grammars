@@ -3,9 +3,7 @@ title: "Persistent features"
 description: "Varies persistent licensors and licensees on small dependency trees, including multiple wh movement and the order of jointly attracted phrases."
 ---
 
-Which dependency trees does a persistent feature admit that an ordinary one
-excludes, and how are the admitted trees pronounced? A
-[persistent feature](../dependencies.qvr.md) changes how many times a
+A persistent feature admits dependency trees that an ordinary one excludes, and the admitted trees have their own pronunciations. A [persistent feature](../dependencies.qvr.md) changes how many times a
 licensor or a licensee can be checked, and its effects depend on the order of
 the selectors on a head and of the daughters in the dependency tree. This
 example varies those factors one at a time on small trees. Since each lexical

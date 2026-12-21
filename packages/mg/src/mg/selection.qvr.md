@@ -3,8 +3,7 @@ title: "Lexical selection and agreement"
 description: "Encodes case, agreement, and selectional restrictions as marks on features, with requirement tests and percolation that preserve locality."
 ---
 
-How can a grammar state case, agreement, and lexical selection without
-multiplying its movers? A verb that selects a nominal object does not accept
+A grammar should be able to state case, agreement, and lexical selection without multiplying its movers. A verb that selects a nominal object does not accept
 every nominal, and a tense head that attracts a subject requires that subject
 to be nominative and, in English, to agree with the verb. Encoding each such
 distinction as a separate base feature would split one mover slot into

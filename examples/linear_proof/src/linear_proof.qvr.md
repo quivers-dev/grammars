@@ -1,7 +1,6 @@
 # A shared first-order proof
 
-Is a proof that `tlg` accepts as the analysis of a sentence the same object
-that a linear logic checker accepts, or a translation of it? The module
+A proof that `tlg` accepts as the analysis of a sentence may be the same object that a linear logic checker accepts, or only a translation of it. The module
 `tlg.first_order` translates a category that occupies the positions from $i$ to
 $j$ of a string into a formula of first-order multiplicative intuitionistic
 linear logic whose terms are those two positions, and it checks proofs with the

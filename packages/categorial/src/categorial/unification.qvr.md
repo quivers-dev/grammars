@@ -3,8 +3,7 @@ title: "Application over feature structures"
 description: "Applies a functor encoded as a feature structure to its argument, letting argument and result share values such as number."
 ---
 
-If a modifier combines with a plural noun, what ensures that the resulting
-phrase is plural? The [unification of
+If a modifier combines with a plural noun, something must ensure that the resulting phrase is plural. The [unification of
 categories](compatibility.qvr.md#unification) cannot express this requirement,
 since it constrains the argument and the result of a slash separately. Following
 [Uszkoreit (1986, §§1.2–1.3)](https://doi.org/10.3115/991365.991422), I instead
