@@ -37,11 +37,9 @@ discontinuous dependencies.
 
 ## Getting started
 
-Use Quivers 0.92 or later with its `layers` extra. To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`; to use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and the second table under [Interface](#interface) says which module serves which task.
+To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`. To use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and the second table under [Interface](#interface) says which module serves which task.
 
-Install Quivers with the `layers` extra under Python 3.14 or later, and run
-`qvr add` from the directory containing the `qvr.toml` of the client project,
-as the commands below do.
+The commands install Quivers 0.92 or later with the `layers` extra, which requires Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project.
 
 ```sh
 python -m pip install 'quivers[layers]>=0.92'
@@ -53,13 +51,8 @@ it installs the newest published release, which may precede the version in a
 checkout. The [package guide](https://quivers.dev/reference/qvr/packages/)
 describes version constraints and lockfiles.
 
-The two works cited in this file are listed below. Each module lists the works
-it cites, and the root module
-[collects the literature](src/tlg.qvr.md#package-references) that the package
-draws on.
+Each module lists the works it cites, and the root module [collects the literature](src/tlg.qvr.md#package-references) that the package draws on.
 
-- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154–170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
-- Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of logic and language* (pp. 93–177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
 
 ## Interface
 
@@ -148,6 +141,7 @@ conclusion or rejects it.
 
 Each example fixes a lexicon, a sequent, or a proof and varies one property of the calculus. The numbers in an example are the outputs of its small lexicon and illustrate the use of the interface.
 
+- [Agreement of the charts with backward search](src/tlg/examples/agreement.qvr.md) poses the same generated sequents to the chart signatures and to the prover under NL, L, NLP, and LP, and requires the two verdicts to coincide on each.
 - [Sequent and interpretation tests](src/tlg/examples/conformance.qvr.md) contrasts sequents that differ in one premise, order, modality, or structural permission, and checks certificates, lambda terms, and displacement proofs.
 - [Screening sequents by count](src/tlg/examples/count.qvr.md) compares screened and exhaustive search, and separates count failures, order failures, and sequents to which counting does not apply.
 - [Checking a first-order analysis](src/tlg/examples/first_order.qvr.md) tests linearity and the quantifier side conditions separately, then checks a Dutch verb cluster and a sentence derived from a lexicon.
@@ -158,22 +152,17 @@ Each example fixes a lexicon, a sequent, or a proof and varies one property of t
 
 ## Checks
 
-Run `qvr ci source --member tlg` at the root of the workspace to stage the dependencies and check this package. With a lockfile in this directory, `qvr test --no-cache src` runs the literate tests alone, and `python -m pytest -q checks` runs the host checks alone.
-
-The literate tests compare verdicts, certificates, terms, and derivation counts with their expected values on the sequents and strings they name. The host checks compare the package with tables enumerated independently in Python. `checks/test_tlg_formalisms.py` requires both the prover and the charts to derive exactly the expected orders and bracketings of a product of three atoms under NL, NLP, L, and LP. `checks/test_tlg_count.py` requires the balance verdict to agree with an independent count, and with exhaustive search where search is feasible, on the sequents with one or two hypotheses that it enumerates over two atoms in NL, L, and LP. Both kinds of check establish agreement on the enumerated cases only.
-
-Quivers reads the `.qvr.md` files directly, and the examples include the
-lexical entries they use. From the root of the
-[workspace repository](https://github.com/quivers-dev/grammars), the first
-command below links `tlg` to its sibling packages by path, then locks, builds,
-and runs every literate test of the package and the Python checks in
-`checks/`. The second is meant to run one example in place, with the package
-directories as module roots.
+From the root of the [workspace repository](https://github.com/quivers-dev/grammars), the first command below links `tlg` to its sibling packages by path, then locks, builds, and runs every literate test of the package and the Python checks in `checks/`. The second runs one example in place, with the `src` directories of the three packages as module roots.
 
 ```sh
 qvr ci source --member tlg
 qvr test --root packages/grammar/src --root packages/categorial/src --root packages/tlg/src packages/tlg/src/tlg/examples/lexicons.qvr.md
 ```
+
+With a lockfile in this directory, `qvr test --no-cache src` runs the literate tests alone, and `python -m pytest -q checks` runs the host checks alone.
+
+The literate tests compare verdicts, certificates, terms, and derivation counts with their expected values on the sequents and strings they name. The host checks compare the package with tables enumerated independently in Python. `checks/test_tlg_formalisms.py` requires both the prover and the charts to derive exactly the expected orders and bracketings of a product of three atoms under NL, NLP, L, and LP. `checks/test_tlg_count.py` requires the balance verdict to agree with an independent count, and with exhaustive search where search is feasible, on the sequents with one or two hypotheses that it enumerates over two atoms in NL, L, and LP. Both kinds of check establish agreement on the enumerated cases only.
+
 
 ## Versions
 

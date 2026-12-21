@@ -356,11 +356,7 @@ where
 Only backward steps that duplicate a resource count against the limit, which
 applies independently to each branch and defaults to zero in `prove`. With a
 budget of $k$, the search considers every proof that uses at most $k$
-contractions on any branch and repeats no sequent on a branch. `Incomplete`
-thus marks queries on which a larger budget might change the answer, though
-the search also returns it when the first premise of a two-premise step
-exhausts the budget and the second premise, left unexamined, has no proof. The
-limit does not constrain the checker, which verifies any finite legal
+contractions on any branch and repeats no sequent on a branch. A two-premise step is refuted if either premise is refuted and proved if both are proved, and it is otherwise incomplete. In particular, when the first premise exhausts the budget, the search still examines the second, and a refuted second premise refutes the step. `Incomplete` thus marks exactly the queries on which a larger budget might change the answer. The limit does not constrain the checker, which verifies any finite legal
 certificate however many contractions it uses.
 
 QVR also bounds the number of steps the evaluator can take. If that bound
@@ -391,17 +387,18 @@ export define prove(calc : Calculus, s : Sequent) : Result !{} =
     return found
 ```
 
-## Replay at a different goal
+## Replay at a different goal or calculus
 
 The certificate `Close` proves $\epsilon \vdash \mathbf{1}$ in a calculus with
 the unit and proves nothing at that root in $\mathbf{NL}$, where the sequent is
-outside the signature. The two expectations check these two cases and no
-others.
+outside the signature. The first example holds the goal fixed and checks these two cases.
 
 ```qvr example
 expect check(calc=With(WithUnit, NL), s=Entails(Empty, C.One), proof=Close)
 expect not check(calc=NL, s=Entails(Empty, C.One), proof=Close)
 ```
+
+The second example holds the calculus fixed and varies the goal: in $\mathbf{NL}$, `Close` proves $a \vdash a$ and does not prove $a \vdash b$.
 
 ```qvr example
 expect check(calc=NL, s=Entails(Hyp(C.Atom("a")), C.Atom("a")), proof=Close)

@@ -183,8 +183,9 @@ test "ordinary L refuses empty hypotheses even inside a nonempty goal" =
 Adding `AllowEmpty` licenses empty antecedents, while adding `WithUnit` also
 makes the unit available as a formula. If a proof of the unit could discard an
 arbitrary word, a single atomic hypothesis would suffice, and
-$a \vdash \mathbf{1}$ would be derivable. The test requires it to be refuted,
-independently of what follows from the empty antecedent.
+$a \vdash \mathbf{1}$ would be derivable. The test requires it to be refuted. The unit thus admits the empty antecedent, whereas `AllowEmpty` alone leaves $\epsilon \vdash \mathbf{1}$ outside the signature.
+
+The second test in the fence concerns [`steps`](../rules.qvr.md), which enumerates the rule instances at a sequent that the entry points have already validated and does not validate it again. In $\mathbf{NL}$ it thus returns the unit rule at $\epsilon \vdash \mathbf{1}$, though `prove` reports that sequent as `Invalid` and `check` rejects `Close` there.
 
 ```qvr
 test "the unit admits the empty antecedent, but the empty antecedent does not admit the unit" =
@@ -342,9 +343,9 @@ test "the additives share context and product splits it" =
 
 Expansion identifies identical sisters, whereas weakening discards a sister on
 the designated side even when the two differ. Proving $a \bullet a$ from $a$
-requires a second copy of $a$. Since contraction licenses this step, a search
-with a contraction budget of zero must return `Incomplete` for this query, and
-a budget of one suffices.
+requires a second copy of $a$. Since contraction licenses this step, a search with a contraction budget of zero must return `Incomplete` for this query, and a budget of one suffices.
+
+The second test checks how the verdicts of two premises combine at budget zero, using the product right rule from the empty antecedent in a calculus with contraction. A premise $a/b$ is left open, since contraction applies to $b$, a premise $c$ is refuted, and a premise $c/c$ is proved. The step is refuted whenever either premise is refuted, including when the first premise is open, it is proved when both premises are proved, and it is otherwise `Incomplete`.
 
 ```qvr
 test "weakening, expansion and contraction act in their declared directions" =

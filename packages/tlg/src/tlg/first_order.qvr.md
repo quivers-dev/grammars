@@ -173,7 +173,7 @@ For a grammar that is simple in the input string
 in the order of the words. With the boundaries of a string of length $n$
 numbered from 0 through $n$, the occurrence at position $i$ is assigned the
 hypothesis $\lVert A_i\rVert^{i,i+1}$, and the goal is $\lVert C\rVert^{0,n}$.
-`boundary(i)` is the constant that names boundary $i$. `check_sentence` returns
+`boundary(i)` is the constant that names boundary $i$, as defined by `Positions.boundary` in `linear_logic.lambek`. `check_sentence` returns
 `false` when any category has no translation as well as when the proof fails.
 
 ```qvr
