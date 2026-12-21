@@ -3,27 +3,34 @@ title: "Checking a first-order analysis"
 description: "Tests linearity and quantifier side conditions separately, then checks a Dutch verb cluster and a sentence derived from a lexicon."
 ---
 
-A proposed analysis in first-order linear logic can go wrong in two unrelated
-ways. It can account for the position of every constituent while using one of
-its lexical occurrences twice, or it can use each occurrence once while allowing
-a witness to escape its scope. A checker that confounded the two would be hard
-to trust, since a test that fails for one reason might pass for the other.
+Does a proposed analysis in first-order linear logic fail because it misuses a
+resource or because it misplaces a constituent? An analysis can go wrong in
+these two unrelated ways. It can account for the position of every constituent
+while using one of its lexical occurrences twice, or it can use each occurrence
+once while allowing a witness to escape its scope. A test that fails for one
+reason might pass for the other, and so the two conditions need separate
+tests.
 
-We test these conditions independently with the
-[MILL1 checker](../first_order.qvr.md). The first four sections vary linearity
-and the side conditions on the quantifiers over small formulas. We then apply
-the translation of Lambek categories to position formulas, check a proof of a
-discontinuous Dutch verb cluster, and derive a sentence from an ordinary lexical
-assignment.
+This example tests the conditions independently through
+[`tlg.first_order`](../first_order.qvr.md). The proof checker under test is the
+one defined in
+[`linear_logic.first_order`](https://github.com/quivers-dev/logics/blob/f2ab7dd01c23710729c9506b6008c8c4764c8613/packages/linear_logic/src/linear_logic/first_order.qvr.md),
+which `tlg.first_order` re-exports, and the translation under test is the one
+that `tlg.first_order` instantiates for the categories of `categorial`. The
+first four sections vary linearity and the side conditions on the quantifiers
+over small formulas. The later sections apply the translation of Lambek
+categories to position formulas, check a proof of a discontinuous Dutch verb
+cluster, and derive a sentence from an ordinary lexical assignment.
 
 ## Counting occurrences
 
 Even when the same formula occurs twice, each occurrence constitutes a distinct
-hypothesis. From $a, a$ we can prove $a \otimes a$ using each hypothesis once,
-but using one hypothesis twice or leaving the other unused invalidates the
-proof. We can reverse the order of the two factors in a tensor, since the
-tensor of linear logic is commutative, and the same restriction to one use
-applies to the hypotheses introduced when we eliminate a tensor.
+hypothesis. From $a, a$ there is a proof of $a \otimes a$ that uses each
+hypothesis once, but using one hypothesis twice or leaving the other unused
+invalidates the proof. The order of the two factors in a tensor can be
+reversed, since the tensor of linear logic is commutative, and the same
+restriction to one use applies to the hypotheses introduced by tensor
+elimination.
 
 ```qvr
 import std.data as D
@@ -50,10 +57,10 @@ test "tensor introduction and elimination preserve linearity" =
     expect infer(xs=pair, p=Unpack(Hyp(0), Hyp(0)), parameters=0) == D.None
 ```
 
-Even if we can establish the desired conclusion independently of a particular
-assumption, implication introduction requires us to discharge one occurrence of
-that assumption. There is thus no proof of $b \multimap a$ from $a$, though
-there would be in a logic with weakening.
+Even if the desired conclusion can be established independently of a particular
+assumption, implication introduction must discharge one occurrence of that
+assumption. There is thus no proof of $b \multimap a$ from $a$, though there
+would be in a logic with weakening.
 
 ```qvr
 test "linear implication abstracts one occurrence" =
@@ -69,8 +76,8 @@ test "linear implication abstracts one occurrence" =
 
 ## Rigidity of a parameter
 
-To check universal introduction, we compare two proposed conclusions that differ
-in the index of a parameter already free in a hypothesis. Reading that
+The test of universal introduction compares two proposed conclusions that
+differ in the index of a parameter already free in a hypothesis. Reading that
 hypothesis under the new binder increases the index by one, so that
 generalizing over $P(y)$ with $y$ free yields $\forall x.\thinspace P(y)$ and not
 $\forall x.\thinspace P(x)$. Substitution under an existential must likewise shift the
@@ -121,9 +128,9 @@ test "the eigenvariable is fresh and local to the continuation" =
 
 ## The category adapter
 
-A plain mode can use either spelling of the same connective. An annotated atom
-or a named connective inside an otherwise translatable category makes the
-whole translation fail.
+A plain mode can use either spelling of the same connective. An atom with a
+feature bundle or a connective in a mode other than the plain one, inside an
+otherwise translatable category, makes the whole translation fail.
 
 ```qvr
 test "plain category spellings translate alike and unsupported subcategories are refused" =
@@ -154,16 +161,16 @@ its converse (1b) is not.
 - (1a) $\exists x.\thinspace \forall y.\thinspace f(x, y) \vdash \forall y.\thinspace \exists x.\thinspace f(x, y)$
 - (1b) $\forall y.\thinspace \exists x.\thinspace f(x, y) \nvdash \exists x.\thinspace \forall y.\thinspace f(x, y)$
 
-For (1a), we choose an arbitrary $v$, open the existential at $w$, and
-instantiate the universal at $v$, yielding $f(w, v)$. This same $w$ witnesses
+The proof of (1a) chooses an arbitrary $v$, opens the existential at $w$, and
+instantiates the universal at $v$, yielding $f(w, v)$. This same $w$ witnesses
 $\exists x.\thinspace f(x, v)$. The index of $v$ thus changes from 1 in the continuation
 to 2 in the body of the new existential.
 
-For (1b), instantiating the universal at a particular constant would give us a
-witness for that constant, but we could not then generalize over the constant.
-This rules out the proposed proof. The test shows only that one candidate
-certificate is rejected: establishing that no proof exists requires the
-argument of Moot's Fig. 1.
+For (1b), instantiating the universal at a particular constant would give a
+witness for that constant, but the proof could not then generalize over the
+constant, and the checker rejects the proposed certificate on that ground. The
+test shows only that one candidate certificate is rejected: establishing that
+no proof exists requires the argument of Moot's Fig. 1.
 
 ```qvr
 test "a uniform witness can be used after universal introduction" =
@@ -184,10 +191,10 @@ test "a uniform witness can be used after universal introduction" =
 
 In the hierarchy of [Moot (2013, §6)](https://doi.org/10.48550/arXiv.1305.6238), applying the successor
 function increases the level of the term used as the argument of a predicate.
-From $\forall x.\thinspace s(x)$, we can specialize at the successor of a fresh
-parameter and then generalize over the parameter. For existential introduction,
-we hold the predicate fixed and vary the proposed witness, which must match the
-premise structurally.
+From $\forall x.\thinspace s(x)$, a proof can specialize at the successor of a
+fresh parameter and then generalize over the parameter. For existential
+introduction, the test holds the predicate fixed and varies the proposed
+witness, which must match the premise structurally.
 
 ```qvr
 test "a complex witness is compared structurally" =
@@ -216,9 +223,9 @@ $$
 
 so the argument of the rightward slash must start at 5. A following verb takes
 the noun phrase as a leftward argument ending at 6. The interior boundary of a
-product spanning 4–6 is existentially bound. We also check that the translation
-rejects a slash in a mode other than the plain one and an endpoint that is out
-of scope.
+product spanning 4–6 is existentially bound. The last two expectations check
+that the translation rejects a slash in a mode other than the plain one and an
+endpoint that is out of scope.
 
 ```qvr
 test "Lambek connectives constrain the shared endpoints" =
@@ -240,8 +247,8 @@ test "Lambek connectives constrain the shared endpoints" =
     expect translate(a=n, l=x, r=six, parameters=0) == D.None
 ```
 
-In translating $(np \backslash s)/np$, we introduce the end of the object at
-the outer binder and the start of the subject at the inner one:
+The translation of $(np \backslash s)/np$ introduces the end of the object at
+the outer binder and the start of the subject at the inner one, as follows.
 
 $$
 \lVert (np \backslash s)/np\rVert^{1,2} = \forall y.\ np(2, y) \multimap \forall x.\ \bigl(np(x, 1) \multimap s(x, y)\bigr).
@@ -267,15 +274,17 @@ test "the two arguments of a transitive verb have distinct endpoints" =
 ## A Dutch verb cluster
 
 Dutch embedded clauses place the noun phrase arguments of a series of verbs
-before the verbs themselves, with noun phrase $k$ depending on verb $k$. In *Jan Henk Cecilia de nijlpaarden zag helpen voeren* ('Jan saw Henk help
+before the verbs themselves, with noun phrase $k$ depending on verb $k$. In
+*Jan Henk Cecilia de nijlpaarden zag helpen voeren* ('Jan saw Henk help
 Cecilia feed the hippos'; [Moot, 2013, §3.3 and Appendix C](https://doi.org/10.48550/arXiv.1305.6238)), the
 three verbs take four noun phrases as arguments, and the resulting
 [cross-serial dependencies](https://en.wikipedia.org/wiki/Cross-serial_dependencies)
 are a standard motivation for calculi that go beyond the context-free Lambek
-calculus. Each word contributes a separate
-hypothesis, including the determiner *de* and the noun *nijlpaarden*. Since the
-nominal and verbal parts of an infinitival phrase can be separated, the
-predicate `inf` takes two pairs of endpoints.
+calculus. Each word contributes a separate hypothesis, including the determiner
+*de* and the noun *nijlpaarden*. Since the nominal and verbal parts of an
+infinitival phrase can be separated, the predicate `inf` takes two pairs of
+endpoints. The block below defines the eight lexical formulas, which are
+written directly as first-order formulas and are not produced by `translate`.
 
 ```qvr
 define inf(l : M.Logic.Term, r : M.Logic.Term, i : M.Logic.Term, j : M.Logic.Term) : M.Logic.Formula !{} =
@@ -333,7 +342,8 @@ to 5 leaves the eight lexical occurrences intact. The proof fails because the
 two predicates then disagree about a position in the discontinuous argument.
 Compare the way an [indexed displacement
 proof](../hypersequent.qvr.md#the-second-separator) distinguishes separator
-positions at the same sort.
+positions at the same sort. The test checks this one certificate and its one
+variant, and it does not show that the lexicon derives no other string.
 
 ```qvr
 define four_arguments(i : Int, a : M.Logic.Term, b : M.Logic.Term, c : M.Logic.Term, d : M.Logic.Term) : Proof !{} =
@@ -363,9 +373,9 @@ test "a discontinuous infinitive must match all four positions" =
 
 ## From a lexical assignment to a sentence
 
-In *Kim admires Sandy*, the verb occupies $[1, 2)$, so we can instantiate the
-two universals at the end of the object (3) and the start of the subject (0),
-respectively. Swapping the hypotheses for *Kim* and *Sandy* preserves their
+In *Kim admires Sandy*, the verb occupies $[1, 2)$, so the proof instantiates
+the two universals at the end of the object (3) and the start of the subject
+(0), respectively. Swapping the hypotheses for *Kim* and *Sandy* preserves their
 unindexed categories but violates the positional requirements of the verb.
 
 ```qvr
@@ -396,8 +406,8 @@ test "MILL1 admits the empty proof context" =
 
 The checks in this file accept or reject given certificates, and so they bound
 what the checker admits without deciding derivability. The
-[conformance tests](conformance.qvr.md) pair each rejected sequent of the
-Lambek calculi with an exhaustive [search](../proof.qvr.md#search) instead.
+[conformance tests](conformance.qvr.md) instead pair each rejected sequent of
+the Lambek calculi with an exhaustive [search](../proof.qvr.md#search).
 
 ## References
 

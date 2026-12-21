@@ -3,25 +3,25 @@ title: "Inspecting a proof and its premises"
 description: "Reads premise order, hypothetical arguments, rejected inferences, and word alignment off the tree that inspecting a certificate returns."
 ---
 
-A goal can follow from an antecedent by several proofs, each of which specifies
-how its premises establish the goal. When two such proofs assign different
-meanings, or when a hand-written proof fails, a Boolean answer from
-[`check`](../proof.qvr.md#certificates) is not enough: we need to see which
-inference stands at which sequent. To see the inferences a particular proof
-uses, pass its certificate to
+Which inference stands at which sequent of a proof, and where does a rejected
+proof first go wrong? A goal can follow from an antecedent by several proofs,
+each of which specifies how its premises establish the goal. When two such
+proofs assign different meanings, or when a hand-written proof fails, the
+Boolean answer from [`check`](../proof.qvr.md#certificates) does not say why. To
+see the inferences that a particular proof uses, pass its certificate to
 [`inspect`](../proof.qvr.md#inspecting-a-proof), which checks the certificate
 and returns a tree whose labels preserve the sequents and rules, or else the
 position and reason of the first rejected inference.
 
-We examine five properties of the result in turn: the order of premises, the
-treatment of a hypothetical argument, the path reported for a rejected
-inference, the canonical form of the sequents, and the alignment of equal
-hypotheses with word positions.
+The sections below examine five properties of the result in turn: the order of
+premises, the treatment of a hypothetical argument, the path reported for a
+rejected inference, the canonical form of the sequents, and the alignment of
+equal hypotheses with word positions.
 
 ## The order of premises
 
-To apply $A/B$ to $B$, we prove the argument $B$ and then prove that $A$
-satisfies the continuation:
+A proof that applies $A/B$ to $B$ proves the argument $B$ and then proves that
+$A$ satisfies the continuation, as follows.
 
 $$
 \frac{B \vdash B \qquad A \vdash A}{A/B \circ B \vdash A}\ {/}L
@@ -29,7 +29,10 @@ $$
 
 These proofs occupy children 0 and 1 of the left division inference,
 respectively. Their order in the tree is determined by their roles in the
-proof, while their lexical positions require an alignment with the input.
+proof, while their lexical positions require an alignment with the input. The
+helper `has_issue` requires `inspect` to return a given diagnostic and `check`
+to reject the same certificate, and `division_view` requires the tree of a
+two-premise proof to have the expected label at the root and at each leaf.
 
 ```qvr
 import std.data as D
@@ -75,8 +78,8 @@ test "inspection keeps the exact left division rule and the premise order" =
 
 ## Introducing a hypothetical argument
 
-In proving $(A \bullet B)/B$ from $A$, we introduce $B$ as a hypothesis and
-prove the product from $A$ and $B$:
+A proof of $(A \bullet B)/B$ from $A$ introduces $B$ as a hypothesis and proves
+the product from $A$ and $B$, as follows.
 
 $$
 \frac{\dfrac{A \vdash A \qquad B \vdash B}{A \circ B \vdash A \bullet B}\ {\bullet}R}{A \vdash (A \bullet B)/B}\ {/}R
@@ -84,7 +87,7 @@ $$
 
 The division rule has one child, which in turn has a child for each factor.
 The identity for the hypothetical $B$ belongs to the proof even though the
-lexical antecedent contains just $A$, which is why a leaf of the tree cannot in
+lexical antecedent contains just $A$, and so a leaf of the tree cannot in
 general be equated with a word.
 
 ```qvr
@@ -116,9 +119,9 @@ test "a hypothetical argument remains unlocated under division introduction" =
 The product $A \bullet (B \bullet C)$ has a premise proving $A$ and a second
 premise proving $B \bullet C$. If the latter contains a malformed certificate
 for $B$, the reported path is $[1, 0]$: child 1 of the root, then child 0 of
-that node. To test the order in which errors are reported, we can also make the
-$A$ premise fail. Its path $[0]$ precedes $[1, 0]$ in the parent-first,
-left-to-right traversal, and so it is the one reported.
+that node. The second expectation tests the order in which errors are reported
+by making the $A$ premise fail as well. Its path $[0]$ precedes $[1, 0]$ in the
+parent-first, left-to-right traversal, and so it is the one reported.
 
 The second test holds the sequent fixed and varies the kind of error. Closing a
 product sequent directly yields `CannotClose`, and passing the premises of
@@ -190,9 +193,9 @@ test "inspection records the closing rule and the canonical sequent" =
 
 In a proof of $A \bullet A$ from two hypotheses $A$, the same identity occurs
 twice, with each occurrence proving a different factor. The proof itself gives
-both leaves the same sequent and rule. If we know independently that the two
-hypotheses correspond to two successive words, we can assign them word indices
-from their addresses in the proof tree, using `map_locations` of
+both leaves the same sequent and rule. A caller that knows independently that
+the two hypotheses correspond to two successive words can assign them word
+indices from their addresses in the proof tree, using `map_locations` of
 [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md).
 
 ```qvr

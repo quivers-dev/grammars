@@ -3,28 +3,35 @@ title: "Screening sequents by count"
 description: "Compares screened and exhaustive search, separating count failures, order failures, and sequents to which counting does not apply."
 ---
 
-A relative pronoun of category $(n \backslash n)/(s/np)$ selects a clause that
+Which underivable sequents can be recognized as such before any search? A
+relative pronoun of category $(n \backslash n)/(s/np)$ selects a clause that
 lacks a noun phrase. In *book that Kim read*, the transitive verb leaves its
 object position open, and the sequent for the noun phrase is derivable in the
 associative [Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus)
 $\mathbf{L}$. In *book that Kim slept*, no position remains for the pronoun to
-bind. Proof search discovers this failure only after exhausting every
-bracketing of the four words, whereas the atom counts of the two sides already
-disagree.
+bind. Proof search establishes this failure only by exhausting its
+alternatives, whereas the atom counts of the two sides already disagree.
 
-We use the count invariance of
+This example uses the count invariance of
 [van Benthem (1991)](https://doi.org/10.1016/S0049-237X(09)X7024-2), as
 implemented in [`tlg.count`](../count.qvr.md), to separate three kinds of
 sequent: (i) those that the count refutes without search; (ii) those that pass
 the count but fail for reasons of order or bracketing; and (iii) those for which
 the calculus or the formula language makes the count inapplicable. In each case
-we compare the screened search with the [exhaustive search](../proof.qvr.md#search).
+it compares the screened search with the
+[exhaustive search](../proof.qvr.md#search).
 
 ## A fixed lexicon
 
 The helper `agree` runs the screened and the unscreened search on the same
-query. Since the screened search either answers `Refuted` at once or delegates,
-the two results are equal whenever the count is sound for the calculus.
+query and compares the results. The screened search either answers `Refuted` at
+once or delegates to the unscreened one. A call to `agree` can thus fail only
+on a sequent that the count finds unbalanced, where it checks that exhaustive
+search also refutes the sequent. On a balanced sequent, or one to which the
+count does not apply, the two results are equal by construction, and the call
+records only that the screen did not intervene. The helper `derivable` requires
+a certificate that passes `check`, and `words` builds a right-branching
+antecedent from a list of categories.
 
 ```qvr
 import std.data as D
@@ -145,17 +152,18 @@ test "a missing or surplus argument unbalances the sequent" =
 
 ## Balanced sequents that fail
 
-Balance is a necessary condition, and (2) shows that it is not a sufficient
-one. Both sequents permute the words of (1a), and so both are balanced.
+Balance is a necessary condition for derivability, and (2) shows that it is not
+a sufficient one. Both sequents permute the words of (1a), and so both are
+balanced.
 
 - (2a) *admires Kim Sandy*: $(np \backslash s)/np,\ np,\ np \vdash s$
 - (2b) *Kim Sandy admires*: $np,\ np,\ (np \backslash s)/np \vdash s$
 
 In $\mathbf{L}$ the verb in (2a) finds its object but no subject on its left,
 and (2b) offers no argument on its right. Neither is derivable. Adding exchange
-gives $\mathbf{LP}$, where the order of the antecedent no longer matters and
-both become derivable. The count cannot distinguish (1a) from (2) in any
-calculus, since it is invariant under exactly the permutations that $\mathbf{LP}$
+gives $\mathbf{LP}$, where the order of the antecedent has no effect and both
+become derivable. The count cannot distinguish (1a) from (2) in any calculus,
+since it is invariant under exactly the permutations that $\mathbf{LP}$
 licenses.
 
 ```qvr
@@ -254,7 +262,8 @@ test "the empty antecedent counts zero" =
 Weakening discards a hypothesis, contraction and expansion change how many
 copies of one a proof may use, and an additive connective lets a single formula
 stand for either of two with different counts. Each of the sequents in (3) is
-derivable in the calculus named, and each would be unbalanced if we counted it.
+derivable in the calculus named, and each would be unbalanced if it were
+counted.
 
 - (3a) $a,\ b \vdash a$ with weakening on the right
 - (3b) $a \vdash a \bullet a$ with contraction
@@ -262,10 +271,9 @@ derivable in the calculus named, and each would be unbalanced if we counted it.
 - (3d) $a \vdash a \vee b$ with the additives
 
 The verdict for (3) is thus `Inapplicable`, with the law or the formula that
-blocks the argument, and the screened search falls through to the exhaustive
-one. An additive-free sequent remains subject to the count in a calculus that
-admits the additives, since a cut-free proof of it contains only its own
-subformulas.
+blocks the argument, and the screened search delegates to the exhaustive one.
+An additive-free sequent remains subject to the count in a calculus that admits
+the additives, since a cut-free proof of it contains only its own subformulas.
 
 ```qvr
 test "resource-changing laws and additives suspend the screen" =
@@ -308,11 +316,11 @@ test "an ill-formed query is reported before any count" =
     expect K.search(calc=NL, s=unbalanced, contractions=-1) == P.Invalid
 ```
 
-The sequents in (1) through (3) show the division of labor that the count
-supports: it settles a missing or surplus argument at the cost of one traversal,
-and it leaves order, bracketing, and modal control to the
-[cut-free rules](../rules.qvr.md). The [conformance tests](conformance.qvr.md)
-vary those remaining conditions one at a time.
+On the sequents in (1) through (3), the count settles a missing or surplus
+argument at the cost of one traversal, and it leaves order, bracketing, and
+modal control to the [cut-free rules](../rules.qvr.md). The
+[conformance tests](conformance.qvr.md) vary those remaining conditions one at a
+time.
 
 ## References
 
