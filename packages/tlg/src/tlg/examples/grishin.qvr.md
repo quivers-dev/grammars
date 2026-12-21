@@ -3,14 +3,19 @@ title: "Testing Lambek–Grishin interaction"
 description: "Two grammars sharing a lexicon, with and without the interaction rules, tested on sequents mixing product and coproduct."
 ---
 
-A test of a rule should fail when the rule is removed. For the
-[interaction rules](../grishin.qvr.md#interaction) of the Lambek–Grishin
-calculus this takes some care, since a sentence built from the residuated
-connectives alone is derivable with or without them. The residuated connectives
-suffice, for instance, to derive *someone loves everyone* with the lexical
-assignments below. To test interaction, we thus use sequents containing a
-coproduct as well as a product, and we compare two grammars that share a
-lexicon and differ only in whether they include the four rules.
+Which sequents does the Lambek–Grishin chart derive only because of its
+[interaction rules](../grishin.qvr.md#interaction)? A test of a rule should
+fail when the rule is removed, and for these rules that requires some care,
+since a sentence built from the residuated connectives alone is derivable with
+or without them. The residuated connectives suffice, for instance, to derive
+*someone loves everyone* with the lexical assignments below. The tests of
+interaction thus use sequents containing a coproduct as well as a product, and
+they compare two grammars that share a lexicon and differ only in whether they
+include the four rules.
+
+Every negative result below is relative to the term depth of 18 that the
+grammars declare. A sequent whose only proofs pass through a deeper formula
+would also be reported as underivable.
 
 ## Two quantified arguments
 
@@ -69,7 +74,7 @@ deduction signature Query
 
 Let $A = P$, $B = Q$, $C = (P \otimes Q) \oslash R$, and $D = R$. By
 coresiduation, proving $A \otimes B \vdash C \oplus D$ reduces to proving
-$C \vdash C$:
+$C \vdash C$, as follows.
 
 $$
 P \otimes Q \vdash ((P \otimes Q) \oslash R) \oplus R
@@ -79,9 +84,11 @@ $$
 
 The premise shared by the four interaction rules is thus derivable in both
 grammars. Pairing `left1`, `left2`, `right1`, and `right2` with `a`, `b`, `c`,
-and `d`, respectively, gives us the conclusions of the four rules applied to
+and `d`, respectively, gives the conclusions of the four rules applied to
 this premise: $C\thinspace ⦸\thinspace A \vdash D/B$, $C\thinspace ⦸\thinspace B \vdash A \backslash D$,
-$B \oslash D \vdash A \backslash C$, and $A \oslash D \vdash C/B$.
+$B \oslash D \vdash A \backslash C$, and $A \oslash D \vdash C/B$. The lexicon
+below assigns each of these formulas to a word, marked `Given` for an
+antecedent and `Target` for a succedent.
 
 ```qvr
 lexicon Sequents for Query
@@ -137,14 +144,15 @@ define full(x : String, y : String) : Bool !{} =
 
 ## Direction and order
 
-In changing from a right to a left difference, we also change which side of the
+A change from a right to a left difference also changes which side of the
 coproduct contains the subtrahend. Reversing the coproduct alone should thus
-fail, and it does: $P \otimes Q \vdash R \oplus ((P \otimes Q) \oslash R)$ is
-not derivable. The left difference is tested the same way, since
+fail, and the test requires that
+$P \otimes Q \vdash R \oplus ((P \otimes Q) \oslash R)$ not be derived. The left
+difference is tested the same way, since
 $P \vdash Q \oplus (Q\thinspace ⦸\thinspace P)$ follows by the first
-coresiduation law. We can also ask whether adding interaction in `Full` licenses
-free exchange of the factors of a product. It does not, since
-$P \otimes Q \vdash Q \otimes P$ remains underivable.
+coresiduation law. The last expectation asks whether adding interaction in
+`Full` licenses exchange of the factors of a product, and requires that
+$P \otimes Q \vdash Q \otimes P$ not be derived.
 
 ```qvr
 test "coapplication has a direction even without interaction" =
@@ -158,8 +166,8 @@ test "coapplication has a direction even without interaction" =
 
 A pair that yields a proof in both `Full` and `Independent` would test only
 inferences available without interaction. Each of the four cases below succeeds
-with interaction and fails when we remove the interaction rules, and so each
-of the four conclusions depends on interaction.
+in `Full` and fails in `Independent`, and so each of the four conclusions
+depends on at least one interaction rule.
 
 ```qvr
 test "all four Grishin distributives have the same product to coproduct premise" =
@@ -173,10 +181,12 @@ test "all four Grishin distributives have the same product to coproduct premise"
     expect not independent("right2", "d")
 ```
 
-The four contrasts establish that each interaction rule is present and that it
-is needed. They do not bear on the scope readings that motivate the calculus,
-which depend on an interpretation of proofs that the
-[chart](../grishin.qvr.md#lexical-hypotheses) does not compute.
+The four contrasts show that these sequents are derived with the four
+interaction rules and not without them. Since `Full` contains all four rules at
+once, the tests do not show that each rule is individually necessary for the
+sequent that instantiates its conclusion. Nor do they bear on the scope
+readings that motivate the calculus, which depend on an interpretation of
+proofs that the [chart](../grishin.qvr.md#lexical-hypotheses) does not compute.
 
 ## References
 
