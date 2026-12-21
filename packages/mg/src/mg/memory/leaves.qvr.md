@@ -24,7 +24,7 @@ open M
 Since one entry can be used several times in a proof, a statement about where
 a particular use is pronounced has to refer to the *occurrences* of a proof
 $t$: its leaves $l_0, \ldots, l_{n-1}$ in proof order, in which the selector
-of each [`Join`](../derivations.qvr.md) precedes the selected expression. I
+of each [`Join`](../derivations.qvr.md) precedes the selected expression. We
 refer to the lexicon that has one entry per occurrence as the *occurrence
 lexicon* of $t$, a label for a construct of this module only. In it, entry
 $i$ has the features of the entry whose index $l_i$ gives, and the proof is
@@ -143,7 +143,7 @@ $$
 \mathrm{realize}(\mathrm{Lex}[\sigma], t) = \sigma(\pi(0)) \cdot \sigma(\pi(1)) \cdots \sigma(\pi(m-1)).
 $$
 
-I refer to $\pi$ as the *surface order* of the proof and say that occurrence
+We refer to $\pi$ as the *surface order* of the proof and say that occurrence
 $\pi(r)$ has *rank* $r$. To recover $\pi$ without a second implementation of
 Merge and Move, `ranks` evaluates the proof under
 [indicator](https://en.wikipedia.org/wiki/Indicator_function) spellings. Let
@@ -242,7 +242,7 @@ export define ranks(rules : Rules, lexicon : D.List[T.Entry], start : String, pr
 
 A rank orders all occurrences, but the shared
 [`grammar.derivation`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/derivation.qvr.md)
-tree distinguishes a token from a boundary between tokens. I follow the
+tree distinguishes a token from a boundary between tokens. We follow the
 convention of the [recognizer](../recognizer/facts.qvr.md#words-and-options),
 wherein a nonempty pronunciation corresponds to one input token. Let $s_i$ be
 the pronunciation of occurrence $i$ in the original lexicon, let $\rho(i)$ be

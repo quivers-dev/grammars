@@ -96,7 +96,7 @@ nodes ends with outdices $2, \ldots, N + 1$, each assigned once.
 A potential worry is that this procedure is not the declarative one that
 Graf, Monette, & Zhang (2017, pp. 69–70) give, which is stated in four clauses
 over the s-precedence relation of their Definition 1, that is, precedence
-among the counterparts of derivation nodes in the phrase structure tree. I do
+among the counterparts of derivation nodes in the phrase structure tree. We do
 not prove the two equivalent. But the simulation orders sister nodes by the
 criterion that those authors state on p. 68 (of two sisters, the one that
 dominates the leftmost leaf of the derived string is expanded first), and it
@@ -283,7 +283,7 @@ $$
 $\mathrm{MaxT}$ and $\mathrm{SumT}$ are due to
 [Kobele, Gerth, & Hale (2013)](https://doi.org/10.1007/978-3-642-39998-5_3), and
 $\mathrm{Box}$, which measures the *payload* of the derivation, to
-[Graf & Marcinek (2014)](https://doi.org/10.3115/v1/W14-2004); I take both
+[Graf & Marcinek (2014)](https://doi.org/10.3115/v1/W14-2004); we take both
 attributions from Graf, Monette, & Zhang (2017, §3.2, pp. 73–74).
 
 The size-based measures are the counterparts of these for movement
@@ -294,7 +294,7 @@ which that subtree moves, as
 The measures are stated over the difference between the index of a mover and
 the index of its highest Move node. This difference grows with the number of
 steps that separate the point at which the parser commits to a landing site
-from the point at which it reaches the phrase that lands there. I refer to
+from the point at which it reaches the phrase that lands there. We refer to
 the difference as the *size* of the dependency, though the source reserves
 *size* for a property of individual parse items (the third clause of its
 Definition 2), which this module does not compute. The source also writes

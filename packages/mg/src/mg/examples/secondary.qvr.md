@@ -136,7 +136,7 @@ The pivot *a painting of whom* contains a wh phrase. While the pivot is
 hidden, the phrase is inaccessible, and a wh licensor inside the secondary
 clause cannot attract it. When the selector in the main clause connects to the
 completed clause, the movers inside the pivot enter the store of the main
-root, and a licensor there attracts the phrase, which gives *of whom has I
+root, and a licensor there attracts the phrase, which gives *of whom has we
 think it was a painting*. The function `extraction` below places the wh
 licensor inside the secondary clause or in the main clause according to its
 argument.

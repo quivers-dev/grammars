@@ -11,7 +11,7 @@ Each conjunct is a clause from which a wh phrase is moving, and so each has a
 wh chain in its store. Combining the two stores unchanged would produce two
 chains that compete for one licensor, in violation of the
 [Shortest Move Constraint](locality.qvr.md#locality), and would pronounce the
-wh phrase twice. I follow
+wh phrase twice. We follow
 [Torr & Stabler (2016, §4.1 and Appendix B)](https://aclanthology.org/W16-3301/)
 in having coordination identify the chains of the two conjuncts with one
 another and keep one copy of each.

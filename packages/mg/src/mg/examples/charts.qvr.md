@@ -103,7 +103,7 @@ nominal. A grammar can add rules of this kind without changing the signatures
 it extends.
 
 The weights are Boolean, and a goal thus records only whether some derivation
-exists. I do not count readings under this grammar, since a count would first
+exists. We do not count readings under this grammar, since a count would first
 require determining whether the additional rules introduce spurious
 ambiguity, that is, several chart derivations of one analysis.
 
