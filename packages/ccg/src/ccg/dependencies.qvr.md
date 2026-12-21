@@ -3,59 +3,23 @@ title: "Predicate-argument dependencies"
 description: "Reads word-to-word dependencies off the normalized skeleton of a CCG proof."
 ---
 
-Which word fills which argument position of which other word in a derivation?
-In a grammar restricted to application, the answer can be read directly off
-the tree, since each functor combines with the constituent that fills its
-outermost argument position. Composition and type raising break this
-correspondence. In *Jo likes and Mo hates beans*, for instance, *beans* never
-combines with either verb, though it fills the object position of both. The
-[proof inspector](proof.qvr.md#inspecting-a-proof) reports the sign derived
-at each step of such a derivation, but it leaves the relation between the
-words implicit in the interpretation.
+Which word fills which argument position of which other word in a derivation? In a grammar restricted to application, the answer can be read directly off the tree, since each functor combines with the constituent that fills its outermost argument position. Composition and type raising break this correspondence. In *Jo likes and Mo hates beans*, for instance, *beans* never combines with either verb, though it fills the object position of both. The [proof inspector](proof.qvr.md#inspecting-a-proof) reports the sign derived at each step of such a derivation, but it leaves the relation between the words implicit in the interpretation.
 
-This module makes that relation explicit. Following the practice of reading
-word-word dependencies off the predicate-argument structure that a CCG
-derivation builds ([Clark, Hockenmaier, & Steedman, 2002](https://doi.org/10.3115/1073083.1073138);
-[Hockenmaier & Steedman, 2007](https://doi.org/10.1162/coli.2007.33.3.355)),
-we (i) interpret a proof with a distinct variable standing for the meaning
-of each word, (ii) normalize the resulting term, and (iii) list every triple
-of a functor, one of its argument positions, and the word heading the
-argument that fills it. The interpretation itself can come from either of
-two places. A [skeleton interpretation](readings.qvr.md#skeletons) assigns
-it to every proof that a chart finds, and the
-[proof analysis](analysis.qvr.md) assigns it to one proof that is supplied
-with its lexical assignment. This module concerns the last step, which is
-common to both.
+This module makes that relation explicit. It follows the practice of reading word-word dependencies off the predicate-argument structure that a CCG derivation builds ([Clark, Hockenmaier, & Steedman, 2002](https://doi.org/10.3115/1073083.1073138); [Hockenmaier & Steedman, 2007](https://doi.org/10.1162/coli.2007.33.3.355)), in three steps: (i) interpret a proof with a distinct variable standing for the meaning of each word; (ii) normalize the resulting term; and (iii) list every triple of a functor, one of its argument positions, and the word heading the argument that fills it.
+
+The interpretation itself can come from either of two places. A [skeleton interpretation](skeletons.qvr.md#skeletons) assigns it to every proof that a chart finds, and the [proof analysis](analysis.qvr.md) assigns it to one proof that is supplied with its lexical assignment. This module defines the pointwise interpretation of a coordinator, which both of them use, and step (iii), which is common to both.
 
 ## The skeleton of a derivation
 
-Let $w_0 \ldots w_{n-1}$ be the lexical signs that a proof $\delta$ consumes.
-Under the [Curry-Howard
-reading](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence) of
-the combinatory rules, the interpretation that the [proof checker](proof.qvr.md)
-assigns to $\delta$ is a lambda term built from the lexical meanings by the
-[terms for the rules](semantics.qvr.md#the-combinators-as-lambda-terms). We
-refer to the term $\sigma(\delta)$ obtained by substituting the free variable
-$x_i$ for the meaning of $w_i$ as the *skeleton* of $\delta$. Since the checker
-consults only the categories when it decides whether a rule applies, $\delta$ is
-accepted with the variables exactly when it is accepted with the original
-meanings.
+Let $w_0 \ldots w_{n-1}$ be the lexical signs that a proof $\delta$ consumes. Under the [Curry-Howard reading](https://en.wikipedia.org/wiki/Curry%E2%80%93Howard_correspondence) of the combinatory rules, the interpretation that the [proof checker](proof.qvr.md) assigns to $\delta$ is a lambda term built from the lexical meanings by the [terms for the rules](semantics.qvr.md#the-combinators-as-lambda-terms). I refer to the term $\sigma(\delta)$ obtained by substituting the free variable $x_i$ for the meaning of $w_i$ as the *skeleton* of $\delta$. Since the checker consults only the categories when it decides whether a rule applies, $\delta$ is accepted with the variables exactly when it is accepted with the original meanings.
 
-The skeleton abstracts from what the words mean and retains how the
-derivation relates them. Its
-[β-normal form](https://en.wikipedia.org/wiki/Beta_normal_form) has the
-shape
+The skeleton abstracts from what the words mean and retains how the derivation relates them. Its [β-normal form](https://en.wikipedia.org/wiki/Beta_normal_form) has the shape
 
 $$\lambda y_1 \ldots y_m.\ h\ t_0 \cdots t_{k-1},$$
 
-where the head $h$ is either one of the $x_i$, one of the bound variables
-$y_j$, or a constant, and each $t_j$ has the same shape in turn. We write a
-dependency as a triple $\langle i, k, d \rangle$, which states that the
-word at position $d$ heads the argument filling position $k$ of the word at
-position $i$. Word positions count from zero in the assignment, as they do
-in the inspector's tree, and argument positions count from zero beginning
-with the outermost slash of the functor's category, which is the first
-argument that the functor's meaning receives.
+where the head $h$ is either one of the $x_i$, one of the bound variables $y_j$, or a constant, and each $t_j$ has the same shape in turn.
+
+A dependency is a triple $\langle i, k, d \rangle$, which states that the word at position $d$ heads the argument filling position $k$ of the word at position $i$. Word positions count from zero in the assignment, as they do in the inspector's tree. Argument positions count from zero beginning with the outermost slash of the functor's category, which corresponds to the first argument that the functor's meaning receives. The fence below declares the type. Its derived order compares the functor, then the argument position, then the dependent.
 
 ```qvr
 import std.data as D
@@ -71,27 +35,15 @@ export family Dependency : Type deriving (Eq, Ord, Show)
 
 ## Coordination
 
-A proof interprets a coordination of two constituents with meanings $f$ and
-$g$ as the coordinator applied to $f$ and then to $g$. If the coordinator
-were a bare variable $x_c$, the skeleton of *Jo likes and Mo hates beans*
-would apply $x_c\ f\ g$ to $x_{\textit{beans}}$, and the object would be
-recorded as a third argument of *and* without being related to either verb.
+A proof interprets a coordination of two constituents with meanings $f$ and $g$ as the coordinator applied to $f$ and then to $g$. If the coordinator were a bare variable $x_c$, the skeleton of *Jo likes and Mo hates beans* would apply $x_c\ f\ g$ to $x_{\textit{beans}}$, and the object would be recorded as a third argument of *and* without being related to either verb.
 
-We thus give the coordinator the pointwise interpretation of
-[Partee and Rooth (1983)](https://doi.org/10.1515/9783110852820.361). For
-conjuncts whose category takes $n$ arguments, the coordinator at position
-$c$ contributes
+The coordinator thus receives the pointwise interpretation of [Partee and Rooth (1983)](https://doi.org/10.1515/9783110852820.361). For conjuncts whose category takes $n$ arguments, the coordinator at position $c$ contributes
 
 $$\Phi_n(x_c) = \lambda f  g  z_1 \ldots z_n.\ x_c\ (f\ z_1 \cdots z_n)\ (g\ z_1 \cdots z_n),$$
 
-so that each argument of the coordinate structure is passed to both
-conjuncts. At $n = 0$ this is $x_c$ itself up to
-[η-conversion](https://en.wikipedia.org/wiki/Lambda_calculus#%CE%B7-reduction).
-The number $n$ is the [arity](rules.qvr.md#targets-and-arities) of the
-category that the two conjuncts share. The
-[proof analysis](analysis.qvr.md#analyzing-a-proof) reads it from the
-inspector's tree, and a [skeleton interpretation](readings.qvr.md#skeletons)
-reads it from the semantic type of the conjuncts.
+so that each argument of the coordinate structure is passed to both conjuncts. At $n = 0$ this is $x_c$ itself up to [η-conversion](https://en.wikipedia.org/wiki/Lambda_calculus#%CE%B7-reduction). The number $n$ is the [arity](rules.qvr.md#targets-and-arities) of the category that the two conjuncts share. The [proof analysis](analysis.qvr.md#analyzing-a-proof) reads it from the inspector's tree, and a [skeleton interpretation](skeletons.qvr.md#skeletons) reads it from the semantic type of the conjuncts.
+
+The example below checks $\Phi_1$ and $\Phi_0$ of a coordinator at position zero, written with de Bruijn indices, and the rejection of a negative arity. In $\Phi_1$ the coordinator has index three beneath the three binders. In the expectation for $\Phi_0$ there are only two binders, so the coordinator has index two and the variables bound to `g` and `z` in the example stand for the two conjuncts.
 
 ```qvr example
 let c = L.Lambda.Term.var(0)
@@ -102,6 +54,8 @@ expect pointwise(1, c) == D.Some(L.Lam(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var
 expect pointwise(0, c) == D.Some(L.Lam(L.Lam(L.App(L.App(L.Lambda.Term.var(2), g), z))))
 expect pointwise(-1, c) == D.None
 ```
+
+`conjunction(n, c)` builds $\Phi_n(c)$ for $n \ge 0$ and shifts the free variables of `c` past the $n + 2$ binders it introduces. It does not check its argument, and for a negative `n` its recursion does not terminate. `pointwise` is the checked form: it returns `None` for a negative `n` and otherwise the term that `conjunction` builds.
 
 ```qvr
 define saturate(k : Int, remaining : Int, term : L.Lambda.Term) : L.Lambda.Term !{} =
@@ -136,35 +90,19 @@ export define pointwise(n : Int, c : L.Lambda.Term) : D.Option[L.Lambda.Term] !{
 
 ## Reading the dependencies off a normal form
 
-Consider a subterm $h\ t_0 \cdots t_{k-1}$ of the normal skeleton that is not
-itself the function part of a larger application. If $h$ is the variable
-$x_i$, the word at position $i$ has received $k$ arguments, and each $t_j$
-contributes the dependencies $\langle i, j, d \rangle$ for $d$ among the
-*lexical heads* of $t_j$. We define the lexical heads of a term by recursion
-on its shape:
+Consider a subterm $h\ t_0 \cdots t_{k-1}$ of the normal skeleton that is not itself the function part of a larger application. If $h$ is the variable $x_i$, the word at position $i$ has received $k$ arguments, and each $t_j$ contributes the dependencies $\langle i, j, d \rangle$ for $d$ among the *lexical heads* of $t_j$. The lexical heads of a term are defined by recursion on its shape:
 
 $$\mathrm{hd}(\lambda y.\ t) = \mathrm{hd}(t), \qquad \mathrm{hd}(x_i\ t_0 \cdots t_{k-1}) = \lbrace i \rbrace, \qquad \mathrm{hd}(y\ t_0 \cdots t_{k-1}) = \emptyset,$$
 
 $$\mathrm{hd}(c\ t_0 \cdots t_{k-1}) = \mathrm{hd}(t_0) \cup \cdots \cup \mathrm{hd}(t_{k-1}),$$
 
-where $y$ is a bound variable and $c$ is a constant. The first clause says
-that an argument which still lacks arguments of its own is headed by the
-same word as its body. The third says that an argument headed by a bound
-variable has no lexical head: the position it would fill is still open in
-the derived category, or it has been passed to a functor that does not
-relate it to a word. The last clause concerns the constants that a
-[type change](proof.qvr.md#consuming-the-lexical-assignment) introduces.
-Since such a constant is not a word, it is transparent, and the term it
-applies to keeps its heads. The pairs, projections, and monadic operators of
-the [lambda calculus](https://quivers.dev/reference/qvr/object-languages/)
-that a type change may also introduce are transparent in the same way.
+where $y$ is a bound variable and $c$ is a constant. By the first clause, an argument that still lacks arguments of its own is headed by the same word as its body. By the third, an argument headed by a bound variable has no lexical head, because the position it would fill is still open in the derived category or it has been passed to a functor that does not relate it to a word.
 
-The set of dependencies of the skeleton collects the contributions of all
-such subterms, including those inside the arguments $t_j$ and beneath
-binders. A word that fills two positions, as the shared argument of
-[substitution](semantics.qvr.md#sharing-and-embedding) does, thus
-contributes one dependency for each. And an argument that β-reduction
-copies contributes its internal dependencies once, because we return a set.
+The last clause concerns the constants that a [type change](proof.qvr.md#consuming-the-lexical-assignment) introduces. Since such a constant is not a word, it is transparent, and the term it applies to keeps its heads. The pairs, projections, and monadic operators of the [lambda calculus](https://quivers.dev/reference/qvr/object-languages/) that a type change may also introduce are transparent in the same way.
+
+The set of dependencies of the skeleton collects the contributions of all such subterms, including those inside the arguments $t_j$ and beneath binders. A word that fills two positions, as the shared argument of [substitution](semantics.qvr.md#sharing-and-embedding) does, thus contributes one dependency for each. And an argument that β-reduction copies contributes its internal dependencies once, because the result is a set.
+
+In the example below, the term `open` is $\lambda z.\ x_0\ z\ x_1$, that is, the skeleton of *Jo likes* with *likes* at position zero and *Jo* at position one. Beneath the binder, the indices of both free variables are one greater than the positions they stand for. Only the subject position, which is position one of *likes*, is filled. Applying the term to $x_2$ fills the object position as well.
 
 ```qvr example
 let likes = L.Lambda.Term.var(1)
@@ -174,11 +112,7 @@ expect dependencies(open) == D.Cons(Depends(0, 1, 1), D.Nil)
 expect dependencies(L.App(open, L.Lambda.Term.var(2))) == D.Cons(Depends(0, 0, 2), D.Cons(Depends(0, 1, 1), D.Nil))
 ```
 
-In the example, the term `open` is $\lambda z.\ x_0\ z\ x_1$, that is, the
-skeleton of *Jo likes* with *likes* at position zero and *Jo* at position
-one. Beneath the binder, the indices of both free variables are one greater
-than the positions they stand for. Only the subject position is filled. Applying
-the term to $x_2$ fills the object position as well.
+`dependencies` normalizes its argument, so it accepts a skeleton that is not yet in normal form. It returns the triples in increasing order without repetition. Every free variable is read as a word, whatever its index, so the caller is responsible for supplying a term whose free variable $i$ stands for the word at position $i$. The operations before it in the fence below are private: `heads` computes $\mathrm{hd}$, and `collect` gathers the contributions of every subterm at its binding depth.
 
 ```qvr
 # Peel the arguments off an application, recording the binding depth at
@@ -309,41 +243,19 @@ export define dependencies(skeleton : L.Lambda.Term) : D.List[Dependency] !{} =
     distinct(sorted)
 ```
 
+The two examples above are the only checks in this module, and they cover only the terms shown. The [dependency examples](examples/dependencies.qvr.md) compare the relation with expected triples for the proofs they supply, and the [reading examples](examples/readings.qvr.md#dependencies-of-every-proof) do so for every proof that a chart finds for a sentence.
+
 ## What the dependencies do not record
 
-A potential worry about this definition is that it identifies the head of an
-argument with the functor of its outermost application, so that a modified
-noun is headed by its modifier and a clause containing an adverb by the
-adverb. While a head-driven convention would instead pass the head of a
-modifier's argument through the modifier, as the lexical annotations of
-[CCGbank](https://doi.org/10.1162/coli.2007.33.3.355) do, such a convention
-requires information about each lexical entry that its category does not
-contain. The functor convention needs only the derivation, though it does mean that
-the dependent in a triple should be read as the functor of the argument, and
-not as its head in the sense of
-[X-bar theory](https://en.wikipedia.org/wiki/X-bar_theory).
+A potential worry about this definition is that it identifies the head of an argument with the functor of its outermost application, so that a modified noun is headed by its modifier and a clause containing an adverb by the adverb. A head-driven convention would instead pass the head of a modifier's argument through the modifier, as the lexical annotations of [CCGbank](https://doi.org/10.1162/coli.2007.33.3.355) do. But such a convention requires information about each lexical entry that its category does not contain, while the functor convention needs only the derivation. The dependent in a triple should thus be read as the functor of the argument, which need not be its head in the sense of [X-bar theory](https://en.wikipedia.org/wiki/X-bar_theory).
 
-There are two further limits to note. First, the skeleton reflects the
-categories as the lexicon assigns them. A quantifier with the lexical
-category $S/(S\backslash NP)$ takes the verb phrase as its argument, and so
-the dependency runs from the quantifier to the verb, while a noun phrase
-that the grammar raises to the same category is recorded as an argument of
-the verb. Second, a dependency that a word mediates through its own meaning
-is not recovered. A relative pronoun of category
-$(N\backslash N)/(S/NP)$ applies to a clause whose object position is
-bound by an abstraction, and nothing in the derivation identifies that
-position with the noun the relative clause modifies. Recovering such a
-dependency would require a skeleton that expands selected lexical meanings
-instead of replacing them, which remains a live possibility for extending
-the analysis.
+There are two further limits to note. First, the skeleton reflects the categories as the lexicon assigns them. A quantifier with the lexical category $S/(S\backslash NP)$ takes the verb phrase as its argument, and so the dependency runs from the quantifier to the verb, while a noun phrase that the grammar raises to the same category is recorded as an argument of the verb.
 
-The [reading examples](examples/readings.qvr.md#dependencies-of-every-proof)
-read the dependencies off every proof of a sentence, and the
-[analysis examples](examples/dependencies.qvr.md) read them off supplied
-proofs.
+Second, a dependency that a word mediates through its own meaning is not recovered. A relative pronoun of category $(N\backslash N)/(S/NP)$ applies to a clause whose object position is bound by an abstraction, and nothing in the derivation identifies that position with the noun the relative clause modifies. Recovering such a dependency would require a skeleton that expands selected lexical meanings and replaces only the others with variables, which this module does not provide.
 
 ## References
 
 - Clark, S., Hockenmaier, J., & Steedman, M. (2002). Building deep dependency structures with a wide-coverage CCG parser. *Proceedings of the 40th Annual Meeting of the Association for Computational Linguistics*, 327–334. [doi:10.3115/1073083.1073138](https://doi.org/10.3115/1073083.1073138)
 - Hockenmaier, J., & Steedman, M. (2007). CCGbank: A corpus of CCG derivations and dependency structures extracted from the Penn Treebank. *Computational Linguistics*, 33(3), 355–396. [doi:10.1162/coli.2007.33.3.355](https://doi.org/10.1162/coli.2007.33.3.355)
 - Partee, B., & Rooth, M. (1983). Generalized conjunction and type ambiguity. In R. Bäuerle, C. Schwarze, & A. von Stechow (Eds.), *Meaning, use, and interpretation of language* (pp. 361–383). De Gruyter. [doi:10.1515/9783110852820.361](https://doi.org/10.1515/9783110852820.361)
+
