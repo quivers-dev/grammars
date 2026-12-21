@@ -1,6 +1,25 @@
 # A shared first-order proof
 
-A grammar analysis and the linear-logic checker use the same proof type. The analysis below has one category occurrence over the only word. Its proof uses that occurrence once.
+Is a proof that `tlg` accepts as the analysis of a sentence the same object
+that a linear logic checker accepts, or a translation of it? The module
+`tlg.first_order` translates a category that occupies the positions from $i$ to
+$j$ of a string into a formula of first-order multiplicative intuitionistic
+linear logic whose terms are those two positions, and it checks proofs with the
+kernel of the `linear_logic` package. The proof type of the grammar is thus the
+proof type of the logic, and one term can be passed to both checkers.
+
+The example takes a one-word sentence whose only word has the category `n`.
+Under the translation, that occurrence becomes the hypothesis `n` between the
+boundaries 0 and 1, and the goal is the same formula. The proof `Hyp(0)` uses
+the hypothesis exactly once.
+
+The first test below checks three things about this proof: (i) `check_sentence`
+accepts it as an analysis with the goal category `n`; (ii) the kernel's
+`MILL1.check` accepts it against the translated hypothesis and goal, which are
+built here with `boundary` and `span`; and (iii) `check_sentence` rejects it
+when the goal category is `s`. The second test gives the kernel two copies of
+an unpositioned hypothesis `n` and a proof of their tensor that uses the first
+copy twice and the second not at all, which a linear kernel must refuse.
 
 ```qvr
 import categorial as C
@@ -28,3 +47,9 @@ test "the kernel refuses a duplicate lexical hypothesis" =
     let lexical = noun()
     expect not M.check(D.Cons(lexical, D.Cons(lexical, D.Nil)), T.Pair(T.Hyp(0), T.Hyp(0)), T.Tensor(lexical, lexical), 0)
 ```
+
+The type checker establishes that `identity()`, declared with the kernel's
+type `M.Proof`, is an argument of the type that `T.check_sentence` expects.
+The tests concern one word and two proof terms, so they support the agreement
+of the two checkers on these terms only. The correctness of the translation
+for other categories is the subject of `tlg.first_order`.
