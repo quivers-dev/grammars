@@ -15,8 +15,7 @@ that returns a sign over `Category` and a function `translate` of the category
 and the term. It returns an interpreter over the same evidence that applies
 `translate` to each successful result and returns each diagnostic unchanged.
 Since `translate` is pure and total, `map_sign` adds no failure of its own: the
-resulting interpreter fails exactly where `read` does. The type checker
-establishes these types, and no test in this package exercises `map_sign`.
+resulting interpreter fails exactly where `read` does. The type checker establishes these types, and the [example at the end of this module](#an-example) checks one success and one failure.
 
 ```qvr
 import std.data as D
@@ -40,6 +39,10 @@ where
 The function that constructs each interpreter, `ccg.proof.interpretation` or
 `tlg.semantics.interpretation`, determines how the grammar checks its proof
 and assigns meanings to its hypotheses.
+
+## An example
+
+The fence below defines an interpreter `read_sign` that returns the category `NP` with an unreduced term for the evidence zero and fails otherwise, and it maps over it a function that normalizes the term. The example checks that the mapped interpreter returns the category with the reduced term on success and returns the diagnostic of `read_sign` unchanged on failure.
 
 ```qvr
 define read_sign(evidence : Int) : D.Result[String, G.Sign[C.Category]] !{} =

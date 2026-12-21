@@ -3,6 +3,8 @@ title: "Unifying categories"
 description: "Unifies categories whose atoms bear feature bundles, explains a failed unification by a path and a reason, and tests compatibility."
 ---
 
+When the atoms of a category bear features, a functor combines with an argument whose category is compatible with the one it seeks and need not be identical to it. This module defines the unification of such categories, a diagnostic that reports where and why a unification fails, and two tests of compatibility built on unification. [`categorial`](../categorial.qvr.md) exports it.
+
 ## Unification
 
 Unifying an `NP` whose number is left unspecified with a singular `NP` yields a

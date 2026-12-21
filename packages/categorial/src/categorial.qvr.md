@@ -26,12 +26,7 @@ that a grammar can extend with its own atomic categories and lexical entries.
 The [application example](categorial/examples/application.qvr.md) changes the
 rule inventory while holding the lexicon fixed.
 
-The first four sections define the categories and the operations that take them
-apart: slashes, products, and a uniform view of the binary connectives. The next
-three define the unification of categories whose atoms bear features, a
-diagnostic that locates the cause of a failure, and two tests built on
-unification. The remaining sections relate categories to chart items and state
-the rules for application, harmonic composition, products, and modalities.
+The definitions are in three modules, which this module exports. [`categorial.category`](categorial/category.qvr.md) defines the categories and the operations that take them apart: slashes, products, and a uniform view of the binary connectives. [`categorial.compatibility`](categorial/compatibility.qvr.md) defines the unification of categories whose atoms bear features, a diagnostic that locates the cause of a failure, and two tests built on unification. [`categorial.rules`](categorial/rules.qvr.md) relates categories to chart items and states the rules for application, harmonic composition, products, and modalities.
 
 ```qvr
 export import categorial.category

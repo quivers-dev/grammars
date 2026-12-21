@@ -3,6 +3,8 @@ title: "Categories and their connectives"
 description: "Defines categories with slashes, products, unary operators, and additive connectives, and decomposes and rebuilds them uniformly."
 ---
 
+A categorial grammar assigns each expression a category that records what the expression combines with and what results. This module defines the categories, with slashes, products, unary operators and additive connectives, and the operations that build them, take them apart and rebuild them uniformly. [`categorial`](../categorial.qvr.md) exports it.
+
 ## Categories
 
 Let $\mathcal{A}$ be a set of atomic categories and let a *mode* $m$ be either

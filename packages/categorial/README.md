@@ -22,11 +22,9 @@ type-logical grammar in
 
 ## Getting started
 
-Use Quivers >=0.91 with its `layers` extra. In a checkout, set the `categorial` dependency of a local project to the path of this package before running `qvr lock`, and then import `categorial` in a QVR module. The [first worked example](src/categorial/examples/application.qvr.md) contains a runnable QVR test that counts the derivations of two sentences.
+In a checkout, set the `categorial` dependency of a local project to the path of this package before running `qvr lock`, and then import `categorial` in a QVR module. The [first worked example](src/categorial/examples/application.qvr.md) contains a runnable QVR test that counts the derivations of two sentences.
 
-Install Quivers with the `layers` extra using Python 3.14 or later. Run
-`qvr add` from the directory containing your project's `qvr.toml`. The commands
-below install Quivers and add the registry release of `categorial`.
+To use a published release instead, install Quivers 0.91 or later with the `layers` extra using Python 3.14 or later, and run `qvr add` from the directory containing your project's `qvr.toml`. The commands below install Quivers and add the registry release of `categorial`.
 
 ```sh
 python -m pip install 'quivers[layers]>=0.91'
@@ -49,9 +47,7 @@ on the degree of composition, and the semiring. The package checks its
 operations on particular categories and sentences and proves no general
 property of the rules.
 
-The package has five public modules. The table below gives what each provides
-and links its examples. `categorial.interpretation` has no example, and no
-test in this package exercises it.
+The package has eight public modules. The table below gives what each provides and links its examples. `categorial.interpretation` has no example page, and a documentation example in the module checks it.
 
 | Module | Provides | Examples |
 |---|---|---|
@@ -124,14 +120,14 @@ lexical entries they use. From the root of the
 [workspace repository](https://github.com/quivers-dev/grammars), the first
 command below links `categorial` to `grammar` by path, then locks, builds, and
 runs every literate test of the package. The second runs one example in place,
-with the package directories as module roots.
+with the source directories of the two packages as module roots.
 
 ```sh
 qvr ci source --member categorial
 qvr test --root packages/grammar/src --root packages/categorial/src packages/categorial/src/categorial/examples/application.qvr.md
 ```
 
-Run `qvr ci source --member categorial` at the workspace root to stage the `grammar` dependency by path and run the literate checks of this package. With a lockfile in this package directory, `qvr test --no-cache src` runs the same literate checks. Each test checks particular categories or sentences. The only numerical comparisons are derivation counts in the counting semiring, compared with whole numbers within 1e-9.
+With a lockfile in this package directory, `qvr test --no-cache src` runs the same literate checks. Each test checks particular categories or sentences. The only numerical comparisons are derivation counts in the counting semiring, compared with whole numbers within 1e-9.
 
 ## Versions
 

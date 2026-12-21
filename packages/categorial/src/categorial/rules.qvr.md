@@ -3,6 +3,8 @@ title: "Deduction signatures for categorial grammars"
 description: "Quotes chart items as categories and declares deduction signatures for application, harmonic composition, products, and modalities."
 ---
 
+A grammar derives an expression of one category from expressions of other categories by rules, and grammars that share their categories may differ in the rules they admit. This module relates categories to chart items and declares deduction signatures for application, harmonic composition, products and modalities, which a grammar extends with its atomic categories and lexical entries. [`categorial`](../categorial.qvr.md) exports it.
+
 ## Quoting a chart item
 
 A deduction derives chart items of the form `span(I, J, X)`, written
