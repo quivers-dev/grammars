@@ -1,6 +1,6 @@
 ---
 title: "Chains, selection, and movement"
-description: "Merge and Move as functions on tuples of chains, with a Rules record fixing argument order, locality, and extraction."
+description: "Features, lexical items, and expressions as tuples of chains, with the Rules record fixing argument order, locality, and extraction."
 ---
 
 How much of a phrase can a later step of a derivation still see? The original

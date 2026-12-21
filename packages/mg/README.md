@@ -3,9 +3,9 @@
 Minimalist syntax derives a sentence with two operations. Merge combines a head
 with a phrase of the category it selects, and Move displaces a phrase to a
 position that licenses it. Analyses in this tradition differ in where a head
-places its arguments, how many phrases may wait to move at once, and what may
-be extracted from what, and such differences are easiest to compare when each
-is a choice within one precise definition of the two operations.
+places its arguments, in how many phrases may wait to move at once, and in
+what may be extracted from what. Such differences are easiest to compare when
+each is a choice within one precise definition of the two operations.
 
 [Minimalist grammars](https://en.wikipedia.org/wiki/Minimalist_grammar)
 ([Stabler, 1997](https://doi.org/10.1007/BFb0052152)) give that definition. A
@@ -14,52 +14,90 @@ Move check those features in order.
 
 `mg` implements minimalist grammars in
 [QVR](https://quivers.dev/reference/qvr/). It states Merge and Move once, over
-chains of strings, and builds its parsers, proof checkers, and measures of
-processing difficulty on that definition. Its categories are feature sequences
-of its own, so `mg` depends only on
-[`grammar`](https://github.com/quivers-dev/grammars/tree/main/packages/grammar),
-for the chart over input positions, derivation trees, and interpretation.
-
-The package has four parts.
-
-1. **Operations.** [`mg.chains`](src/mg/chains.qvr.md) defines features and
-   expressions, with the choices among published variants of the formalism
-   collected in one record of rules. [`mg.locality`](src/mg/locality.qvr.md)
-   states the conditions on stores of movers, and
-   [`mg.operations`](src/mg/operations.qvr.md) states Merge and Move.
-   [`mg.notation`](src/mg/notation.qvr.md) is a compact way to write feature
-   sequences, and [`mg.selection`](src/mg/selection.qvr.md) adds agreement and
-   fine-grained selection.
-2. **Parsing.** [`mg.chart`](src/mg/chart.qvr.md) and its submodules provide
-   [deduction signatures](https://quivers.dev/reference/qvr/composable-deductions/)
-   over input positions, with a store that holds any number of movers under
-   the Shortest Move Constraint, for use under any
-   [semiring](https://quivers.dev/reference/qvr/semirings/).
-   [`mg.recognizer`](src/mg/recognizer.qvr.md) runs the same rules on a lexicon
-   supplied at run time and returns a checked proof.
-3. **Derivations.** [`mg.derivations`](src/mg/derivations.qvr.md) checks an
-   explicit proof against a lexicon and projects it to a tree that can be
-   inspected and aligned with an input, and it interprets a checked proof with
-   a semantics that the caller supplies. [`mg.memory`](src/mg/memory.qvr.md)
-   locates the leaves of a proof in the string it derives, computes the order
-   in which a top-down parser visits its nodes, and reports the tenure and
-   size measures of memory usage
-   ([Graf, Monette, & Zhang, 2017](https://doi.org/10.15398/jlm.v5i1.157)).
-4. **Extensions.** [`mg.adjunction`](src/mg/adjunction.qvr.md),
-   [`mg.coordination`](src/mg/coordination.qvr.md),
-   [`mg.hypotheses`](src/mg/hypotheses.qvr.md),
-   [`mg.dependencies`](src/mg/dependencies.qvr.md), and
-   [`mg.third`](src/mg/third.qvr.md) implement ordered adjunction,
-   across-the-board movement, gaps as assumptions, persistent features, and
-   Third Merge.
-
-[`REFERENCES.md`](README.md) lists the literature that the modules cite.
+chains of strings, and builds its parsers, its proof checkers, and its
+measures of memory usage on that definition. The package implements the
+formalism and a selection of its published extensions. The lexicons in its
+examples are small fragments, and none is a broad-coverage grammar of a
+language.
 
 ## Getting started
 
-Use Quivers >=0.91 with its `layers` extra. In a local project, set the `mg` dependency to the path of this package before running `qvr lock`. Import `mg` in a QVR module. The [first worked example](src/mg/examples/agreement.qvr.md) contains a runnable QVR test.
+`mg` requires Python 3.14 or later and Quivers 0.91 or later with its `layers`
+extra, as the manifest states. Its categories are feature sequences of its
+own, and so its only dependency is
+[`grammar`](https://github.com/quivers-dev/grammars/tree/main/packages/grammar),
+which supplies the chart over input positions, derivation trees, and
+interpretation.
+
+To use a published release, install Quivers and run `qvr add` from the
+directory that contains the `qvr.toml` of the project, as in the commands
+below. Quivers resolves `mg` through its default atproto index. See the
+[package guide](https://quivers.dev/reference/qvr/packages/) for version
+constraints and lockfiles.
+
+```sh
+python -m pip install 'quivers[layers]>=0.87'
+qvr add mg
+```
+
+To use a checkout, set the `mg` dependency of the project to the path of this
+package before running `qvr lock`. In either case a module then imports the
+parts it uses, for instance with `import mg.operations as O`. The
+[first worked example](src/mg/examples/agreement.qvr.md) is checked source
+with nine tests, and it derives one sentence while varying its selectional
+marks.
 
 ## Interface
+
+The package has four groups of modules. The first states the operations.
+[`mg.chains`](src/mg/chains.qvr.md) defines features and expressions and
+collects the choices among published variants of the formalism in one record,
+`Rules`. [`mg.locality`](src/mg/locality.qvr.md) states the conditions on
+stores of movers, and [`mg.operations`](src/mg/operations.qvr.md) states Merge
+and Move. [`mg.notation`](src/mg/notation.qvr.md) is a compact way to write
+feature sequences, and [`mg.selection`](src/mg/selection.qvr.md) adds agreement
+and fine-grained selection.
+
+The second group parses. [`mg.chart`](src/mg/chart.qvr.md) and its submodules
+provide
+[deduction signatures](https://quivers.dev/reference/qvr/composable-deductions/)
+over input positions, with a store that holds any number of movers under the
+Shortest Move Constraint, for use under any
+[semiring](https://quivers.dev/reference/qvr/semirings/).
+[`mg.recognizer`](src/mg/recognizer.qvr.md) runs the same rules on a lexicon
+supplied at run time and returns a checked proof.
+
+The third group handles derivations.
+[`mg.derivations`](src/mg/derivations.qvr.md) checks an explicit proof against
+a lexicon, projects it to a tree that can be inspected and aligned with an
+input, and interprets a checked proof with a semantics that the caller
+supplies. [`mg.memory`](src/mg/memory.qvr.md) locates the leaves of a proof in
+the string it derives, computes the order in which a top-down parser visits
+its nodes, and reports the tenure and size measures of memory usage
+([Graf, Monette, & Zhang, 2017](https://doi.org/10.15398/jlm.v5i1.157)).
+
+The fourth group contains the extensions.
+[`mg.adjunction`](src/mg/adjunction.qvr.md),
+[`mg.coordination`](src/mg/coordination.qvr.md),
+[`mg.hypotheses`](src/mg/hypotheses.qvr.md),
+[`mg.dependencies`](src/mg/dependencies.qvr.md), and
+[`mg.third`](src/mg/third.qvr.md) implement ordered adjunction,
+across-the-board movement, gaps as assumptions, persistent features, and
+Third Merge, respectively.
+
+The inputs are lexical expressions, a `Rules` record, and, for parsing, a list
+of tokens. The functions of the package have no effects. An operation whose
+licensing conditions fail returns `D.None`, the proof checker returns `D.None`
+for a proof that the lexicon and rules do not license, and the recognizer
+returns a `Recognition` value that distinguishes a proof from a failed, an
+incomplete, an unsupported, and an invalid search. Each module states the
+contract of its exports and says which of its claims the tests check; a test
+supports a claim about the tested lexicons and strings only. Each module that
+cites the literature ends with its references, and the root module collects
+them in [one list](src/mg.qvr.md#package-references).
+
+The table links every public module, in the order of the manifest, and gives
+its role.
 
 | Module | Role |
 | --- | --- |
@@ -67,7 +105,7 @@ Use Quivers >=0.91 with its `layers` extra. In a local project, set the `mg` dep
 | [`mg.chart`](src/mg/chart.qvr.md) | Deduction signatures for Merge and Move over input positions, with a recursive store that holds any number of movers under the Shortest Move Constraint. |
 | [`mg.chart.attachment`](src/mg/chart/attachment.qvr.md) | Chart signatures for operations that are not driven by an ordinary selector: adjunction, coordination with shared movers, head movement, and missing expressions. |
 | [`mg.chart.spellout`](src/mg/chart/spellout.qvr.md) | Chart signatures for covert checking, pronunciation at an intermediate landing site, rightward movement, and successive-cyclic licensors. |
-| [`mg.chains`](src/mg/chains.qvr.md) | Merge and Move as functions on tuples of chains, with a Rules record fixing argument order, locality, and extraction. |
+| [`mg.chains`](src/mg/chains.qvr.md) | Features, lexical items, and expressions as tuples of chains, with the Rules record fixing argument order, locality, and extraction. |
 | [`mg.locality`](src/mg/locality.qvr.md) | The Shortest Move Constraint on stores of movers and the policies that decide whether movers escape a specifier or adjunct. |
 | [`mg.operations`](src/mg/operations.qvr.md) | Merge and Move as functions on tuples of chains, with the Rules record fixing argument order, pronunciation, head movement, and case valuation. |
 | [`mg.selection`](src/mg/selection.qvr.md) | Encodes case, agreement, and selectional restrictions as marks on features, with requirement tests and percolation that preserve locality. |
@@ -84,92 +122,133 @@ Use Quivers >=0.91 with its `layers` extra. In a local project, set the `mg` dep
 | [`mg.memory.leaves`](src/mg/memory/leaves.qvr.md) | Recovers the position of every leaf of a converging proof in the derived string, including repeated and silent leaves. |
 | [`mg.memory.movement`](src/mg/memory/movement.qvr.md) | Pairs each moving subtree of a converging proof with the Move node at which it lands for the last time. |
 
-### Add to a QVR project
-
-Install Quivers with the `layers` extra using Python 3.14 or later. Run
-`qvr add` from the directory containing your project's `qvr.toml`.
-
-```sh
-python -m pip install 'quivers[layers]>=0.87'
-qvr add mg
-```
-
-Quivers resolves `mg` through its default atproto index. See the
-[package guide](https://quivers.dev/reference/qvr/packages/) for version
-constraints and lockfiles.
-
 ### Writing a grammar
 
-A grammar is a deduction that extends one of the signatures, adds lexical
-entries, declares its goal category with a `goal_category` fact, and names a
-semiring for its weights. An entry pairs a word with a
-feature sequence, written with constructors or in the
-[feature notation](src/mg/notation.qvr.md): `[| ="d" +"wh" "c" |]`, for instance,
-describes a head that selects a `d`, attracts a wh phrase, and projects a `c`.
+A client makes three kinds of choice. The first is the `Rules` record or, in a
+chart, the signatures that the grammar extends, which fix the order of
+selection, the bound on competing movers, and the extraction policy. The
+second is the lexicon, and the third is the semiring for the weights of a
+chart.
+
+A chart grammar is a deduction that extends one of the signatures, adds
+lexical entries, declares its goal category with a `goal_category` fact, and
+supplies a semiring. An entry pairs a word with a feature sequence, written
+with constructors or in the [feature notation](src/mg/notation.qvr.md):
+`[| ="d" +"wh" "c" |]`, for instance, describes a head that selects a `d`,
+attracts a wh phrase, and projects a `c`.
 
 The [movement example](src/mg/examples/movement.qvr.md) develops a grammar of this
 kind and counts its derivations, and the
 [chart examples](src/mg/examples/charts.qvr.md) extend the signatures with
 remnant movement, covert movement, and coordination. To work with individual
-steps instead of a chart, call `merge` and `move` from
+steps without a chart, call `merge` and `move` from
 [`mg.operations`](src/mg/operations.qvr.md) directly, as the
 [minimal pairs](src/mg/examples/conformance.qvr.md) do, or write a proof and check
 it with [`realize`](src/mg/derivations.qvr.md#one-grammar-for-the-entire-tree).
 
-The examples share three [rule profiles](src/mg/examples/rule_profiles.qvr.md), each
-following a published definition of Merge and Move. The remaining examples each
-take up one topic:
-[recognition](src/mg/examples/recognition.qvr.md) with more than two movers,
-[agreement and case](src/mg/examples/agreement.qvr.md),
-[persistent features](src/mg/examples/persistence.qvr.md),
-[amalgams and parasitic gaps](src/mg/examples/secondary.qvr.md), the
-[feature notation](src/mg/examples/notation.qvr.md),
-[locating the leaves of a proof](src/mg/examples/proof.qvr.md), and the
-[memory usage of a topicalized sentence](src/mg/examples/memory.qvr.md).
+## Examples
 
-### Run the examples and tests
+The examples appear in the order of the manifest. Each entry gives the
+question that the example answers and the observation that its tests check.
+The derived strings and counts are illustrative output for small lexicons.
+
+- [Case, agreement, and lexical selection](src/mg/examples/agreement.qvr.md).
+  Which step of a derivation does each selectional requirement constrain? The
+  example derives *he helps him* and varies one mark at a time. Each mismatch
+  blocks the derivation at the step that checks the mark, and two phrases with
+  distinct case values still compete under the Shortest Move Constraint.
+- [Extending the chart signatures](src/mg/examples/charts.qvr.md). How does a
+  grammar add its own rules to the chart signatures? Three grammars count the
+  derivations of a remnant-movement string, decide membership under the
+  Boolean semiring with a local rule, and unify hypotheses, so that one overt
+  wh phrase discharges a gap in each conjunct.
+- [Minimal pairs for coordination, remnants, proofs, and hypotheses](src/mg/examples/conformance_extensions.qvr.md).
+  What does each condition on across-the-board extraction, remnant movement,
+  adjuncts, proof checking, and hypotheses exclude? Each convergent derivation
+  yields its expected string, and each control, which differs in a single rule
+  setting or lexical item, returns `D.None`.
+- [Minimal pairs for Merge and Move](src/mg/examples/conformance.qvr.md). What
+  does each setting of the rules change in word order, locality, extraction,
+  and adjunction? The tests pair each derivation with a control that differs
+  in one setting or one lexical item, and the two differ in the derived string
+  or in whether the derivation converges.
+- [Memory measures for movement variants](src/mg/examples/memory_variants.qvr.md).
+  How do the memory measures treat a choice among matching chains, a covert
+  dependency, and a chain discarded under shared extraction? A covert
+  dependency has a size though its object stays in place, and a discarded
+  chain has no location, so that the annotation returns `D.None`.
+- [Memory usage in a topicalization](src/mg/examples/memory.qvr.md). Does the
+  annotation reproduce published index and outdex values? For a topicalized
+  object, the computed values equal those of Graf, Monette, & Zhang (2017),
+  and every measure is higher than for the canonical word order.
+- [Selection and successive movement](src/mg/examples/movement.qvr.md). How
+  does a small chart grammar fix word order and move one phrase twice? The
+  chart counts a derivation only for the order that the direction of each
+  selector allows, and only when the licensees of the moving phrase match
+  every licensor.
+- [Reading a small lexicon](src/mg/examples/notation.qvr.md). Does a quoted
+  feature sequence denote the same stack as the constructors? Six quotations
+  equal or differ from the expected stacks as predicted, and quoted items
+  derive *dv*, *vd*, and *wv* under Merge and Move.
+- [Persistent features](src/mg/examples/persistence.qvr.md). What changes when
+  a licensor or a licensee persists after checking? Small dependency trees
+  show a licensee checking successive licensors, a licensor attracting several
+  wh phrases, and the order of jointly attracted phrases following their case
+  ranks.
+- [Locating repeated and silent leaves](src/mg/examples/proof.qvr.md). Which
+  token does each leaf of a proof correspond to when a lexical entry is used
+  twice or is silent? The locations that `locate` computes agree with an
+  alignment written by hand.
+- [Searching the same grammar](src/mg/examples/recognition.qvr.md). Can the
+  recognizer find the proofs that the chart rules license from a lexicon given
+  at run time? It returns proofs that the checker replays for remnant
+  movement, for a lexical goal, and for stores of three movers, and it
+  saturates on a silent cycle.
+- [Rule profiles for the worked grammars](src/mg/examples/rule_profiles.qvr.md).
+  Which `Rules` records do the other examples share? The module defines the
+  standard, head-initial, and directional records, each following a published
+  formulation, and has no tests of its own.
+- [Amalgams and parasitic gaps](src/mg/examples/secondary.qvr.md). How does
+  Third Merge connect a second root to a derivation? Bare pivots, a Horn
+  amalgam, subextraction, and parasitic gaps converge, and each control fails
+  the one requirement that it violates.
+
+## Checks
 
 Quivers reads the `.qvr.md` files directly, and the examples include the
 lexical entries they use. From the root of the
 [workspace repository](https://github.com/quivers-dev/grammars), the first
 command below links `mg` to its sibling packages by path, then locks, builds,
-and runs every literate test of the package and the Python checks in
-`checks/`. The second runs one example in place, with the package directories
-as module roots.
+and runs every literate test of the package. The second is meant to run one
+example in place, with the source directories of `grammar` and `mg` as module
+roots.
 
 ```sh
 qvr ci source --member mg
 qvr test --root packages/grammar --root packages/mg packages/mg/mg/examples/charts.qvr.md
 ```
 
-### License
+With a lockfile in this package directory, `qvr test --no-cache src` runs the
+literate tests alone. They establish that each `test` holds for the lexicons
+and strings it states. Comparisons of strings, Booleans, and integers are
+exact, and the derivation counts of the chart examples, which are `float64`
+values, are compared with integers to within $10^{-9}$.
 
-[MIT](LICENSE)
-
-## Examples
-
-- [Case, agreement, and lexical selection](src/mg/examples/agreement.qvr.md) Derives he helps him with selectional marks, varying one property at a time to find which step each requirement constrains.
-- [Extending the chart signatures](src/mg/examples/charts.qvr.md) Three grammars built from the chart signatures: remnant-movement counts, Boolean membership with a local rule, and unification of hypotheses.
-- [Minimal pairs for coordination, remnants, proofs, and hypotheses](src/mg/examples/conformance_extensions.qvr.md) Sets convergent derivations beside ones differing in a single rule setting or lexical item, for across-the-board extraction, remnants, adjuncts, proof checking, and hypotheses.
-- [Minimal pairs for Merge and Move](src/mg/examples/conformance.qvr.md) Sets convergent derivations beside ones differing in a single rule setting or lexical item, for word order, locality, extraction, and adjunction.
-- [Memory measures for movement variants](src/mg/examples/memory_variants.qvr.md) Applies the memory measures to a choice among matching chains, a covert dependency, and a chain discarded under shared extraction.
-- [Memory usage in a topicalization](src/mg/examples/memory.qvr.md) Reproduces published index, outdex, tenure, and size values for a topicalized object and compares the canonical word order.
-- [Selection and successive movement](src/mg/examples/movement.qvr.md) Builds a small chart grammar in which selector direction fixes word order and a phrase with two licensees moves twice.
-- [Reading a small lexicon](src/mg/examples/notation.qvr.md) Confirms that quoted feature sequences equal stacks built from constructors, then runs Merge and Move on quoted items.
-- [Persistent features](src/mg/examples/persistence.qvr.md) Varies persistent licensors and licensees on small dependency trees, including multiple wh movement and the order of jointly attracted phrases.
-- [Locating repeated and silent leaves](src/mg/examples/proof.qvr.md) Aligns a repeated lexical entry and a silent head with token positions, first by hand and then with locate.
-- [Searching the same grammar](src/mg/examples/recognition.qvr.md) Runs the recognizer on remnant movement, silent cycles, token boundaries, copying, and stores holding more than two movers.
-- [Rule profiles for the worked grammars](src/mg/examples/rule_profiles.qvr.md) Defines the standard, head-initial, and directional Rules records shared by the other examples, each following a published formulation.
-- [Amalgams and parasitic gaps](src/mg/examples/secondary.qvr.md) Derives bare pivots, a Horn amalgam, subextraction, and parasitic gaps with Third Merge, alongside controls that each fail one requirement.
-
-## Checks
-
-Run `qvr ci source --member mg` at the workspace root to stage dependencies and check this package. With a lockfile in this package, `qvr test --no-cache src` runs the literate checks. Run `python -m pytest -q checks` in this package for the host checks.
+Run `python -m pytest -q checks` in this package directory for the host
+checks. They generate QVR modules and compare the chart, the recognizer, and
+the proof interpreter on small exhaustive sets: all pairs of equal-length
+binary strings of length at most two for a copy language, every permutation of
+a remnant-movement string, and every assignment of three case ranks to jointly
+attracted movers.
 
 ## Versions
 
-The manifest identifies version 0.4.0. See the [changelog](CHANGELOG.md) for changes and migration notes.
+The manifest gives version 0.4.0, which requires Quivers 0.91 or later. The
+package is released as a member of the
+[Grammars workspace](../../README.md#releases). See the
+[changelog](CHANGELOG.md) for the history of changes and for migration notes.
 
 ## License
 
-[Package license](LICENSE).
+`mg` is distributed under the MIT license, copyright Aaron Steven White. See
+[LICENSE](LICENSE).
