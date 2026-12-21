@@ -234,6 +234,8 @@ test "c-command passes over unary steps and excludes dominance" =
     expect commands()
 ```
 
+The branching ancestor of an address is its longest proper prefix that is a branching node of the tree, whether or not the address itself is in the domain. In the test below, the address $0 \cdot 0 \cdot 0 \cdot 5$, which lies outside the domain, has the root as its branching ancestor, the object and the reflexive both have the verb phrase at $1$, and the root has none.
+
 ```qvr
 define ascends() : Bool !{} =
     let t <- clause()
@@ -251,6 +253,8 @@ define ascends() : Bool !{} =
 test "the branching ancestor is the longest branching proper prefix, inside or outside the domain" =
     expect ascends()
 ```
+
+The last test checks the two laws of replacement at every address of the domain, for the clause and for a tree with a single leaf, and it checks that the domain lists as many addresses as the tree has nodes. Since the first law selects the subtree at each listed address, the test also confirms that every element of the domain selects a subtree.
 
 ```qvr
 define laws_at(t : V.Tree[String], u : D.List[Int]) : Bool !{} =

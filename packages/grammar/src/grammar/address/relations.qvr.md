@@ -123,7 +123,7 @@ branching-node definition. This choice does not settle which command relation
 a particular analysis of binding should use.
 
 `parent` returns the mother of an address, and `branching_ancestor` computes
-$\beta_t(u)$ for $u \in D$ by ascending from the mother until it reaches a
+$\beta_t(u)$ for any address $u$ by ascending from the mother until it reaches a
 node with two daughters. `c_commands` returns false whenever either address
 lies outside the domain or the first has no branching ancestor, as at the
 root.

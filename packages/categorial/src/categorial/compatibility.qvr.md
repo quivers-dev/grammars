@@ -125,9 +125,7 @@ second.
 
 The [diagnostic examples](examples/diagnostics.qvr.md) test one
 instance of each of the five reasons, with the path at which it is reported.
-The precedence of direction over mode and the preorder choice among several
-mismatches are properties of the definition below that no test in the package
-exercises.
+The documentation examples in the fence below check the precedence of direction over mode and the preorder choice among several mismatches. They also check that an inconsistent bundle against an empty one is reported as a `FeatureConflict`, and that unary operators and products with different modes are reported as a `ModeMismatch`.
 
 ```qvr
 export family Component : Type deriving (Eq, Show)
