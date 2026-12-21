@@ -6,22 +6,23 @@ description: "Evaluates regular path expressions on solved feature structures to
 In *the song, Jo sang*, the topic is the object of the matrix predicate. In
 *the song, Bo thinks Jo sang*, it is the object of the complement, and in
 *the song, Mo said Bo thinks Jo sang*, the object of that complement's
-complement. How can we state what these dependencies have in common without
+complement. How can one state what these dependencies have in common without
 specifying how deeply the object is embedded?
 
 Following [Kaplan and Maxwell (1988,
-§§1–2)](https://doi.org/10.3115/991635.991695), we can use a [regular
+§§1–2)](https://doi.org/10.3115/991635.991695), the dependency can be stated
+with a [regular
 expression](https://en.wikipedia.org/wiki/Regular_expression) over
 attributes, an approach known as *functional uncertainty*. In this case, the
 relevant paths consist of zero or more occurrences of `comp` followed by a
 single occurrence of `obj`.
 
 This module provides regular path expressions and their evaluation on a
-finite [feature structure](structures.qvr.md) whose equations we have already
-solved. That is, we ask whether a path that matches an expression exists in a
-given graph. Constructing a graph that satisfies a set of functional
-uncertainty equations is a separate problem, which this module does not
-address.
+finite [feature structure](structures.qvr.md) whose equations have already
+been solved. That is, it decides whether a path that matches an expression
+exists in a given graph. Constructing a graph that satisfies a set of
+functional uncertainty equations is a separate problem, which is the subject
+of Kaplan and Maxwell's algorithm and which this module does not address.
 
 ## Path expressions
 
@@ -37,8 +38,9 @@ Each expression denotes a set of paths $L(\rho) \subseteq
 empty path, $L(k)$ only the one-step path $k$, and sum, concatenation, and
 [star](https://en.wikipedia.org/wiki/Kleene_star) denote union,
 concatenation, and iteration. The constructors `Epsilon`, `Step`, `Either`,
-`Then`, and `Star` correspond to the five productions. The dependency above
-is the expression $\mathtt{comp}^{\ast}\ \mathtt{obj}$.
+`Then`, and `Star` of the type declared below correspond to the five
+productions. The dependency above is the expression $\mathtt{comp}^{\ast}\
+\mathtt{obj}$.
 
 ```qvr
 import grammar.structures as G
@@ -54,7 +56,7 @@ export family Path : Type deriving (Eq, Show)
 
 ## A single step
 
-We evaluate an expression on a set of nodes and not on a single node, since
+An expression is evaluated on a set of nodes and not on a single node, since
 alternatives and iteration can lead from one node to several. For a set $S
 \subseteq Q$, let $R_\rho(S)$ be the set of nodes reachable from some node of
 $S$ along some path in $L(\rho)$.
@@ -63,9 +65,10 @@ $$
 R_\rho(S) = \lbrace \delta^{\ast}(q, \pi) : q \in S,\ \pi \in L(\rho),\ \delta^{\ast}(q, \pi) \text{ is defined} \rbrace
 $$
 
-For a single attribute, each node at which we start determines at most one
-value. Since distinct nodes may share this value, the set of nodes we reach
-may be smaller than the set we started with.
+For a single attribute, each starting node determines at most one value.
+Since distinct nodes may share this value, the set of nodes reached may be
+smaller than the starting set. The private `advance` computes this case,
+adding the value of the attribute at each node of `todo` to `targets`.
 
 ```qvr
 define advance(g : G.Graph, k : String, todo : D.Set[Int], targets : D.Set[Int]) : D.Set[Int] !{} =
@@ -103,17 +106,19 @@ $$
 R_{\rho^{\ast}}(S) = \bigcup_{n \ge 0} R_\rho^{n}(S)
 $$
 
-To interpret `Then(p, q)`, we follow `q` from each node we can reach by
-following `p`. For `Either(p, q)`, we follow both from the same set of nodes
-and take the union of the results.
+The private `run` has one case for each equation. For `Then(p, q)`, it
+follows `q` from each node reachable by following `p`. For `Either(p, q)`,
+it follows both from the same set of nodes and takes the union of the
+results.
 
-In the case of `Star(p)`, we can always take zero steps, so the starting
-nodes themselves belong to the result. We then follow `p` from the nodes
-added in the previous round and add whichever of the results are not yet
-present, stopping when a round adds nothing. Because the result only grows
-and is bounded by the finite set $Q$, this computes the union above in at
-most $|Q|$ rounds. The procedure terminates on a cyclic graph, and it
-terminates even if `p` itself admits the empty path.
+For `Star(p)`, zero steps are always possible, and so the starting nodes
+themselves belong to the result. The local `saturate` then follows `p` from
+the nodes added in the previous round and adds whichever of the results are
+not yet present, stopping when a round adds nothing. Because the result only
+grows and is bounded by the finite set $Q$, at most $|Q|$ rounds can add a
+node, and the union above is reached when one adds none. The procedure thus
+terminates on a cyclic graph, and it terminates even if `p` itself admits the
+empty path.
 
 ```qvr
 define run(g : G.Graph, path : Path, sources : D.Set[Int]) : D.Set[Int] !{} =
@@ -155,10 +160,15 @@ $$
 R_\rho(\lbrace q_a \rbrace) \cap R_\sigma(\lbrace q_b \rbrace) \ne \varnothing
 $$
 
-The operation `endpoints` computes $R_\rho(\lbrace q_a \rbrace)$ for the root
-at a given position, and `coincides` decides the test. The [example with a
-cycle](examples/conformance.qvr.md) illustrates how we can establish this
-identity even when infinitely many paths match the first expression.
+`endpoints` computes $R_\rho(\lbrace q_a \rbrace)$ for the root at a given
+position and returns the empty set if there is no such root. `coincides`
+decides the test, and so it returns `false` when either position is out of
+range.
+
+The module contains no tests of its own. The [example with a
+cycle](examples/conformance.qvr.md) checks `coincides` on one graph, in which
+infinitely many paths match the first expression, with two expressions that
+should succeed and two that should fail.
 
 ```qvr
 #! Return the set of endpoints reachable along a matching path from the root at
@@ -185,9 +195,9 @@ export define coincides(g : G.Graph, a : Int, left : Path, b : Int, right : Path
 
 The test generalizes [`shared`](structures.qvr.md), which decides the same
 question for two fixed paths: a fixed path is the concatenation of its steps,
-and its set of endpoints has at most one member. For the comparison of whole
-graphs, as opposed to the values of particular paths, see [graph
-comparison](comparison.qvr.md).
+and its set of endpoints has at most one member. [Graph
+comparison](comparison.qvr.md) compares whole graphs, as opposed to the
+values of particular paths.
 
 ## References
 
