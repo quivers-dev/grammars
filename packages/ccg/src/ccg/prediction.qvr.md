@@ -3,43 +3,25 @@ title: "Predictive composition"
 description: "States Wittenburg's predictive combinators, their generalization to both directions and longer argument sequences, and subject prediction."
 ---
 
-Composition makes derivations plentiful, and many of the derivations it adds
-have the same interpretation as one that uses application alone.
-[Wittenburg (1987)](https://doi.org/10.3115/981175.981186) proposes to
-avoid these semantically equivalent derivations by replacing composition with
-specialized *predictive* combinators, which apply only where the result of a
-composition is sought. This module states those combinators as chart
-signatures over the slashes of the [root module](../ccg.qvr.md). We give
-Wittenburg's two binary rules, generalize them to both directions and to
-secondary functors with up to three arguments, and end with the rule that
-predicts a verb phrase from a subject.
+Can a grammar keep the constituents that composition derives without also deriving each of them twice? Composition adds derivations that have the same interpretation as one using application alone. [Wittenburg (1987)](https://doi.org/10.3115/981175.981186) proposes to avoid these semantically equivalent derivations by replacing composition with specialized *predictive* combinators, which apply only where the result of a composition is sought.
+
+This module states those combinators as deduction signatures over the slashes of the [root module](../ccg.qvr.md). It first gives Wittenburg's two binary rules and his rule predicting a verb phrase from a subject. It then generalizes the binary rules to both directions and to secondary functors with up to three arguments, and it ends with the lambda terms that interpret the rules.
 
 ## Two predictive combinators
 
-Suppose $Y/W$ and $W/Z$ occur next to one another, and a third expression
-seeks the category $Y/Z$ that ordinary composition would derive from the
-pair. Wittenburg's (9) and (11) let that expression combine with one member
-of the pair directly:
+Suppose $Y/W$ and $W/Z$ occur next to one another, and a third expression seeks the category $Y/Z$ that ordinary composition would derive from the pair. Wittenburg's (9) and (11) let that expression combine with one member of the pair directly:
 
 $$\frac{X/(Y/Z) \qquad Y/W}{X/(W/Z)} \qquad\qquad \frac{W/Z \qquad X\backslash(Y/Z)}{X\backslash(Y/W)}$$
 
-The first is the all-forward instance of the
-[D combinator](../ccg.qvr.md#two-ways-of-transmitting-an-argument). The
-second is not the mirror image of the first, since simply reversing the
-slashes would change the category sought by the last word. It instead
-combines the functor with the second member of the pair and leaves it
-seeking the first.
+The first is the all-forward instance of the [D combinator](../ccg.qvr.md#two-ways-of-transmitting-an-argument). The second is not its mirror image, since reversing every slash would change the category sought by the last word. In (11) the functor combines with the second member of the pair and is left seeking the first.
 
-Wittenburg's rule (13) applies to a functor seeking a sentence that lacks an
-argument $Z$. Combining the functor with a subject $NP$ leaves it seeking a
-finite verb phrase $S\backslash NP$ that lacks the same $Z$:
+Wittenburg's rule (13) applies to a functor seeking a sentence that lacks an argument $Z$. Combining the functor with a subject $NP$ leaves it seeking a finite verb phrase $S\backslash NP$ that lacks the same $Z$:
 
 $$\frac{X/(S/Z) \qquad NP}{X/((S\backslash NP)/Z)}$$
 
-The [chart tests](examples/prediction.qvr.md) compare two grammars with a
-common lexicon. Only the grammar that extends `SubjectPrediction` allows
-this inference, and it identifies $S$ and $NP$ as its sentence and subject
-categories with the fact `subject_categories(S, NP)`.
+The fence below defines three signatures. `PredictionSchema` extends `ccg.DistributionSchema` with two rule schemata, `predict_backward` and `predict_forward`, each indexed by the number $n$ of arguments that the two premises share and by the direction $i$ of the slashes on those arguments. It selects no instance of either schema, so a grammar that extends it alone gains only application. `PredictiveComposition` selects rules (9) and (11): the instance of `forward_distribution` with $n = 1$ and both slashes forward, and the instance of `predict_backward` with $n = 1$ and a forward slash.
+
+`SubjectPrediction` extends `categorial.Categorial` with rule (13). It declares neither $S$ nor $NP$. Its rule `predict_subject` takes the sentence and subject categories from a premise `subject_categories(Sentence, Subject)`, which has no span, and so the rule derives nothing until the grammar or the query supplies that fact. The [chart tests](examples/prediction.qvr.md#predicting-a-subject) compare two grammars with a common lexicon, only one of which extends `SubjectPrediction` and supplies `subject_categories(S, NP)`.
 
 ```qvr
 # Prediction reuses the forward D schema of the root module for rule (9).
@@ -64,30 +46,20 @@ export deduction signature SubjectPrediction
 
 ## Predicting generalized composition
 
-Wittenburg (1987, p. 78) considers prediction for forward composition of
-degree one. We generalize the analysis to both directions of composition,
-allowing the secondary functor to take a nonempty sequence Γ of arguments
-whose slashes all point the same way.
+Wittenburg (1987, p. 78) considers prediction for forward composition of degree one. I generalize the analysis to both directions of composition and to a secondary functor that takes a nonempty sequence $\Gamma$ of arguments whose slashes all point the same way, writing $W\Gamma$ for the category $W$ followed by those arguments.
 
-Each row of the table specifies a pair that would compose to yield `YΓ`. The
-two columns give the predictions made by a functor that seeks `YΓ` from the
-left and from the right, respectively.
+The table below lists the four predictions. Each row specifies a pair that would compose to yield $Y\Gamma$, and the two columns give the prediction made by a functor that seeks $Y\Gamma$ from the left of the pair and from its right, respectively.
 
 | Missing constituent | Prefix predicts | Suffix predicts |
 | --- | --- | --- |
-| `Y/W WΓ` | `X/(YΓ) Y/W ⇒ X/(WΓ)` | `WΓ X\(YΓ) ⇒ X\(Y/W)` |
-| `WΓ Y\W` | `X/(YΓ) WΓ ⇒ X/(Y\W)` | `Y\W X\(YΓ) ⇒ X\(WΓ)` |
+| $Y/W \quad W\Gamma$ | $X/(Y\Gamma) \quad Y/W \Rightarrow X/(W\Gamma)$ | $W\Gamma \quad X\backslash(Y\Gamma) \Rightarrow X\backslash(Y/W)$ |
+| $W\Gamma \quad Y\backslash W$ | $X/(Y\Gamma) \quad W\Gamma \Rightarrow X/(Y\backslash W)$ | $Y\backslash W \quad X\backslash(Y\Gamma) \Rightarrow X\backslash(W\Gamma)$ |
 
-Each prediction rebrackets a particular instance of composition followed by
-application. A grammar admitting both the prediction and ordinary
-$\mathbf{B}$ can thus assign two analyses to the same sequence, as the
-[proof counts](examples/prediction.qvr.md#reintroducing-ordinary-composition)
-show. Whether a grammar selects a single analysis depends on its
-restrictions on other rules as well.
+In each row, one prediction consumes the primary functor of the composition and leaves the predicting functor seeking $W\Gamma$, and the other consumes $W\Gamma$ and leaves it seeking the primary functor. The first kind is an instance of `forward_distribution` or `backward_distribution`, and the second is an instance of `predict_backward` or `predict_forward`.
 
-`GeneralizedPrediction` allows Γ to contain one to three arguments. To change
-this bound or restrict the direction of the slashes, extend
-`PredictionSchema` and instantiate the relevant rows directly.
+Each prediction rebrackets a particular instance of composition followed by application. A grammar admitting both the prediction and ordinary $\mathbf{B}$ can thus assign two analyses to the same sequence, and the [proof counts](examples/prediction.qvr.md#reintroducing-ordinary-composition) find exactly two for a pair of strings at degree two. Whether a grammar selects a single analysis depends on its restrictions on other rules as well.
+
+`GeneralizedPrediction`, defined in the fence below, selects the four rows for $\Gamma$ of one to three arguments and for either direction of the slashes in $\Gamma$. To change this bound or restrict the direction of the slashes, extend `PredictionSchema` and instantiate the relevant rows directly.
 
 ```qvr
 export deduction signature GeneralizedPrediction
@@ -96,17 +68,17 @@ export deduction signature GeneralizedPrediction
     rules backward_distribution[n <= 3, e in {Bwd}] where n > 0, predict_forward[n <= 3] where n > 0
 ```
 
-The meanings of these rules follow from the same Curry-Howard reading as
-composition, as the next section shows.
-
 ## Readings of the predictive rules
 
-A predictive rule combines a functor seeking $Y\Gamma$
-with one member of the pair that would compose to $Y\Gamma$, and it leaves
-the functor seeking the other member $h$. The reading applies $f$ to the
-composition of $h$ with the member $g$ already found. For Wittenburg's
-subject rule, the member found is the subject $a$, and the verb phrase $h$
-receives it after its own argument $z$.
+The meanings of these rules follow from the same Curry-Howard reading as composition. A predictive rule combines a functor seeking $Y\Gamma$, with meaning $f$, and one member of the pair that would compose to $Y\Gamma$, and it leaves the functor seeking the other member $h$. For `predict_forward` and `predict_backward`, the member found is $W\Gamma$ with meaning $g$, and the reading applies $f$ to the composition of $h$ with $g$:
+
+$$\lambda h.\ f\ (\lambda z_n \ldots z_1.\ h\ (g\ z_n \ldots z_1)).$$
+
+For Wittenburg's subject rule, the member found is the subject $a$, and the verb phrase $h$ receives it after its own argument $z$, giving $\lambda h.\ f\ (\lambda z.\ h\ z\ a)$. The two distribution rows of the table have the reading of D, which [`ccg.readings`](readings.qvr.md#substitution-and-d) defines.
+
+The fence below defines one operation for each number of shared arguments from one to three. `predict_1`, `predict_2` and `predict_3` take the readings in the order of the premises of `predict_forward`, with the functor first, and the `_left` variants take them in the order of `predict_backward`. `predict_subject` reads rule (13). Each operation is total and has no effects, and each builds its term with `predicted` or `subject_predicted` from `ccg.readings`.
+
+The type checker establishes that each operation maps readings of the semantic types of its premises to a reading of the semantic type of its conclusion: for `predict_1`, from $(z \to y) \to r$ and $z \to w$ to $(w \to y) \to r$. No test in this package applies these operations, and so the displayed terms describe the definitions of `predicted` and `subject_predicted` without being checked on an example.
 
 ```qvr
 export define predict_1[z : R.Ty, w : R.Ty, y : R.Ty, r : R.Ty](f : R.Reading(R.Arrow(R.Arrow(z, y), r)), g : R.Reading(R.Arrow(z, w))) : R.Reading(R.Arrow(R.Arrow(w, y), r)) !{} =
@@ -143,11 +115,7 @@ export define predict_subject[z : R.Ty, s : R.Ty, n : R.Ty, r : R.Ty](f : R.Read
     return R.Read(t)
 ```
 
-The subject rule has a premise that is not a span, the fact
-`subject_categories(S, NP)`. A proof query cannot yet interpret a rule with
-such a premise, so `predict_subject` applies to proofs that a grammar
-builds without that fact, and the [chart tests](examples/prediction.qvr.md)
-count the derivations without reading them.
+The subject rule has a premise that is not a span, the fact `subject_categories(S, NP)`. A proof query does not interpret a rule with such a premise, so `predict_subject` applies to proofs that a grammar builds without that fact, and the [chart tests](examples/prediction.qvr.md) count the derivations without reading them.
 
 ## References
 

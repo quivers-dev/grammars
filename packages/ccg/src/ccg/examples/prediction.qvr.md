@@ -3,19 +3,11 @@ title: "Which pair combines first?"
 description: "Tests predictive composition for subjects and several arguments, finding one analysis per string without ordinary composition and two with it."
 ---
 
-In the sequence $X/(Y/Z)$, $Y/W$, $W/Z$, ordinary composition combines the
-last two expressions, yielding the $Y/Z$ that the first one seeks. With
-[predictive composition](../prediction.qvr.md), the first
-two can combine first, deriving the category $X/(W/Z)$
-([Wittenburg, 1987, (9)](https://doi.org/10.3115/981175.981186)). If we
-place a functor of category $X\backslash(Y/Z)$ after the pair $Y/W$, $W/Z$,
-the backward prediction in (11) lets it combine with $W/Z$ first. In either
-case a single application completes the derivation.
+Which two of three adjacent expressions combine first when a grammar replaces composition with prediction? In the sequence $X/(Y/Z)$, $Y/W$, $W/Z$, ordinary composition combines the last two expressions, yielding the $Y/Z$ that the first one seeks. With [predictive composition](../prediction.qvr.md), the first two can combine first, deriving the category $X/(W/Z)$ ([Wittenburg, 1987, (9)](https://doi.org/10.3115/981175.981186)). When a functor of category $X\backslash(Y/Z)$ instead follows the pair $Y/W$, $W/Z$, the backward prediction in (11) lets it combine with $W/Z$ first. In either case a single application completes the derivation.
 
-A grammar that has the predictive rules and lacks ordinary composition
-should thus assign each such sequence exactly one analysis. The first
-grammar below tests this, and it also checks that prediction does not
-license the pair in the wrong order.
+A grammar that has the predictive rules and lacks ordinary composition should thus assign each such sequence exactly one analysis. The four grammars below count proofs in the counting semiring for a handful of three-word strings, so each observation holds of the string and lexicon given and is not a claim about predictive grammars in general.
+
+The first fence declares a lexicon with $X = S$ and a chart `Predict` that extends `PredictiveComposition`. Its test expects one proof for the prefix order and one for the suffix order, and it expects none when the pair occurs in the order $W/Z$, $Y/W$, which no composition would combine.
 
 ```qvr
 import ccg as G
@@ -55,19 +47,11 @@ test "each prediction provides exactly one analysis without ordinary B" [numbers
 
 ## Predicting a subject
 
-In the subject example from (13), `topic` has the category $S/(S/NP)$ and
-seeks a sentence missing a noun phrase. Once it combines with `subject`, the
-expression it seeks is a transitive verb, $(S\backslash NP)/NP$. The second
-grammar derives this category because it extends `SubjectPrediction`, with
-$S$ and $NP$ as its sentence and subject categories. The query states that
-choice as the fact `requested_subject(S, NP)`, with weight one, and the rule
-`configure_subject` derives `subject_categories(S, NP)` from it.
+In the subject example from (13), `topic` has the category $S/(S/NP)$ and seeks a sentence missing a noun phrase. Once it combines with `subject`, the expression it seeks is a transitive verb, $(S\backslash NP)/NP$. The chart `Subject` derives this category because it extends `SubjectPrediction`, with $S$ and $NP$ as its sentence and subject categories. The query states that choice as the fact `requested_subject(S, NP)`, with weight one, and the rule `configure_subject` derives `subject_categories(S, NP)` from it.
 
-Since neither item has a span, the configuration adds no words to a
-constituent. Every rule that derives a span combines two nonempty adjacent
-constituents, and so each premise span is shorter than the conclusion and
-there are finitely many derivations to count. Generating predictions for
-arbitrary sequences of combinators would require a separate procedure.
+Since neither item has a span, the configuration adds no words to a constituent. Every rule that derives a span combines two nonempty adjacent constituents, and so each premise span is shorter than the conclusion and there are finitely many derivations to count. Generating predictions for arbitrary sequences of combinators would require a separate procedure.
+
+In the fence below, `with_subject` supplies the fact to `Subject.goals` and `subject_count` sums the weights of the goal items returned. The test expects no proof of *topic subject verb* in `Predict`, which lacks the subject rule, and one in `Subject`. It also expects none in `Subject` when `right`, of category $W/Z$, replaces the verb.
 
 ```qvr
 deduction Subject[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
@@ -98,17 +82,11 @@ test "an explicit subject prediction consumes the pending subject" [numbers=floa
 
 ## Predicting more than one argument
 
-For composition of degree two, we consider the predictions corresponding to
-$Y/W\ \ (W/U)/V \Rightarrow (Y/U)/V$ and
-$(W/U)/V\ \ Y\backslash W \Rightarrow (Y/U)/V$. A functor seeking the
-resulting category may occur to the left or to the right of the pair, giving
-the four cases of
-[generalized prediction](../prediction.qvr.md#predicting-generalized-composition).
+For composition of degree two, consider the predictions corresponding to $Y/W\ \ (W/U)/V \Rightarrow (Y/U)/V$ and $(W/U)/V\ \ Y\backslash W \Rightarrow (Y/U)/V$. A functor seeking the resulting category may occur to the left or to the right of the pair, giving the four cases of [generalized prediction](../prediction.qvr.md#predicting-generalized-composition).
 
-When a rule eliminates both lists of arguments in a single step, their order
-and the directions of their slashes must agree. The entries for `swap` and
-`mix` break this agreement by interchanging the arguments and reversing one
-slash, respectively.
+When a rule eliminates both lists of arguments in a single step, their order and the directions of their slashes must agree. The entries for `swap` and `mix` break this agreement by interchanging the arguments and reversing one slash, respectively.
+
+The fence below bounds `GeneralizedPrediction` at two arguments. Its test expects one proof for each of the four cases and none for the two strings containing `swap` or `mix`.
 
 ```qvr
 deduction signature Context
@@ -144,13 +122,9 @@ test "prediction preserves both argument positions and the missing functor's sid
 
 ## Reintroducing ordinary composition
 
-If the grammar admits ordinary composition alongside prediction, application
-can take as its functor the result of prediction or as its argument the
-result of composition. We should thus find two proofs for each of the strings
-below. This is the spurious ambiguity that the predictive rules are meant to
-replace, and it suggests that a grammar should adopt one of the two
-inventories and not both, or else apply a
-[normal form](../normal_form.qvr.md) to the union.
+If the grammar admits ordinary composition alongside prediction, application can take as its functor the result of prediction or as its argument the result of composition. Each of the two strings below should thus have two proofs, and the test in the fence expects exactly two.
+
+This is the spurious ambiguity that the predictive rules are meant to remove, and it suggests that a grammar should adopt one of the two inventories or else apply a [normal form](../normal_form.qvr.md) to their union.
 
 ```qvr
 deduction Both[W = std.semiring.Counting] : Token -> Token [start=S, depth=10]
