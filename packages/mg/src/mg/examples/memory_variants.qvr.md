@@ -3,12 +3,14 @@ title: "Memory measures for movement variants"
 description: "Applies the memory measures to a choice among matching chains, a covert dependency, and a chain discarded under shared extraction."
 ---
 
-The [topicalization example](memory.qvr.md) checks the
-[memory measures](../memory.qvr.md) against published values. The
-derivations below vary how a chain moves and confirm that each function
-follows the variation: which of two matching chains a Move node takes, a
-dependency that is checked covertly, and a chain that shared extraction
-discards.
+Do the [memory measures](../memory.qvr.md) follow a chain correctly when it
+does not move in the ordinary way? The
+[topicalization example](memory.qvr.md) checks the measures against published
+values for a derivation in which every chain has a unique licensor and is
+pronounced where it lands. The three derivations below vary those conditions:
+a Move node chooses between two matching chains, a dependency is checked
+covertly, and shared extraction discards a chain. The expected values in the
+tests follow from the definitions of the measures and are illustrative output.
 
 ```qvr
 import grammar.derivation as V
@@ -32,6 +34,10 @@ bear `-k`, and the verb checks `k` twice. Taking the more recently stored chain
 first yields *O S v*, and taking the other first yields *S O v*. The dependency
 that `displacements` reports for each Move node follows that choice: the same
 two subtrees are paired with the two Move nodes in opposite ways.
+
+The test below checks the derived string and the dependencies for each of the
+two indices. It also checks that the index 2, which exceeds the number of
+matching chains, yields no dependencies, since the proof does not converge.
 
 ```qvr
 define pair_rules() : Rules !{} =
@@ -85,6 +91,14 @@ does not move in the string, though its chain is still attracted. The
 dependency is recorded at the covert Move node, and its size is the difference
 between the index of the object and the index of that node.
 
+In the proof `in_situ`, the root is the covert Move node, with index 1, and the
+object is conjectured at step 3, so the size is 2. The verb is scanned first
+and the object second, which gives the object a tenure of 2 and leaves the
+derivation with no nontrivial tenure. The test below checks the ranks, the
+dependency, and the six fields of `Memory` in the order $\mathrm{MaxT}$,
+$\mathrm{SumT}$, $\mathrm{Box}$, $\mathrm{Movers}$, $\mathrm{MaxS}$,
+$\mathrm{SumS}$.
+
 ```qvr
 define covert_rules() : Rules !{} =
     return {order = Structural, locality = UniqueAtMove, specifiers = Transparent, heads = false, covert = true, rightward = false}
@@ -135,15 +149,16 @@ test "a covert dependency has a size though the object stays in place" =
 
 Under the `Shared` policy, a specifier can contain a chain that matches a chain
 of its governor, in which case one phrase is pronounced for both, as in the
-[subset test](conformance_extensions.qvr.md#a-subset-outside-coordination). The verb `v`
-selects a wh phrase `w` and then a specifier headed by `n`, which contains a
-second `w`. The derived string *w n v* has three words for four leaves.
+[subset test](conformance_extensions.qvr.md#a-subset-outside-coordination).
+The verb `v` selects a wh phrase `w` and then a specifier headed by `n`, which
+contains a second `w`. The derived string *w n v* has three words for four
+leaves.
 
 The second `w` has no rank, and `locate` leaves its tip `Unlocated`, so that
 `grammar.derivation.align` reports the address of the unpronounced leaf. The
 order of the top-down parse is undefined for this proof, and `annotate` and
 `memory` return `D.None` for it, though the dependency of the pronounced `w`
-is still recorded.
+is still recorded. The test below checks each of these four observations.
 
 ```qvr
 define shared_rules() : Rules !{} =
@@ -209,6 +224,6 @@ test "a discarded chain is unlocated and blocks the annotation" =
     expect shared_arcs() == expected_shared()
 ```
 
-For the hand-written alignment that `locate` replaces, and a check that the two
-agree on a proof with a repeated entry and a silent head, see
+For the hand-written alignment that `locate` computes, and a check that the
+two agree on a proof with a repeated entry and a silent head, see
 [locating repeated and silent leaves](proof.qvr.md).

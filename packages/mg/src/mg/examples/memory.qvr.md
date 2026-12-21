@@ -5,17 +5,19 @@ description: "Reproduces published index, outdex, tenure, and size values for a 
 
 Fronting an object separates it from the verb that selects it, and a top-down
 parser that reads the fronted object first must hold the rest of the clause in
-memory until it reaches the object's base position. We work through the
-topicalization in (1), which is the derivation that
-[Graf, Monette, & Zhang (2017, Figure 7)](https://doi.org/10.15398/jlm.v5i1.157)
-annotate, and compare it with the canonical order in (2).
+memory until it reaches the object's base position. This example works through
+the topicalization in (1), which is the derivation that
+[Graf, Monette, & Zhang (2017, Figure 7, p. 69)](https://doi.org/10.15398/jlm.v5i1.157)
+annotate, and compares it with the canonical order in (2).
 
 1. *John, the girl likes.*
 2. *The girl likes John.*
 
 The tests check the [memory measures](../memory.qvr.md) of (1) against the
-values those authors report, then vary the derivation to show what each
-function rejects.
+values that those authors report, and then vary the derivation to show what
+each function rejects. The values for (2) are not taken from the source. They
+are the output of the same functions on a proof written for this example, and
+they illustrate the comparison of two derivations.
 
 ```qvr
 import grammar.derivation as V
@@ -35,12 +37,19 @@ The lexicon has three silent heads. The complementizer attracts a topic, tense
 attracts the nominative subject, and the head `v` selects the verb phrase and
 the subject and then checks accusative case on the object. Since the object
 bears `-acc -top`, its first Move leaves it in the store, and it is pronounced
-only when the complementizer attracts it.
+only when the complementizer attracts it. Both proofs are evaluated under the
+[`standard()`](rule_profiles.qvr.md) rules, in which a lexical head takes its
+argument on the right and a derived head on the left.
 
 In `fronted`, leaves 0 to 6 are the complementizer, tense, `v`, *likes*,
 *John*, *the*, and *girl*, which is also their proof order. The canonical
 order in `canonical` uses entries 7 to 9: a complementizer that attracts
 nothing, a `v` that checks no case, and an object with no licensees.
+
+The block below defines the lexicon, the two proofs, and two helpers that
+apply [`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree) and
+[`ranks`](../memory/leaves.qvr.md#reading-positions-off-indicator-spellings)
+to a proof under this lexicon.
 
 ```qvr
 define lexicon() : D.List[T.Entry] !{} =
@@ -87,9 +96,12 @@ define order(proof : T.Tree, start : String) : D.Option[D.List[D.Option[Int]]] !
 ## Where each leaf is pronounced
 
 The derived string of (1) is *John C the girl T v likes*, counting the three
-silent heads. The ranks below list the position of each leaf of `fronted` in
-that string in proof order: the complementizer is second, and *John*, the fifth
-leaf of the proof, is first. In (2) the object is last.
+silent heads (Graf, Monette, & Zhang, 2017, p. 69). The first test below
+compares the ranks of the leaves of `fronted`, listed in proof order, with
+their positions in that string: the complementizer is second, and *John*, the
+fifth leaf of the proof, is first. In (2) the object is last. The test also
+checks the string that each proof derives, in which the silent heads do not
+appear.
 
 ```qvr
 define wrap(values : D.List[Int]) : D.List[D.Option[Int]] !{} =
@@ -117,7 +129,8 @@ The table gives the annotation of (1). Each row is a node of the derivation,
 identified by the label that Graf, Monette, & Zhang use for it and by its
 address in the proof, with the index $\iota$, the outdex $o$, and the tenure
 $o - \iota$. The rows are in the order in which the parser finishes the nodes,
-so the outdices run from 2 to 17.
+so the outdices run from 2 to 17. The indices and outdices are those printed
+in Figure 7 of the source for all sixteen nodes.
 
 | Node | Address | $\iota$ | $o$ | Tenure |
 |---|---|---|---|---|
@@ -139,12 +152,18 @@ so the outdices run from 2 to 17.
 | *likes* | 0.1.0.1.0.0.1.0 | 9 | 17 | 8 |
 
 Two aspects of the table are of note. First, the parser descends without
-interruption from the root to *John*, taking the right daughter at every Merge
-node on the way, because each of those daughters contains the leftmost word of
-the string. Second, every head that it passes on the way waits until *John* has
-been scanned: the complementizer, tense, `v`, and *likes* each have a tenure of
-8 or more, and the subject waits for 5 steps. These five nodes are the payload
-of the derivation.
+interruption from the root to *John*, taking at every Merge node the daughter
+that contains the leftmost word of the string. That daughter is the selected
+one at C′, T′, v′, and VP, and it is the selector at the Merge node labeled
+vP, whose selected daughter is the subject. Second, every head that the parser
+passes on the way waits until *John* has been scanned: the complementizer,
+tense, `v`, and *likes* each have a tenure of 8 or more, and the subject waits
+for 5 steps. These five nodes are the payload of the derivation.
+
+The test below checks the index column and the outdex column of the table in
+the order of its rows, and it checks the addresses of the ninth and tenth
+rows, where the parser turns from *John* to the complementizer. It also checks
+the indices and outdices of (2), which the next section uses.
 
 ```qvr
 define indices(visits : D.List[S.Visit]) : D.List[Int] !{} =
@@ -238,7 +257,8 @@ node, conjectured at step 3, for a size of 4. The object is conjectured at step
 the vP node, is not its highest, and so it does not enter the measure.
 
 The table gives the measures of the two derivations. The values for (1) are
-the ones that Graf, Monette, & Zhang report for their Figure 7.
+the ones that Graf, Monette, & Zhang (2017, §3.2, pp. 74–75) report for their
+Figure 7, and the values for (2) are illustrative output.
 
 | | $\mathrm{MaxT}$ | $\mathrm{SumT}$ | $\mathrm{Box}$ | $\mathrm{Movers}$ | $\mathrm{MaxS}$ | $\mathrm{SumS}$ |
 |---|---|---|---|---|---|---|
@@ -248,6 +268,11 @@ the ones that Graf, Monette, & Zhang report for their Figure 7.
 (2) is lower on every measure. Its only nontrivial tenures are those of tense
 and of the node that dominates `v` and the verb phrase, both of which wait for
 the subject, and its only mover is that subject.
+
+The test below checks the two dependencies of (1) as
+[`displacements`](../memory/movement.qvr.md#movement-dependencies) returns
+them and then the six fields of `Memory` for each derivation, in the column
+order of the table.
 
 ```qvr
 define summary(proof : T.Tree, start : String) : D.Option[D.List[Int]] !{} =
@@ -280,10 +305,12 @@ test "a fronted object raises every measure" =
 
 ## Proofs without a measure
 
-A measure is defined only for a proof that converges. Asking for the wrong
-start category, omitting the final Move so that the topic stays in the store,
-and naming a lexical entry that does not exist each yield `D.None` from every
-function of the module.
+A measure is defined only for a proof that converges. The test below covers
+three ways of failing. Asking for the start category `t` in place of `c`
+leaves `fronted` without ranks, locations, or measures. Omitting the final
+Move, as `stranded` does, leaves the topic in the store, and the proof then
+has no locations, annotation, dependencies, or measures. A leaf whose index
+lies outside the lexicon, as in `unknown`, has no locations or measures.
 
 ```qvr
 define stranded() : T.Tree !{} =

@@ -14,10 +14,15 @@ properties and aligns its leaves with the input, first by hand and then with
 
 The lexicon has three entries: a silent head that selects two pronouns and a
 wh phrase and then attracts the wh phrase; the pronoun *it*; and the wh word
-*who*. The proof uses the entry for *it* twice. The derived string is *who it it*, and the
-order of the two pronouns in the string is the reverse of their order in the
-proof: the first *it* is the complement of the silent head and follows it,
-while the second is a specifier and precedes it.
+*who*. The proof uses the entry for *it* twice. The derived string is
+*who it it*, and the order of the two pronouns in the string is the reverse of
+their order in the proof: the first *it* is the complement of the silent head
+and follows it, while the second is a specifier and precedes it.
+
+The block below defines the lexicon, the proof, and a helper `spell` that
+applies [`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree)
+under the [`standard()`](rule_profiles.qvr.md) rules with the start category
+`c`.
 
 ```qvr
 import grammar.derivation as V
@@ -49,7 +54,8 @@ define spell(tree : T.Tree) : D.Option[String] !{} =
 ## Aligning lexical occurrences
 
 Projecting the proof yields two tips labeled `LexicalEntry(1)` with distinct
-addresses, and a tip for the silent head. The function `locate` uses the
+addresses, and a tip for the silent head. The local function `locate` defined
+below, which stands for an alignment obtained from another source, uses the
 address to tell the two uses of *it* apart. The attracted wh phrase is token
 0, the second *it* of the proof is token 1, and the first is token 2. The
 silent head is located at boundary 2, between the two pronouns.
@@ -58,7 +64,8 @@ The test compares two orders of the same occurrences. `leaves` returns them in
 proof order, with the silent head first, and `align` returns the pronounced
 occurrences in input order and the silent ones separately. A projected proof
 starts with every location unspecified, and aligning it before any location
-has been set reports the address of the first unlocated leaf.
+has been set reports the address of the first unlocated leaf, which is the
+third observation that the test checks.
 
 ```qvr
 define locate(occurrence : V.Occurrence[T.ProofStep]) : V.Location !{} =
@@ -111,10 +118,12 @@ test "repeated lexical entries have distinct paths and a silent head has its own
 
 [`project`](../derivations.qvr.md#inspecting-a-proof) copies the shape of a
 tree and does not check it, so it also retains the labels and choices of a
-tree that the grammar rejects. The tree below names a lexical index that does
+tree that the grammar rejects. The tree below gives a lexical index that does
 not exist and requests a pronunciation that the rules do not allow. `realize`
 returns `D.None` for it, while its projection still shows a Move step with
-index 2 above a Merge step, each with the pronunciation choice `Fixed`.
+index 2 above a Merge step, each with the pronunciation choice `Fixed`. The
+test checks both observations, along with the two unlocated leaves of the
+projection.
 
 ```qvr
 define unchecked() : T.Tree !{} =
@@ -139,13 +148,14 @@ test "projection retains operation choices without requiring successful realizat
 
 ## Computing the alignment
 
-The locations set by hand above are determined by the proof and the
-lexicon, and `mg.memory.locate` computes them. For the proof of *who it it*,
-the computed tree has the same leaves, with the same locations, as the tree
+The locations set by hand above are determined by the proof and the lexicon,
+and `mg.memory.leaves.locate` computes them. For the proof of *who it it*, the
+computed tree has the same leaves, with the same locations, as the tree
 located by hand, and so the two align identically with an input of three
 tokens. Since a location is a claim about the derived string, `locate` is
 defined only for a proof that converges, and it returns `D.None` for the
-unchecked tree of the previous section.
+unchecked tree of the previous section. The test below checks the agreement
+for this one proof and the rejection for this one tree.
 
 ```qvr
 define computed() : Bool !{} =
@@ -183,6 +193,6 @@ test "the computed locations agree with the alignment given by hand" =
     expect rejected()
 ```
 
-For the uses of a located tree, namely the order in which a top-down
-parser visits the nodes of a proof and the memory it needs to do so, see the
+For the uses of a located tree, that is, the order in which a top-down parser
+visits the nodes of a proof and the memory it needs to do so, see the
 [topicalization example](memory.qvr.md).
