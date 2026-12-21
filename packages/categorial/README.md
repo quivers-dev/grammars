@@ -24,10 +24,10 @@ type-logical grammar in
 
 In a checkout, set the `categorial` dependency of a local project to the path of this package before running `qvr lock`, and then import `categorial` in a QVR module. The [first worked example](src/categorial/examples/application.qvr.md) contains a runnable QVR test that counts the derivations of two sentences.
 
-To use a published release instead, install Quivers 0.91 or later with the `layers` extra using Python 3.14 or later, and run `qvr add` from the directory containing your project's `qvr.toml`. The commands below install Quivers and add the registry release of `categorial`.
+To use a published release instead, install Quivers 0.95 or later with the `layers` extra using Python 3.14 or later, and run `qvr add` from the directory containing your project's `qvr.toml`. The commands below install Quivers and add the registry release of `categorial`.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.91'
+python -m pip install 'quivers[layers]>=0.95'
 qvr add categorial
 ```
 
@@ -131,7 +131,7 @@ With a lockfile in this package directory, `qvr test --no-cache src` runs the sa
 
 ## Versions
 
-The manifest identifies version 0.4.0, which requires Quivers >=0.91. See the [changelog](CHANGELOG.md) for changes and migration notes.
+The manifest identifies version 0.4.0, which requires Quivers >=0.95. See the [changelog](CHANGELOG.md) for changes and migration notes.
 
 ## License
 

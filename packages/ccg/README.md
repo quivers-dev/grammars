@@ -10,10 +10,10 @@ $$\frac{X/Y \qquad Y}{X}\ {>} \qquad \frac{X/Y \qquad Y/Z}{X/Z}\ {>}\mathbf{B} \
 
 Analyses stated in CCG tend to differ less in their lexicons than in which rules they admit, to what degree, and under what restrictions. The package thus lets a client keep a lexicon fixed while varying which combinators apply, which normal forms the grammar admits, or how derivations are weighted.
 
-Install Quivers 0.91 or later with its `layers` extra under Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project, as the commands below do.
+Install Quivers 0.95 or later with its `layers` extra under Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project, as the commands below do.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.91'
+python -m pip install 'quivers[layers]>=0.95'
 qvr add ccg
 ```
 
@@ -91,7 +91,7 @@ The literate tests compare derivation counts and weights with their expected val
 
 ## Versions
 
-The manifest identifies version 0.4.0, which requires Quivers 0.91 or later. The Grammars workspace publishes the package, and `qvr add ccg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
+The manifest identifies version 0.4.0, which requires Quivers 0.95 or later. The Grammars workspace publishes the package, and `qvr add ccg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
 
 ## License
 
