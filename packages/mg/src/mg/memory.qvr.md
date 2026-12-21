@@ -30,14 +30,12 @@ the Move node at which it lands for the last time. Each function returns
 measure is reported only for a derivation that the
 [chain operations](operations.qvr.md) license.
 
-The measures are defined on a completed proof. The outdex of a node is the
-step at which the parser finishes working on it, and that step is fixed only
-once the entire derivation is. `memory` thus reports what a parser following
-the given derivation would have had to hold. It does not report what an
-incremental parser holds at a given prefix of the string, where several
-derivations remain open: a measure over prefix states would need the parser's
-agenda, which records every analysis still under consideration, and a single
-proof does not determine that agenda.
+The measures are defined on a completed proof, since the outdex of a node is
+fixed only once the entire derivation is. `memory` thus reports what a parser
+following the given derivation would have had to hold. It does not report what
+an incremental parser holds at a given prefix of the string, where several
+derivations remain open: that would need the parser's agenda, which a single
+proof does not determine.
 
 ```qvr
 import mg.chains as M
@@ -105,9 +103,8 @@ not prove the two equivalent. But the simulation orders sister nodes by the
 criterion that those authors state on p. 68 (of two sisters, the one that
 dominates the leftmost leaf of the derived string is expanded first), and it
 reproduces every index and outdex of the derivation in their Figure 7, which
-the [worked example](examples/memory.qvr.md) checks node by node. The module's
-tests support the correspondence for that derivation and for the small
-[movement variants](examples/memory_variants.qvr.md) only.
+the [worked example](examples/memory.qvr.md) checks node by node. No other
+derivation is compared with the declarative procedure.
 
 The simulation departs from the source in one respect. Definition 1 places a
 node that moves at its final landing site, and the source does not consider
@@ -115,18 +112,16 @@ covert movement. Since a rank is the position at which a leaf is pronounced, a
 chain that is checked covertly is ordered here by the position at which it is
 pronounced.
 
-The record `Visit` and the function `annotate` are the exported declarations
-of this section. A `Visit` gives one node of the proof: its `address`, which
-is the list of zero-based daughter indices on the path from the root; its
-`step`, which is the [`ProofStep`](derivations.qvr.md#inspecting-a-proof)
-label that `project` would assign, with a leaf labeled by its index in the
-caller's lexicon; and its `index` and `outdex`. `annotate` returns the visits
-in the order in which the parser finishes the nodes, so that outdices
-increase along the list. It returns `D.None` when the proof does not converge
-at `start`, and also when some leaf has no rank, since the key of a node above
-that leaf is undefined. A leaf lacks a rank just in case the derivation
-discards its chain (see
-[the limits of indicator spellings](memory/leaves.qvr.md#reading-positions-off-indicator-spellings)).
+The block below exports `Visit` and `annotate`. A `Visit` gives one node of
+the proof: its `address`, which is the list of zero-based daughter indices on
+the path from the root; its `step`, which is the
+[`ProofStep`](derivations.qvr.md#inspecting-a-proof) label that `project`
+assigns, with a leaf labeled by its index in the caller's lexicon; and its
+`index` and `outdex`. `annotate` returns the visits in the order in which the
+parser finishes the nodes. It returns `D.None` when the proof does not
+converge at `start`, and also when some leaf has no rank, which happens just
+in case the derivation discards the leaf's chain, since the key of a node
+above that leaf is then undefined.
 
 ```qvr
 #! One node of the proof with the step at which the parser conjectures it and
@@ -332,16 +327,14 @@ quotients of exported fields. They are undefined for a derivation with no
 boxed node or no mover, and so `Memory` reports the numerators and
 denominators and leaves the division to the caller.
 
-The block below defines the exported `tenure`, `Memory`, `dependency_size`,
-and `memory`. `tenure` is total on visits. `dependency_size` looks up the two
-addresses of a [`Displacement`](memory/movement.qvr.md#movement-dependencies)
-among the visits and returns `D.None` when either is absent, which cannot
-happen when both arguments come from the same converging proof. `memory`
-returns `D.None` exactly when `annotate` or `displacements` does, and so in
-particular for a proof with a discarded chain. The type checker establishes
-only that these functions are pure and that their results have the stated
-types. That the six fields equal the displayed quantities is checked on the
-derivations of the examples.
+The block below exports `tenure`, `Memory`, `dependency_size`, and `memory`.
+`dependency_size` looks up the two addresses of a
+[`Displacement`](memory/movement.qvr.md#movement-dependencies) among the
+visits and returns `D.None` when either is absent. `memory` returns `D.None`
+exactly when `annotate` or `displacements` does, and so in particular for a
+proof with a discarded chain. The type checker establishes only that these
+functions are pure and have the stated result types; that the six fields
+equal the displayed quantities is checked on the derivations of the examples.
 
 ```qvr
 #! The number of steps for which the parser holds a node.
