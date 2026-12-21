@@ -44,8 +44,8 @@ identifies the entry at each of its leaves. Two entries with the same features
 at the same position thus give two distinct facts and two distinct
 certificates of the same `span`, as two leaves of an explicit proof would.
 
-The fence below defines `Search` under the Boolean semiring, so that its value
-for a goal is whether the goal is derivable.
+`Search` is declared under the Boolean semiring, and so its value for a goal
+is whether the goal is derivable.
 
 ```qvr
 #! The rules of the chart with the lexicon and the choice of rules supplied as
@@ -181,8 +181,8 @@ contrast, changes what Merge and Move allow, and the chart has no rules for
 either. The translation of a lexicon that contains one fails, and the
 recognizer reports the request as unsupported.
 
-The fence below defines the two private translations, of a tail and of a
-stack, each of which returns `D.None` for a feature of the last row.
+Two private functions implement the table, one for a tail and one for a
+stack, and each returns `D.None` for a feature of the last row.
 
 ```qvr
 define tail_item(names : D.List[String], tail : Tail) : D.Option[Search.Item] !{} =

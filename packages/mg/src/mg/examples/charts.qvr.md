@@ -3,16 +3,22 @@ title: "Extending the chart signatures"
 description: "Three grammars built from the chart signatures: remnant-movement counts, Boolean membership with a local rule, and unification of hypotheses."
 ---
 
-The [chart signatures](../chart.qvr.md) state rules without a lexicon. A
-grammar is obtained by declaring a deduction that extends the signatures it
-needs, adds its lexical entries, declares its goal category with a
-`goal_category` fact, and names a
-[semiring](https://quivers.dev/reference/qvr/semirings/) for the weights. This
-example builds three such grammars. The first counts the derivations of a
+How does a grammar use the chart signatures, and what does each choice among
+them change? The [chart signatures](../chart.qvr.md) state rules without a
+lexicon. A grammar is a deduction that extends the signatures it needs, adds
+its lexical entries, declares its goal category with a `goal_category` fact,
+and chooses a [semiring](https://quivers.dev/reference/qvr/semirings/) for the
+weights.
+
+This example builds three such grammars. The first counts the derivations of a
 sentence with remnant movement. The second combines most of the signatures,
 adds a local rule of its own, and uses Boolean weights to test membership. The
-third changes the order of selection and the extraction policy to show where
-two hypotheses can be identified.
+third changes the order of selection and the extraction policy to locate the
+step at which two hypotheses can be identified. Each test checks the strings
+it lists, and none is a claim about the language of its grammar as a whole.
+
+The fence below imports the signatures and declares the vocabulary object
+`Word` and the one-dimensional object `Count` in which a count is returned.
 
 ```qvr
 import mg.chart as C
@@ -26,9 +32,9 @@ object Count : Real 1
 
 ## Remnant movement
 
-The grammar is that of
+The first grammar is that of
 [Harkema (2000, Examples 1–2)](https://aclanthology.org/2000.iwpt-1.13/),
-whose four words are the numerals *1* to *4*:
+whose four words are the numerals *1* to *4*, with the following entries:
 
 $$
 1 :: {=}b\ a\ {-}p
@@ -46,14 +52,16 @@ specifier of *3* yields *2 3* and leaves *1*, a phrase out of which *2* has
 moved, in the store. Once *4* has selected the result, moving that remnant
 yields *1 4 2 3*. In the chart, *3* selects the phrase headed by *1* with
 `merge_moving`, which places an entry for *1* in front of the entry for *2*,
-and so the store of the result records the two intervals apart.
+and so the store of the result records the two intervals separately.
 
-The test counts one derivation of *1 4 2 3*. The controls interchange the
-middle two tokens, which violates the adjacency that `move_final` requires,
-and remove one token. The [recognizer](recognition.qvr.md) parses the same
-string with the same lexicon, and an independent check in
-`checks/test_mg_formalisms.py` confirms that the two agree on all 24
-permutations of the four words.
+The grammar is declared under the counting semiring, and its test expects
+one derivation of *1 4 2 3*. The two controls expect none. The
+first interchanges the middle two tokens, which violates the adjacency that
+`move_final` requires, and the second removes one token. The
+[recognizer](recognition.qvr.md) parses the same string with the same lexicon,
+and a separate check in `checks/test_mg_formalisms.py` compares the chart and
+the recognizer on all 24 permutations of the four words, of which only
+*1 4 2 3* is accepted.
 
 ```qvr
 # In Harkema’s derivation, moving the remnant strands the material extracted at
@@ -84,7 +92,7 @@ test "remnant movement requires two distinct live chains" [numbers=float64, fuel
 The second grammar combines directional selection and specifier islands and
 adds the signatures for covert and rightward movement, adjunct islands,
 hypotheses, and incorporation. It also adds a rule that no signature
-provides:
+has, which turns a `Pronoun` into a nominal:
 
 $$
 \frac{\mathrm{span}(i, j, \mathrm{Pronoun})}{\mathrm{span}(i, j, d)}\ \texttt{pronoun}
@@ -96,10 +104,12 @@ nominal. A grammar can add rules of this kind without changing the signatures
 it extends.
 
 The weights are Boolean, and a goal thus records only whether some derivation
-exists. We do not count readings under this grammar, since we would first
-have to determine whether the additional rules
-introduce spurious ambiguity, that is, several chart derivations of one
-analysis.
+exists. I do not count readings under this grammar, since a count would first
+require determining whether the additional rules introduce spurious
+ambiguity, that is, several chart derivations of one analysis.
+
+The deduction `Consumer` declares this grammar. Its entries are introduced
+with the tests that use them.
 
 ```qvr
 deduction Consumer[W = std.semiring.Boolean] : Word -> Word [start=S]
@@ -133,9 +143,11 @@ deduction Consumer[W = std.semiring.Boolean] : Word -> Word [start=S]
 
 ## Reading the Boolean goals
 
-Since the grammar admits at most one goal that spans the input, it suffices to
-inspect the first weighted item that `Consumer.goals` returns. An empty list
-means that the grammar rejects the string.
+Since the grammar has one goal category, at most one goal spans the input,
+and it suffices to inspect the first weighted item that `Consumer.goals`
+returns. An empty list means that the grammar rejects the string. The fence
+below defines `accepted`, which reads that item, and the helpers `two` and
+`three`, which return whether a string of two or three tokens is accepted.
 
 ```qvr
 define accepted(rows : Consumer.WeightedItems) : Bool !{} =
@@ -157,17 +169,20 @@ define three(a : String, b : String, c : String) : Bool !{} =
 ## Pronunciation sites
 
 The entries *weak* and *strong* select an object and check its case with a
-covert (`Weak`) and an overt licensor, respectively. The object is pronounced after
-*weak*, in its Merge position, and before *strong*, in the position to which
-it moves; each of the reversed orders is rejected. When the object has two
-licensees, as *wh* does, it can also be pronounced at the intermediate
+covert (`Weak`) and an overt licensor, respectively. The object is pronounced
+after *weak*, in its Merge position, and before *strong*, in the position to
+which it moves; each of the reversed orders is rejected. When the object has
+two licensees, as *wh* does, it can also be pronounced at the intermediate
 position: *raise* checks its case overtly and its wh feature covertly.
 
-The entry *post* bears a rightward licensee for the start category. It is
+The entry *post* has a rightward licensee for the start category. It is
 pronounced to the right of the clause that *left* projects, and the clause is
-still accepted as a sentence, which shows that the category targeted by
-[rightward movement](../chart/spellout.qvr.md#rightward-movement) is not
+still accepted as a sentence, as it could not be if the category targeted by
+[rightward movement](../chart/spellout.qvr.md#rightward-movement) were
 consumed.
+
+Three tests follow. The first checks the `pronoun` rule with *d left* and its
+reversal, and the other two check the pronunciation sites just described.
 
 ```qvr
 test "a downstream Boolean chart extends selection with a local pronoun rule" [fuel=12000000] =
@@ -198,7 +213,10 @@ The last pair isolates the contribution of the exposed features to the
 [combination](../chart.qvr.md#items-and-stores) of stores. Both strings
 have two movers. In *which object both*, the movers expose different
 licensees, and the head attracts each in turn. In *object object dup*, both
-expose case, and no state with both in its store can be built.
+expose case, and no state with both in its store can be built. Without the
+bound, the two case licensors of *dup* could attract the two objects in turn.
+
+Three tests state these expectations.
 
 ```qvr
 test "adjunction and saturated coordination preserve their host category" [fuel=12000000] =
@@ -226,8 +244,11 @@ occurrence of *v* selects the same overt occurrence of *which*.
 Each conjunct has a store with one wh chain whose interval is that of *which*,
 and [coordination](../chart/attachment.qvr.md#conjuncts) keeps one copy of
 the chain because the two intervals coincide. The clausal head thus attracts
-*which* once. Pooling the two stores instead would require two chains that
-expose the same licensee, in violation of the Shortest Move Constraint.
+*which* once. Pooling the two stores as Merge does would require two chains
+that expose the same licensee, in violation of the Shortest Move Constraint.
+
+The fence below defines `shared`, which places a filler and the head *c*
+before two conjuncts joined by *andv*, and tests the string in (1).
 
 ```qvr
 define shared(filler : String, left : String, right : String) : Bool !{} =
@@ -263,8 +284,8 @@ test "a filler must match the full type of both hypotheses" [fuel=60000000] =
 ## Where hypotheses may unify
 
 The third grammar is head-initial with transparent specifiers. Its two verbs
-each introduce a hypothesis and select a clause that contains another, and
-they differ in when they check case:
+each introduce a hypothesis and select a verb phrase that contains another,
+and they differ in when they check case:
 
 $$
 \textit{early} :: \mathrm{Gap}\ {+}\mathit{case}\ {=}v\ {+}\mathit{wh}\ s
@@ -278,10 +299,13 @@ are pooled and `identify` merges them. With *late*, the verb's hypothesis
 still exposes case at that point, and the two differ. Checking case afterward
 would bring a second wh licensee into the store, and since identification is
 not available at Move, the derivation is excluded. A grammar that identified
-hypotheses at an intermediate Move would instead accept the string, and it is
-this difference that the test detects. The
+hypotheses at an intermediate Move would accept the string, and the test
+detects this difference. The
 [test of control](conformance_extensions.qvr.md#identifying-hypotheses-at-ordinary-merge)
 gives the corresponding chain derivations.
+
+The deduction `Control` declares the grammar, and its test parses the string
+*w* verb *v* with each of the two verbs.
 
 ```qvr
 deduction Control[W = std.semiring.Boolean] : Word -> Word [start=S]

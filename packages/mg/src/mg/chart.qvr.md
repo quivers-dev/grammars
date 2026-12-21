@@ -119,9 +119,8 @@ $$
 The premise $\mathrm{goal\_category}(c)$ is a fact that the grammar supplies,
 and so only a completed state of a declared goal category becomes a `span`.
 
-The fence below defines `Stores`, which contains the items, `seed`, `accept`,
-and the rules that combine two stores, and `Shortest`, which fixes the
-capacity at one.
+The signature `Stores` contains the items, `seed`, `accept`, and the rules
+that combine two stores, and `Shortest` fixes the capacity at one.
 
 ```qvr
 #! Combine two stores in order, admitting each entry only while fewer than the
@@ -207,8 +206,9 @@ Extending two order signatures that share an entry of the table would derive
 the same `selects` item twice, and a semiring that counts derivations would
 then count the derivation twice.
 
-The fence below defines `Selection`, the four order signatures, and the two
-extraction signatures `Transparent` and `SpecifierIsland`.
+The rules of Merge are in `Selection`. The four order signatures and the two
+extraction signatures, `Transparent` and `SpecifierIsland`, follow it and
+each add only premise-free rules.
 
 ```qvr
 #! The status of the selector determines which arguments it can take. A moving

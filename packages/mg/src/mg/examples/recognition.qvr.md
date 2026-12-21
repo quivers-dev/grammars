@@ -1,31 +1,34 @@
 ---
 title: "Searching the same grammar"
-description: "Runs the recognizer on remnant movement, silent cycles, token boundaries, copying, and stores holding more than two movers."
+description: "Runs the recognizer on remnant movement, silent cycles, token boundaries, and stores holding more than two movers, and replays hand-written proofs of a copying grammar."
 ---
 
-The [recognizer](../recognizer.qvr.md) runs the rules of the
-[chart](../chart.qvr.md) on a lexicon supplied at run time, and the two
-should agree wherever both apply. This example runs the recognizer on the
-remnant-movement grammar that the
+Does a search over strings find the derivations that the chart counts, and
+where does the search stop? The [recognizer](../recognizer.qvr.md) runs the
+rules of the [chart](../chart.qvr.md) on a lexicon supplied at run time, and
+the two should agree wherever both apply. This example runs the recognizer on
+the remnant-movement grammar that the
 [chart example](charts.qvr.md#remnant-movement) counts, and then on grammars
-that probe the domain of the search, the treatment of tokens, and stores with
-more than two movers.
+that test the domain of the search, the treatment of tokens, and stores with
+more than two movers. One section, on a grammar with head movement, lies
+outside that domain and checks hand-written proofs.
 
-In every test, a proof that the recognizer returns is replayed with
-[`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree) against the
-original lexicon and rules. A success thus establishes both that the search
-found a proof and that the interpreter accepts it. The helper `replay`
-reports a rejected string as `D.None`, a request outside the domain of the
-search as the string `unsupported`, and a search stopped by its bounds or a
-certificate that fails its check by a string that begins with `incomplete` or
-`invalid`.
+In every test of the search, a proof that the recognizer returns is replayed
+with [`realize`](../derivations.qvr.md#one-grammar-for-the-entire-tree)
+against the original lexicon and rules. An expected string thus requires both
+that the search found a proof and that the interpreter accepts it. The helper
+`replay` reports a rejected string as `D.None`, a request outside the domain
+of the search as the string `unsupported`, and a search stopped by its bounds
+or a certificate that fails its check by a string that begins with
+`incomplete` or `invalid`.
 
 ## Remnant movement again
 
 The lexicon is the one of
 [Harkema (2000, Examples 1–2)](https://aclanthology.org/2000.iwpt-1.13/). The
 recognizer derives *1 4 2 3*, with two chains waiting at once, and rejects the
-order *1 2 4 3*.
+order *1 2 4 3*. The fence below imports the modules, defines `replay` and
+the lexicon, and tests both orders.
 
 ```qvr
 import mg.chains as M
@@ -66,15 +69,18 @@ test "recover and replay a proof with two remnant chains" =
 
 ## Silent cycles
 
-A silent lexical entry of the start category derives the empty string, so
+A silent lexical entry of the start category derives the empty string, and so
 recognition of an empty token list can succeed. The lexicon here also has a
 silent head ${=}c\ c$ that selects a clause and projects a clause. That head
 can apply any number of times, and every application yields an item with
 the same interval and the same features as before. Since the closure of the
-deduction contains each item once, the search adds nothing new after the first
-application and stops, whether or not a goal is reachable: asking for a start
-category that the lexicon cannot project, or for the empty string when the
-only clause is overt, is rejected and does not loop.
+deduction contains each item once, the search adds no item after the first
+application and stops, whether or not a goal is reachable.
+
+The test makes three requests on an empty token list. The first has a
+silent clause and is parsed. The other two, a start category that the lexicon
+cannot project and a lexicon whose only clause is overt, are rejected, and
+neither search runs into its bounds.
 
 ```qvr
 define nullable(start : String, token : String) : String !{} =
@@ -108,7 +114,8 @@ The head is spelled *ab* and its argument *c*. The token lists
 consists of words of the lexicon. The search accepts the first and rejects the
 second because it
 [compares whole tokens](../recognizer/facts.qvr.md#words-and-options) with
-the pronunciations of entries and never the characters within them.
+the pronunciations of entries and never the characters within them. The fence
+below tests the two token lists.
 
 ```qvr
 define ambiguous_spelling(first : String, second : String) : Bool !{} =
@@ -131,13 +138,15 @@ test "tokens with identical concatenations are not interchangeable" =
 
 ## A bound on repeated licensees
 
-Two arguments that both bear ${-}\mathit{case}$ are in the store at once. Under
-`UniqueAtMove`, neither can be attracted, and the string is rejected. Under
-`Capacity(2)`, either can move first, and the search finds whichever choice
-derives the requested order. Under a setting with no bound on the number of
-movers per licensee, the search does not attempt the string and reports it as
+In the lexicon of this section, two arguments that both have the licensee
+${-}k$ are in the store at once. Under `UniqueAtMove`, neither can be
+attracted, and the string is rejected. Under `Capacity(2)`, either can move
+first, and the search finds whichever choice derives the requested order.
+Under `Unrestricted`, which places no bound on the number of movers per
+licensee, the search does not attempt the string and reports it as
 unsupported, since it lies outside the
-[domain of the search](../recognizer.qvr.md#the-domain-of-the-search).
+[domain of the search](../recognizer.qvr.md#the-domain-of-the-search). The
+fence below tests the four cases.
 
 ```qvr
 define duplicate(limit : Locality, first : String, second : String) : D.Option[String] !{} =
@@ -167,10 +176,10 @@ v :: {=}x\ {=}y\ {=}z\ {+}p\ {+}q\ {+}r\ s
 $$
 
 After the third application of Merge, three chains are in the store at once.
-Each Move
-places a phrase to the left of everything pronounced so far, and so the
-surface order of the arguments is the reverse of the order in which their
-licensors are checked: *c b a v*.
+Each Move places a phrase to the left of everything pronounced so far, and so
+the surface order of the arguments is the reverse of the order in which their
+licensors are checked: *c b a v*. The test expects that order and rejects a
+control in which *c* and *b* are interchanged.
 
 ```qvr
 define three_movers(first : String, second : String) : D.Option[String] !{} =
@@ -199,13 +208,19 @@ clausal complement before it selects that nominal. The verbs thus accumulate
 in one complex head while the nominals accumulate to its right, and the
 sequence of verbs precedes a matching sequence of nominals.
 
-The proofs in the test are written out as trees. Their leaves index the
-lexicon: entry 0 is the empty clause, 1 and 2 are silent complementizers, 3
-to 6 are verbs, and 7 and 8 are nominals. Pairing a class-1 verb with a class-2
-nominal fails at selection. An independent check in
-`checks/test_mg_formalisms.py` builds every pairing of verbal and nominal
-choices up to length two and confirms that exactly the matching pairs
-converge.
+A lexicon with an incorporating selector lies outside the
+[domain of the search](../recognizer.qvr.md#the-domain-of-the-search) when
+head movement is enabled, and so the proofs in the test are written out as
+trees and checked with `realize`. Their leaves index the lexicon: entry 0 is
+the empty clause, 1 and 2 are silent complementizers, 3 to 6 are verbs, and 7
+and 8 are nominals. Pairing a class-1 verb with a class-2 nominal fails at
+selection.
+
+The test covers the empty string, the string *1 1*, and one mismatched
+pairing. A separate check in `checks/test_mg_formalisms.py` builds every
+pairing of a verbal and a nominal sequence of the same length up to two and
+expects exactly the matching pairs to converge. Neither check covers longer
+strings.
 
 ```qvr
 export define realize_copy(proof : Tree) : D.Option[String] !{} =
@@ -236,11 +251,11 @@ test "the nominal must match the verbal class" =
 The nondeleting licensor ${+}\mathit{wh}?$ of
 [Torr & Stabler (2016, footnote 33)](https://aclanthology.org/W16-3301/)
 attracts a wh phrase without checking its licensee and deletes itself when
-there is no wh phrase to attract. The first pair of derivations distinguishes
-it from an ordinary licensor, which requires a match. The second pair
-establishes that reaching the intermediate position does not resolve the wh
-dependency: the phrase still bears its licensee, and without a final licensor
-the derivation does not converge. The last derivation combines the
+there is no wh phrase to attract. The first pair of expectations in the fence
+below distinguishes it from an ordinary licensor, which requires a match. The
+second pair checks that reaching the intermediate position does not resolve
+the wh dependency: the phrase still has its licensee, and without a final
+licensor the derivation does not converge. The last expectation combines the
 intermediate position with a
 [temporary case value](../operations.qvr.md#case-valuation).
 

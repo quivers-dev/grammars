@@ -61,8 +61,8 @@ has not been pronounced cannot satisfy a covert one. The
 [pronunciation tests](../examples/charts.qvr.md#pronunciation-sites) check each
 case on one lexicon.
 
-The fence below defines `EarlySpellout` and `Covert`, which adds the fact
-`enabled(covert)`.
+`EarlySpellout` contains these rules, and `Covert` adds the fact
+`enabled(covert)` to them.
 
 ```qvr
 #! An argument pronounced in situ or at an intermediate landing site remains
@@ -135,7 +135,7 @@ $$
 
 The [recognition examples](../examples/recognition.qvr.md#movement-through-an-intermediate-position)
 test, on one lexicon, that the phrase must still check its licensee at a later
-position. The fence below defines `Cycles`.
+position. The signature `Cycles` contains the two walks.
 
 ```qvr
 #! A nondeleting optional licensor: raise a matching pending mover to the front

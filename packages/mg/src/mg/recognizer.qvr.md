@@ -86,9 +86,9 @@ establishes that each case matches the arity of its rule. That the projected
 tree replays to the recognized string is checked by the
 [recognition examples](examples/recognition.qvr.md) for their sentences.
 
-The fence below defines `project` and its private helpers. `chosen` follows
+Two private helpers precede `project` in the fence below. `chosen` follows
 the walk of a licensor back to the state that started it and counts the
-`pass` steps, and `unattended` does the same for the walk of `vacated`.
+`pass` steps, and `unattended` follows the walk of `vacated` in the same way.
 
 ```qvr
 define entry_index(e : F.Search.Item) : Int !{} =
@@ -276,8 +276,8 @@ package reaches. Neither function has effects. The goal is
 the `span` of the start category from position 0 to the number of tokens, and
 so a prefix or a substring of the input does not count as a parse.
 
-The fence below defines the two functions and the private test for an
-incorporating selector.
+The private function `incorporating` tests a lexicon for an incorporating
+selector, and the two exported functions follow it.
 
 ```qvr
 define incorporates(stack : Stack) : Bool !{} =

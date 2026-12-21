@@ -40,7 +40,8 @@ and symmetrically on the right, where `AdjRight(f)` follows its host. The
 adjunct's store must be empty, and so nothing can be extracted from it. An
 adjunct that has a licensee of its own after the adjunction feature enters
 the host's store as a whole by `moving_adjunct`, behind the host's movers and
-without an adjacency requirement. The fence below defines `AdjunctIsland`.
+without an adjacency requirement. The signature `AdjunctIsland` has these
+five rules.
 
 ```qvr
 #! A modifier can move as a whole, though its internal movers cannot escape. The
@@ -87,7 +88,7 @@ only for stores in which that entry is the partner.
 
 The [chain operations for coordination](../coordination.qvr.md), which have no
 intervals to compare, identify chains on the basis of their features alone.
-The fence below defines `Coordination`.
+The signature `Coordination` states the pairing and the walk.
 
 ```qvr
 #! Coordinate saturated phrases whose stores hold the same pending movers at
@@ -188,8 +189,8 @@ distinction, and the
 [chart tests](../examples/charts.qvr.md#requiring-the-same-history-at-both-gaps)
 vary the history of each gap.
 
-The fence below defines `Hypotheses`, which extends `Movement` for the walk
-of the licensor and `Coordination` for the pairing of two conjuncts.
+The signature `Hypotheses` extends `Movement` for the walk of the licensor
+and `Coordination` for the pairing of two conjuncts.
 
 ```qvr
 export deduction signature Hypotheses

@@ -3,12 +3,13 @@ title: "Selection and successive movement"
 description: "Builds a small chart grammar in which selector direction fixes word order and a phrase with two licensees moves twice."
 ---
 
-The simplest grammar with movement has a verb, an argument, and a licensor
-that fronts the argument. This example builds that grammar on the
-[chart signatures](../chart.qvr.md) and uses it to check
-two things: that the direction of a selector determines word order, and that a
-phrase with two licensees must be attracted twice, once for each. We count
-derivations instead of testing membership, so each assertion also confirms
+How do the direction of a selector and the licensees of a phrase determine
+where the phrase is pronounced? A small grammar with movement has a verb, an
+argument, and a licensor that fronts the argument. This example builds such a
+grammar on the [chart signatures](../chart.qvr.md) and uses it to check, on
+seven strings, (i) that the direction of a selector determines word order;
+and (ii) that a phrase with two licensees must be attracted twice, once for
+each. The tests count derivations, and so each expectation of one also checks
 that the grammar is unambiguous on the string in question.
 
 ## Declaring the movers
@@ -24,6 +25,11 @@ describe any store of this grammar: the value
 `Slots(CarryWh(0, 1), EmptyCase)` describes a store whose wh mover is the
 constituent from position 0 to position 1 and which has no case mover.
 
+The rules of the chart use their own recursive store and do not read the
+slots. The definition `displaced` in the fence below thus only illustrates
+the generated type, and the checker establishes that it is a well-typed
+`Movers` value.
+
 ```qvr
 import mg as M
 import mg.chart as C
@@ -38,7 +44,8 @@ define displaced() : Movers !{} =
 ## The lexicon
 
 The lexicon contrasts entries along two dimensions. The verbs *see* and *saw*
-differ only in the side on which they take their argument,
+differ only in the side on which they take their argument, *see* by the
+status of its head and *saw* on its left,
 
 $$
 \textit{see} :: {=}d\ s
@@ -46,7 +53,7 @@ $$
 \textit{saw} :: {\Leftarrow}d\ s ,
 $$
 
-and the nominals differ in how many licensees they bear: *Kim* has none, *who*
+and the nominals differ in how many licensees they have: *Kim* has none, *who*
 has ${-}\mathit{wh}$, and *whom* has ${-}\mathit{case}\ {-}\mathit{wh}$. The
 verbs *ask* and *ask_twice* have the matching licensors, ${+}\mathit{wh}$ and
 ${+}\mathit{case}\ {+}\mathit{wh}$. Checking case on *whom* is an instance of
@@ -54,9 +61,10 @@ ${+}\mathit{case}\ {+}\mathit{wh}$. Checking case on *whom* is an instance of
 
 The deduction is evaluated under the counting
 [semiring](https://quivers.dev/reference/qvr/semirings/), in which the weight
-of the goal is the number of derivations, and we set the tolerance to zero to
-obtain exact counts. The rule `requested_goal` declares $S$ as the goal
-category.
+of the goal is the number of derivations, and the tolerance is zero so that
+the counts are exact. The rule `requested_goal` declares $S$ as the goal
+category. The fence below declares the grammar and the program `derivations`,
+which returns the count for a sentence.
 
 ```qvr
 object Word : FinSet 16
