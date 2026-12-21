@@ -3,27 +3,30 @@ title: "Instantiating structural postulates"
 description: "Matches a structural postulate against an antecedent, returning the rewritten structure and the permutation of lexical meanings."
 ---
 
-A structural postulate is stated once, over variables, and applied to whatever
-subtree of an antecedent matches it. Applying it has two consequences that must
-stay aligned: the antecedent changes shape, and the lexical meanings attached to
-its hypotheses change order. Moving a marked constituent past its sister, for
-instance, preserves the order of the words within the moved constituent while
-reversing the order of the two constituents.
+What does a structural postulate do to a particular antecedent, and to the
+meanings of the words in it? A postulate is stated once, over variables, and
+applied to whatever subtree of an antecedent matches it. Applying it has two
+consequences that must stay aligned: the antecedent changes shape, and the
+lexical meanings attached to its hypotheses change order. Moving a marked
+constituent past its sister, for instance, preserves the order of the words
+within the moved constituent while reversing the order of the two constituents.
 
-This module provides the matcher that computes both consequences from one pass
+This module defines the matcher that computes both consequences from one pass
 over the pattern. Given the conclusion pattern $P$, the premise pattern $Q$, and
 a structure $\Gamma$, `instantiate` returns the structure that $Q$ denotes under
 the substitution that matches $P$ to $\Gamma$, together with the permutation of
-hypothesis positions that the step induces. The [directional postulate in the
-worked proof](examples/conformance.qvr.md#a-local-postulate) tests both the
-syntactic change and the resulting order of the terms.
+hypothesis positions that the step induces. The module contains no test of its
+own. The [directional postulate in the worked
+proof](examples/conformance.qvr.md#a-local-postulate) tests both the syntactic
+change and the resulting order of the terms on one sequent.
 
 ## Matching the conclusion
 
 A pattern is a tree over variables $x_i$, forks, and marks (see the
-[structural language](structure.qvr.md#structural-permissions)), and a
-substitution $\sigma$ assigns a structure to each variable. Matching finds the
-$\sigma$ with $P\sigma = \Gamma$, if there is one:
+[structural language](structure.qvr.md#structural-permissions), which defines
+`Pattern`), and a substitution $\sigma$ assigns a structure to each variable.
+Matching finds the $\sigma$ with $P\sigma = \Gamma$, if there is one, by the
+three clauses
 
 $$
 \mathrm{match}(x_i, \Gamma) = \lbrace x_i \mapsto \Gamma\rbrace , \qquad
@@ -38,9 +41,11 @@ and matching fails in every other case, in particular when two modes disagree.
 Since [validation](structure.qvr.md#checking-a-structural-postulate) requires
 each variable to occur once in $P$, the union is always of substitutions with
 disjoint domains and $\sigma$ is unique. A `Slot` matches an entire subtree,
-while `Fork` and `Mark` constrain its form and mode. Each binding also records
-the position of the first hypothesis of the matched subtree, counted from the
-left edge of $\Gamma$.
+while `Fork` and `Mark` constrain its form and mode.
+
+The private function `capture` implements the three clauses. Each binding it
+returns also records the position of the first hypothesis of the matched
+subtree, counted from the left edge of $\Gamma$.
 
 ```qvr
 import std.data as D
@@ -73,10 +78,10 @@ define capture(p : Pattern, x : Structure, start : Int) : D.Option[D.List[Bindin
 
 ## Instantiating the premise
 
-The premise is $Q\sigma$. For each slot in $Q$, we retrieve the subtree bound to
-it and the interval of positions it occupied in $\Gamma$. Concatenating those
-intervals in the order in which the slots occur in $Q$ gives a list
-$\rho = [\rho_0, \dots, \rho_{n-1}]$, where $n$ is the
+The premise is $Q\sigma$. For each slot in $Q$, `build` retrieves the subtree
+bound to it and the interval of positions that the subtree occupied in
+$\Gamma$. Concatenating those intervals in the order in which the slots occur
+in $Q$ gives a list $\rho = [\rho_0, \dots, \rho_{n-1}]$, where $n$ is the
 [width](structure.qvr.md#antecedents) of $\Gamma$ and $\rho_k$ is the position in
 the conclusion of the hypothesis at position $k$ in the premise. Because $P$ and
 $Q$ contain the same variables once each, $\rho$ is a permutation of
@@ -123,13 +128,15 @@ define build(p : Pattern, env : D.List[Binding]) : D.Option[Structure * D.List[I
 
 ## Calling the matcher
 
-Given a validated postulate, `instantiate` returns `None` if the modes disagree
-or if a required bracket or fork is missing. For the postulate with
-conclusion pattern $\langle x_0 \rangle^k \circ x_1$ and premise pattern
-$x_1 \circ \langle x_0 \rangle^k$, applied to the conclusion
+`instantiate` is pure. It returns `D.None` if the modes disagree, if a required
+bracket or fork is missing, or if the premise pattern contains a variable that
+the conclusion pattern does not bind, which validation excludes. For the
+postulate with conclusion pattern $\langle x_0 \rangle^k \circ x_1$ and premise
+pattern $x_1 \circ \langle x_0 \rangle^k$, applied to the conclusion
 $\langle A \rangle^k \circ B$, it returns the premise
-$B \circ \langle A \rangle^k$ with $\rho = [1, 0]$. To check the calculus and
-the sequent together, use [`canonical`](structure.qvr.md#checking-a-structural-postulate).
+$B \circ \langle A \rangle^k$ with $\rho = [1, 0]$. The function does not
+validate its patterns. To check the calculus and the sequent together, use
+[`canonical`](structure.qvr.md#checking-a-structural-postulate).
 
 ```qvr
 #! For a validated postulate, the list gives the zero-based position in the

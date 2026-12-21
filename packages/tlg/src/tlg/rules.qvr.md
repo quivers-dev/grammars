@@ -3,13 +3,13 @@ title: "Cut-free inference"
 description: "One enumeration of cut-free rule instances for multimodal Lambek sequents, consulted by both proof search and certificate checking."
 ---
 
-A proof checker and a prover for the same calculus can disagree if each encodes
-the rules separately: the prover may find proofs the checker rejects, or miss
-proofs the checker would accept. We avoid this by defining one function,
-`steps`, that enumerates every rule instance whose conclusion is a given
-sequent. [Search](proof.qvr.md#search) explores the instances it returns, and
-[checking](proof.qvr.md#certificates) accepts an inference just in case it is
-among them.
+How can a prover and a proof checker for one calculus be kept from disagreeing?
+If each encodes the rules separately, the prover may find proofs that the
+checker rejects, or miss proofs that the checker would accept. This module
+defines one function, `steps`, that enumerates every rule instance whose
+conclusion is a given sequent. [Search](proof.qvr.md#search) explores the
+instances it returns, and [checking](proof.qvr.md#certificates) accepts an
+inference just in case it is among them.
 
 The rules are those of a cut-free
 [sequent calculus](https://ncatlab.org/nlab/show/sequent+calculus) over the
@@ -18,16 +18,18 @@ calculus. Each premise of each rule consists of subformulas of its conclusion
 (the [subformula property](https://ncatlab.org/nlab/show/subformula+property)),
 and with the exception of contraction no rule read from conclusion to premise
 increases the size of the sequent. Together with a check for repeated
-sequents, this is what makes backward enumeration terminate for the calculi
-without contraction, and for $\mathbf{L}$ and $\mathbf{NL}$ it yields the
-decision procedures of [Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160) and
-[Lambek (1961)](https://doi.org/10.1090/psapm/012/9972), respectively.
+sequents, this property is the reason that backward enumeration terminates for
+the calculi without contraction, and for $\mathbf{L}$ and $\mathbf{NL}$ the
+enumeration follows the decision procedures of
+[Lambek (1958)](https://doi.org/10.1080/00029890.1958.11989160) and
+[Lambek (1961)](https://doi.org/10.1090/psapm/012/9972), respectively. The module
+states this argument and does not check it.
 
 ## Inferences and steps
 
 A left rule identifies the occurrence to which it applies by a
-[frame](structure.qvr.md#the-distinguished-occurrence), which tells us which of
-two hypotheses bearing the same formula the rule consumes. A `Step` pairs an
+[frame](structure.qvr.md#the-distinguished-occurrence), which determines which
+of two hypotheses bearing the same formula the rule consumes. A `Step` pairs an
 inference with the premises it generates: `Identity` and `UnitR` have none,
 `Premise` has one, and `Premises` has two. A two-premise step records the order
 of its premises, since the [semantic interpretation](semantics.qvr.md) assigns
@@ -35,7 +37,7 @@ different roles to the argument proof and to the continuation in which the
 result replaces the application.
 
 The axioms are identity on a single hypothesis and, where the calculus admits
-the unit, the unit axiom:
+the unit, the unit axiom.
 
 $$
 \frac{}{A \vdash A}\ \mathrm{Id}
@@ -43,8 +45,10 @@ $$
 \frac{}{\epsilon \vdash \mathbf{1}}\ \mathbf{1}R
 $$
 
-Identity is not restricted to atoms, and it compares
-[canonical](structure.qvr.md#checking-a-sequent) categories.
+Identity applies to a formula of any complexity, and it compares
+[canonical](structure.qvr.md#checking-a-sequent) categories. The block below
+imports the structures of [`tlg.structure`](structure.qvr.md) and the matcher of
+[`tlg.postulate`](postulate.qvr.md), and defines `Inference` and `Step`.
 
 ```qvr
 import std.data as D
@@ -80,12 +84,13 @@ export family Step : Type deriving (Eq, Show)
 
 ## Principal formulas in the antecedent
 
-To establish $\Delta[A/B \circ \Gamma] \vdash C$ by rightward application, we
-need proofs of both $\Gamma \vdash B$ and $\Delta[A] \vdash C$
+To establish $\Delta[A/B \circ \Gamma] \vdash C$ by rightward application, a
+proof needs both $\Gamma \vdash B$ and $\Delta[A] \vdash C$
 ([Lambek, 1958, §8](https://doi.org/10.1080/00029890.1958.11989160)). The first establishes that $\Gamma$ can
 serve as the argument, and the second that $A$ suffices in the context $\Delta$.
 For leftward application the argument precedes the functor, and in a mode $m$
-the division, the fork, and the rule all carry that mode:
+the division, the fork, and the rule all carry that mode, as the two rules
+below show.
 
 $$
 \frac{\Gamma \vdash B \qquad \Delta[A] \vdash C}{\Delta[A \slash_m B \circ_m \Gamma] \vdash C}\ {/}L
@@ -100,7 +105,9 @@ also take $\Gamma = \epsilon$, in which case the first premise is
 $\epsilon \vdash B$ and the functor need have no sister at all. Otherwise
 $\Gamma$ contains at least one hypothesis.
 
-The remaining left rules decompose a hypothesis in place:
+The remaining left rules decompose a hypothesis in place. The first display
+gives the rules for the product, the diamond, and the unit, and the second
+gives those for the additives.
 
 $$
 \frac{\Delta[A \circ_m B] \vdash C}{\Delta[A \bullet_m B] \vdash C}\ {\bullet}L
@@ -119,7 +126,9 @@ $$
 $$
 
 In $\mathbf{1}L$, the empty structure is absorbed by a plain fork, so that
-$\Gamma \circ \mathbf{1}$ becomes $\Gamma$.
+$\Gamma \circ \mathbf{1}$ becomes $\Gamma$. The two private functions below
+generate these steps: `division_left` for a functor and its argument, and
+`leaf` for every other principal formula at a selected hypothesis.
 
 ```qvr
 # A residual can consume its sister. Application to the sister of an ancestor
@@ -174,10 +183,10 @@ define leaf(calc : Calculus, a : C.Category, frame : Frame, goal : C.Category, t
 ## Structural rules
 
 A structural rule replaces a subtree of the antecedent and leaves the goal
-unchanged. Writing $\Gamma \Leftarrow \Gamma'$ for "a conclusion containing
-$\Gamma$ may be proved from the premise with $\Gamma'$ in its place", the laws
-of a [calculus](structure.qvr.md#structural-permissions) license the following
-steps at any position $\Delta[\ ]$.
+unchanged. Write $\Gamma \Leftarrow \Gamma'$ when a conclusion containing
+$\Gamma$ may be proved from the premise with $\Gamma'$ in its place. The laws
+of a [calculus](structure.qvr.md#structural-permissions) license the steps in
+the following table at any position $\Delta[\ ]$.
 
 | Law | Conclusion $\Gamma$ | Premise $\Gamma'$ |
 |---|---|---|
@@ -199,12 +208,15 @@ contraction](examples/conformance.qvr.md#structural-changes-in-resource-count)
 vary these three rules separately ([Jäger, 2002, §4, Fig. 4](https://aclanthology.org/W02-2221/)).
 
 A link between modes also has a direction. Given a conclusion labeled $i$,
-`Link(i, j)` allows us to establish it by proving a premise labeled $j$
+`Link(i, j)` licenses a proof of it from a premise labeled $j$
 ([Hepple, 1995, §5, rule 4](https://doi.org/10.3115/976973.976992)). The product of mode $i$ thus
 entails the product of mode $j$, $A \bullet_i B \vdash A \bullet_j B$, and the
 entailment between the corresponding divisions runs the other way,
 $A \slash_j B \vdash A \slash_i B$. A [postulate](postulate.qvr.md) applies under the
 substitution $\sigma$ that matches its conclusion pattern.
+
+The private function `rewrite` returns the premises that one law licenses for
+one subtree, and `structural` collects them over every law of the calculus.
 
 ```qvr
 # A law specifies which premises we may consider for a given conclusion. In
@@ -272,9 +284,9 @@ define insert(law : Law, original : Structure, choices : D.List[Structure], fram
 
 A [frame](structure.qvr.md#the-distinguished-occurrence) records the path to a
 selected subtree, including each sibling and bracket encountered along that
-path. One traversal of the antecedent visits every subtree with its frame and
-collects the structural steps available there, the left rules for a hypothesis
-at a leaf, and the division rules at a fork. The left rule for
+path. One traversal of the antecedent, `focus`, visits every subtree with its
+frame and collects the structural steps available there, the left rules for a
+hypothesis at a leaf, and the division rules at a fork. The left rule for
 $\Box_m^{\downarrow}$ is found at a bracket,
 
 $$
@@ -313,7 +325,9 @@ define focus(calc : Calculus, x : Structure, frame : Frame, goal : C.Category, t
 
 ## Right introduction
 
-The right rules are determined by the goal:
+The right rules are determined by the goal. The three displays give the rules
+for the divisions and the product, for the unary connectives, and for the
+additives.
 
 $$
 \frac{\Gamma \circ_m B \vdash A}{\Gamma \vdash A \slash_m B}\ {/}R
@@ -337,10 +351,10 @@ $$
 \frac{\Gamma \vdash B}{\Gamma \vdash A \vee B}\ {\vee}R_2
 $$
 
-To introduce a product at a binary root of the appropriate mode, we partition
-the hypotheses where the tree branches. Reassociation can make another split
-available. If the calculus permits empty antecedents, a plain product also
-permits a split before the first hypothesis or after the last,
+To introduce a product at a binary root of the appropriate mode, the rule
+partitions the hypotheses where the tree branches. Reassociation can make
+another split available. If the calculus permits empty antecedents, a plain
+product also permits a split before the first hypothesis or after the last,
 
 $$
 \frac{\epsilon \vdash A \qquad \Gamma \vdash B}{\Gamma \vdash A \bullet B}
@@ -350,9 +364,11 @@ $$
 
 and these two possibilities coincide when $\Gamma$ is itself empty.
 
-With the additives we keep the tree fixed. We must prove both conjuncts from
-that tree to introduce a conjunction, whereas either disjunct suffices to
+The additive rules keep the tree fixed. Introducing a conjunction requires a
+proof of each conjunct from that tree, whereas either disjunct suffices to
 introduce a disjunction ([Kuznetsov & Okhotin, 2017, §5, Fig. 6](https://doi.org/10.18653/v1/W17-3414)).
+The private function `right_rules` dispatches on the goal, with `product_right`
+and `edges` generating the splits of a product.
 
 ```qvr
 define product_right(calc : Calculus, x : Structure, m : C.Mode, a : C.Category, b : C.Category, tail : D.List[Step]) : D.List[Step] !{} =
@@ -420,10 +436,11 @@ define extend(d : C.Direction, m : C.Mode, x : Structure, arg : Structure) : Str
 
 `steps` returns the identity axiom when the antecedent is the goal as a single
 hypothesis, followed by the right rules for the goal and the left and
-structural rules at every position. The
-[public proof operations](proof.qvr.md) validate and normalize the sequent under
-the selected calculus before the first recursive call. A direct call to `steps`
-presupposes that the sequent is already in this form.
+structural rules at every position. It is pure and returns the empty list for a
+sequent to which no rule applies. The function itself does not validate its
+arguments: the [public proof operations](proof.qvr.md) validate and normalize
+the sequent under the selected calculus before the first recursive call, and a
+direct call to `steps` presupposes that the sequent is already in this form.
 
 ```qvr
 #! Enumerate backward steps after checking the formulas and the structure of the

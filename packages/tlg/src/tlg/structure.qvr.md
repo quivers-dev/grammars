@@ -3,13 +3,14 @@ title: "Structures and calculi"
 description: "Calculi as lists of structural permissions added to NL, structured sequents with modes and brackets, and their validation."
 ---
 
-The antecedent of a sequent in the associative Lambek calculus is a list of
-formulas, and the comma that separates them is silently associative. Once
-association is a permission that a grammar may withhold, the antecedent must
-record how its formulas are grouped: a binary tree with hypotheses $A$ and $B$
-is distinct from a single leaf labeled $A \bullet B$, and both can serve as
-antecedents in the nonassociative calculus $\mathbf{NL}$, where a product rule
-relates what each entails ([Jäger, 2002, §2.1, Fig. 1](https://aclanthology.org/W02-2221/)).
+What must an antecedent record once association is a permission that a grammar
+may withhold? In the associative Lambek calculus the antecedent of a sequent is
+a list of formulas, and the comma that separates them is associative by
+convention. Without that convention the antecedent must record how its formulas
+are grouped: a binary tree with hypotheses $A$ and $B$ is distinct from a single
+leaf labeled $A \bullet B$, and both can serve as antecedents in the
+nonassociative calculus $\mathbf{NL}$, where a product rule relates what each
+entails ([Jäger, 2002, §2.1, Fig. 1](https://aclanthology.org/W02-2221/)).
 
 This module defines the two parameters of every judgment the
 [proof checker](proof.qvr.md) makes: (i) a *calculus*, given as the list of
@@ -21,10 +22,11 @@ must pass together before any rule applies.
 ## Structural permissions
 
 Formulas are the [categories](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md)
-of the `categorial` package. In a multimodal calculus
-([Moortgat, 1996](https://doi.org/10.1007/BF00159344)), each binary mode $m$ has its own product and
-divisions, each unary mode has its own pair of modalities, and the plain mode is
-written without an index:
+of the `categorial` package, which owns the type `C.Category` and its modes. In
+a multimodal calculus ([Moortgat, 1996](https://doi.org/10.1007/BF00159344)), each binary mode $m$
+has its own product and divisions, each unary mode has its own pair of
+modalities, and the plain mode is written without an index. The formulas are
+thus generated as follows.
 
 $$
 A, B ::= p \mid A \slash_m B \mid B \backslash_m A \mid A \bullet_m B \mid \Diamond_m A \mid \Box_m^{\downarrow} A \mid \mathbf{1} \mid A \wedge B \mid A \vee B.
@@ -32,7 +34,8 @@ $$
 
 A calculus is $\mathbf{NL}$, which admits only the plain binary mode, or a
 calculus extended by one law, written `With(law, calc)`. The table lists the
-laws.
+laws with the inference each licenses, read from conclusion to premise for the
+structural ones.
 
 | Law | Effect |
 |---|---|
@@ -46,11 +49,16 @@ laws.
 
 A `BinaryMode` introduces a family of divisions and a product, while a
 `UnaryMode` introduces a pair of adjoints. Specifying association or exchange
-for one mode leaves the other modes unaffected, which is what allows a single
-grammar to combine a rigid mode for one dependency with a flexible mode for
-another. A postulate is stated over patterns, in which `Slot(i)` is a variable
-ranging over subtrees, `Fork(m, P, Q)` matches a fork of mode $m$, and
-`Mark(m, P)` matches a bracket of mode $m$.
+for one mode leaves the other modes unaffected, and so a single grammar can
+combine a rigid mode for one dependency with a flexible mode for another. A
+postulate is stated over patterns, in which `Slot(i)` is a variable ranging over
+subtrees, `Fork(m, P, Q)` matches a fork of mode $m$, and `Mark(m, P)` matches a
+bracket of mode $m$.
+
+The block below defines `Pattern`, `Law`, and `Calculus`, and the function
+`enabled`, which reports whether a calculus contains a law. `enabled` is pure
+and total. On `NL` it returns `true` for `BinaryMode(C.Plain)` alone, so the
+plain connectives need no declaration.
 
 ```qvr
 import categorial as C
@@ -111,11 +119,16 @@ $$
 
 or add only one of them to permit movement in one direction. The [one-way
 movement example](examples/conformance.qvr.md#a-local-postulate) illustrates the
-difference. A lexical item can thus be made
-mobile by assigning it a category of the form
-$\Diamond_k \Box_k^{\downarrow} A$: the left rule for $\Diamond_k$ introduces
-the bracket, the postulate moves the bracketed constituent, and the left rule
-for $\Box_k^{\downarrow}$ removes the bracket at the landing site.
+difference. A lexical item can thus be made mobile by assigning it a category of
+the form $\Diamond_k \Box_k^{\downarrow} A$: the left rule for $\Diamond_k$
+introduces the bracket, the postulate moves the bracketed constituent, and the
+left rule for $\Box_k^{\downarrow}$ removes the bracket at the landing site.
+
+The three presets follow. `associative` returns $\mathbf{L}$.
+`marked_exchange(m, k, calc)` adds both directions of the postulate to `calc`
+and declares neither mode, so the caller adds `BinaryMode(m)` and
+`UnaryMode(k)` where they are not already present. `admits_empty` holds of a
+calculus with either `AllowEmpty` or `WithUnit`.
 
 ```qvr
 #! L allows reassociation of a nonempty antecedent.
@@ -149,16 +162,18 @@ $$
 A sequent $\Gamma \vdash A$ is `Entails(x, a)`. The *width* of an antecedent is
 its number of hypotheses, counted irrespective of forks and brackets.
 
-The smart constructor `combine` treats the empty structure as an identity for
-the plain fork, $\epsilon \circ \Gamma = \Gamma = \Gamma \circ \epsilon$, and
-only for it. The constructor `Combine` itself retains an empty daughter until
+The function `combine` treats the empty structure as an identity for the plain
+fork, $\epsilon \circ \Gamma = \Gamma = \Gamma \circ \epsilon$, and for no other
+mode. The constructor `Combine` itself retains an empty daughter until
 validation has established that the calculus admits it, and normalization
 preserves any bracket around an empty structure, since $\langle \epsilon
 \rangle^m$ remains a constituent.
 
-In using `sequence` we choose a right-branching tree for a list of hypotheses.
-A different choice can affect derivability in $\mathbf{NL}$, and has no effect
-in a calculus with plain association.
+`sequence` builds a right-branching tree from a list of hypotheses and returns
+`Empty` for the empty list. A different bracketing can affect derivability in
+$\mathbf{NL}$, though it has no effect in a calculus with plain association.
+The block defines the two families and the four functions, all of them pure
+and total.
 
 ```qvr
 export family Structure : Type deriving (Eq, Show)
@@ -217,8 +232,10 @@ A proof can use two occurrences of the same formula differently. The rules thus
 refer to the occurrence affected by an inference through a *frame*
 $\Delta[\ ]$, a tree with one hole, represented as the path from the selected
 subtree to the root together with the sibling at each fork. Filling the hole of
-$\Delta[\ ]$ with $\Gamma$ gives $\Delta[\Gamma]$, computed by `plug`. The same
-frame locates the lexical terms affected by the inference in the
+$\Delta[\ ]$ with $\Gamma$ gives $\Delta[\Gamma]$, computed by `plug`. Since
+`plug` rebuilds each fork with `combine`, filling a hole with `Empty` beside a
+plain sister returns the sister alone. The same frame locates the lexical terms
+affected by the inference in the
 [semantic interpretation](semantics.qvr.md#from-a-frame-to-a-position).
 
 ```qvr
@@ -261,6 +278,11 @@ normalization. The identity axiom requires equality of the normalized
 categories, both of which must belong to the signature. Thus a sequent with an
 ill-formed formula on both sides is still invalid. See the
 [identity and agreement examples](examples/conformance.qvr.md#features-and-identity).
+
+The private functions below implement conditions (i) through (iv). `formula`
+returns the canonical form of a well-formed formula and `D.None` otherwise, and
+`antecedent` does the same for a structure, normalizing plain forks with
+`combine` on the way.
 
 ```qvr
 # Check membership in the signature before testing for identity, since even a
@@ -363,19 +385,23 @@ linear: it can permute subtrees and move or remove brackets, but it can neither
 copy nor delete a hypothesis. Condition (iii) ensures that a backward step never
 enlarges the structure, which keeps this part of the search space finite.
 
-A potential worry is that (iii) excludes postulates of linguistic interest that
-introduce a bracket when read from conclusion to premise. While such postulates
-can be stated, admitting them would let search generate unboundedly deep
-structures, and the [contraction budget](proof.qvr.md#contraction)
-shows what bounding such a rule costs in completeness. The restriction applies
-to search and checking alike, so a certificate cannot use a postulate that
-validation rejects.
+Condition (iii) excludes postulates that introduce a bracket when read from
+conclusion to premise, some of which are of linguistic interest. Admitting them
+would let search generate unboundedly deep structures, and the
+[contraction budget](proof.qvr.md#contraction) shows what bounding such a rule
+costs in completeness. The restriction applies to search and checking alike, so
+a certificate cannot use a postulate that validation rejects.
 
 Weakening, contraction, and expansion have separate rules, each of which a
 grammar can license independently of these linear postulates. A `Link` or a
 `Contract` must likewise name declared binary modes. See
 [instantiation](postulate.qvr.md) for the correspondence between variables and
 lexical occurrences.
+
+The exported function `canonical` combines these checks. It returns the
+normalized sequent when every postulate, link, and contraction of the calculus
+is valid and both sides of the sequent are well formed, and `D.None` otherwise,
+without saying which condition failed.
 
 ```qvr
 # Read backwards, a postulate can permute resources or remove brackets. Linearity
@@ -443,8 +469,11 @@ export define canonical(calc : Calculus, s : Sequent) : D.Option[Sequent] !{} =
 
 ## An empty proof obligation
 
-Both `AllowEmpty` and `WithUnit` allow us to ask what follows from an empty
-root, though only `WithUnit` also licenses the formula $\mathbf{1}$.
+Both `AllowEmpty` and `WithUnit` admit a sequent with an empty root, though
+only `WithUnit` also licenses the formula $\mathbf{1}$. The example checks
+three cases: $\mathbf{NL}$ rejects the sequent $\epsilon \vdash a/a$, adding
+`AllowEmpty` accepts it unchanged, and `AllowEmpty` alone still rejects a goal
+of $\mathbf{1}$.
 
 ```qvr example
 let a = C.Atom("a")
