@@ -3,19 +3,11 @@ title: "Composing across four mixed slashes"
 description: "Derives a degree-four composition with the recursive chart, lifts D twice, and checks which slash modes license each step."
 ---
 
-The last word, `check`, requires a functor with four arguments whose slashes
-alternate in direction, $(((A/U)\backslash V)/U)\backslash V$. To derive
-this category from `p`, of category $A/B$, and `g`, of category
-$(((B/U)\backslash V)/U)\backslash V$, we need a composition of degree
-four. We use the [recursive chart](../spines.qvr.md) because the
-[finite schemata](../../ccg.qvr.md#mixed-directions) stop at degree three.
+How does a grammar compose at a degree beyond the [finite schemata](../../ccg.qvr.md#mixed-directions), which stop at degree three? The last word of the first test, `check`, requires a functor with four arguments whose slashes alternate in direction, $(((A/U)\backslash V)/U)\backslash V$. Deriving this category from `p`, of category $A/B$, and `g`, of category $(((B/U)\backslash V)/U)\backslash V$, takes a composition of degree four, and so the grammar `Deep` extends the [recursive chart](../spines.qvr.md).
 
-The chart checker treats the unary rules as potential cycles. Each
-application of these rules, though, consumes either a slash on the secondary
-functor or a stack entry, so we set the tolerance to zero and allow enough
-iterations to remove and restore the four arguments. The tests also reverse
-one slash in the selecting word, compose backward, and confirm that a
-composition of degree one still has exactly one proof.
+The chart checker treats the unary rules as potential cycles. Each application of these rules, though, consumes either a slash on the secondary functor or a stack entry, so `Deep` sets the tolerance to zero and allows enough iterations to remove and restore the four arguments.
+
+The test below counts the proofs of four strings. It expects one proof of *p g check*, none when `wrong` replaces `check` and thereby reverses one slash of the category sought, one proof when `g` composes backward with `left`, and one proof of the degree-one composition *p fun zero*.
 
 ```qvr
 import ccg.spines as R
@@ -58,13 +50,9 @@ test "a four-argument mixed composition has a single proof" [numbers=float64, fu
 
 ## Lifting D twice
 
-The functor `inner` requires an argument of category $(B/U)\backslash V$.
-Lifting twice changes the result of this embedded functor from $B$ to $T$,
-yielding $(T/U)\backslash V$ with both arguments in their original
-positions, as the [iterated rule](../spines.qvr.md#iterating-the-lift-inside-d)
-specifies. Using the same lexicon with just the D rules and application also
-lets us check that the degree-one composition above cannot be obtained by
-treating D as a rule of degree zero.
+The functor `inner` requires an argument of category $(B/U)\backslash V$. Lifting twice changes the result of this embedded functor from $B$ to $T$, yielding $(T/U)\backslash V$ with both arguments in their original positions, as the [iterated rule](../spines.qvr.md#iterating-the-lift-inside-d) specifies. The grammar `Lift` uses the same lexicon with only the D rules and application.
+
+The test expects one proof with `inner` as a forward primary and one with `rev` as a backward primary. It expects none of *inner fun zero*, since D yields $A/((T/U)\backslash V)$ and `zero` seeks $A/T$. And it expects none of *p fun zero*, so the degree-one composition of the first test is not available as a D step of degree zero.
 
 ```qvr
 deduction Lift[W = std.semiring.Counting] : Word -> Word [start=S, depth=16, tolerance=0.0]
@@ -85,13 +73,9 @@ test "a primary argument with two slashes is lifted in either direction" [number
 
 ## Which slash licenses each step?
 
-When `p` and `g` compose at degree three, the innermost slash changes from
-free to harmonic, while the two outer slashes retain their stars. Replacing
-the free innermost slash with a star, as in `g*`, blocks the composition. In
-the D derivation, the two embedded slashes require different permissions.
-Thus `fun` combines with `inner` because its free slash licenses both lifts,
-as required by the [modal rules for D](../modal.qvr.md#d-and-type-raising),
-and the harmonic and crossed variants `h` and `x` each fail one of them.
+The grammar `Marked` gives the same words slash modes. When `p` and `g` compose at degree three, the innermost slash changes from free to harmonic, while the two outer slashes retain their stars. Replacing the free innermost slash with a star, as in `g*`, blocks the composition.
+
+In the D derivation, the two embedded slashes of `inner` require different permissions, since the forward slash of the secondary agrees in direction with one and disagrees with the other. Thus `fun` combines with `inner` because its free slash licenses both lifts, as required by the [modal rules for D](../modal.qvr.md#d-and-type-raising), and the harmonic and crossed variants `h` and `x` each fail at least one of them.
 
 ```qvr
 deduction Marked[W = std.semiring.Counting] : Word -> Word [start=S, depth=16, tolerance=0.0]
@@ -121,5 +105,4 @@ test "only B ignores the two outer markings" [numbers=float64, fuel=4000000] =
     expect marked(sentence=["inner", "x", "d"]) == 0 within 1e-9
 ```
 
-The [conformance tests](conformance.qvr.md#degree-and-arity) obtain the
-degree-four category from the category operation directly.
+Each expectation in this example is a proof count for one string in one small lexicon. The [conformance tests](conformance.qvr.md#degree-and-arity) obtain the degree-four category from the category operation directly.

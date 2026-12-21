@@ -3,35 +3,21 @@ title: "Composing over a variable number of slashes"
 description: "Decomposes composition into unary and binary chart steps, so that a grammar can compose at any degree, modal or plain."
 ---
 
-In a composition of degree $n$, each of the $n$ transferred slashes can
-point in either direction ([Eisner, 1996, §2, (4)](https://doi.org/10.3115/981863.981874)).
-A chart rule with a fixed number of premises and a fixed pattern for each
-can state only one degree and one assignment of directions at a time, so the
-[finite schemata](../ccg.qvr.md#mixed-directions) instantiate the $2^n$
-combinations for each $n$ up to three in advance. A grammar whose analyses
-need a higher degree, as analyses of cross-serial dependencies with several
-verbs may, would have to add a schema for each degree it uses.
+How does a grammar compose at a degree that it does not fix in advance? In a composition of degree $n$, each of the $n$ transferred slashes can point in either direction ([Eisner, 1996, §2, (4)](https://doi.org/10.3115/981863.981874)). A chart rule with a fixed number of premises and a fixed pattern for each can state only one degree and one assignment of directions at a time, so the [finite schemata](../ccg.qvr.md#mixed-directions) instantiate the $2^n$ combinations for each $n$ up to three in advance. A grammar whose analyses need a higher degree, as analyses of cross-serial dependencies with several verbs may, would have to add a schema for each degree it uses.
 
-This module instead determines the degree as it combines two constituents.
-It decomposes a composition into unary steps that remove the arguments of
-the secondary functor one at a time, a single binary step that matches what
-remains against the category the primary seeks, and unary steps that
-restore the arguments around the primary's result. The same decomposition
-gives the [modal](modal.qvr.md) rule at any degree and an iterated form of
-the D combinator.
+The signatures in this module determine the degree as the chart combines two constituents. They decompose a composition into unary steps that remove the arguments of the secondary functor one at a time, a single binary step that matches what remains against the category the primary seeks, and unary steps that restore the arguments around the primary's result. The same decomposition gives the [modal](modal.qvr.md) rule at any degree and an iterated form of the D combinator.
+
+The module defines seven signatures and no tests. The [deeper examples](examples/deeper.qvr.md) check each recursive signature on a few strings at a degree beyond the finite schemata, and a [host check](../../checks/test_ccg_formalisms.py) compares the plain charts with direct substitution on all sixteen assignments of directions at degree four.
 
 ## Separating intermediate items from constituents
 
-As the chart removes arguments from a category, it puts each argument and
-its slash on a stack $\alpha$, with the innermost removed slash on top.
-Restoring an argument removes one entry from that stack. The restoration
-uses two rules over items of the form `Rebuild(I, J, X, α)`:
+As the chart removes arguments from a category, it puts each argument and its slash on a stack $\alpha$, with the innermost removed slash on top. Restoring an argument removes one entry from that stack. The restoration uses two rules over items of the form `Rebuild(I, J, X, α)`:
 
 $$\frac{\mathrm{Rebuild}(i, j, X, |_e W :: \alpha)}{\mathrm{Rebuild}(i, j, X|_e W, \alpha)}\ \text{pop} \qquad\qquad \frac{\mathrm{Rebuild}(i, j, X, \langle\rangle)}{[i, j, X]}\ \text{finish}$$
 
-Since the result becomes a `span` only once the stack is empty, a
-coordinator or a grammar-specific rule over `span` cannot take a partially
-reconstructed category as a constituent.
+Since the result becomes a `span` only once the stack is empty, a coordinator or a grammar-specific rule over `span` cannot take a partially reconstructed category as a constituent.
+
+A signature writes the stack as a nested term. `Stop` is the empty stack, and `e(A, W)` is the stack `A` with the argument `W` and a slash of direction `e` on top. `Stack` declares the item `Rebuild`, the two stack ends `Stop` and `Emit`, and the rule `finish`. `PlainStack` adds `pop` for the plain slashes together with the application rules of `categorial`, and `MarkedStack` adds the corresponding rule for the slashes of the four-mode calculus together with `ModalApplication`, restoring each slash with the mode `P` it had on the stack.
 
 ```qvr
 import categorial as C
@@ -55,33 +41,17 @@ export deduction signature MarkedStack
 
 ## B in either direction
 
-Beginning with the outermost slash, we remove arguments from the secondary
-functor until the remaining category matches the one the primary functor
-seeks:
+`RecursiveComposition` removes arguments from the secondary functor, beginning with the outermost slash, until the remaining category matches the one the primary functor seeks:
 
 $$\frac{[i, j, Y|_e W]}{\mathrm{Scan}(i, j, Y, \langle |_e W \rangle)}\ \text{start} \qquad\qquad \frac{\mathrm{Scan}(i, j, Y|_e W, \alpha)}{\mathrm{Scan}(i, j, Y, |_e W :: \alpha)}\ \text{peel}$$
 
 $$\frac{[i, k, X/Y] \qquad \mathrm{Scan}(k, j, Y, \alpha)}{\mathrm{Rebuild}(i, j, X, \alpha)}\ \text{forward} \qquad\qquad \frac{\mathrm{Scan}(i, k, Y, \alpha) \qquad [k, j, X\backslash Y]}{\mathrm{Rebuild}(i, j, X, \alpha)}\ \text{backward}$$
 
-We then restore the arguments around the result of the primary, which
-preserves each argument's position and the direction of its slash. A
-composition of degree $n$ thus takes $2n + 2$ inferences: one `start`,
-$n - 1$ applications of `peel`, the binary step, $n$ applications of `pop`,
-and `finish`.
+The rules of `PlainStack` then restore the arguments around the result of the primary, which preserves each argument's position and the direction of its slash. A composition of degree $n$ thus takes $2n + 2$ inferences: one `start`, $n - 1$ applications of `peel`, the binary step, $n$ applications of `pop`, and `finish`.
 
-Since `start` removes at least one argument, a match at degree zero can
-arise only by application, which the chart inherits from the base signature.
-Each composition thus has a single derivation in the chart, as the
-[counting grammars](examples/deeper.qvr.md) confirm at degree four.
+Since `start` removes at least one argument, a match at degree zero can arise only by application, which the chart inherits from `PlainStack`. And since the categories are ground, the category that the primary seeks matches the secondary at no more than one depth. Each composition should thus have a single derivation in the chart, which the [counting grammars](examples/deeper.qvr.md) check at degrees one and four.
 
-A potential worry is that a chart with unary rules over growing stacks need
-not terminate. While the termination check does treat these rules as
-potential cycles, each application consumes either a slash of the secondary
-functor or a stack entry, and only the binary step extends a span. The
-intermediate items over a span are thus bounded by the arity of the
-categories over it, and the counting grammars can set `tolerance=0.0`. The
-bound does not extend to a grammar whose other rules derive categories of
-unbounded arity.
+A potential worry is that a chart with unary rules over growing stacks need not terminate. While the termination check does treat these rules as potential cycles, each application consumes either a slash of the secondary functor or a stack entry, and only the binary step extends a span. The intermediate items over a span are thus bounded by the arity of the categories over it, and the counting grammars can set `tolerance=0.0`. This argument does not extend to a grammar whose other rules derive categories of unbounded arity.
 
 ```qvr
 export deduction signature RecursiveComposition
@@ -96,21 +66,13 @@ export deduction signature RecursiveComposition
 
 ## Modal B
 
-The last slash removed from the secondary category is the innermost of those
-transferred to the result. In the
-[four-mode calculus](modal.qvr.md#generalized-composition), the primary
-slash and this innermost slash determine which rule applies, so the binary
-step inspects the top of the stack:
+The last slash removed from the secondary category is the innermost of those transferred to the result. In the [four-mode calculus](modal.qvr.md#generalized-composition), the primary slash and this innermost slash determine which rule applies, so the binary step of `RecursiveModalComposition` inspects the top of the stack. For a forward primary, the step is
 
 $$\frac{[i, k, X/_{p} Y] \qquad \mathrm{Scan}(k, j, Y, |^{q}_e Z :: \alpha)}{\mathrm{Rebuild}(i, j, X|^{r}_e Z, \alpha)}$$
 
-where $r$ is the harmonic mode if $e$ is forward and $p$ and $q$ both
-license harmonic composition, and the crossed mode if $e$ is backward and
-both license crossed composition. The slashes beneath the top of the stack
-are restored with their modes unchanged. A `Star` on an outer slash, for
-instance, survives composition, because that slash is transferred without
-entering into the mode check
-([Kuhlmann, Koller, & Satta, 2010, §4.1, Figure 4](https://aclanthology.org/P10-1055/)).
+where $r$ is `Harmonic` if $e$ is forward and $p$ and $q$ are each `Harmonic` or `Free`, and $r$ is `Crossed` if $e$ is backward and $p$ and $q$ are each `Crossed` or `Free`. The step has no instance for any other combination. The backward step is the mirror image, with a backward $e$ as the harmonic case.
+
+The binary step restores the top of the stack itself, with the mode $r$, and `pop_marked` restores the slashes beneath it with their modes unchanged. A `Star` on an outer slash, for instance, survives composition, because that slash is transferred without entering into the mode check ([Kuhlmann, Koller, & Satta, 2010, §4.1, Figure 4](https://aclanthology.org/P10-1055/)).
 
 ```qvr
 export deduction signature RecursiveModalComposition
@@ -127,22 +89,9 @@ export deduction signature RecursiveModalComposition
 
 ## Iterating the lift inside D
 
-In [Hoyt and Baldridge (2008, §4.2, (41))](https://aclanthology.org/P08-1038/),
-lifting the secondary functor $Y/W$ gives $(Y/Z)/(W/Z)$. Applying the same
-operation to a further argument $V$ gives $((Y/Z)/V)/((W/Z)/V)$. In this
-iteration, the number of lifts counts the arguments transferred *within* the
-argument of the primary functor. The secondary functor still contributes a
-single slash.
+In [Hoyt and Baldridge (2008, §4.2, (41))](https://aclanthology.org/P08-1038/), lifting the secondary functor $Y/W$ gives $(Y/Z)/(W/Z)$. Applying the same operation to a further argument $V$ gives $((Y/Z)/V)/((W/Z)/V)$. In this iteration, the number of lifts counts the arguments transferred within the argument of the primary functor, and the secondary functor still contributes a single slash.
 
-For instance, combining $X/((Y/Z)\backslash V)$ with $Y/W$ gives
-$X/((W/Z)\backslash V)$, with the
-[interpretation](semantics.qvr.md#sharing-and-embedding)
-$\lambda h.\ f\ (\lambda v\ z.\ g\ (h\ v\ z))$. The chart descends through
-the argument of the primary, stacking its slashes, until it reaches the
-result $Y$ of the secondary. It then replaces $Y$ with $W$ and restores the
-stacked slashes. The outer slash of the result is held in `Emit` at the
-bottom of the stack until the embedded argument has been reconstructed.
-Requiring at least one entry above it rules out degree zero.
+For instance, combining $X/((Y/Z)\backslash V)$ with $Y/W$ gives $X/((W/Z)\backslash V)$, with the [interpretation](semantics.qvr.md#sharing-and-embedding) $\lambda h.\ f\ (\lambda v\ z.\ g\ (h\ v\ z))$. `LiftedDistribution` descends through the argument of the primary, stacking its slashes, until it reaches the result $Y$ of the secondary. It then replaces $Y$ with $W$ and restores the stacked slashes. The outer slash of the result is held in `Emit` at the bottom of the stack until the embedded argument has been reconstructed, and its direction is that of the secondary slash. The two `seek` rules require the argument of the primary to be a functor, which rules out degree zero.
 
 ```qvr
 export deduction signature LiftedDistribution
@@ -156,15 +105,7 @@ export deduction signature LiftedDistribution
     rules seek_right[e in {Fwd, Bwd}], seek_left[e in {Fwd, Bwd}], descend[i in {Fwd, Bwd}], emit[e in {Fwd, Bwd}]
 ```
 
-To generalize the single-argument schemata in (26)–(27) of Hoyt and Baldridge
-(2008) to
-marked slashes, we stipulate that the secondary slash must license each
-lift. We compare its direction first with that of the outer primary slash
-and then with that of each embedded slash. A sequence containing both
-harmonic and crossed steps thus requires a free secondary slash, as it does
-in the [fixed-degree rule](modal.qvr.md#d-and-type-raising). We note that
-this generalization is ours: Hoyt and Baldridge state the modal conditions
-for one embedded slash only.
+`LiftedModalDistribution` generalizes the single-argument schemata in (26)–(27) of Hoyt and Baldridge (2008) to any number of embedded slashes by requiring the secondary slash to license each lift. A `seek` rule compares the direction of the secondary slash with that of the outer primary slash, and `descend_marked` compares it with that of each embedded slash in turn. Agreement requires both modes to be `Harmonic` or `Free` and leaves the slash `Harmonic` in the result, and disagreement requires both to be `Crossed` or `Free` and leaves it `Crossed`. A sequence containing both harmonic and crossed steps thus requires a free secondary slash, as it does in the [fixed-degree rule](modal.qvr.md#d-and-type-raising). This generalization is my own, since Hoyt and Baldridge state the modal conditions for one embedded slash only.
 
 ```qvr
 export deduction signature LiftedModalDistribution
@@ -181,10 +122,7 @@ export deduction signature LiftedModalDistribution
     rules found_marked[i in {ModeFwd, ModeBwd}], emit_marked[e in {ModeFwd, ModeBwd}]
 ```
 
-The [deeper examples](examples/deeper.qvr.md) exercise each signature at a
-degree beyond the finite schemata. For the same operations on a single pair
-of categories, with the degree as an argument, see
-[`compose` and `lifted`](rules.qvr.md#composition).
+The [deeper examples](examples/deeper.qvr.md) run each of the four recursive signatures at a degree beyond the finite schemata. For the same operations on a single pair of categories, with the degree as an argument, see [`compose` and `lifted`](rules.qvr.md#composition).
 
 ## References
 
