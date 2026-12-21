@@ -5,28 +5,30 @@ description: "Represents sort hierarchies with multiple inheritance, with subtyp
 
 Can a sign be both nominal and verbal? An English gerund such as *Jo's
 singing the song* suggests that it can, since the phrase has the external
-distribution of a noun phrase and the internal structure of a verb phrase. To
-answer the question for a particular grammar, we need to know which sorts, if
-any, the grammar allows to be subtypes of both *nominal* and *verbal*.
+distribution of a noun phrase and the internal structure of a verb phrase.
+The answer for a particular grammar depends on which sorts, if any, that
+grammar allows to be subtypes of both *nominal* and *verbal*.
 
 This module represents a sort hierarchy as a list of declared subtype
-relations and provides (i) the subtype test, (ii) a check that the
-declarations are acyclic, and (iii) the meet and join of sorts, which
-[feature structures](structures.qvr.md) use to combine the sort requirements
-on a node and [graph comparison](comparison.qvr.md) uses to generalize them.
+relations and provides three operations on it: (i) the subtype test; (ii) a
+check that the declarations are acyclic; and (iii) the meet and join of
+sorts, which [feature structures](structures.qvr.md) use to combine the sort
+requirements on a node and which [graph comparison](comparison.qvr.md) uses
+to generalize them.
 
 ## Sorts and declarations
 
-There are three kinds of sort. `AnySort` is the sort of every value, which we
-write $\top$. `Kind(a)` is a structured sort named $a$, and `Symbol(a)` is an
-atomic value named $a$. We distinguish a structured sort from an atomic symbol
+There are three kinds of sort. `AnySort` is the sort of every value, written
+$\top$ below. `Kind(a)` is a structured sort named $a$, and `Symbol(a)` is an
+atomic value named $a$. A structured sort is distinct from an atomic symbol
 that happens to have the same name: `Kind("sg")` and `Symbol("sg")` are
-distinct sorts, and only the former can have subtypes or attributes.
+different sorts, and only the former can have subtypes or attributes.
 
 A `Hierarchy` is a finite list of declarations `Below(a, b)`, each of which
 states that the kind $a$ is an immediate subtype of the kind $b$. A sort can
 be declared below several sorts, and so the hierarchy permits [multiple
-inheritance](https://en.wikipedia.org/wiki/Multiple_inheritance).
+inheritance](https://en.wikipedia.org/wiki/Multiple_inheritance). The block
+below declares both types.
 
 ```qvr
 import std.data as D
@@ -44,8 +46,8 @@ export family Hierarchy : Type deriving (Eq, Show)
 ## The subtype order
 
 Let $E$ be the set of declared pairs $(a, b)$ and $E^{\ast}$ its
-reflexive-transitive closure on names. The subtype relation $\le$ is the least
-relation on sorts that satisfies the following three clauses.
+reflexive-transitive closure on names. The subtype relation $\le$ is the
+least relation on sorts that satisfies the following three clauses.
 
 $$
 x \le \top
@@ -56,10 +58,13 @@ x \le x
 $$
 
 A symbol is thus a subtype only of itself and of $\top$, and a kind that no
-declaration mentions is comparable only with itself and $\top$. To decide
-$\mathtt{Kind}(a) \le \mathtt{Kind}(b)$, we search upward from $a$ through its
-immediate supertypes, tracking the sorts already visited along the current
-path so that the search terminates even on a cyclic list of declarations.
+declaration mentions is comparable only with itself and $\top$.
+
+`subtype` decides the relation. For two kinds, the private `reaches` searches
+upward from $a$ through its immediate supertypes, recording the names already
+visited along the current path and refusing to revisit them. The search thus
+terminates on any finite list of declarations, including a cyclic one, and it
+returns `true` just in case some chain of declarations leads from $a$ to $b$.
 
 ```qvr
 #! Check whether `x` is a subtype of `y`, visiting each named sort at most once
@@ -97,13 +102,18 @@ define reaches(h : Hierarchy, a : String, b : String, seen : D.List[String], edg
 ## Checking strictness
 
 For $\le$ to be a [partial
-order](https://ncatlab.org/nlab/show/partial+order), it must be antisymmetric,
-and this holds just in case the declarations contain no cycle. Declaring $a$
-to be an immediate subtype of $b$ commits us to excluding $b$ as a subtype of
+order](https://ncatlab.org/nlab/show/partial+order), it must be
+antisymmetric, and this holds just in case the declarations contain no cycle.
+Declaring $a$ to be an immediate subtype of $b$ excludes $b$ as a subtype of
 $a$, and so `valid` checks, for each declared pair $(a, b)$, that $b \not\le
 a$. Since $\le$ is reflexive and transitive, this single condition rules out
 both a declaration that $a$ is below itself and a sequence of declarations
 that together imply as much.
+
+No other operation in this module calls `valid`. The claims about meets and
+joins below assume a hierarchy for which it returns `true`. On a cyclic
+hierarchy two distinct kinds can each be a subtype of the other, and the
+bound that the search returns then depends on the order of the declarations.
 
 ```qvr
 #! Check the strict subtype declarations for cycles.
@@ -124,7 +134,7 @@ define check(h : Hierarchy, edges : Hierarchy) : Bool !{} =
 
 ## Finding a bound
 
-In unifying two descriptions we want the most general sort that satisfies
+Unifying two descriptions calls for the most general sort that satisfies
 both, that is, their greatest lower bound in the subtype order. For a finite
 set $R$ of required sorts, the *meet* $\bigwedge R$ is the sort $m$ such that
 
@@ -134,19 +144,23 @@ m \le r \text{ for all } r \in R
 l \le m \text{ for every } l \text{ such that } l \le r \text{ for all } r \in R
 $$
 
-In generalizing two descriptions we want their least upper bound, the *join*
+Generalizing two descriptions calls for their least upper bound, the *join*
 $\bigvee R$, which is defined by the same conditions with the order reversed.
-Reversing the order thus lets us use the same search in both cases: the flag
-`down` selects the direction.
+One search thus serves both cases, with the flag `down` selecting the
+direction: `true` for a meet and `false` for a join.
 
-The search has two steps. We first collect the lower (or upper) bounds of $R$
-among a finite set of candidates, and we then look for a candidate that is
-above (or below) all the others. Restricting attention to the candidates is
-sound because the meet of two or more sorts, when it exists, is a member of
-$R$, or $\top$, or a kind strictly below some kind in $R$, and a kind that is
-strictly below another must occur as the first member of a declared pair.
-Thus, apart from the sorts in $R$ and $\top$, we need consider only sorts
-that occur in a declaration.
+The search has two steps. `candidates` first collects the lower (or upper)
+bounds of $R$ among a finite set of candidate sorts, and `greatest`, defined
+in the next section, then looks for a candidate that is above (or below) all
+the others.
+
+Restricting attention to the candidates is sound for the following reason.
+A lower bound of two or more sorts is a member of $R$, or $\top$, or a kind
+strictly below some kind in $R$, and a kind that is strictly below another
+must occur as the first member of a declared pair. Thus, apart from the sorts
+in $R$ and $\top$, only sorts that occur on the lower side of a declaration
+need be considered, and these are the sorts that `endpoints` gathers. The
+argument for upper bounds is the same with the second member of each pair.
 
 ```qvr
 define before(h : Hierarchy, down : Bool, x : Sort, y : Sort) : Bool !{} =
@@ -192,11 +206,16 @@ set $\lbrace a, b \rbrace$ has two maximal lower bounds and thus no meet. A
 further requirement that the node be of sort $c$ resolves this
 indeterminacy, since $\bigwedge \lbrace a, b, c \rbrace = c$.
 
-Meets of this kind do not decompose into binary steps: $(a \wedge b) \wedge c$
-is undefined though $\bigwedge \lbrace a, b, c \rbrace$ is not. We thus
-collect all the requirements on a node before looking for a unique bound.
-The meet of the empty set is $\top$, and the meet of a single sort is that
-sort.
+Meets of this kind do not decompose into binary steps, since $(a \wedge b)
+\wedge c$ is undefined though $\bigwedge \lbrace a, b, c \rbrace$ is not.
+`meet_all` thus takes all the requirements on a node at once and looks for a
+unique bound among them. The meet of the empty list is $\top$, and the meet
+of a single sort is that sort, whether or not any declaration mentions it.
+
+The block below defines `meet_all` together with the two private operations
+that complete the search. `dominates` tests whether a candidate bounds every
+sort in a list, and `greatest` returns the first candidate that bounds all
+the candidates, or `D.None` if there is none.
 
 ```qvr
 #! Find the meet of all the sorts required at a node. The meet may exist even
@@ -239,24 +258,32 @@ define dominates(h : Hierarchy, down : Bool, candidate : Sort, xs : D.List[Sort]
 Failure to find a meet has two possible sources. Either the requirements are
 inconsistent, in that they have no common subtype, or they admit several
 maximal common subtypes without a unique most general one. In both cases
-`meet` returns `D.None`.
+`meet` returns `D.None`, and its result does not say which case arose.
 
 A hierarchy in which the second source of failure never arises is [bounded
 complete](https://en.wikipedia.org/wiki/Bounded_complete_poset): every set of
 sorts with a lower bound has a greatest one. This is the condition that
 [Carpenter (1992)](https://doi.org/10.1017/CBO9780511530098) imposes on type
-hierarchies, stated there for the dual order. One might object that the
-module should enforce the condition when a hierarchy is declared. While doing
-so would make unification fail only on inconsistency, it would also reject
-hierarchies whose problematic pairs never co-occur on a node, and so we leave
-the condition unchecked and report the failure at the point where a
-description requires the missing meet. The order of the declarations cannot
-resolve a choice between incomparable bounds.
+hierarchies, stated there for the dual order.
+
+One might object that the module should enforce the condition when a
+hierarchy is declared. While doing so would make unification fail only on
+inconsistency, it would also reject hierarchies whose problematic pairs never
+co-occur on a node. I thus leave the condition unchecked, and the failure is
+reported at the point where a description requires the missing meet. In an
+acyclic hierarchy the order of the declarations cannot resolve a choice
+between incomparable bounds.
 
 Joins fail less often, because $\top$ is an upper bound of every set of
 sorts. The join of two distinct symbols, for instance, is $\top$. But a join
 can still be undefined: in the hierarchy above, $c$ and $d$ have the two
 minimal upper bounds $a$ and $b$.
+
+The documentation examples below check four cases for `meet` and `valid` and
+two for `join`: a unique common subtype, two incomparable common subtypes, a
+symbol against a kind of the same name, a two-element cycle, a declared
+common supertype, and two symbols whose only common supertype is $\top$. They
+do not check an undefined join.
 
 ```qvr
 #! Return the most general common subtype if it is unique. The order of the
@@ -277,12 +304,12 @@ export define join(h : Hierarchy, x : Sort, y : Sort) : D.Option[Sort] !{} =
     bound(h, false, D.Cons(x, D.Cons(y, D.Nil)))
 ```
 
-For the use of meets in solving a description, see [feature
-structures](structures.qvr.md), and for the use of joins, see [graph
-comparison](comparison.qvr.md). [Appropriateness](appropriateness.qvr.md)
-uses the subtype test to decide which attribute declarations a node inherits.
-The [structure sharing examples](examples/conformance.qvr.md) test the case
-of three requirements imposed in either order.
+[Feature structures](structures.qvr.md) use meets in solving a description,
+and [graph comparison](comparison.qvr.md) uses joins.
+[Appropriateness](appropriateness.qvr.md) uses the subtype test to decide
+which attribute declarations a node inherits. The [structure sharing
+examples](examples/conformance.qvr.md) test the case of three requirements
+imposed in either order.
 
 ## References
 

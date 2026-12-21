@@ -3,23 +3,22 @@ title: "When do two descriptions agree?"
 description: "Unifies, compares, and generalizes feature bundles with atomic values, using a canonical form to decide agreement."
 ---
 
-A noun phrase specified for number may be underspecified for person. If we
-require this noun phrase to agree with an expression specified for person but
-underspecified for number, we can infer the values of both features for both
-expressions. In *the dog barks*, for instance, the verb requires a third
-person singular subject, the noun contributes singular number, and nothing
-conflicts. In *the dogs barks*, the two requirements on number cannot both
-hold.
+A noun phrase specified for number may be underspecified for person. If it
+must agree with an expression that is specified for person but underspecified
+for number, the values of both features follow for both expressions. In *the
+dog barks*, for instance, the verb requires a third person singular subject,
+the noun contributes singular number, and nothing conflicts. In *the dogs
+barks*, the two requirements on number cannot both hold.
 
 [Unification](https://en.wikipedia.org/wiki/Unification_(computer_science))
 makes this reasoning precise ([Kay,
 1979](https://doi.org/10.3765/bls.v5i0.3262)): it combines two partial
 descriptions into the least informative description that entails both, and it
-fails when no such description exists. This module implements unification, the
-information order it respects, and its dual for *feature bundles*, which we
-take to be descriptions wherein every attribute has an atomic value. To allow
-a value to have attributes of its own, or to require that two paths lead to
-the same value, we can use [feature structures](structures.qvr.md).
+fails when no such description exists. This module implements unification,
+the information order that it respects, and its dual for *feature bundles*,
+by which I mean descriptions wherein every attribute has an atomic value. A
+description whose values have attributes of their own, or which requires two
+paths to lead to the same value, is a [feature structure](structures.qvr.md).
 
 ## Bundles as partial functions
 
@@ -42,9 +41,14 @@ $$
 $$
 
 and two consistent bundles that differ only in the order or the repetition of
-their pairs denote the same function. The operation `lookup` reads a bundle as
-written, returning the value of the first pair for an attribute, which is
-$\mathrm{den}(B)(k)$ whenever $B$ is consistent.
+their pairs denote the same function.
+
+The block below declares the type and its one accessor. `lookup` reads a
+bundle as written: it returns the value of the first pair for the attribute
+and `D.None` if there is no such pair. The result is $\mathrm{den}(B)(k)$
+whenever $B$ is consistent, and for an inconsistent bundle it depends on the
+order of the pairs. Both declarations have the empty effect row and neither
+can fail.
 
 ```qvr
 import std.data as D
@@ -67,18 +71,21 @@ export define lookup(key : String, bundle : Bundle) : D.Option[String] !{} =
 
 ## A canonical form
 
-Stating twice that a noun phrase is singular leaves the description equivalent
-to stating it once. Adding a plural specification makes the description
-inconsistent. To decide both questions, we bring a bundle into a canonical
-form: its pairs sorted by attribute, with one pair for each attribute.
+Stating twice that a noun phrase is singular leaves the description
+equivalent to stating it once, while adding a plural specification makes the
+description inconsistent. Both questions are decided by bringing a bundle
+into a canonical form, in which the pairs are sorted by attribute under the
+string order `D.ord_string` and each attribute occurs in exactly one pair.
 
-The operation `insert` adds one pair to a bundle already in this form. It
-places a fresh attribute in order, leaves the bundle unchanged if the same
-pair is present, and fails if the attribute is present with another value.
-The operation `collect` inserts every pair of one bundle into another. Thus
-`collect(B, Empty)` is defined just in case $B$ is consistent, and two
-consistent bundles have the same canonical form just in case they denote the
-same partial function.
+The two private operations below construct this form. `insert` adds one pair
+to a bundle that is already canonical: it places a fresh attribute in order,
+returns the bundle unchanged if the same pair is present, and returns
+`D.None` if the attribute is present with another value. `collect` inserts
+every pair of its first argument into its second. Thus `collect(B, Empty)` is
+defined just in case $B$ is consistent, and two consistent bundles have the
+same canonical form just in case they denote the same partial function.
+Neither operation checks that its `into` argument is canonical, and the
+exported operations only ever pass one that is.
 
 ```qvr
 define insert(key : String, value : String, into : Bundle) : D.Option[Bundle] !{} =
@@ -119,11 +126,11 @@ define collect(source : Bundle, into : Bundle) : D.Option[Bundle] !{} =
 
 ## Unification
 
-Partial functions are ordered by extension. We say that $f$ *subsumes* $g$,
+Partial functions are ordered by extension. A function $f$ *subsumes* $g$,
 written $f \sqsubseteq g$, just in case $g$ is defined wherever $f$ is and
-agrees with it there. This is the order of increasing information: the empty
-bundle, which denotes the nowhere-defined function $\bot$, subsumes every
-bundle.
+agrees with it there. This is the order of increasing information, and so the
+empty bundle, which denotes the nowhere-defined function $\bot$, subsumes
+every consistent bundle.
 
 $$
 f \sqsubseteq g \iff \forall k \in \mathrm{dom}(f).\ k \in \mathrm{dom}(g)
@@ -144,14 +151,20 @@ $$
 If the two functions disagree on some shared attribute, $f \sqcup g$ is
 undefined.
 
-The operation `unify` computes this join by collecting the right bundle into
-the empty bundle and then the left bundle into the result. It returns
-`D.None` when either bundle is inconsistent or when the two conflict, and it
-otherwise returns the join in canonical form. Since the canonical form does
-not depend on the order of insertion, unification is commutative,
-associative, and idempotent on the bundles for which it is defined. The
-[agreement example](examples/attributes.qvr.md) tests commutativity for
-person and number.
+`unify` computes this join by collecting the right bundle into the empty
+bundle and then the left bundle into the result. It returns `D.None` when
+either bundle is inconsistent or when the two conflict, and it otherwise
+returns the join in canonical form. Since the canonical form does not depend
+on the order of insertion, `unify` is commutative and associative wherever it
+is defined, and unifying a consistent bundle with itself returns its
+canonical form, which is the bundle itself only if it was already canonical.
+
+These laws follow from the definition, and nothing in the module proves them
+mechanically. The five expectations in the documentation example below check
+one conflict across bundles, the empty bundle as a right identity, an
+inconsistent argument on each side, and one join that reorders its pairs. The
+[agreement example](examples/attributes.qvr.md) checks commutativity for one
+pair of descriptions, person and number.
 
 ```qvr
 #! Unify the two bundles. Unification fails if the constraints conflict within a
@@ -180,17 +193,23 @@ $$
 f \sqsubseteq g \iff f \sqcup g = g
 $$
 
-We thus test whether `general` subsumes `specific` by asking whether unifying
-the two yields the canonical form of `specific`. An inconsistent bundle
-denotes no partial function, and so it neither subsumes nor is subsumed by any
-bundle.
+`subsumes` thus tests whether `general` subsumes `specific` by asking whether
+unifying the two yields the canonical form of `specific`. An inconsistent
+bundle denotes no partial function, and so it neither subsumes nor is
+subsumed by any bundle: the operation returns `false` whenever either
+argument is inconsistent.
 
 A potential worry is that this choice departs from the convention on which an
-inconsistent description is the greatest element $\top$ of the order, subsumed
-by everything. While adding $\top$ would turn the order into a lattice, it
-would also make `subsumes` true of a pair whose second member describes no
-expression at all, and a grammar that checks subsumption before combining two
-constituents would need to exclude that case separately.
+inconsistent description is the greatest element $\top$ of the order,
+subsumed by everything. While adding $\top$ would turn the order into a
+lattice, it would also make `subsumes` true of a pair whose second member
+describes no expression at all, and a grammar that checks subsumption before
+combining two constituents would need to exclude that case separately. I thus
+leave $\top$ out.
+
+The documentation example checks the least element in both directions and
+the inconsistent case on the right. It does not check an inconsistent bundle
+on the left.
 
 ```qvr
 #! Check whether the first bundle subsumes the second.
@@ -211,19 +230,22 @@ export define subsumes(general : Bundle, specific : Bundle) : Bool !{} =
 
 ## Generalization
 
-What can we infer about an expression if we know that it is either third
-person singular or third person plural? We know that it is third person,
-though we cannot infer its number. The *generalization* of two bundles is the
-most informative description that subsumes both, that is, their meet. Viewing
-the functions as sets of pairs, the meet is their intersection.
+What follows about an expression that is known to be either third person
+singular or third person plural? It is third person, though its number is
+not determined. The *generalization* of two bundles is the most informative
+description that subsumes both, that is, their meet. Viewing the functions as
+sets of pairs, the meet is their intersection.
 
 $$
 f \sqcap g = \lbrace (k, v) : f(k) = v \text{ and } g(k) = v \rbrace
 $$
 
 Unlike the join, the meet of two consistent bundles always exists, since the
-intersection of two functions is a function. The operation `generalize` thus
-fails only when one of its arguments is inconsistent.
+intersection of two functions is a function. `generalize` thus returns
+`D.None` only when one of its arguments is inconsistent, and it otherwise
+returns the meet in canonical form, since the local `intersection` keeps a
+subsequence of a canonical bundle. The documentation example checks the one
+case just described.
 
 ```qvr
 #! Return the attribute–value pairs that the two consistent bundles have in
@@ -254,13 +276,13 @@ where
                     return shared
 ```
 
-Bundles under subsumption thus form a partial order with a least element,
-total meets, and partial joins. The same three operations are defined for
-graphs with shared values in [feature structures](structures.qvr.md) and
-[graph comparison](comparison.qvr.md), where the order is no longer given by
-set inclusion. To write bundles in a notation closer to the attribute–value
-matrices of the linguistics literature, see [attribute
-notation](notation.qvr.md).
+Consistent bundles, taken up to canonical form, thus form a partial order
+under subsumption with a least element, total meets, and partial joins. The
+same three operations are defined for graphs with shared values in [feature
+structures](structures.qvr.md) and [graph comparison](comparison.qvr.md),
+where the order is no longer given by set inclusion. [Attribute
+notation](notation.qvr.md) writes bundles in a form closer to the
+attribute–value matrices of the linguistics literature.
 
 ## References
 
