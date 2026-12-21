@@ -3,10 +3,11 @@ title: "Chains, selection, and movement"
 description: "Merge and Move as functions on tuples of chains, with a Rules record fixing argument order, locality, and extraction."
 ---
 
-The original definition of a
+How much of a phrase can a later step of a derivation still see? The original
+definition of a
 [minimalist grammar](https://en.wikipedia.org/wiki/Minimalist_grammar) builds
-trees: Merge joins two trees, and Move raises a subtree to the root
-([Stabler, 1997](https://doi.org/10.1007/BFb0052152)). Most of each tree is
+trees, with Merge joining two trees and Move raising a subtree to the root
+([Stabler, 1997](https://doi.org/10.1007/BFb0052152)). But most of each tree is
 inert once it has been built, since later steps can see only the features of
 its head and of the subtrees that still have to move.
 [Stabler & Keenan (2003)](https://doi.org/10.1016/S0304-3975(01)00351-6) thus
@@ -14,16 +15,18 @@ replace the tree with a tuple of *chains*, each pairing a string with the
 features it has yet to check, and restate Merge and Move as inference rules
 over such tuples.
 
-This module defines the values of that formulation: features and lexical
-items, expressions of type `Expression`, and the `Rules` record that sets the
-conditions that differ across proposals in the literature: (i) which side of a
-selector an argument occupies; (ii) how many chains may compete for one
-licensor; (iii) whether a specifier or adjunct is transparent to extraction;
-and (iv) whether head movement, covert movement, and rightward movement are
-available. [`mg.locality`](locality.qvr.md) states the conditions on stores,
-and [`mg.operations`](operations.qvr.md) states Merge and Move as functions
-that return `D.None` when their licensing conditions fail. To fix a lexicon and
-the rules for an entire proof, use the
+This module defines the values of that formulation: (i) features and lexical
+items; (ii) expressions, of type `Expression`; and (iii) the `Rules` record,
+which fixes the conditions on which proposals in the literature differ. Those
+conditions are which side of a selector an argument occupies, how many chains
+may compete for one licensor, whether a specifier or adjunct is transparent to
+extraction, and whether head movement, covert movement, and rightward movement
+are available.
+
+[`mg.locality`](locality.qvr.md) states the conditions on stores, and
+[`mg.operations`](operations.qvr.md) states Merge and Move as functions that
+return `D.None` when their licensing conditions fail. To fix a lexicon and the
+rules for an entire proof, use the
 [derivation interpreter](derivations.qvr.md).
 
 ## Features and lexical items
@@ -42,25 +45,39 @@ $$
 that is, the selectors and licensors that the item checks as a head, then its
 category, then the licensees that its maximal projection checks by moving.
 
-The two families below split this sequence at the category. A `Stack` is the
-positive part and ends in `Cat(f, tail)`, and a `Tail` is the sequence of
-licensees that follows the category. Thus the lexical item
+The families `Stack` and `Tail` split this sequence at the category. A `Stack`
+is the positive part and ends in `Cat(f, tail)`, and a `Tail` is the sequence
+of licensees that follows the category. Thus the lexical item
 $\textit{who} :: d\ {-}\mathit{wh}$ has the stack
 `Cat("d", Lce("wh", End))`, and the head ${=}d\ {+}\mathit{wh}\ c$ has the
 stack `Sel(ByStatus, Separate, "d", Lic(Overt, "wh", Cat("c", End)))`. The
-[feature notation](notation.qvr.md) writes such stacks in a form close to the first of each pair.
+[feature notation](notation.qvr.md) writes such stacks in a form close to the
+first of each pair.
 
 The remaining constructors extend this core. On a selector, `Side` fixes the
-direction of selection and `Incorporation` requests head movement; on a
-licensor, `Strength` distinguishes overt from covert checking. `Valued`,
-`Temporary`, and `Cycle` are licensors that record a value on the chain they
-check or leave its licensee in place (see
-[case valuation](operations.qvr.md#case-valuation)). `All` and `Repeat` are the persistent
-licensor and licensee of [dependency interpretation](dependencies.qvr.md);
-`Adj` and `Deferred` belong to [adjunction](adjunction.qvr.md); `Seek` and
-`Pivot` to [Third Merge](third.qvr.md); `Hypothesis` to
-[missing expressions](hypotheses.qvr.md); and `Annotated` and `Specified` carry
-the [subcategories](selection.qvr.md) of a feature.
+direction of selection and `Incorporation` requests head movement, as a prefix
+or a suffix of the selecting head. On a licensor, `Strength` distinguishes
+overt from covert checking.
+
+Three further licensors belong to
+[case valuation](operations.qvr.md#case-valuation). `Valued` and `Temporary`
+check a licensee and record a value on the chain that bears it, as a `Dotted`
+or a `Checked` entry of that chain's tail, respectively, and `Cycle` attracts a
+chain while leaving its licensee in place. `Extrapose` is the licensee of
+[rightward movement](operations.qvr.md#move).
+
+The other constructors each belong to one extension. `All` and `Repeat` are
+the persistent licensor and licensee of
+[dependency interpretation](dependencies.qvr.md); `Adj` and `Deferred` belong
+to [adjunction](adjunction.qvr.md); `Seek` and `Pivot` to
+[Third Merge](third.qvr.md); and `Hypothesis` to
+[missing expressions](hypotheses.qvr.md). `Annotated` and `Specified` attach
+the [subcategories](selection.qvr.md) of a feature to a positive feature and
+to a licensee, respectively.
+
+The following declarations define the three parameters of selectors and
+licensors, then `Tail` and `Stack`. Each family derives a decidable equality,
+which the operations use to compare features.
 
 ```qvr
 import std.data as D
@@ -108,7 +125,7 @@ export family Stack : Type deriving (Eq)
 ## Expressions
 
 An *expression* is a head chain together with the chains that are waiting to
-move. Following Stabler & Keenan, we write
+move. In the notation of Stabler & Keenan (2003), an expression has the form
 
 $$
 \langle s \cdot \gamma,\ \alpha_1, \ldots, \alpha_k \rangle,
@@ -122,14 +139,17 @@ for a derived one. The constructor `Expr` has one field for each of these four
 components: the Boolean is true for a lexical expression, and the list of
 `Mover` values is the *store* $\alpha_1, \ldots, \alpha_k$.
 
-Two refinements of the string components are needed for the extensions below.
-First, a head can incorporate into a higher head and leave its dependents in
-place, and so a `Yield` keeps the material to the left of the head, the head
-itself, and the material to its right apart, as a triple $(l, h, r)$ whose
-*surface* is $l\,h\,r$. Second, a mover records whether it has been pronounced.
-A `Pending` mover carries its string and will be pronounced where it lands; a
-`Fixed` mover has been pronounced at an earlier position, and what remains in
-the store is only its features.
+The string components depart from that notation in two respects, both
+required by the extensions. First, a head can incorporate into a higher head
+and leave its dependents in place, and so a `Yield` keeps the material to the
+left of the head, the head itself, and the material to its right apart, as a
+triple $(l, h, r)$ whose *surface* is $l\,h\,r$. Second, a mover records
+whether it has been pronounced. A `Pending` mover holds its string and is
+pronounced where it lands; a `Fixed` mover has been pronounced at an earlier
+position, and only its features remain in the store.
+
+The four families below define yields, the two states of pronunciation,
+movers, and expressions.
 
 ```qvr
 #! Keep track of the lexical head until selection of the entire phrase.
@@ -159,8 +179,11 @@ in the examples.
 
 The `order` field determines the side on which a selector with direction $d$
 places its argument, as a partial function of $d$ and of whether the selector
-is lexical. The table gives this function, which `direction` implements. Merge
-fails for a combination marked as undefined.
+is lexical. The table gives this function, which
+[Merge](operations.qvr.md#merge) consults; Merge returns `D.None` for a
+combination marked as undefined. `Structural` and `HeadInitial` thus reject a
+selector with an explicit direction, `Directional` rejects one without, and
+only `Flexible` accepts both kinds.
 
 | `order` | `ByStatus`, lexical | `ByStatus`, derived | `OnLeft` | `OnRight`, lexical | `OnRight`, derived |
 |---|---|---|---|---|---|
@@ -172,15 +195,23 @@ fails for a combination marked as undefined.
 The `locality` field bounds the store. Under `UniqueAtMove`, a licensor must
 find exactly one matching chain. `Capacity(k)` also rejects any derived
 expression in which more than $k$ chains expose the same licensee, and so with
-$k = 1$ it excludes competing movers as soon as they arise instead of when a
-licensor looks for them. The bound applies separately to each exposed feature,
-so the total number of movers can exceed $k$. `Unrestricted` removes the bound
-without imposing a preference among matching movers.
+$k = 1$ it excludes competing movers when they arise, before any licensor
+looks for them. The bound applies separately to each exposed feature, so the
+total number of movers can exceed $k$, and a bound $k < 1$ admits no derived
+expression at all. `Unrestricted` removes the bound without imposing a
+preference among matching movers.
 
 The `specifiers` field is the extraction policy for a derived selector's
 argument (see [extraction across a boundary](locality.qvr.md#extraction-across-a-boundary)),
 and the three Boolean fields enable head movement, covert movement, and
 rightward movement.
+
+The declarations below define the three parameter families and the record.
+They also define `lexical`, which always succeeds and returns the lexical
+expression with the given string as its head, empty material on both sides,
+and an empty store, and `surface`, which concatenates the three parts of a
+yield. `lexical` does not check that its stack is a well-formed feature
+sequence.
 
 ```qvr
 export family Order : Type
@@ -222,11 +253,18 @@ selector, licensor, or category and `Specified` on a licensee.
 
 The functions below separate an annotation from the feature it marks.
 `unmark` and `expose` return the marks on the first feature of a stack or tail
-together with the unmarked remainder, where `expose` also skips the record of
-earlier checking that [case valuation](operations.qvr.md#case-valuation) leaves on a tail. When
-the checking feature bears a variable, `carry` passes the checked information
-to each remaining position that is coindexed with that variable (see
-[percolation](selection.qvr.md#percolation)).
+together with the unmarked remainder, and `P.Bare` when that feature has no
+marks. `expose` first skips the record of earlier checking that
+[case valuation](operations.qvr.md#case-valuation) leaves on a tail, as well
+as the type of a [hypothesis](hypotheses.qvr.md).
+
+When the checking feature bears a variable, `carry` passes the checked
+information to each remaining position that is coindexed with that variable
+(see [percolation](selection.qvr.md#percolation)). It returns the stack
+unchanged when either set of marks is `P.Bare`. Otherwise it descends through
+selectors, the licensors `Lic`, `Valued`, `Temporary`, and `Cycle`, and the
+`Lce` and `Specified` licensees of a `Cat` or `Adj`, and it stops at the first
+feature of any other kind.
 
 ```qvr
 # Each annotation applies to one feature. Two chains compete under the Shortest
@@ -311,11 +349,18 @@ $$
 
 An outstanding mover, an unsatisfied selector or licensor, or a remaining
 licensee on the head blocks convergence. A lexical item can itself converge,
-which is how a grammar derives a one-word sentence or, with a silent item of
-the start category, the empty string. For a grammar with several start
-categories, test convergence at each category in turn. The
+and so a grammar can derive a one-word sentence or, with a silent item of the
+start category, the empty string. For a grammar with several start categories,
+test convergence at each category in turn. The
 [proof-checking tests](examples/conformance_extensions.qvr.md#proof-checking) vary each of
 these conditions.
+
+`complete` implements the rule. It returns the surface string of an expression
+whose store is empty and whose stack, once any marks on its first feature are
+set aside, is exactly `Cat(start, End)`, and it returns `D.None` for any other
+expression and for `D.None`. The second function, `attach`, adds a string to
+one edge of a yield: the left edge under `OnLeft`, and the right edge under
+`OnRight` and `ByStatus`.
 
 ```qvr
 #! A lexical item can itself project the start category, provided that it has

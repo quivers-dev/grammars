@@ -3,26 +3,28 @@ title: "Reading a small lexicon"
 description: "Confirms that quoted feature sequences equal stacks built from constructors, then runs Merge and Move on quoted items."
 ---
 
-The [feature notation](../notation.qvr.md) is a second way of writing the
-stacks of [`mg.chains`](../chains.qvr.md), and it is useful only if it denotes
-exactly the same values. This example checks that it does, in two steps: a
-quotation is compared with the stack built from constructors, and quoted
-lexical items are then given to Merge and Move.
+Does a quoted feature sequence denote the same value as the stack that the
+constructors build? The [feature notation](../notation.qvr.md) is a second way
+of writing the stacks of [`mg.chains`](../chains.qvr.md), and it is useful only
+if the two agree. This example checks the agreement on six quotations and then
+gives quoted lexical items to Merge and Move. The tests establish the
+correspondence for these quotations only.
 
 ## Quotations and constructors
 
 The helper `same` translates a quotation with `N.stack` and compares the
-result with an expected stack. The test covers a head with a selector and a
-licensor, an argument with two licensees, and a head with an intermediate
-landing site, written `+"wh"?`. Two of the assertions are negative: a licensee
-is not a licensor of the same name, and an intermediate landing site is not an
-ordinary licensor.
+result with an expected stack. The test below covers a head with a selector
+and a licensor, an argument with two licensees, and a head with an
+intermediate landing site, written `+"wh"?`. Two of the assertions are
+negative: a licensee is not a licensor of the same name, and an intermediate
+landing site is not an ordinary licensor.
 
 The last assertion concerns the shape of a feature sequence. In
 `(="d" "v") -"f"`, the parentheses attach the licensee to a sequence that
 begins with a selector. The licensee would then have to cross the selector to
 reach its category, and so
-[checking](../notation.qvr.md#checking-a-quotation) rejects the quotation.
+[checking](../notation.qvr.md#checking-a-quotation) rejects the quotation and
+`N.stack` returns `D.None`.
 
 ```qvr
 import mg.notation as N
@@ -47,13 +49,17 @@ test "the notation preserves feature order and polarity" =
 
 ## Running a rule
 
-A quoted item can be used wherever a stack can. Under the [`directional()`](rule_profiles.qvr.md)
-rules, the arrow on a selector determines the order of a head and its
-argument, so `←"d" "s"` yields *d v* and `→"d" "s"` yields *v d*. Replacing
-the selector with a licensor of the same name leaves the argument's category
-unchecked, and the derivation does not converge. In the wh derivation under
-the `standard()` rules, the quoted licensee ${-}\mathit{wh}$ is attracted by
-the quoted licensor, and the argument is pronounced before the head.
+A quoted item can be used wherever a stack can. The two definitions below
+each build one derivation from quoted items, and the test compares the derived
+strings. Under the [`directional()`](rule_profiles.qvr.md) rules, the arrow on
+a selector determines the order of a head and its argument, so `←"d" "s"`
+yields *d v* and `→"d" "s"` yields *v d*. Replacing the selector with a
+licensor of the same name leaves nothing to check the argument's category, and
+so Merge does not apply and `clause` returns `D.None`.
+
+In the wh derivation under the `standard()` rules, the quoted licensor
+attracts the chain that bears the quoted licensee ${-}\mathit{wh}$, and the
+argument is pronounced before the head, as *w v*.
 
 ```qvr
 define clause(head : N.Sequence.Term, arg : N.Sequence.Term) : D.Option[String] !{} =
