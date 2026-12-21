@@ -349,9 +349,9 @@ export define move_at(rules : Rules, tree : D.Option[Expression], which : Int, s
             let licensor <- unmark(stack)
             case licensor[1]
                 Cycle(name, rest) =>
-                    cyclic(rules, parts, licensor[0], name, rest, movers, which, spell)
+                    cyclic(parts, licensor[0], name, rest, movers)
                 _ =>
-                    attract(rules, parts, stack, movers, which, spell)
+                    attract(parts, stack, movers)
         _ =>
             return D.None
 where
@@ -366,7 +366,7 @@ where
 
     # The nondeleting licensor tests and percolates its marks as any licensor
     # does, and it is removed with its marks when nothing matches.
-    define cyclic(rules : Rules, parts : Yield, marks : P.Marks, name : String, rest : Stack, movers : D.List[Mover], which : Int, spell : Pronunciation) : D.Option[Expression] !{} =
+    define cyclic(parts : Yield, marks : P.Marks, name : String, rest : Stack, movers : D.List[Mover]) : D.Option[Expression] !{} =
         let target = Lce(name, End)
         let count <- occurrences(target, movers)
         let allowed <- permitted(rules.locality, count)
@@ -390,7 +390,7 @@ where
             _ =>
                 return D.None
 
-    define attract(rules : Rules, parts : Yield, stack : Stack, movers : D.List[Mover], which : Int, spell : Pronunciation) : D.Option[Expression] !{} =
+    define attract(parts : Yield, stack : Stack, movers : D.List[Mover]) : D.Option[Expression] !{} =
         let active <- trigger(rules, stack)
         case active
             D.None =>
@@ -450,27 +450,32 @@ define plain() : Rules !{} =
 define complement_step() : D.Option[Expression] !{} =
     let v <- lexical("v", Sel(ByStatus, Separate, "d", Cat("v", End)))
     let o <- lexical("o", Cat("d", End))
-    merge(plain(), Pending, v, o)
+    let rules <- plain()
+    merge(rules, Pending, v, o)
 
 define stored_step(spell : Pronunciation) : D.Option[Expression] !{} =
     let c <- lexical("c", Sel(ByStatus, Separate, "d", Lic(Overt, "wh", Cat("c", End))))
     let w <- lexical("w", Cat("d", Lce("wh", End)))
-    merge(plain(), spell, c, w)
+    let rules <- plain()
+    merge(rules, spell, c, w)
 
 define landed_step() : D.Option[Expression] !{} =
     let stored <- stored_step(Pending)
-    move(plain(), stored)
+    let rules <- plain()
+    move(rules, stored)
 
 define lexical_move() : D.Option[Expression] !{} =
     let c <- lexical("c", Lic(Overt, "wh", Cat("c", End)))
-    move(plain(), c)
+    let rules <- plain()
+    move(rules, c)
 
 define cyclic_step(required : String) : D.Option[Expression] !{} =
     let marks = P.Mark(P.Require(P.Present(required)), P.Bare)
     let c <- lexical("c", Sel(ByStatus, Separate, "d", Annotated(marks, Cycle("wh", Cat("c", End)))))
     let w <- lexical("w", Cat("d", Specified(P.Mark(P.Property("wh"), P.Bare), Lce("wh", End))))
-    let stored <- merge(plain(), Pending, c, w)
-    move(plain(), stored)
+    let rules <- plain()
+    let stored <- merge(rules, Pending, c, w)
+    move(rules, stored)
 ```
 
 ```qvr example
