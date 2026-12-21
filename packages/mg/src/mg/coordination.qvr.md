@@ -3,8 +3,9 @@ title: "Coordination and across-the-board movement"
 description: "Coordination that identifies matching chains across conjuncts so one wh phrase fills both gaps, including under head movement."
 ---
 
-In across-the-board (ATB) movement, a single overt phrase corresponds to a gap
-in each conjunct, as with *who* in (1).
+How can one moved phrase correspond to a gap in each of two conjuncts? In
+across-the-board (ATB) movement, a single overt phrase does so, as with *who*
+in (1).
 
 1. *Who did Jo praise and Bo criticize?*
 
@@ -12,14 +13,17 @@ Each conjunct is a clause from which a wh phrase is moving, and so each has a
 wh chain in its store. Combining the two stores unchanged would produce two
 chains that compete for one licensor, in violation of the
 [Shortest Move Constraint](locality.qvr.md#locality), and would pronounce the
-wh phrase twice. Following
-[Torr & Stabler (2016, §4.1 and Appendix B)](https://aclanthology.org/W16-3301/),
-coordination instead identifies the chains of the two conjuncts with one
-another and keeps one copy of each.
+wh phrase twice. I follow
+[Torr & Stabler (2016, §4.1 and Appendix B)](https://aclanthology.org/W16-3301/)
+in having coordination identify the chains of the two conjuncts with one
+another and keep one copy of each.
 
 This module provides that operation for the [chain operations](operations.qvr.md),
 in a phrasal form and in a form that also coordinates under head movement,
-together with coordination of unsaturated lexical heads.
+together with coordination of unsaturated lexical heads. Both operations take
+and return optional expressions, have no effects, and return `D.None` when a
+condition stated below fails. The imports and the type `Coordination`, whose
+two constructors select between the two forms, are as follows.
 
 ```qvr
 import mg.chains as M
@@ -51,16 +55,19 @@ $$
 
 where $g$ is the category that the coordinator projects. The conjuncts
 themselves cannot move, since neither has a licensee, and the stores must
-match in full: a specifier can share a subset of its governor's chains under
+match in full. A specifier can share a subset of its governor's chains under
 the `Shared` policy of
 [`inherit_movers`](locality.qvr.md#extraction-across-a-boundary), but a conjunct
-cannot contain a mover that its partner lacks. A chain of the left conjunct
-whose pronunciation is already fixed has made its contribution to the string
-and cannot be identified with another.
+cannot contain a mover that its partner lacks. The store of the result is that
+of the right conjunct, and the strings of the left conjunct's chains are
+discarded. A chain of the left conjunct whose pronunciation is already fixed
+has made its contribution to the string and cannot be identified with another.
 
-The comparison here uses features and valuations, since the chain operations
-have no positions to compare. The [chart](chart/attachment.qvr.md#conjuncts)
-instead requires the two gaps to share an interval of the input.
+The comparison here uses features and valuations only, since the chain
+operations have no positions to compare, and so two chains with different
+strings are identified whenever their features match. The
+[chart](chart/attachment.qvr.md#conjuncts) requires in addition that the two
+gaps share an interval of the input.
 
 Under `Excorporating`, which requires head movement to be enabled and both
 conjuncts to be derived, the head of the right conjunct remains available for
@@ -73,10 +80,19 @@ $$
 $$
 
 so that one head stands for both conjuncts just as one phrase does under ATB
-phrasal movement. The
+phrasal movement. The head $h$ of the left conjunct is dropped without being
+compared with $h'$.
+
+The definition below gives `coordinate`, whose arguments after the rules and
+the kind are the coordinator $\kappa$, the category $f$ required of both
+conjuncts, and the category $g$ of the result. It returns `D.None` when either
+conjunct has a first feature other than the bare category $f$ with no
+licensees, when $\mu \cong \nu$ fails, when `Excorporating` is requested with
+head movement disabled or with a lexical conjunct, and when the store of the
+result violates the locality setting of `rules`. The
 [extraction tests](examples/conformance_extensions.qvr.md#across-the-board-extraction)
-remove a gap, change an exposed feature, and add a licensee to show that each
-blocks identification.
+remove a gap, change an exposed feature, and add a licensee, and they check
+that each change blocks identification in the derivation tested there.
 
 ```qvr
 #! A coordinator can select two phrases of one type and project another. The
@@ -124,6 +140,14 @@ The coordinated verb is a derived expression. Under structural selection its
 next argument thus merges on the left, and to place an object on the
 right the grammar needs `Flexible` order with a rightward selector, as in the
 [shared-frame tests](examples/conformance_extensions.qvr.md#a-shared-subcategorization-frame).
+
+The definition below gives `lexical_heads`. It returns `D.None` unless both
+arguments are lexical expressions with empty stores and equal feature
+sequences, and unless that sequence consists of selectors and of `Lic`,
+`Valued`, `Temporary`, or `Cycle` licensors followed by a category. A sequence
+that contains any other constructor of `Stack` before its category, such as
+`Annotated`, is thus rejected. The yield of the result has the coordinator as
+its head, with the left verb before it and the right verb after it.
 
 ```qvr
 #! Saturating the types of both lexical heads while checking the coordinator’s

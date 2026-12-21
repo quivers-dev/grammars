@@ -3,7 +3,9 @@ title: "Persistent features"
 description: "Varies persistent licensors and licensees on small dependency trees, including multiple wh movement and the order of jointly attracted phrases."
 ---
 
-A [persistent feature](../dependencies.qvr.md) changes how many times a
+Which dependency trees does a persistent feature admit that an ordinary one
+excludes, and how are the admitted trees pronounced? A
+[persistent feature](../dependencies.qvr.md) changes how many times a
 licensor or a licensee can be checked, and its effects depend on the order of
 the selectors on a head and of the daughters in the dependency tree. This
 example varies those factors one at a time on small trees. Since each lexical
@@ -12,13 +14,22 @@ persistent features on the mover, on the attracting head, or on both. The
 configurations follow those of
 [Graf & Kostyszyn (2021, Figure 4)](https://doi.org/10.7275/2dfv-v219).
 
+Each test below checks `accepts` or `linearize` on the trees it constructs
+and on no others. The strings are those of the toy lexicons defined beside
+them.
+
 ## A persistent licensee
 
 In the simplest tree, *left* selects *who* and bears one or more licensors.
 With the persistent licensee `Repeat("f", End)`, *who* can be checked by one
 licensor for $f$ or by two in succession. An ordinary licensee cannot be
-checked by two. Persistence does not make a licensee optional: the mover must
-find at least one licensor of the right name.
+checked by two. A persistent licensee is still obligatory, since the mover
+must find at least one licensor for the same feature.
+
+The function `one` below builds this tree from the licensees of *who* and the
+features that follow the selector of *left*, and the test gives the five
+cases in the order just described, ending with a tree that has no licensor
+and one whose licensor is for a different feature.
 
 ```qvr
 import mg.chains as M
@@ -46,10 +57,11 @@ test "a persistent licensee can check successive licensors of the same type" =
 
 A mover with a persistent ${-}f$ followed by ${-}g$ can be attracted by two
 licensors for $f$ and then by one for $g$. Once $g$ has been checked, the mover
-is no longer active for $f$, and a higher licensor for $f$ finds nothing to
+ceases to be active for $f$, and a higher licensor for $f$ finds nothing to
 attract. If no licensor checks $g$, the tree is rejected at the root (see
 [occurrences and extended
 occurrences](../dependencies.qvr.md#occurrences-and-extended-occurrences)).
+The test below gives one tree for each of these three statements.
 
 ```qvr
 test "a subsequent occurrence on another tier closes an earlier extension" =
@@ -60,10 +72,11 @@ test "a subsequent occurrence on another tier closes an earlier extension" =
 
 ## One check per lexical item
 
-A persistent licensor `All("f", …)` requires at least one match and has no
+A persistent licensor `All("f", rest)` requires at least one match and has no
 upper limit on the number of distinct movers that it attracts. But each mover
 takes part only once at a given licensor. A mover with two successive
-licensees ${-}f\ {-}f$ thus needs two licensors, persistent or otherwise.
+licensees ${-}f\ {-}f$ thus needs two licensors, persistent or otherwise, as
+the last two assertions of the test below check.
 
 ```qvr
 test "a persistent licensor still requires a match and cannot consume two licensees on one item" =
@@ -82,6 +95,9 @@ selectors of the verb then meet arguments of the wrong categories, and the
 tree fails at selection whatever its licensors are. In the last assertion, the
 object's licensee is persistent as well, and it is attracted a second time by
 a higher ordinary licensor.
+
+The function `two` below builds the tree, with `order` choosing between the
+two orders of the daughters.
 
 ```qvr
 define two(first : Tail, second : Tail, stack : Stack, order : Bool) : Bool !{} =
@@ -113,7 +129,8 @@ subject thus cannot check the subject's licensee and can check the object's.
 The last assertion tests how an extension ends. The object, with a persistent
 licensee, is attracted once below the subject. The subject then adds an
 ordinary occurrence at the persistent licensor, which attracts the object for
-the last time, and the higher ordinary licensor finds no mover.
+the last time, and the higher ordinary licensor finds no mover. The test
+below gives the three trees.
 
 ```qvr
 test "a plus feature cannot see a later argument on its own head" =
@@ -131,13 +148,18 @@ position. The two hypotheses that
 different predictions here. Tree order yields *N D A*, while ranking
 nominative before accusative before dative yields *N A D*.
 
-The remaining assertions cover the boundary cases of the definition. Equal ranks for the
-two objects fall back on tree order. A list of ranks that does not cover the
-lexicon makes the result undefined, and a tree that `accepts` rejects, here
-because an ordinary licensor finds three movers, is rejected under either
-order. An independent comparison in
-[`checks/test_mg_formalisms.py`](../../../checks/test_mg_formalisms.py) covers all
-27 assignments of three ranks to the three arguments.
+The remaining assertions cover the boundary cases of the definition. Equal
+ranks for the two objects fall back on tree order. A list of ranks that does
+not cover the lexicon makes the result undefined, and a tree that `accepts`
+rejects, here because an ordinary licensor finds three movers, is rejected
+under either order. A separate comparison in
+[`checks/test_mg_formalisms.py`](../../../checks/test_mg_formalisms.py) calls
+the exported `ranked` with all 27 assignments of the ranks 0, 1, and 2 to the
+three arguments and compares each result with a stable sort computed in
+Python.
+
+The definitions below give the tree, as `three`, and the wrapper `ranked`,
+which assigns the verb the rank 3.
 
 ```qvr
 define three(order : OrderOfMovement, licensing : Stack) : D.Option[String] !{} =
@@ -168,13 +190,17 @@ test "dependency order and case rank differ on the two objects" =
 Both the subject *A* and the object *B* are attracted by the persistent
 licensor on *v*, but only *B* has a persistent licensee. When the higher head
 *h* attracts *B* again, *B* is pronounced above *h*, and *A* stays at the
-lower position: *B h A v*. A second higher licensor changes nothing, since the
-subject's arrival at the lower licensor has already ended the extension.
+lower position, which gives *B h A v*. A second higher licensor attracts *B*
+once more, since no ordinary occurrence at either higher licensor ends the
+extension, and the string is unchanged because the further site is adjacent
+to the one that it supersedes.
 
 Giving both arguments the pronunciation *w* checks that the lower occurrence
-of the object is silenced by its identity and not by its string, since the
-result contains *w* twice. The final two controls leave a higher licensor
-without a mover and a licensee without a licensor.
+of the object is silenced by the identifier of its site and not by its
+string, since the result contains *w* twice. The final two controls leave a
+higher licensor without a mover and a licensee without a licensor. The
+function `highest` below builds the tree from the two pronunciations, the
+licensees of the object, and the features of *h* that follow its selector.
 
 ```qvr
 define highest(subject : String, obj : String, feature : Tail, higher : Stack) : D.Option[String] !{} =
@@ -199,9 +225,11 @@ test "an extended occurrence supersedes exactly its own earlier site" =
 
 When *n* and its dependent *x* both move to the same position, tree order
 places *n* first, because the address of *n* is a proper prefix of that of
-*x*. Ranking *x* lower reverses them. In either case the pronounced remnant is
-*n* alone, without the occurrence of *x* that has moved out of it (see
-[what moves](../dependencies.qvr.md#dependency-trees-and-what-moves)).
+*x*. Giving *x* the smaller rank, which takes precedence, reverses them. In
+either case the pronounced remnant is *n* alone, without the occurrence of *x*
+that has moved out of it (see
+[what moves](../dependencies.qvr.md#dependency-trees-and-what-moves)). The
+function `remnant` below builds the tree for a given order.
 
 ```qvr
 define remnant(order : OrderOfMovement) : D.Option[String] !{} =
@@ -219,7 +247,7 @@ test "a remnant precedes its own submover only under the corresponding order" =
 ```
 
 For repeated attraction within the chain operations, where an intermediate
-landing site is marked on the licensor instead of the licensee, see [movement
+landing site is marked on the licensor and the licensee is ordinary, see [movement
 through an intermediate
 position](recognition.qvr.md#movement-through-an-intermediate-position).
 

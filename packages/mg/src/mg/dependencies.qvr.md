@@ -3,8 +3,9 @@ title: "Persistent features and the order of movement"
 description: "Checks and linearizes dependency trees with persistent licensors and licensees, as in multiple wh-fronting in Bulgarian."
 ---
 
-In multiple wh-fronting languages such as Bulgarian, one position at the left
-edge of the clause hosts every wh phrase, as in (1).
+How can one licensor attract several phrases, and in which order are those
+phrases pronounced? In multiple wh-fronting languages such as Bulgarian, one
+position at the left edge of the clause hosts every wh phrase, as in (1).
 
 1. *Koj kogo vižda?* (who whom sees) 'Who sees whom?'
 
@@ -19,8 +20,8 @@ successive licensors. They show that the persistent features that multiple
 wh-movement requires do not increase the subregular complexity of the
 constraints on movement, while those of successive-cyclic movement do.
 
-This module interprets dependency trees under that proposal. We mark a
-persistent licensor as `All(f, rest)` and a persistent licensee as
+This module interprets dependency trees under that proposal. A persistent
+licensor is marked as `All(f, rest)` and a persistent licensee as
 `Repeat(f, tail)`. The function `accepts` decides whether a tree is well
 formed, and `linearize` pronounces it. The two are separated because the
 proposal leaves open which of two phrases attracted by one licensor precedes
@@ -29,6 +30,11 @@ the order of the corresponding nodes in the dependency tree or (ii) the
 morphological case of each phrase. `linearize` takes the choice between these
 as an argument, so the predictions of the two hypotheses can be compared on
 any tree that `accepts` admits.
+
+The module exports the two types defined below together with `accepts` and
+`linearize`, and every other definition is private. `Dependency` is the type
+of trees, and `OrderOfMovement` is the choice between the two ordering
+hypotheses.
 
 ```qvr
 import mg.chains as M
@@ -53,7 +59,7 @@ dependency tree has no nodes for Move: where a phrase moves is determined by
 the licensors on the heads above it.
 
 When a phrase moves, it takes with it whatever remains after the movers
-inside it have left. We pronounce a mover at its highest landing site. For a
+inside it have left. A mover is pronounced at its highest landing site. For a
 phrase whose last licensee is persistent, the position at which it first lands
 is thus provisional, since attraction by a higher licensor makes that position
 silent. Each landing site receives its own identifier, and a later landing
@@ -65,6 +71,12 @@ Under `ByRank`, each lexical entry has an integer rank, indexed as the lexicon
 is. Assigning nominatives, accusatives, and datives the ranks 0, 1, and 2, for
 instance, puts a nominative first among phrases that land together, since a
 lower number takes precedence. Under `TreeOrder`, every entry has rank 0.
+
+The private definitions below give the state of the interpreter. A `Plan` is
+a string with marked landing sites, a `Candidate` is a mover with its
+remaining licensees, the feature for which it is still active, and its
+`Phrase`, and a `Clock` holds the next site identifier and the identifiers
+that have been silenced.
 
 ```qvr
 family Plan : Type
@@ -102,14 +114,14 @@ define waiting(tail : Tail, active : D.Option[String], phrase : Phrase, xs : D.L
 ## Occurrences and extended occurrences
 
 The well-formedness condition is stated in terms of which items a licensor
-finds, in the terms of Graf & Kostyszyn (2021, §2). An item with remaining
-licensees ${-}f\,\delta$ has its next *ordinary occurrence* at the closest
-licensor for $f$ above it. If the licensee just checked was persistent, the item
-also remains *active* for $f$: a later licensor for $f$ can attract it again,
-which is an *extended occurrence*. An extension ends in one of two ways: the
-item reaches the next ordinary occurrence of its own, or some item has an
-ordinary occurrence at the same licensor, in which case the active item is
-attracted this one last time.
+finds, using the vocabulary of Graf & Kostyszyn (2021, §2). An item with
+remaining licensees ${-}f\,\delta$ has its next *ordinary occurrence* at the
+closest licensor for $f$ above it. If the licensee just checked was
+persistent, the item also remains *active* for $f$, so that a later licensor
+for $f$ can attract it again, which is an *extended occurrence*. An extension
+ends in one of two ways: (i) the item reaches the next ordinary occurrence of
+its own; or (ii) some item has an ordinary occurrence at the same licensor,
+in which case the active item is attracted this one last time.
 
 For a licensor for $f$ with store $\mu$, let $m$ be the number of items of
 $\mu$ that have an ordinary or an extended occurrence at it. The licensor is
@@ -125,6 +137,13 @@ An ordinary licensor thus still requires a unique match, and a persistent one
 requires at least one. Since each item is counted once, a single licensor
 cannot discharge two successive licensees of the same item, even if both are
 ${-}f$.
+
+The function `step` below applies one licensor for `name` to one item, where
+`fresh` says whether some item of the store has an ordinary occurrence at this
+licensor. It returns the item's remaining licensees and the feature for which
+it stays active, or `D.None` when the item has neither kind of occurrence
+here. Only `Lce` and `Repeat` licensees are interpreted, so an item whose
+next licensee is built with another constructor of `Tail` is never attracted.
 
 ```qvr
 define next_is(name : String, tail : Tail) : Bool !{} =
@@ -169,8 +188,11 @@ licensor places the phrases it attracts to the left of the constituent out of
 which they move, whatever their rank, so a phrase attracted by a higher
 licensor precedes every phrase attracted by a lower one.
 
-To implement the stable sort, we traverse the store from right to left and
-insert each phrase before any phrase of equal rank.
+The definitions below implement the stable sort by traversing the store from
+right to left and inserting each phrase before any phrase of equal rank. A
+phrase is pronounced at a site only when the licensor checks its last
+licensee or attracts it by an extended occurrence after that licensee, and
+`land` then silences the identifier of its previous site.
 
 ```qvr
 define insert(phrase : Phrase, group : D.List[Phrase]) : D.List[Phrase] !{} =
@@ -223,6 +245,10 @@ independent of the order in which phrases are pronounced, and `linearize` with
 any `OrderOfMovement` is defined on exactly the same trees, provided every
 entry has a rank.
 
+The definitions below give `advance`, which applies `step` to every item of
+the store, and `check`, which returns `D.None` unless the count satisfies the
+condition on $m$ stated above.
+
 ```qvr
 define advance(name : String, fresh : Bool, xs : D.List[Candidate], clock : Clock) : Matches !{} =
     case xs
@@ -266,6 +292,13 @@ The selectors interpreted here are `ByStatus` selectors under structural
 order: a lexical head takes its first argument on the right and every later
 argument on the left. The movement features are `Overt` licensors, `All`,
 `Lce`, and `Repeat`.
+
+The mutually recursive functions below project one node. They return `D.None`
+when a lexical index or rank is missing, when the number of daughters differs
+from the number of selectors, when a daughter does not project the selected
+category, when `check` fails, and when the feature sequence contains any
+constructor outside the fragment just described, including an `Annotated`
+feature.
 
 ```qvr
 define project(order : OrderOfMovement, lexicon : D.List[T.Entry], node : Dependency, clock : Clock) : D.Option[Projection] !{} =
@@ -328,6 +361,11 @@ of its own, and every other item has checked all of its licensees. Each
 licensee must have an ordinary occurrence, though a persistent licensee need
 have only that one.
 
+The definitions below give `solve` and the exported `accepts`, which takes a
+lexicon, a start category, and a tree and returns whether the tree is
+accepted. `accepts` has no effects and returns `false`, never an error, for a
+tree that refers to a missing lexical index.
+
 ```qvr
 define solve(order : OrderOfMovement, lexicon : D.List[T.Entry], start : String, node : Dependency) : D.Option[Draft] !{} =
     let result <- project(order, lexicon, node, {next = 0, silent = D.Nil})
@@ -363,7 +401,9 @@ The final traversal reads the planned string from left to right and skips any
 landing site that a higher occurrence of the same phrase has superseded. Under
 `ByRank`, every lexical index in the tree must have a rank, and so a missing
 rank makes `linearize` return `D.None` for a tree that `accepts` admits. A
-successful derivation of the empty string yields `D.Some("")`.
+successful derivation of the empty string yields `D.Some("")`. With
+`TreeOrder`, `linearize` returns `D.Some` of a string exactly when `accepts`
+returns `true`, since both call `solve` with the same arguments.
 
 ```qvr
 define pronounce(plan : Plan, silent : D.List[Int]) : String !{} =
@@ -393,9 +433,10 @@ export define linearize(order : OrderOfMovement, lexicon : D.List[T.Entry], star
 
 The [persistence tests](examples/persistence.qvr.md) vary persistent licensors
 and licensees independently and in combination, and compare the two ordering
-hypotheses on a verb whose three arguments all move to one position. An
-independent comparison in `checks/test_mg_formalisms.py` covers every
-assignment of three ranks to those arguments. For persistent movement to an
+hypotheses on a verb whose three arguments all move to one position. A
+separate comparison in `checks/test_mg_formalisms.py` computes the expected
+order in Python for every assignment of the ranks 0, 1, and 2 to those three
+arguments. For persistent movement to an
 intermediate position within the chain operations, see the
 [nondeleting licensor](operations.qvr.md#case-valuation).
 

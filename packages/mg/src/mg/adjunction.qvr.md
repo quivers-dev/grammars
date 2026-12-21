@@ -3,37 +3,47 @@ title: "Adjunction with and without ordering restrictions"
 description: "Asymmetric adjunction, which leaves the host unchanged, and ordered adjunction governed by a partial order on modifier categories."
 ---
 
+How does a minimalist grammar attach a modifier that its host does not select?
 An adjunct differs from an argument in two respects. It is optional, so
 nothing on its host selects it, and it leaves the category of its host
 unchanged, so a noun modified by an adjective is still selected as a noun.
-Merge provides neither property: every application of Merge checks a selector
-on the head and changes what the head will do next.
+Merge provides neither property, since every application of Merge checks a
+selector on the head and thereby changes what the head will do next.
 
 This module adds adjunction to the [chain operations](operations.qvr.md) in two
 forms. The operation `adjoin` is asymmetric adjunction in the sense of
-[Torr & Stabler (2016, §§2.3.1 and 4.1)](https://aclanthology.org/W16-3301/):
-the modifier checks its own adjunction feature and the host is unaffected. The
-operation `ordered` implements the proposal of
-[Fowlie (2013)](https://aclanthology.org/W13-3002/), wherein a partial order
-on modifier categories determines which modifiers can attach to a host that
-has already been modified, as with the relative order of size and color
-adjectives in *small green ball*.
+[Torr & Stabler (2016, §§2.3.1 and 4.1)](https://aclanthology.org/W16-3301/),
+wherein the modifier checks its own adjunction feature and the host is
+unaffected. The operation `ordered` implements the proposal of
+[Fowlie (2013, Definitions 5.1–5.4)](https://aclanthology.org/W13-3002/),
+wherein a partial order on modifier categories determines which modifiers can
+attach to a host that has already been modified, as with the relative order of
+size and color adjectives in *small green ball*.
+
+Every exported operation takes and returns optional values and has no
+effects. A `D.None` argument or a failed condition yields `D.None`, so a
+derivation can be written as a sequence of calls whose failure at any step
+propagates to the result. The type checker establishes only these signatures.
+The conditions under which each operation succeeds are checked on particular
+derivations by the tests linked at the end of the module.
 
 ## Asymmetric adjunction
 
-We write ${\approx}f$ for an adjunction feature, `Adj(side, f, tail)`, borne
-by a modifier of hosts of category $f$. For a modifier with no licensees, the
-rule is
+An adjunction feature, `Adj(side, f, tail)`, is borne by a modifier of hosts
+of category $f$ and is written ${\approx}f$ below. Let $t$ be the string of
+the modifier and $\nu$ its store, and let $s$, $\delta$, and $\mu$ be the
+string, licensees, and store of the host. For a modifier with no licensees,
+the rule is
 
 $$
 \frac{\langle t \cdot {\approx}f,\ \nu \rangle \qquad \langle s \cdot f\,\delta,\ \mu \rangle}
      {\langle t\,s : f\,\delta,\ \mu \oplus \nu \rangle}
 $$
 
-with $t$ on the side that the feature names, here the left. The host keeps its
-category and its licensees. A modifier that has licensees of its own is stored
-as a mover instead of being pronounced, exactly as a moving argument is by
-[`link`](operations.qvr.md#merge).
+with $t$ on the side that the feature specifies, here the left. The host
+keeps its category and its licensees. A modifier that has licensees of its own
+enters the store as a mover and is pronounced where it lands, exactly as a
+moving argument is by [`link`](operations.qvr.md#merge).
 
 The word *transparent* is used of adjuncts in two senses, and the operation
 separates them. In one sense, selection can still target the host category
@@ -41,9 +51,19 @@ after adjunction, which holds of every application of `adjoin`. In the other,
 a licensor outside the adjunct can attract a mover inside it, which depends on
 how the stores are combined. The `policy` argument sets the second property
 independently, using the
-[extraction policies](locality.qvr.md#extraction-across-a-boundary) of Merge:
-under `Island`, an adjunct with a nonempty store cannot attach, though it can
+[extraction policies](locality.qvr.md#extraction-across-a-boundary) of Merge.
+Under `Island`, an adjunct with a nonempty store cannot attach, though it can
 itself move.
+
+The definition below gives `adjoin`, which takes the rules, the extraction
+policy, the pronunciation of the modifier, and the two expressions. It returns
+`D.None` in four cases: (i) the first feature of the modifier is not an
+adjunction feature, or the first feature of the host is not a bare category
+equal to the one that the adjunction feature mentions; (ii) the side of the
+adjunction feature is `ByStatus`, since adjunction has no selector whose
+status could decide the side; (iii) the policy rejects the store of the
+modifier; and (iv) `link` rejects the result, for instance because the
+combined store violates the locality setting of `rules`.
 
 ```qvr
 import mg.chains as M
@@ -75,12 +95,16 @@ export define adjoin(rules : Rules, policy : Extraction, spell : Pronunciation, 
 
 In Fowlie's analysis (2013, Definitions 5.1–5.4), a phrase has two categories:
 the category that selection sees, and a second category recording the most
-recent *comparable* modifier that has attached to it. We write
-$\langle \ldots \rangle_{z}$ for an expression whose second category, its
-*level*, is $z$, and represent it as `At(expression, z)`. The two categories
-coincide for an unmodified host, which is what `begin` constructs, and
-`project` forgets the level to recover the expression that ordinary Merge
-uses.
+recent *comparable* modifier that has attached to it. An expression whose
+second category, its *level*, is $z$ is written
+$\langle \ldots \rangle_{z}$ and represented as `At(expression, z)`.
+
+The definitions below give the type `Ordered` and its two conversions. The
+two categories coincide for an unmodified host, which is what `begin`
+constructs, and `begin` returns `D.None` unless the first feature of its
+argument is a bare category. `project` discards the level and returns the
+expression that ordinary Merge uses, so that `project(begin(e))` is `e` for
+every `e` on which `begin` succeeds.
 
 ```qvr
 #! The initial level is the category of the host. Subsequent comparable
@@ -118,6 +142,13 @@ On attachment, the modifier's category is replaced by the host's, so that the
 resulting phrase has the deferred requirements followed by the host category.
 The [focus tests](examples/conformance_extensions.qvr.md#requirements-on-an-adjunct)
 contrast a deferred licensor with an ordinary one.
+
+The two private functions below read a modifier for `ordered`. `requirements`
+accepts a stack that is either a category followed by licensees or a
+`Deferred` wrapper around selectors and licensors that end in such a category.
+For a host category `host` it returns the modifier category $w$, the
+modifier's licensees, and the stack that the result of adjunction exposes,
+and it returns `D.None` for any other stack.
 
 ```qvr
 # Represent [W,X] alpha gamma as Deferred(alpha Cat(W,gamma)), where alpha
@@ -167,8 +198,8 @@ $$
 \mathrm{eligible}(w, y) \quad \text{and} \quad \neg\,(z > w),
 $$
 
-that is, the modifier is at least as high as the current level or is
-incomparable with it. The level of the result is
+that is, just in case the modifier is at least as high as the current level
+or is incomparable with it. The level of the result is
 
 $$
 z' =
@@ -184,10 +215,18 @@ adjective is strictly lower than the level and cannot. A category that is
 incomparable with both, such as that of a prepositional phrase, can attach at
 any point and leaves the level as it was.
 
-When the caller leaves the side to the grammar with `ByStatus`, a comparable
-modifier attaches on the left and an incomparable one on the right. If the
-host or the modifier bears a licensee, it enters the store for later
-attraction instead of being pronounced in place.
+When the caller leaves the side to the grammar with `ByStatus`, a modifier
+with $w \geq z$ attaches on the left and an incomparable one on the right. If
+the host or the modifier bears a licensee, its string enters the store as a
+`Pending` mover for later attraction and is not pronounced in place.
+
+The definition below gives `ordered`. Beyond the two conditions above, it
+returns `D.None` when the modifier's stack is not one that `requirements`
+accepts, when the first feature of the host is not a bare category, when the
+extraction policy rejects the store of the modifier, and when `link` rejects
+the result. The functions `eligible` and `above` are supplied by the caller,
+and `ordered` does not check that `above` is reflexive, transitive, or
+antisymmetric.
 
 ```qvr
 #! eligible(W,Y) allows W to modify Y, and above(W,Z) tests W >= Z. With
@@ -243,8 +282,11 @@ Suppose a modifier has attached and still needs to select a specifier or
 attract a mover. Applying ordinary Merge or Move to the projected expression
 and then calling `begin` again would reset the level to the host category and
 lose the restriction that the modifier imposes on later adjunction. The
-operations `select_specifier` and `attract` apply Merge and Move while keeping
-the level, as the cases of Fowlie's Definition 5.3 require.
+operations `select_specifier` and `attract`, defined below, apply
+[`merge`](operations.qvr.md#merge) and [`move`](operations.qvr.md#move) to the
+expression inside an `Ordered` value and return the result at the same level,
+as the cases of Fowlie's Definition 5.3 require. Each returns `D.None` exactly
+when its host is `D.None` or the underlying operation fails.
 
 ```qvr
 define remember(tree : D.Option[Expression], level : String) : D.Option[Ordered] !{} =
@@ -277,8 +319,7 @@ The [modifier-ordering tests](examples/conformance.qvr.md#a-partial-order-on-mod
 check the order of two adjectives and a prepositional phrase, and
 [a later test](examples/conformance.qvr.md#iterating-an-asymmetric-operation)
 distinguishes extraction out of an adjunct from movement of the adjunct
-itself. For
-adjunction over input positions, with adjuncts as islands, see
+itself. For adjunction over input positions, with adjuncts as islands, see
 [adjuncts in the chart](chart/attachment.qvr.md#adjuncts).
 
 ## References

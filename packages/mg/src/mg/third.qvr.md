@@ -3,9 +3,10 @@ title: "Third Merge and secondary roots"
 description: "An interpreter for derivations with a secondary root, where Third Merge links a selector to a pivot, as in amalgams."
 ---
 
-Merge and Move build one tree with one root. Some constructions appear to
-involve two clauses that share a constituent without either containing the
-other, as in the Horn amalgam in (1), where *cats* is at once the object of
+How can two clauses share a constituent when neither contains the other?
+Merge and Move build one tree with one root, but some constructions appear to
+involve exactly this configuration, as in the Horn amalgam in (1), where
+*cats* is at once the object of
 *adores* and the predicate nominal of *I think it was*.
 
 1. *Joscha adores I think it was cats.*
@@ -20,9 +21,10 @@ This module implements an interpreter for derivations with one hidden pivot
 and one linked pair. The special selector that Schneider writes $\#f$ is
 `Seek(f, rest)`, and a category $f$ marked as a pivot, written $f\}$ followed
 by its licensees, is `Pivot(f, tail)`. A single `Domain` governs a
-derivation by naming the nominal category that pivots have and the clausal
-start category. The caller provides the [rules](chains.qvr.md#choosing-the-rules)
-for the shared Merge and Move operations.
+derivation. Its two fields are, in order, the nominal category that pivots
+have and the clausal start category. The caller provides the
+[rules](chains.qvr.md#choosing-the-rules) for the shared Merge and Move
+operations.
 
 A `Root` is an expression together with two optional records: an `Anchor`,
 which holds a pivot that has been hidden inside a secondary root, and a
@@ -30,6 +32,14 @@ which holds a pivot that has been hidden inside a secondary root, and a
 derivation converges only when both are absent, so a complete main clause
 cannot be pronounced while a pivot is still hidden or a pair still awaits
 reconnection.
+
+The definitions below give these types and the two operations at the edges of
+a derivation. `word` builds a lexical root with no anchor and no pair, and
+`finish` returns the string of a root that
+[converges](chains.qvr.md#convergence) at the start category of the domain
+with neither record present, and `D.None` otherwise. Like every exported
+operation of the module, they have no effects and map a `D.None` argument to
+`D.None`.
 
 ```qvr
 import mg.chains as M
@@ -88,11 +98,20 @@ $$
 
 The pivot's string $t$, its licensees $\delta$, and its movers $\nu$ are kept
 in the anchor and are inaccessible to Merge and Move in the secondary root,
-which can otherwise continue to grow: in (1), *was* hides *cats* and then
-takes *it* as its subject. A root that carries an anchor can be selected by a
-lexical head as a complement with no licensees, which passes the anchor up,
-but it cannot be a specifier or a mover. At most one anchor and one pair can
-be present in an expression.
+which can otherwise continue to grow. In (1), for instance, *was* hides
+*cats* and then takes *it* as its subject. A root that has an anchor can be
+selected by a lexical head as a complement with no licensees, which passes the
+anchor up, but it cannot be a specifier or a mover. At most one anchor and one
+pair can be present in an expression.
+
+The definition below gives `combine`, which dispatches on the first feature
+of the selector. A lexical `ByStatus` selector for the nominal category that
+meets a pivot hides it, provided that the selector has an empty store and
+neither root has an anchor or a pair. A `Seek` feature for the nominal
+category calls `connect`, which the next section describes. Any other pair of
+roots is passed to [`merge`](operations.qvr.md#merge), and the result is
+`D.None` when `merge` fails, when the anchor condition just stated fails, and
+when both roots have a pair.
 
 ```qvr
 #! Merge4 makes the pivot and its movers inaccessible. Ordinary Merge can
@@ -138,21 +157,28 @@ root. The function `connect` distinguishes three configurations.
 
 First, if the root is a bare pivot that has not been hidden, the operation
 behaves as ordinary selection of a nominal. Second, if the root is a completed
-secondary clause (its category is the start category, and neither it nor its
-hidden pivot has licensees), the clause and the pivot are pronounced together
-as one constituent, with the pivot last, and that constituent is selected as a
-nominal. This is the amalgam: the string *I think it was cats* occupies the
-position of the object of *adores*.
+secondary clause (its category is the start category, its store is empty, and
+neither it nor its hidden pivot has licensees), the clause and the pivot are
+pronounced together as one constituent, with the pivot last, and that
+constituent is selected as a nominal. This configuration is the amalgam, in
+which the string *I think it was cats* occupies the position of the object of
+*adores*. The movers inside the pivot become the store of that constituent,
+and so licensors of the main clause can attract them, as in the derivation of
+the
+[subextraction tests](examples/secondary.qvr.md#subextraction-from-a-pivot).
 
-Third, if the hidden pivot has licensees, it must move, and the two roots are
-linked instead of being pronounced together. The selector is checked, the
+Third, if the hidden pivot has licensees, it must move, and so the two roots
+are linked and are not pronounced together. The selector is checked, the
 movers inside the pivot are released into the store of the main root, and a
 `Pair` records the host (the secondary clause or nominal, with its own
 category and licensees) and the pivot. The pivot's submovers thus become
 available to licensors of the main clause while the pivot itself remains
-bound, as the
-[subextraction tests](examples/secondary.qvr.md#subextraction-from-a-pivot)
-show.
+bound.
+
+The private function `connect` below implements the three configurations. It
+returns `D.None` in every other configuration, including a secondary root
+with a nonempty store, a hidden pivot without licensees inside a root whose
+category is not the start category, and a main root that already has a pair.
 
 ```qvr
 # The selector retains its lexical status and ordering. A bare nominal behaves
@@ -184,9 +210,10 @@ define connect(rules : Rules, nominal : String, start : String, head : Expressio
 
 ## Reintroducing the host
 
-A linked pair is resolved when a head of the main root selects the host's
-category. The function `reconnect` merges the host as a specifier, on the
-left, and releases the pivot into the store as an ordinary mover:
+A linked pair is resolved when a derived head of the main root selects the
+host's category with a `ByStatus` selector. The function `reconnect` merges
+the host as a specifier, on the left whatever the `order` field of the rules,
+and releases the pivot into the store as an ordinary mover:
 
 $$
 \frac{\langle s : {=}c\,\gamma,\ \mu \rangle \ \text{with pair } ((u, c\,\beta), (t, \delta))}
@@ -195,12 +222,17 @@ $$
 $$
 
 If the host has licensees of its own ($\beta \neq \epsilon$), it too becomes a
-mover instead of being pronounced. These two outcomes correspond to
+mover and is pronounced where it lands. These two outcomes correspond to
 Schneider's chain-merge1 and chain-merge2. The
 [stationary pivot tests](examples/secondary.qvr.md#a-stationary-pivot) check
-the rule of his Figure 2. His §3.2 abstracts away from the further
-linearization step that yields the right-dislocated adjunct of his Figure 3b
-(footnote 6), and so does this module.
+the rule of his Figure 2 on one lexicon. His §3.2 abstracts away from the
+further linearization step that yields the right-dislocated adjunct of his
+Figure 3b (footnote 6), and so does this module.
+
+The definition below gives `reconnect`. It returns `D.None` when the root has
+no pair, when its head is lexical or its first feature is not a selector for
+the host's category, and when [`link`](operations.qvr.md#merge) rejects the
+result.
 
 ```qvr
 #! Reintroducing the host at its matrix selection site makes the pivot
@@ -228,16 +260,20 @@ Move3 licenses such an intermediate step. When the head's licensor matches
 the first licensee of a bound pivot and the pivot has a further licensee,
 `raise_chain` checks the two features and leaves the pair in place. The pivot
 can complete its movement only once its host has reconnected and it has become
-an ordinary mover. A free chain that matches the same licensor as the bound
-pivot gives rise to a
-[shortest-move violation](locality.qvr.md#locality), and the operation is
-undefined. In every other case `raise_chain` is ordinary
-[`move`](operations.qvr.md#move).
+an ordinary mover, and so `raise_chain` returns `D.None` when the matching
+licensee is the pivot's last. A free chain that matches the same licensor as
+the bound pivot gives rise to a
+[shortest-move violation](locality.qvr.md#locality), and the operation again
+returns `D.None`. When the licensor does not match the first licensee of a
+bound pivot, `raise_chain` is ordinary [`move`](operations.qvr.md#move), with
+the anchor and the pair passed through unchanged.
 
 The interpreter allows one hidden pivot and at most one outstanding pair per
-expression, so two pairs cannot combine. This is a limit of the
-implementation that follows a limit of the proposal: Schneider's §4 leaves
-open which restrictions should hold of multiple linked pairs.
+expression, so two pairs cannot combine. This limit of the implementation
+follows a limit of the proposal, since Schneider's §4 leaves open which
+restrictions should hold of multiple linked pairs.
+
+The definition below gives `raise_chain`.
 
 ```qvr
 #! Move3 checks a nonfinal licensee on a bound pivot. A matching free mover
@@ -262,7 +298,9 @@ export define raise_chain(rules : Rules, tree : D.Option[Root]) : D.Option[Root]
 The [secondary-root examples](examples/secondary.qvr.md) derive an amalgam
 with the secondary clause on either side of its selector, extraction out of a
 pivot, and a parasitic gap, each with controls that leave a requirement
-unchecked. Third Merge is a separate interpreter over `Root` values, and its
+unchecked. The type checker establishes only the signatures above, and those
+examples check the conditions stated in this module on the derivations they
+build. Third Merge is a separate interpreter over `Root` values, and its
 derivations are not among the [proofs](derivations.qvr.md) that the
 [recognizer](recognizer.qvr.md) searches.
 

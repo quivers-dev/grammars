@@ -3,23 +3,35 @@ title: "Amalgams and parasitic gaps"
 description: "Derives bare pivots, a Horn amalgam, subextraction, and parasitic gaps with Third Merge, alongside controls that each fail one requirement."
 ---
 
-[Third Merge](../third.qvr.md) relates a selector in the main clause to a
-pivot that belongs to a secondary root, and what happens when the two connect
-depends on the state of that root. A bare pivot is selected directly. A pivot
-that stays in place inside a completed clause yields an amalgam. A pivot that
-moves is linked to its host, and it can finish moving only after the host has
+What does a selector in the main clause find when it connects to a pivot?
+[Third Merge](../third.qvr.md) relates such a selector to a pivot that belongs
+to a secondary root, and the outcome depends on the state of that root in one
+of three ways: (i) a bare pivot is selected directly; (ii) a pivot that stays
+in place inside a completed clause yields an amalgam; and (iii) a pivot that
+moves is linked to its host and can finish moving only after the host has
 been reintroduced. This example derives each configuration, following
 [Schneider (2023, Figures 2–3)](https://doi.org/10.7275/vdc6-2286), together
 with controls that leave one requirement unchecked.
 
+Every derivation uses the
+[standard rule profile](rule_profiles.qvr.md) and the domain
+`Categories("n", "c")`. The tests check the strings and failures of these
+derivations only, and the words are placeholders chosen to make the order of
+the output legible.
+
 ## Selecting a bare pivot
 
-The selector `Seek("n", …)` combines with a pivot of the nominal category that
-the `Domain` designates. When the pivot has not been hidden, the result is
-ordinary selection: a pivot without licensees is pronounced as a complement,
-and one with a licensee moves to the specifier of the selecting head. A nominal
-that is not marked as a pivot does not satisfy the selector, and neither does a
-pivot of a category other than the designated one.
+The selector `Seek("n", rest)` combines with a pivot of the nominal category
+that the `Domain` designates. When the pivot has not been hidden, the result
+is ordinary selection: a pivot without licensees is pronounced as a
+complement, and one with a licensee moves to the specifier of the selecting
+head. A nominal that is not marked as a pivot does not satisfy the selector,
+and neither does a pivot of a category other than the designated one.
+
+The definitions below wrap the three operations of `mg.third` with the
+standard rules and give `sought`, which merges the head *v* with the item *o*
+and applies one Move step when the head has a licensor. The test has one
+assertion for each of the four statements above.
 
 ```qvr
 import mg.chains as M
@@ -74,7 +86,12 @@ nominal. It follows a lexical selector, as in *adores I think it was cats*,
 and precedes a derived one, as in *I think it was cats chase mice*. The
 remaining controls give the secondary clause the wrong category, leave a
 licensee on it, and leave a licensee on the pivot. A pivot with a licensee has
-to move, and here no licensor attracts it.
+to move, and here no licensor attracts it, so the linked pair is never
+resolved.
+
+In the definitions below, `amalgam` takes the features of *think* that follow
+its selectors, the licensees of the pivot, and a `Side` that chooses among the
+lexical selector, the derived selector, and the secondary clause by itself.
 
 ```qvr
 define shell(domain : Domain, pivot : D.Option[Root], features : Stack) : D.Option[Root] !{} =
@@ -119,9 +136,11 @@ test "a complete secondary clause docks on either side of a selector" =
 The pivot *a painting of whom* contains a wh phrase. While the pivot is
 hidden, the phrase is inaccessible, and a wh licensor inside the secondary
 clause cannot attract it. When the selector in the main clause connects to the
-pivot, the movers inside the pivot are released into the store of the main
-root, and a licensor there attracts the phrase: *of whom has I think it was a
-painting*.
+completed clause, the movers inside the pivot enter the store of the main
+root, and a licensor there attracts the phrase, which gives *of whom has I
+think it was a painting*. The function `extraction` below places the wh
+licensor inside the secondary clause or in the main clause according to its
+argument.
 
 ```qvr
 define extraction(inside : Bool) : D.Option[String] !{} =
@@ -155,14 +174,16 @@ outstanding, the licensor on *V* checks $k$ on the pivot by
 [Move3](../third.qvr.md#moving-a-bound-pivot), which is possible because the
 pivot has a further licensee. The next feature of *V* selects the host's
 category, which reintroduces *H* and releases the pivot, and the final
-licensor attracts it: *W H V*. The host can be clausal or nominal, as long as it has the
-category that the reconnecting selector names.
+licensor attracts it, which gives *W H V*. The host can be clausal or nominal,
+as long as it has the category that the reconnecting selector selects.
 
 The controls block the derivation at each step in turn. A host of a category
 outside the domain cannot be linked. A pivot whose only licensee is $k$ would
 have to finish moving while still bound, and a pivot without $k$ leaves the
 case licensor unchecked. A selector for a category other than the host's
-leaves the pair outstanding.
+leaves the pair outstanding. The function `gap` below takes the features of
+the host that follow its selector, the licensees of the pivot, and the
+category that *V* selects on reconnection.
 
 ```qvr
 define gap(secondary : Stack, tail : Tail, wanted : String) : D.Option[String] !{} =
@@ -191,8 +212,9 @@ test "a bound pivot can move to a nonfinal site before its host reconnects" =
 If the host is a nominal with a licensee of its own, reconnection adds two
 chains to the store, the host and the pivot. A higher head can then check the
 host's case and attract the pivot in turn, yielding *W H T V*. If the host's
-licensee is ${-}\mathit{wh}$ instead, it competes with the pivot's, and no
-chain is available to the case licensor.
+licensee is ${-}\mathit{wh}$, it competes with the pivot's, and no chain is
+available to the case licensor. The function `two_gaps` below builds the
+derivation from the host's licensee.
 
 ```qvr
 define two_gaps(licensee : String) : D.Option[String] !{} =
