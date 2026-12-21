@@ -3,15 +3,24 @@ title: "Adjuncts, conjuncts, incorporation, and hypotheses"
 description: "Chart signatures for operations that are not driven by an ordinary selector: adjunction, coordination with shared movers, head movement, and missing expressions."
 ---
 
-The rules of [the chart](../chart.qvr.md) check a selector against a category
-and a licensor against a licensee. The operations in this module each leave
-part of an item unchanged. An adjunct preserves the category of its host,
-coordination keeps one copy of the movers that two conjuncts share, head
-movement joins two heads while a complement stays in place, and a hypothesis
-holds the place of an expression that a later filler supplies. All of them
-build their stores with the same `pool` as Merge, and so the
-[Shortest Move Constraint](../chart.qvr.md#items-and-stores) applies to every
-store they build.
+How does a chart grammar state an operation that neither a selector nor a
+licensor drives? The rules of [the chart](../chart.qvr.md) check a selector
+against a category and a licensor against a licensee. The four operations in
+this module each leave part of an item unchanged. An adjunct preserves the
+category of its host, coordination keeps one copy of the movers that two
+conjuncts share, head movement joins two heads while a complement stays in
+place, and a hypothesis holds the place of an expression that a later filler
+supplies.
+
+Each operation is a deduction signature that a grammar extends together with
+the signatures of the chart. The rules that add an entry to a store do so
+through the same `pool` as Merge, and so the
+[Shortest Move Constraint](../chart.qvr.md#items-and-stores) applies to those
+stores. The signatures declare no effects. The tests that exercise them are
+those of the [chart examples](../examples/charts.qvr.md), which check
+particular sentences.
+
+The module imports the chart signatures as `C`.
 
 ```qvr
 import mg.chart as C
@@ -20,16 +29,18 @@ import mg.chart as C
 ## Adjuncts
 
 An adjunct checks its own feature and preserves the category of its host. For
-an adjunct bearing `AdjLeft(f)` and nothing else,
+an adjunct whose feature sequence is `AdjLeft(f)` alone, the rule is
 
 $$
 \frac{[\,i, h\,]\ \mathrm{adj}^{\mathrm{left}}(f);\ \epsilon \qquad [\,h, j\,]\ f\,\delta;\ \mu}
      {[\,i, j\,]^{\mathrm{derived}}\ f\,\delta;\ \mu}\ \texttt{left\_adjunct}
 $$
 
-and symmetrically on the right. The adjunct's store must be empty, so nothing
-can be extracted from it, though an adjunct that bears a licensee of its own
-enters the host's store as a whole by `moving_adjunct`.
+and symmetrically on the right, where `AdjRight(f)` follows its host. The
+adjunct's store must be empty, and so nothing can be extracted from it. An
+adjunct that has a licensee of its own after the adjunction feature enters
+the host's store as a whole by `moving_adjunct`, behind the host's movers and
+without an adjacency requirement. The fence below defines `AdjunctIsland`.
 
 ```qvr
 #! A modifier can move as a whole, though its internal movers cannot escape. The
@@ -47,8 +58,9 @@ export deduction signature AdjunctIsland
 ## Conjuncts
 
 Coordination requires that the two conjuncts have the same category and no
-licensees, and that their stores hold the same movers. Writing
-$\mu \approx \nu$ when $\nu$ is a permutation of $\mu$,
+licensees, and that their stores hold the same movers. The coordinator is a
+`span` of category `Conj(f)` between them. With $\mu \approx \nu$ when $\nu$
+is a permutation of $\mu$, the rule is
 
 $$
 \frac{[\,i, h\,]\ f;\ \mu \qquad \mathrm{span}(h, n, \mathrm{Conj}(f)) \qquad [\,n, j\,]\ f;\ \nu \qquad \mu \approx \nu}
@@ -61,11 +73,21 @@ only if they agree in interval, pronunciation, and features. Agreement in
 interval means that the two gaps correspond to one occurrence of the filler in
 the input, which is the across-the-board configuration tested in
 [a single wh phrase for two gaps](../examples/charts.qvr.md#a-single-wh-phrase-for-two-gaps).
-The result keeps one copy of each mover. Under the SMC, no two entries of $\nu$
-expose the same licensee, and so each entry of $\mu$ has at most one partner
-and the correspondence has at most one derivation. The
-[chain operations for coordination](../coordination.qvr.md), which have no
+The result keeps one copy of each mover.
+
+Two limits on the walk follow from the rules. First, `share` starts a walk
+only for a `pending` entry, and so a conjunct whose store holds an entry of
+any other status does not coordinate under this signature alone. Second, the
+walk passes only the entries of $\nu$ that expose a different licensee. Under
+the SMC, no two entries of $\nu$ expose the same licensee, and so each entry
+of $\mu$ has at most one partner and the correspondence has at most one
+derivation. Under a larger capacity, the walk stops at the first entry of
+$\nu$ that exposes the licensee, and the rules thus decide $\mu \approx \nu$
+only for stores in which that entry is the partner.
+
+The [chain operations for coordination](../coordination.qvr.md), which have no
 intervals to compare, identify chains on the basis of their features alone.
+The fence below defines `Coordination`.
 
 ```qvr
 #! Coordinate saturated phrases whose stores hold the same pending movers at
@@ -85,12 +107,12 @@ export deduction signature Coordination
 ## The domain of head movement
 
 A selector marked `Prefix` or `Suffix` incorporates the head of its argument.
-The signature covers two cases. In the first, the argument is a lexical head,
-and the two heads form one interval. In the second, the argument is a lexical
-head that has taken one saturated complement on its right. The `split`
-judgment keeps the intervals of that head and its complement distinct, so that
-the head can prefix or suffix the higher head while the complement stays in
-place:
+The signature covers two cases. In the first, the argument is a lexical head
+with no licensees, and the two heads form one interval. In the second, the
+argument is a lexical head that has taken one saturated complement on its
+right. The `split` judgment keeps the intervals of that head and its
+complement distinct, so that the head can prefix or suffix the higher head
+while the complement stays in place. The rule for a prefix is
 
 $$
 \frac{[\,h, k\,]^{\mathrm{simple}}\ \mathrm{Prefix}(g)\,\gamma;\ \epsilon \qquad \mathrm{split}([i, h], [k, j], g, \mu)}
@@ -99,11 +121,17 @@ $$
 
 where $\mathrm{split}([i, h], [k, j], g, \mu)$ holds when a lexical head of
 category $g$ that selects on the right occupies $[i, h]$ and its complement,
-with store $\mu$, occupies $[k, j]$. The incorporated head thus precedes the
-higher head at $[h, k]$, and the stranded complement follows it. For
-incorporation out of a more deeply embedded phrase, use
-[`merge`](../operations.qvr.md#merge), which keeps the head of every expression
-separate from its dependents.
+with store $\mu$, occupies $[k, j]$. The lower head must have that one
+selector and no licensees. The incorporated head thus precedes the higher
+head at $[h, k]$, and the stranded complement follows it. Under `Suffix`, the
+higher head comes first, the incorporated head follows it, and the complement
+follows both.
+
+In every rule of the signature the higher head is lexical and the result has
+only the movers of the stranded complement. For incorporation out of a more
+deeply embedded phrase, use [`merge`](../operations.qvr.md#merge), which keeps
+the head of every expression separate from its dependents. The fence below
+defines `Incorporation`.
 
 ```qvr
 #! A bare lexical X or an X with a single saturated complement can incorporate.
@@ -124,10 +152,11 @@ In the analysis of across-the-board extraction in
 [Kobele (2008, §2)](https://aclanthology.org/W08-2315/), a gap is an assumption
 that some expression is missing, and two such assumptions can be identified if
 they have the same type and have checked the same features. The selector
-`Gap(D, U)` takes a hypothetical argument of category `D` with licensees `U`.
-Since the argument is missing, it has no interval, and its store entry has the
-endpoints $(0, 0)$ and the status $\mathrm{missing}(d, \upsilon)$ in place of
-`pending`:
+`Gap(D, U)` takes a hypothetical argument of category `D` with licensees `U`,
+of which there must be at least one. Since the argument is missing, it has no
+interval, and its store entry has the endpoints $(0, 0)$ and the status
+$\mathrm{missing}(d, \upsilon)$ in place of `pending`. The rule `assume`
+applies to a lexical head whose first feature is the `Gap` selector:
 
 $$
 \frac{[\,i, j\,]^{\mathrm{simple}}\ \mathrm{Gap}(d, {-}f\,\delta)\,\gamma;\ \epsilon}
@@ -145,17 +174,22 @@ $$
 $$
 
 The filler must thus match the gap's category and all of its original
-licensees, including any that intermediate movement has already checked.
+licensees, including any that intermediate movement has already checked, and
+its own store must be empty.
+
 Two hypotheses are identified by `identify` when Merge pools two stores and by
 `share_gap` in coordination, in both cases only when their marks, exposed
 features, and remaining licensees coincide. The rule `identify` applies during
-a probe of mode `join` and drops the incoming entry in place of admitting it.
-When an intermediate Move exposes a licensee that an identical hypothesis
-already exposes, the pool has mode `land`, and the SMC excludes the
+a probe of mode `join` and drops the incoming entry, so that the store keeps
+one copy. When an intermediate Move exposes a licensee that an identical
+hypothesis already exposes, the pool has mode `land`, and the SMC excludes the
 derivation. The [chain operations](../hypotheses.qvr.md) make the same
 distinction, and the
 [chart tests](../examples/charts.qvr.md#requiring-the-same-history-at-both-gaps)
 vary the history of each gap.
+
+The fence below defines `Hypotheses`, which extends `Movement` for the walk
+of the licensor and `Coordination` for the pairing of two conjuncts.
 
 ```qvr
 export deduction signature Hypotheses

@@ -3,14 +3,15 @@ title: "A chart with a store of movers"
 description: "Deduction signatures for Merge and Move over input positions, with a recursive store that holds any number of movers under the Shortest Move Constraint."
 ---
 
-Remnant movement requires two phrases to be waiting to move at once: a phrase
-moves out of a larger phrase, and the larger phrase then moves in turn. A
-clause in which a subject, an object, and a wh phrase all move needs three. This
-module states Merge and Move as rules of a
-[deduction](https://quivers.dev/guides/deduction/) whose items carry a *store*
-of movers, a list with one entry for each phrase that is still waiting to move.
-The rules place no bound on the length of the list. The bound comes from the
-Shortest Move Constraint, which the rules check whenever they build a store.
+How can a chart parser keep track of several phrases that are waiting to move
+at once? Remnant movement requires two: a phrase moves out of a larger phrase,
+and the larger phrase then moves in turn. A clause in which a subject, an
+object, and a wh phrase all move requires three. This module states Merge and
+Move as rules of a [deduction](https://quivers.dev/guides/deduction/) whose
+items contain a *store* of movers, that is, a list with one entry for each
+phrase that is still waiting to move. The rules place no bound on the length
+of the list. The Shortest Move Constraint supplies the bound, and the rules
+check it whenever they build a store.
 
 The representation follows the recognizer of
 [Harkema (2000, §§2–3)](https://aclanthology.org/2000.iwpt-1.13/), which
@@ -19,8 +20,10 @@ subparts have left. This interval delimits the chain's *narrow yield*. Harkema
 shows that, for a grammar with $k$ licensees and an input of length $n$, there
 are $O(n^{2k+2})$ such items and recognition takes $O(n^{4k+4})$ time, since
 the Shortest Move Constraint allows at most $k$ chains to move at once. The
-same bound holds here, since every entry of a store records an interval and
-the constraint limits the number of entries.
+same count applies to the `state` items of this module under the signature
+`Shortest`, since every entry of a store records one interval and the
+constraint limits a store to $k$ entries. The module does not prove a time
+bound for its auxiliary items, and a capacity above one admits more entries.
 
 The signatures in this module cover selection, extraction, and overt movement.
 [`mg.chart.spellout`](chart/spellout.qvr.md) adds covert, rightward, and
@@ -30,6 +33,15 @@ head movement, and hypotheses. A grammar extends the signatures it needs, and
 the [recognizer](recognizer.qvr.md) uses the same rules with a lexicon and a
 choice of rules supplied at run time.
 
+Every signature below is a set of rules and declares no effects. The checker
+establishes that each rule is well formed over the declared atoms and
+constructors. The claims about which strings a grammar derives, and how many
+derivations each has, are checked on particular sentences by the tests of the
+[chart examples](examples/charts.qvr.md).
+
+The module imports the shared chart as `G` and the feature constructors of
+[`mg`](../mg.qvr.md#features-in-the-chart) as `M`.
+
 ```qvr
 import grammar as G
 import mg as M
@@ -37,7 +49,7 @@ import mg as M
 
 ## Items and stores
 
-We write a `state` as
+The principal item is a `state`, written
 
 $$
 [\,i, j\,]^{\tau}\ \gamma;\ \mu ,
@@ -49,14 +61,14 @@ feature sequence, and $\mu$ is the store. A store is either `nil` or
 `hold(K, L, P, F, T, Xs)`, an entry followed by the rest of the store. The entry
 records the interval $[k, l]$ of a mover, its pronunciation status $\pi$
 (`pending` until it is pronounced), its exposed licensee ${-}f$, and the rest
-$\delta$ of its licensees. We write the entry $(k, l)\ \pi{:}{-}f\,\delta$.
+$\delta$ of its licensees. The entry is written $(k, l)\ \pi{:}{-}f\,\delta$.
 
 The order of the entries follows the
 [chain operations](operations.qvr.md#merge): a new mover enters at the front, and
 Merge places the store of the selector before that of its argument. The order
-does not affect which strings are derived. It matters for an explicit proof,
-since a proof names the mover that Move selects by its position among the
-matching entries.
+does not affect which strings are derived. But an explicit proof depends on
+it, since a proof identifies the mover that Move selects by its position among
+the matching entries.
 
 Every rule that builds a derived state does so through a `pool` item, which
 combines two stores and enforces the *Shortest Move Constraint* (SMC). Under
@@ -64,8 +76,10 @@ the SMC of [Stabler (1997)](https://doi.org/10.1007/BFb0052152), no two entries
 of a store may expose the same licensee. The judgment `capacity(N)`
 generalizes the bound to at most $N$ entries per exposed licensee, where $N$ is
 written in unary with `zero` and `succ`, and the signature `Shortest` supplies
-the bound of one. Writing $\mu \sqcup \nu$ for the combination of the stores
-$\mu$ and $\nu$,
+the bound of one. A grammar that extends `Stores` without `Shortest` must
+supply exactly one `capacity` fact, since `check` has no conclusion without
+one. With $\mathrm{exp}(\alpha)$ for the exposed licensee of an entry $\alpha$
+and $\mu \sqcup \nu$ for the combination of the stores $\mu$ and $\nu$,
 
 $$
 \mu \sqcup \nu = \mu\,\nu
@@ -79,11 +93,12 @@ result is $\nu$, which already satisfies the bound, and `direct` returns it.
 Otherwise the rules compute the concatenation in two passes. The first
 reverses $\mu$ into an accumulator, and the second moves each entry of the
 accumulator onto the front of $\nu$, after a `probe` has compared its exposed
-licensee with every entry already there. A
-probe starts with the budget $N$, spends one unit on each entry that exposes the
-same licensee, and admits the new entry only if a unit remains. Each step is
-determined by the store it reads, and so every combination of two stores has
-exactly one derivation, as a counting semiring requires.
+licensee with every entry already there. A probe starts with the budget $N$,
+spends one unit on each entry that exposes the same licensee, and admits the
+new entry only if a unit remains. Each step is determined by the store it
+reads, and so every combination of two stores has at most one derivation. A
+semiring that counts derivations thus counts each derived state once per
+choice of premises.
 
 Since each argument enters a store only after both stores satisfy the bound, it
 suffices to compare each new entry with the entries already present. The first
@@ -91,7 +106,9 @@ entry of $\mu$ to expose a given licensee is moved last, and so it is compared
 with every other entry that exposes it.
 
 The rules `seed` and `accept` connect states to the `span` items of the
-[shared chart](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar.qvr.md):
+[shared chart](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar.qvr.md).
+The first turns a lexical `span` into a simple state with an empty store, and
+the second turns a completed state into a `span` of its category:
 
 $$
 \frac{\mathrm{span}(i, j, \gamma)}{[\,i, j\,]^{\mathrm{simple}}\ \gamma;\ \epsilon}\ \texttt{seed}
@@ -101,6 +118,10 @@ $$
 
 The premise $\mathrm{goal\_category}(c)$ is a fact that the grammar supplies,
 and so only a completed state of a declared goal category becomes a `span`.
+
+The fence below defines `Stores`, which contains the items, `seed`, `accept`,
+and the rules that combine two stores, and `Shortest`, which fixes the
+capacity at one.
 
 ```qvr
 #! Combine two stores in order, admitting each entry only while fewer than the
@@ -128,15 +149,15 @@ export deduction signature Shortest
 ```
 
 The mode `M` of a pool is `join` when Merge builds it and `land` when Move
-builds it. The rules above treat both alike. The
-[hypotheses](chart/attachment.qvr.md#slash-features) identify two missing
-expressions only when they are pooled at Merge.
+builds it. The rules above treat both modes alike. The mode exists for the
+[hypotheses](chart/attachment.qvr.md#slash-features), which identify two
+missing expressions only when they are pooled at Merge.
 
 ## The domain of Merge
 
 A complement or specifier that stays in its Merge position must be adjacent to
-its selector. Writing $\mathrm{sel}^{d}(f)$ for a selector that the order of
-selection assigns to the side $d$,
+its selector. With $\mathrm{sel}^{d}(f)$ for a selector that the order of
+selection assigns to the side $d$, the rule for an argument on the right is
 
 $$
 \frac{[\,i, h\,]^{\tau}\ \mathrm{sel}^{\mathrm{right}}(f)\,\gamma;\ \mu \qquad [\,h, j\,]\ f;\ \nu}
@@ -144,7 +165,8 @@ $$
 $$
 
 and symmetrically for `merge_left`, where the argument occupies $[i, h]$ and
-the selector $[h, j]$. A moving argument can be pronounced elsewhere, and so
+the selector $[h, j]$. In both rules the argument has no licensee left after
+its category. A moving argument can be pronounced elsewhere, and so
 `merge_moving` imposes no adjacency. The argument enters the store in front of
 the selector's movers:
 
@@ -163,8 +185,10 @@ $\tau$ of a selector, the form $s$ of its selector feature, and a side $d$. The
 three forms are `Sel` (written `by_status`), `LeftSel` (`on_left`), and
 `RightSel` (`on_right`). One rule for each form reads the relation, and the
 order signatures below supply it as premise-free rules. The table gives the
-sides, which are those of the `order` field of the
-[chain operations](chains.qvr.md#choosing-the-rules):
+side that each signature assigns to each combination of form and status, with
+"(none)" where the signature has no rule and Merge thus cannot apply. The
+sides are those of the `order` field of the
+[chain operations](chains.qvr.md#choosing-the-rules).
 
 | Signature | `Sel`, simple | `Sel`, derived | `LeftSel` | `RightSel`, simple | `RightSel`, derived |
 |---|---|---|---|---|---|
@@ -179,8 +203,12 @@ selector takes a specifier according to the extraction policy, a fact
 `specifiers(p)`. Under `transparent`, the specifier may contain movers, and
 under `island`, its store must be empty, though the specifier itself can still
 move. A grammar extends one order signature and one extraction signature.
-Extending two order signatures would derive the same `selects` item twice, and
-a counting semiring would then count the derivation twice.
+Extending two order signatures that share an entry of the table would derive
+the same `selects` item twice, and a semiring that counts derivations would
+then count the derivation twice.
+
+The fence below defines `Selection`, the four order signatures, and the two
+extraction signatures `Transparent` and `SpecifierIsland`.
 
 ```qvr
 #! The status of the selector determines which arguments it can take. A moving
@@ -237,19 +265,21 @@ export deduction signature SpecifierIsland
 
 ## The domain of Move
 
-A licensor on a derived head looks for its licensee by walking the store. The
-walk is a `seek` item, which carries the entries it has passed in reverse
+A licensor on a derived head finds its licensee by walking the store. The
+walk is a `seek` item, which holds the entries it has passed in reverse
 order. It passes an entry that exposes another licensee (`bypass`), and at an
 entry that exposes the licensor's feature it can either take the entry
 (`take`) or pass it (`pass`). The walk then returns the passed entries to the
 store in their original order (`restore`), and the resulting `found` item
 records the head, the chosen mover, and the remaining store. Under the SMC a
-store has at most one matching entry, and passing it leads nowhere. Under a
-larger capacity, each matching entry gives a separate derivation, and the
-number of entries passed is the index that an explicit proof records.
+store has at most one matching entry, and no rule applies to a walk that has
+passed it. Under a larger capacity, each matching entry gives a separate
+derivation, and the number of matching entries passed is the index that an
+explicit proof records.
 
-With the found mover's interval written in the middle, the two rules of Move
-are
+Move has two rules, one for a mover that checks its last licensee and one for
+a mover that has a further licensee. In both, the found entry is written
+between the entries $\mu$ before it and the entries $\mu'$ after it:
 
 $$
 \frac{[\,k, j\,]^{\mathrm{derived}}\ {+}f\,\gamma;\ \mu,\ (i, k)\ \mathrm{pending}{:}{-}f,\ \mu'}
@@ -264,11 +294,16 @@ $$
 A mover that checks its last licensee must end where the head begins, and the
 resulting head interval covers both. A mover with a further licensee keeps its
 interval and returns to the front of the store under its new exposed feature,
-through the same pool that Merge uses. This is where an intermediate Move can
-create a violation: if the newly exposed ${-}g$ is already exposed by another
-entry, the pool admits it only under a larger capacity. The
-[chain operations](locality.qvr.md#locality) enforce this restriction in the same
-place.
+through the same pool that Merge uses. An intermediate Move can thus violate
+the constraint. If another entry already exposes the newly exposed ${-}g$,
+the pool admits the mover only under a larger capacity. The
+[chain operations](locality.qvr.md#locality) enforce this restriction at the
+same step.
+
+Both rules require a `pending` mover and the mode `overt`. The other modes
+and pronunciation statuses belong to
+[`mg.chart.spellout`](chart/spellout.qvr.md). The fence below defines
+`Movement`.
 
 ```qvr
 #! Walk the store to an entry that exposes the licensor's feature. The entries
@@ -288,7 +323,8 @@ export deduction signature Movement
 
 The [chart examples](examples/charts.qvr.md) choose selection and extraction
 rules, declare their goal categories, and count the derivations of a sentence
-with remnant movement.
+with remnant movement. Those counts are checked for the sentences of that
+page only.
 
 ## References
 

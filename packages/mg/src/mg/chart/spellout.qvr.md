@@ -3,8 +3,9 @@ title: "Where a mover is pronounced"
 description: "Chart signatures for covert checking, pronunciation at an intermediate landing site, rightward movement, and successive-cyclic licensors."
 ---
 
-The rules of [the chart](../chart.qvr.md) pronounce a mover at the position
-where it checks its last licensee. The options that
+Where in the input is a moved phrase pronounced? The rules of
+[the chart](../chart.qvr.md) pronounce a mover at the position where it checks
+its last licensee. The options that
 [Torr & Stabler (2016, §§2.3.2–2.3.4)](https://aclanthology.org/W16-3301/)
 add change where a mover is pronounced, and the nondeleting licensor of their
 footnote 33 moves a phrase through an intermediate position without checking a
@@ -17,7 +18,13 @@ for a grammar that wants the option, and the
 [recognizer](../recognizer.qvr.md) supplies it at run time from the `covert`
 and `rightward` fields of a [`Rules`](../chains.qvr.md#choosing-the-rules)
 record. The rules themselves are stated once, in `EarlySpellout` and
-`Extraposition`.
+`Extraposition`, and without the fact they derive no `state` beyond those of
+the chart.
+The signatures declare no effects, and the tests that exercise them check the
+particular sentences of the [chart examples](../examples/charts.qvr.md) and
+the [recognition examples](../examples/recognition.qvr.md).
+
+The module imports the chart signatures as `C`.
 
 ```qvr
 import mg.chart as C
@@ -28,7 +35,8 @@ import mg.chart as C
 In `EarlySpellout`, a moving argument can be pronounced in its Merge position
 or at an intermediate landing site, after which its store entry is `fixed`. A
 fixed argument is adjacent to its selector, as a saturated argument is, and its
-entry enters the store at the front, as a pending mover does:
+entry enters the store at the front, as a pending mover does. The rule for an
+argument on the right is
 
 $$
 \frac{[\,i, h\,]^{\tau}\ \mathrm{sel}^{\mathrm{right}}(f)\,\gamma;\ \mu \qquad [\,h, j\,]\ f\ {-}g\,\delta;\ \nu \qquad \mathrm{enabled}(\mathrm{covert})}
@@ -37,8 +45,9 @@ $$
 
 and symmetrically on the left. The rule `pronounce_high` pronounces a mover
 that still has a licensee at the landing site where it checks the current one.
-A `Weak` licensor attracts only a fixed entry and leaves the head interval
-unchanged,
+The mover must end where the head begins, as in `move_final`, and its entry
+returns to the store as `fixed`. A `Weak` licensor attracts only a fixed entry
+and leaves the head interval unchanged,
 
 $$
 \frac{[\,i, j\,]^{\mathrm{derived}}\ {+}f_{\mathrm{weak}}\,\gamma;\ \mu,\ (k, l)\ \mathrm{fixed}{:}{-}f,\ \mu'}
@@ -50,7 +59,10 @@ while the overt licensor of
 phrase pronounced early thus cannot satisfy an overt licensor, and a phrase that
 has not been pronounced cannot satisfy a covert one. The
 [pronunciation tests](../examples/charts.qvr.md#pronunciation-sites) check each
-case.
+case on one lexicon.
+
+The fence below defines `EarlySpellout` and `Covert`, which adds the fact
+`enabled(covert)`.
 
 ```qvr
 #! An argument pronounced in situ or at an intermediate landing site remains
@@ -73,9 +85,9 @@ export deduction signature Covert
 
 ## Rightward movement
 
-In `Extraposition`, a category $f$ on a derived head is a target for a mover
-whose exposed licensee is `Post(f)`. The mover lands to the right of the head,
-and the category is not consumed:
+In `Extraposition`, a category $f$ on a derived head is a target for a pending
+mover whose last licensee is `Post(f)`. The mover lands to the right of the
+head, and the category is not consumed:
 
 $$
 \frac{[\,i, k\,]^{\mathrm{derived}}\ f\,\delta;\ \mu,\ (k, j)\ \mathrm{pending}{:}{-}\mathrm{Post}(f),\ \mu' \qquad \mathrm{enabled}(\mathrm{rightward})}
@@ -83,7 +95,8 @@ $$
 $$
 
 The phrase that hosts the moved constituent thus remains available for
-selection, or as the goal.
+selection, or as the goal. The fence below defines `Extraposition` and
+`Rightward`, which adds the fact `enabled(rightward)`.
 
 ```qvr
 #! After a rightward licensee Lce(Post(F)) targets F, that category can still be
@@ -103,11 +116,14 @@ export deduction signature Rightward
 
 The licensor ${+}f?$, written `Cycle(F)`, attracts a pending mover that
 exposes ${-}f$ to the front of the store without checking its licensee, and
-deletes itself when the store has no such mover. Two rules cover the two cases,
-and they never both apply. The first walks the store as an ordinary licensor
-does and returns the chosen mover to the front with its features unchanged. The
-second walks the entire store, requiring every entry to expose a different
-licensee, and keeps the store as it is.
+deletes itself when no entry of the store exposes ${-}f$. Two rules cover the
+two cases, and they never both apply to the same state. The first walks the
+store as an ordinary licensor does and returns the chosen mover to the front
+with its features unchanged. The second walks the entire store, requiring
+every entry to expose a different licensee, and keeps the store as it is.
+Neither applies when the only entry that exposes ${-}f$ is not pending. In
+the display, $\mathrm{exp}(\mu)$ is the set of licensees that the entries of
+$\mu$ expose.
 
 $$
 \frac{[\,i, j\,]^{\mathrm{derived}}\ {+}f?\,\gamma;\ \mu,\ (k, l)\ \mathrm{pending}{:}{-}f\,\delta,\ \mu'}
@@ -118,7 +134,8 @@ $$
 $$
 
 The [recognition examples](../examples/recognition.qvr.md#movement-through-an-intermediate-position)
-show that the phrase must still check its licensee at a later position.
+test, on one lexicon, that the phrase must still check its licensee at a later
+position. The fence below defines `Cycles`.
 
 ```qvr
 #! A nondeleting optional licensor: raise a matching pending mover to the front
