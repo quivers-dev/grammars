@@ -3,10 +3,11 @@ title: "Recognizing a string and recovering a proof"
 description: "Runs the chart rules on a runtime lexicon, checks the certificate of a goal, and folds it into a replayable proof."
 ---
 
-The [derivation interpreter](derivations.qvr.md) checks a proof that has
-already been found, and this module searches for one. Given a `Rules` record, a
-finite lexicon, a start category, and a list of tokens, `recognize` decides
-whether the tokens form an expression of the start category and, on success,
+Does a list of tokens form an expression of a given category, and if so, by
+which derivation? The [derivation interpreter](derivations.qvr.md) checks a
+proof that has already been found, and this module searches for one. Given a
+`Rules` record, a finite lexicon, a start category, and a list of tokens,
+`recognize` decides the first question within its limits and, on success,
 returns one `Tree` that can be replayed against the original lexicon.
 
 The search is a deduction in the sense of
@@ -14,20 +15,26 @@ The search is a deduction in the sense of
 as [Harkema (2000, §§3–5)](https://aclanthology.org/2000.iwpt-1.13/) applies
 it to minimalist grammars. It extends the
 [chart signatures](chart.qvr.md) of Merge, Move, and the pronunciation options,
-whose items carry a [store of movers](chart.qvr.md#items-and-stores) of any
+whose items contain a [store of movers](chart.qvr.md#items-and-stores) of any
 length, and it receives the lexicon and the rules as input facts at run time.
 The deduction is evaluated under the Boolean semiring, and its
 [finite witness](https://quivers.dev/guides/deduction/#finding-and-replaying-a-finite-proof)
-returns a checked certificate for the goal. A structural fold over the
+returns a checked certificate for the goal. A structural recursion over the
 certificate then gives the explicit proof that the chain operations replay.
 
-The result distinguishes five outcomes. `Parsed(t)` carries a proof.
+The result distinguishes five outcomes. `Parsed(t)` contains a proof `t`.
 `Rejected` reports that the closure of the deduction is complete and contains
 no goal. `Unsupported` reports that the request falls outside the domain of the
 rules. `Incomplete(reason)` reports that a limit on items or work stopped the
 search before the closure was complete, which establishes neither outcome.
 `Invalid(reason)` reports a certificate that failed its check or has no proof
-tree, which would indicate a defect in the rules or in the fold.
+tree, or a query that the witness search did not accept. Any of these would
+indicate a defect in the rules or in the projection, and no test of the
+package produces one.
+
+The fence below imports the chain values, the proof trees, and the
+[facts of the search](recognizer/facts.qvr.md), and defines the result type
+`Recognition`.
 
 ```qvr
 import mg.chains as M
@@ -49,8 +56,8 @@ export family Recognition : Type
 A certificate records one derivation of the goal, rule by rule, with the
 premises of each step as its children. Most of the rules of the chart manage
 stores and features without corresponding to a step of an explicit proof, and
-the fold `project` passes through them to their first premise that carries a
-derivation. Four kinds of rule correspond to proof steps:
+`project` passes through them to the premise that contains a derivation. Four
+kinds of rule correspond to proof steps:
 
 - `entry` gives `Leaf(e)` for the entry whose index $e$ the `word` fact
   records;
@@ -67,9 +74,21 @@ The index $k$ of an `Attract` step counts the matching movers that the walk
 passed before it took one, which the certificate records as `pass` steps. The
 [chain operations](operations.qvr.md#move) count matching movers from the
 front of the store in the same way, since the store of the chart orders its
-entries as the chain operations do. The fold is total on certificates of the
-goal. It returns `D.None` only for a certificate whose rules are not those of
-`Search`, which `recognize` reports as invalid.
+entries as the chain operations do.
+
+`project(p)` returns `D.Some(t)` for the proof `t` of a certificate `p`, and
+it has no effects. It has a case for every rule of `Search` that concludes a
+`span`, a `state`, a `pool`, or one of the items between a pool and its
+state, and the walks of a licensor have their cases in the two helpers. It
+thus returns `D.None` only for a certificate of another item, such as an
+input fact, which `recognize` reports as invalid. The type checker
+establishes that each case matches the arity of its rule. That the projected
+tree replays to the recognized string is checked by the
+[recognition examples](examples/recognition.qvr.md) for their sentences.
+
+The fence below defines `project` and its private helpers. `chosen` follows
+the walk of a licensor back to the state that started it and counts the
+`pass` steps, and `unattended` does the same for the walk of `vacated`.
 
 ```qvr
 define entry_index(e : F.Search.Item) : Int !{} =
@@ -221,21 +240,24 @@ lexicon contains features that the chart cannot represent. Under
 `Capacity(k)`, a store holds at most $k$ movers for each licensee, and the
 number of items is polynomial in the length of the input, as for
 [the chart](chart.qvr.md). Under `UniqueAtMove`, two chains that compete for
-the same licensor can coexist, but neither can ever move, and nothing else
-can remove one of them. A state that contains such a pair cannot converge,
-and so the search treats `UniqueAtMove` as `Capacity(1)`. This changes no
-result and bounds the chart even when the lexicon has recursive silent entries,
-as the [repeated-licensee tests](examples/recognition.qvr.md#a-bound-on-repeated-licensees)
-and the [silent cycles](examples/recognition.qvr.md#silent-cycles) show.
+the same licensor can coexist, but neither can ever move, and no rule of the
+search can remove one of them. A state that contains such a pair cannot
+converge, and so the search treats `UniqueAtMove` as `Capacity(1)`. By this
+argument the substitution changes no result, and it bounds the chart even
+when the lexicon has recursive silent entries. The
+[repeated-licensee tests](examples/recognition.qvr.md#a-bound-on-repeated-licensees)
+and the [silent cycles](examples/recognition.qvr.md#silent-cycles) check both
+points on particular lexicons.
 
 Five settings fall outside the search:
 
-1. `Unrestricted`, or a capacity below one, under which the number of movers
-   per licensee can grow without limit;
+1. `Unrestricted`, under which the number of movers per licensee can grow
+   without limit, or a capacity below one;
 2. `Shared` extraction, under which a chain can be discarded together with its
    pronunciation;
-3. head movement, when the lexicon has an incorporating selector, since the
-   chart's [incorporation rules](chart/attachment.qvr.md#the-domain-of-head-movement)
+3. head movement, when the `heads` field is true and the lexicon has an
+   incorporating selector, since the chart's
+   [incorporation rules](chart/attachment.qvr.md#the-domain-of-head-movement)
    cover only a bare head or a head with one complement;
 4. an empty token, which no lexical entry can spell;
 5. a lexicon with a [subcategory or a hypothesis](recognizer/facts.qvr.md#features).
@@ -247,8 +269,15 @@ have their own procedures and are not inferences of the recognizer.
 
 The witness search stops when it has derived every item of the closure or when
 it exceeds a bound on items or on work, and in the second case the result is
-`Incomplete`. The function `recognize_within` takes both bounds, and
-`recognize` uses bounds that the examples of this package do not approach.
+`Incomplete`. `recognize_within(rules, lexicon, start, tokens, items, work)`
+takes both bounds, and `recognize(rules, lexicon, start, tokens)` calls it
+with 2,000,000 items and 200,000,000 units of work, which no example of this
+package reaches. Neither function has effects. The goal is
+the `span` of the start category from position 0 to the number of tokens, and
+so a prefix or a substring of the input does not count as a parse.
+
+The fence below defines the two functions and the private test for an
+incorporating selector.
 
 ```qvr
 define incorporates(stack : Stack) : Bool !{} =
@@ -325,8 +354,8 @@ export define recognize(rules : Rules, lexicon : D.List[T.Entry], start : String
 
 The [recognition examples](examples/recognition.qvr.md) recover a proof with
 two remnant chains, one with three simultaneous movers, and one through an
-intermediate position. To inspect the choices in a returned proof or to locate
-its leaves in the input, use
+intermediate position. To inspect the choices in a returned proof, or to
+locate its leaves in the input, use
 [`project`](derivations.qvr.md#inspecting-a-proof) and
 [`mg.memory`](memory.qvr.md).
 

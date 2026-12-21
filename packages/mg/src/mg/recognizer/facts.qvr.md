@@ -3,12 +3,17 @@ title: "A lexicon as input facts"
 description: "Translates a runtime lexicon, a token list, and a Rules record into the facts of the recognizer's deduction."
 ---
 
-The [recognizer](../recognizer.qvr.md) runs the rules of
-[the chart](../chart.qvr.md) on a lexicon that is known only at run time. Its
-deduction thus has no lexicon of its own. A lexical entry becomes a fact that
-places the entry at a position of the input, and the choices of a `Rules`
-record become the facts that the order, extraction, and pronunciation rules
-read. This module defines that deduction and the translation into its facts.
+How does a deduction with a fixed set of rules parse with a lexicon that is
+known only at run time? The [recognizer](../recognizer.qvr.md) runs the rules
+of [the chart](../chart.qvr.md) on such a lexicon, and its deduction thus has
+no lexical rules of its own. A lexical entry becomes a fact that places the
+entry at a position of the input, and the choices of a `Rules` record become
+the facts that the order, extraction, and pronunciation rules read. This
+module defines that deduction and the translation into its facts.
+
+The fence below imports the chart signatures, the chain values, and the
+`Entry` type of [`mg.derivations`](../derivations.qvr.md), and declares the
+one-element object `Domain` over which the deduction is stated.
 
 ```qvr
 import mg.chart as C
@@ -33,11 +38,14 @@ $$
 $$
 
 The third field $e$ is the index of the entry in the lexicon, written in unary.
-It plays no part in the rules, but it is part of every item derived from the
-fact, and so a [checked certificate](../recognizer.qvr.md#from-a-certificate-to-a-proof)
-names the entry at each of its leaves. Two entries with the same features at
-the same position thus give two distinct items, as two leaves of an explicit
-proof would.
+No rule reads it, but it is part of the `word` fact, and so a
+[checked certificate](../recognizer.qvr.md#from-a-certificate-to-a-proof)
+identifies the entry at each of its leaves. Two entries with the same features
+at the same position thus give two distinct facts and two distinct
+certificates of the same `span`, as two leaves of an explicit proof would.
+
+The fence below defines `Search` under the Boolean semiring, so that its value
+for a goal is whether the goal is derivable.
 
 ```qvr
 #! The rules of the chart with the lexicon and the choice of rules supplied as
@@ -52,13 +60,21 @@ export deduction Search[W = std.semiring.Boolean] : Domain -> Domain
 ## Feature names
 
 An item of a deduction cannot contain a string, and so each feature name is
-replaced by a numeral. The names are collected from the lexicon, beginning with
-the start category, and the name at position $p$ of that list is written
-$\mathrm{succ}^{p}(\mathrm{zero})$. Two occurrences of a name thus become the
-same item, and two distinct names become distinct items, which is all that the
-rules compare. The same numerals give the bound of the
+replaced by a numeral. `names_of(lexicon, start)` collects the names: the list
+begins as the start category alone, and each name of the lexicon that is not
+yet present is added at the front. `code(names, name)` writes the name at
+position $p$ of that list as $\mathrm{succ}^{p}(\mathrm{zero})$. Two
+occurrences of a listed name thus become the same item, and two distinct
+listed names become distinct items, which is all that the rules compare.
+
+A name that is not in the list receives the numeral of the list's length,
+which no listed name has, though two unlisted names share it. `names_of`
+reads the selectors, licensors, categories, and licensees of each entry and
+stops at any other feature, so a name that occurs only after such a feature
+is unlisted. `numeral(n)` is $\mathrm{succ}^{n}(\mathrm{zero})$ for
+$n \geq 0$. The same numerals give the bound of the
 [Shortest Move Constraint](../chart.qvr.md#items-and-stores) and the index of
-an entry.
+an entry. None of the three functions has effects.
 
 ```qvr
 export define numeral(n : Int) : Search.Item !{} =
@@ -134,30 +150,39 @@ define stack_names(stack : Stack, acc : D.List[String]) : D.List[String] !{} =
 
 ## Features
 
-The table gives the item for each feature of [`mg.chains`](../chains.qvr.md).
+The table gives the item that replaces each feature of
+[`mg.chains`](../chains.qvr.md), with `rest` for the features that follow it.
+Most features have a counterpart among the atoms of the chart. The last three
+rows are the cases without one: a record that the search does not need, a
+feature that the search cannot check, and a feature that makes the entire
+lexicon untranslatable.
 
 | Feature | Item | Reason |
 |---|---|---|
-| `Sel(ByStatus, Separate, f, …)` | `Sel(f)` | |
-| `Sel(OnLeft, Separate, f, …)` | `LeftSel(f)` | |
-| `Sel(OnRight, Separate, f, …)` | `RightSel(f)` | |
-| `Lic(Overt, f, …)` | `Lic(f)` | |
-| `Lic(Covert, f, …)` | `Weak(f)` | |
-| `Valued(f, v, …)`, `Temporary(f, v, …)` | `Lic(f)` | the recorded value is read only by `Shared` extraction and coordination |
-| `Cycle(f, …)` | `Cycle(f)` | |
-| `Cat(f, …)`, `Lce(f, …)` | `Cat(f)`, `Lce(f)` | |
+| `Sel(ByStatus, Separate, f, rest)` | `Sel(f)` | |
+| `Sel(OnLeft, Separate, f, rest)` | `LeftSel(f)` | |
+| `Sel(OnRight, Separate, f, rest)` | `RightSel(f)` | |
+| `Lic(Overt, f, rest)` | `Lic(f)` | |
+| `Lic(Covert, f, rest)` | `Weak(f)` | |
+| `Valued(f, v, rest)`, `Temporary(f, v, rest)` | `Lic(f)` | the recorded value is read only by `Shared` extraction and coordination |
+| `Cycle(f, rest)` | `Cycle(f)` | |
+| `Cat(f, rest)`, `Lce(f, rest)` | `Cat(f)`, `Lce(f)` | |
 | `Extrapose(f)` | `Lce(Post(f))` | |
 | `Checked`, `Dotted` | (erased) | a record of earlier checking, read as for `Valued` |
 | `Repeat`, `All`, `Adj`, `Deferred`, `Seek`, `Pivot`, incorporating `Sel` | `blocked` | the operations that check them are not rules of the recognizer |
 | `Annotated`, `Specified`, `Hypothesis` | (none) | see below |
 
-The atom `blocked` occurs in no rule, and so an entry that contains it can
-never take part in a derivation, just as the chain operations that the
-recognizer uses would never check its feature. A
+The atom `blocked` occurs in no rule and replaces the feature together with
+everything after it. An entry that contains it can check the features before
+it, but no state whose next feature is `blocked` has a successor, just as the
+chain operations that the recognizer uses would never check that feature. A
 [subcategory](../selection.qvr.md) or a [hypothesis](../hypotheses.qvr.md), in
 contrast, changes what Merge and Move allow, and the chart has no rules for
 either. The translation of a lexicon that contains one fails, and the
 recognizer reports the request as unsupported.
+
+The fence below defines the two private translations, of a tail and of a
+stack, each of which returns `D.None` for a feature of the last row.
 
 ```qvr
 define tail_item(names : D.List[String], tail : Tail) : D.Option[Search.Item] !{} =
@@ -271,6 +296,16 @@ facts of the [table of orders](../chart.qvr.md#the-domain-of-merge); the
 `specifiers` field gives `specifiers(transparent)` or
 `specifiers(island)`; and the `covert` and `rightward` fields each give an
 `enabled` fact when they are true.
+
+The exported functions have the following contracts, and none has effects.
+`words(names, lexicon, tokens, facts)` adds the `word` facts of every entry to
+`facts` and returns `D.None` if any entry has no translation.
+`bound(limit)` is $k$ for `Capacity(k)`, one for `UniqueAtMove`, and zero for
+`Unrestricted`, and the recognizer rejects a bound below one.
+`options(rules, capacity, start, facts)` adds the facts of the options to
+`facts`. It gives `specifiers(transparent)` for every policy other than
+`Island`, and so it relies on the recognizer to reject `Shared` beforehand.
+Every fact has the Boolean weight true.
 
 ```qvr
 define silent(last : Int, e : Search.Item, features : Search.Item, facts : Search.WeightedItems) : Search.WeightedItems !{} =
