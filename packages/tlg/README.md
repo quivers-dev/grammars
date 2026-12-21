@@ -40,6 +40,32 @@ discontinuous dependencies.
 
 Use Quivers 0.92 or later with its `layers` extra. To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`; to use a published release, follow [Add to a QVR project](#add-to-a-qvr-project). A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and [Choosing a calculus](#choosing-a-calculus) says which module answers which question.
 
+### Add to a QVR project
+
+Install Quivers with the `layers` extra under Python 3.14 or later, and run
+`qvr add` from the directory containing the `qvr.toml` of the client project,
+as the commands below do.
+
+```sh
+python -m pip install 'quivers[layers]>=0.92'
+qvr add tlg
+```
+
+`qvr add` resolves `tlg` through the default atproto index of Quivers, and so
+it installs the newest published release, which may precede the version in a
+checkout. The [package guide](https://quivers.dev/reference/qvr/packages/)
+describes version constraints and lockfiles.
+
+### References
+
+The two works cited in this file are listed below. Each module lists the works
+it cites, and the root module
+[collects the literature](src/tlg.qvr.md#package-references) that the package
+draws on.
+
+- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154–170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
+- Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of logic and language* (pp. 93–177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
+
 ## Interface
 
 The table below links each public module with its role. A client supplies the atoms, the lexicon, the signature its grammar extends, the semiring, and the `depth` of the deduction. A chart returns the weight of each goal item in the chosen semiring, and the functions on explicit proofs return a value or a diagnostic and have no other effect. The rules are checked on finite sets of sequents and strings, by the literate tests and by the host checks described under [Checks](#checks). The package proves no property of a calculus for all sequents, and the results on decidability, complexity, and generative capacity that the [root module](src/tlg.qvr.md) reports are those of the cited papers.
@@ -60,22 +86,6 @@ The table below links each public module with its role. A client supplies the at
 | [`tlg.grishin`](src/tlg/grishin.qvr.md) | States the Lambek–Grishin calculus as a chart, with residuation, coresiduation, and the four interaction rules relating them. |
 | [`tlg.first_order`](src/tlg/first_order.qvr.md) | Translates Lambek categories into position formulas and re-exports the proof checker of `linear_logic.first_order` for their proofs. |
 | [`tlg.count`](src/tlg/count.qvr.md) | Atom polarities and counts, category order, and a balance verdict that refutes an unbalanced sequent before proof search begins. |
-
-### Add to a QVR project
-
-Install Quivers with the `layers` extra under Python 3.14 or later, and run
-`qvr add` from the directory containing the `qvr.toml` of the client project,
-as the commands below do.
-
-```sh
-python -m pip install 'quivers[layers]>=0.87'
-qvr add tlg
-```
-
-`qvr add` resolves `tlg` through the default atproto index of Quivers, and so
-it installs the newest published release, which may precede the version in a
-checkout. The [package guide](https://quivers.dev/reference/qvr/packages/)
-describes version constraints and lockfiles.
 
 ### Choosing a calculus
 
@@ -142,35 +152,6 @@ predicates can take string endpoints as arguments. The
 first-order checker do not search: each takes an explicit proof and returns its
 conclusion or rejects it.
 
-### Run the examples and tests
-
-Quivers reads the `.qvr.md` files directly, and the examples include the
-lexical entries they use. From the root of the
-[workspace repository](https://github.com/quivers-dev/grammars), the first
-command below links `tlg` to its sibling packages by path, then locks, builds,
-and runs every literate test of the package and the Python checks in
-`checks/`. The second is meant to run one example in place, with the package
-directories as module roots.
-
-```sh
-qvr ci source --member tlg
-qvr test --root packages/grammar --root packages/categorial --root packages/tlg packages/tlg/tlg/examples/lexicons.qvr.md
-```
-
-### References
-
-The two works cited in this file are listed below. Each module lists the works
-it cites, and the root module
-[collects the literature](src/tlg.qvr.md#package-references) that the package
-draws on.
-
-- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154–170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
-- Moortgat, M. (1997). Categorial type logics. In J. van Benthem & A. ter Meulen (Eds.), *Handbook of logic and language* (pp. 93–177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
-
-### License
-
-The package is released under the [MIT License](LICENSE).
-
 ## Examples
 
 Each example fixes a lexicon, a sequent, or a proof and varies one property of the calculus. The numbers in an example are the outputs of its small lexicon and illustrate the use of the interface.
@@ -188,6 +169,21 @@ Each example fixes a lexicon, a sequent, or a proof and varies one property of t
 Run `qvr ci source --member tlg` at the root of the workspace to stage the dependencies and check this package. With a lockfile in this directory, `qvr test --no-cache src` runs the literate tests alone, and `python -m pytest -q checks` runs the host checks alone.
 
 The literate tests compare verdicts, certificates, terms, and derivation counts with their expected values on the sequents and strings they name. The host checks compare the package with tables enumerated independently in Python. `checks/test_tlg_formalisms.py` requires both the prover and the charts to derive exactly the expected orders and bracketings of a product of three atoms under NL, NLP, L, and LP. `checks/test_tlg_count.py` requires the balance verdict to agree with an independent count, and with exhaustive search where search is feasible, on the sequents with one or two hypotheses that it enumerates over two atoms in NL, L, and LP. Both kinds of check establish agreement on the enumerated cases only.
+
+### Run the examples and tests
+
+Quivers reads the `.qvr.md` files directly, and the examples include the
+lexical entries they use. From the root of the
+[workspace repository](https://github.com/quivers-dev/grammars), the first
+command below links `tlg` to its sibling packages by path, then locks, builds,
+and runs every literate test of the package and the Python checks in
+`checks/`. The second is meant to run one example in place, with the package
+directories as module roots.
+
+```sh
+qvr ci source --member tlg
+qvr test --root packages/grammar/src --root packages/categorial/src --root packages/tlg/src packages/tlg/src/tlg/examples/lexicons.qvr.md
+```
 
 ## Versions
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0
+## Unreleased
 
 The Grammars workspace publishes this version.
 
@@ -15,7 +15,7 @@ The Grammars workspace publishes this version.
 - **Breaking.** `Goals` replaces `tlg.chart.Sentences` and `tlg.grishin.Sentences`. It proves each category that a grammar declares with a `goal_category` fact.
 - **Breaking.** `tlg.displacement.PermutationClosure` completes at the categories declared by `goal_category` facts in place of `S`.
 
-## 0.3.0
+## 0.3.0 - 2026-12-13
 
 ### Added
 
@@ -28,7 +28,7 @@ The Grammars workspace publishes this version.
 
 - Each citation links to its DOI, and the references are collected in `REFERENCES.md`.
 
-## 0.2.0
+## 0.2.0 - 2026-12-12
 
 ### Added
 
