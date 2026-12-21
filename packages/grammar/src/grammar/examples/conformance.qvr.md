@@ -1,5 +1,5 @@
 ---
-title: "What does a successful unification preserve?"
+title: "Properties of feature structures"
 description: "Tests eight properties of feature structures, from sharing across the roots of a rule to inherited appropriateness and unbounded paths."
 ---
 

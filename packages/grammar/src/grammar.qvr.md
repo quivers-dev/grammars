@@ -3,8 +3,7 @@ title: "Grammar"
 description: "Declares the span item and goal category that grammar formalisms share, and quotes signature atoms so computations can inspect categories."
 ---
 
-Which parts of a grammar can be stated before choosing a formalism? Grammar
-formalisms differ in what they take a category to be and in which rules
+Some parts of a grammar can be stated before choosing a formalism. Grammar formalisms differ in what they take a category to be and in which rules
 combine categories, but they tend to agree on a small set of representations:
 a constituent occupies part of the input, it bears features that other
 constituents must match, it pairs a category with a meaning, and it has a
