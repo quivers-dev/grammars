@@ -659,9 +659,9 @@ harmonic composition from the crossed composition rules that
 `HarmonicComposition` extends `Application` and states each rule once, with
 the degree and the direction of the secondary functor's slashes as indices. It
 then selects the instances of (6): degrees one through three, with every slash
-in the direction of the principal functor. The bound of three is a choice of
-this package and not a property of the calculus, and a grammar can lower it
-when it extends the signature.
+in the direction of the principal functor. The calculus imposes no bound on the
+degree. Three is a choice of this package, which a grammar can lower when it
+extends the signature.
 
 ```qvr
 #! To admit harmonic composition only up to degree `k`, write `extends

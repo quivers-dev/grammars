@@ -3,18 +3,20 @@ title: "A modifier that agrees with its argument"
 description: "Builds a modifier whose argument and result share a number value, then checks that application recovers that number."
 ---
 
-The phrase formed by modifying a noun may differ from that noun in many respects
-while agreeing with it in number. In *small dogs*, for instance, the phrase is
-plural because the noun is. We test whether [application over feature
-structures](../unification.qvr.md) derives this agreement, following the
-representation of functors in [Uszkoreit
-(1986)](https://doi.org/10.3115/991365.991422).
+Does [application over feature structures](../unification.qvr.md) pass the
+number of a noun on to the phrase that a modifier forms with it? The phrase may
+differ from the noun in many respects while agreeing with it in number. In
+*small dogs*, for instance, the phrase is plural because the noun is. This
+example builds such a modifier, following the representation of functors in
+[Uszkoreit (1986)](https://doi.org/10.3115/991365.991422), and checks which
+number each application returns.
 
 ## A functor with a shared value
 
-We assign the noun and the phrase distinct nodes (1 and 2, respectively), both
-of whose `agr` arcs lead to node 3. The modifier is the structure in (1), where the tag
-$\boxed{1}$ marks the value that the argument and the result share, i.e. node 3.
+The noun and the phrase are distinct nodes (1 and 2, respectively), both of
+whose `agr` arcs lead to node 3. The modifier is the structure in (1), where
+the tag $\boxed{1}$ marks the value that the argument and the result share,
+i.e. node 3.
 
 $$
 \begin{bmatrix}
@@ -27,9 +29,12 @@ $$
 
 Any constraint on the number of the noun thus holds of the phrase as well. In
 the nested [representation of a
-functor](../unification.qvr.md#two-layouts-for-a-functor), we can further
-specify that the modifier is an adjective while requiring that its argument and
-result be nominal.
+functor](../unification.qvr.md#two-layouts-for-a-functor), the modifier is
+further specified as an adjective at its root while its argument and result
+remain nominal.
+
+`modifier` builds (1) in either layout from a direction symbol and the sort
+that it requires of the shared `agr` value.
 
 ```qvr
 import std.data as D
@@ -53,9 +58,11 @@ define modifier(layout : U.Layout, dir : String, expected : S.Sort) : G.Graph !{
 
 ## Recovering number
 
-In the first two applications below, only the noun specifies a value for number.
-Since checking that application succeeds would tell us little about whether the
-modifier enforces agreement, we check which value we recover from the result.
+In the first two applications of the test, only the noun specifies a value for
+number. Since the success of application alone would show little about whether
+the modifier enforces agreement, the test checks which value is recovered from
+the result: `agrees` follows `agr` from the root of the result and compares the
+sort it finds with the expected symbol.
 
 ```qvr
 define noun(number : String) : G.Graph !{} =
@@ -77,12 +84,11 @@ define agrees(result : D.Option[G.Graph], expected : String) : Bool !{} =
 
 ## Varying the direction and agreement requirement
 
-We first place a modifier to the left of a singular noun and then place one to
-the right of a plural noun. We expect application to fail if (i) the modifier
-seeks its argument on the opposite side, (ii) it requires a singular argument
-but combines with a plural noun, or (iii) we look for the
-attributes of the functor at the root of a modifier that places them under
-`function`.
+The test first places a modifier to the left of a singular noun and then places
+one to the right of a plural noun. Application should fail if (i) the modifier
+seeks its argument on the opposite side; (ii) it requires a singular argument
+but combines with a plural noun; or (iii) the attributes of the functor are
+sought at the root of a modifier that places them under `function`.
 
 ```qvr
 test "argument information reaches a distinct result through a shared feature" =
@@ -95,9 +101,10 @@ test "argument information reaches a distinct result through a shared feature" =
 
 The first failure arises at the check on `dir` and the second at the unification
 at `arg`, while the third arises because the paths that the `Direct` layout
-assumes are undefined at the root of a `Nested` functor. For mismatches between
-categories that carry no shared structure, see the [diagnostic
-examples](diagnostics.qvr.md).
+assumes are undefined at the root of a `Nested` functor. Since `apply` returns
+`None` in all three cases, the test establishes only that each application
+fails and not at which step. For mismatches between categories that have no
+shared structure, see the [diagnostic examples](diagnostics.qvr.md).
 
 ## References
 

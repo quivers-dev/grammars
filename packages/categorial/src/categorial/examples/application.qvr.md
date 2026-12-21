@@ -3,13 +3,15 @@ title: "Directions of application"
 description: "Counts derivations of two short sentences when a grammar admits backward application alone or both directions, over one lexicon."
 ---
 
-In *Kim sleeps*, the expression to the left of *sleeps* already has the category
-the verb requires of its subject. In *the dog sleeps*, we need to derive an
-expression of that category from *the* and *dog*, and the determiner seeks its
-noun on the right. We use the two [application
-signatures](../../categorial.qvr.md#selecting-the-directions-of-application) to
-compare these cases, asking of each sentence how many derivations a grammar
-assigns it when it admits one direction of application or both.
+How many derivations does a grammar assign a sentence when it admits one
+direction of application, and how many when it admits both? In *Kim sleeps*,
+the expression to the left of *sleeps* already has the category that the verb
+requires of its subject. In *the dog sleeps*, an expression of that category
+must be derived from *the* and *dog*, and the determiner seeks its noun on the
+right. This example runs both sentences through two deductions built from the
+[application
+signatures](../../categorial.qvr.md#selecting-the-directions-of-application),
+which share a lexicon and differ only in their rules.
 
 ## A lexicon of four words
 
@@ -39,22 +41,26 @@ lexicon Words for Nominal
 
 ## Two choices of rules
 
-We compare two deductions that assign the same category to each word. `Subjects`
-admits only backward application, while `BothWays` also admits forward
-application. With both rules, *the dog sleeps* has the derivation in (1), whose
-first step is an instance of forward application.
+The two deductions assign the same category to each word. `Subjects` admits
+only backward application, while `BothWays` also admits forward application.
+With both rules, *the dog sleeps* has the derivation in (1), whose first step
+is an instance of forward application.
 
 $$
 \frac{\dfrac{\textit{the} : NP / N \qquad \textit{dog} : N}{\textit{the dog} : NP} \qquad \textit{sleeps} : S \backslash NP}{\textit{the dog sleeps} : S} \tag{1}
 $$
 
-We interpret both deductions in the [counting
+Both deductions are interpreted in the [counting
 semiring](https://quivers.dev/reference/stdlib/semiring.qvr/) $(\mathbb{N}, +,
 \times, 0, 1)$. The weight of a derivation in a
-[semiring](https://ncatlab.org/nlab/show/semiring) is the product of the weights of
-its steps, and the weight of the goal is the sum over its derivations
-([Goodman, 1999](https://aclanthology.org/J99-4004/)). Since every step here has weight $1$, the
-weight of the goal tells us how many ways each deduction derives the sentence.
+[semiring](https://ncatlab.org/nlab/show/semiring) is the product of the weights
+of its steps, and the weight of the goal is the sum over its derivations
+([Goodman, 1999](https://aclanthology.org/J99-4004/)). Since every step here
+has weight $1$, the weight of the goal is the number of ways in which each
+deduction derives the sentence.
+
+The programs `leftward` and `both` parse a sentence with `Subjects` and
+`BothWays`, respectively, and return the weight of the goal item.
 
 ```qvr
 deduction Subjects[W = std.semiring.Counting] : Word -> Word [start=S, depth=3]
@@ -78,10 +84,12 @@ program both : Word -> Score
 
 ## Holding the words fixed
 
-We thus expect both deductions to derive *Kim sleeps* exactly once, but only
-`BothWays` to derive *the dog sleeps*. Adding forward application should still
-leave us unable to derive *sleeps Kim*, since the lexical entry for *sleeps*
-requires that the subject precede the verb.
+Both deductions should derive *Kim sleeps* exactly once, but only `BothWays`
+should derive *the dog sleeps*. Adding forward application should still leave
+*sleeps Kim* underivable, since the lexical entry for *sleeps* requires that
+the subject precede the verb. The test below checks these five counts. The
+tolerance of $10^{-9}$ only absorbs the floating-point representation of the
+weights, which are whole numbers.
 
 ```qvr
 test "only the determiner needs forward application" [numbers=float64] =

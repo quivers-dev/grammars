@@ -3,17 +3,17 @@ title: "Diagnostics for failed unification"
 description: "Checks that the unifier reports each feature, direction, mode, atom, or connective conflict at the path where it arises."
 ---
 
-When a functor does not combine with the expression next to it, the cause may
-lie anywhere in their categories: in a feature of an atom, in the direction or
-mode of a slash, or in the choice of connective. The
-[unifier](../../categorial.qvr.md#explaining-a-mismatch) reports the first
-position at which two categories are incompatible along with the reason. We
-check here that each kind of incompatibility is reported at the position where
-it arises.
+When a functor does not combine with the expression next to it, where do their
+categories differ? The cause may lie anywhere in the two categories: in a
+feature of an atom, in the direction or mode of a slash, or in the choice of
+connective. The [unifier](../../categorial.qvr.md#explaining-a-mismatch)
+reports the first position at which two categories are incompatible along with
+the reason. The tests here check that one instance of each kind of
+incompatibility is reported at the position where it arises.
 
 ## A conflict below a unary operator
 
-Suppose two functors take the same argument and return noun phrases with
+Suppose that two functors take the same argument and return noun phrases with
 different number requirements, as in (1).
 
 $$
@@ -21,9 +21,10 @@ $$
 $$
 
 The two categories have the same connectives throughout, and so the failure
-lies in the result of the slash below the unary operator. The unifier returns
-that path, which passes through `UnaryChild` and then `FirstChild`, along with
-both incompatible feature bundles.
+lies in the result of the slash below the unary operator. The unifier should
+return that path, which passes through `UnaryChild` and then `FirstChild`,
+along with a feature conflict. The test matches the path and the kind of
+reason but not the two bundles that the reason contains.
 
 ```qvr
 import categorial as C
@@ -50,13 +51,14 @@ test "feature conflict is located under the box and in the result" =
 
 Direction and mode failures are visible at the connective itself, and so they
 are reported with the empty path. Two distinct atomic categories can also fail
-to unify inside a pair of otherwise compatible functors. We compare $S / N$
-with three categories: (i) $S \backslash N$, which differs in direction; (ii)
-$S /_m N$, which differs in mode; and (iii) $S / NP$, which differs in the
-name of its argument, under `SecondChild`. We also compare $S \wedge N$ with
-$S \vee N$, which share their operands but not their connective.
+to unify inside a pair of otherwise compatible functors. The first test below
+compares $S / N$ with three categories: (i) $S \backslash N$, which differs in
+direction; (ii) $S /_m N$, which differs in mode; and (iii) $S / NP$, which
+differs in the name of its argument, under `SecondChild`. It also compares
+$S \wedge N$ with $S \vee N$, which share their operands but not their
+connective.
 
-The last test confirms that the diagnostic agrees with [ordinary
+The last test checks, for one pair, that the diagnostic agrees with [ordinary
 unification](../../categorial.qvr.md#unification) where unification succeeds: a
 plain slash written with a mode unifies with one written without.
 
@@ -86,6 +88,6 @@ test "ordinary unification still elaborates a plain category" =
     expect C.unify(C.Forward(C.Plain, C.Atom("S"), C.Atom("N")), C.Over(C.Atom("S"), C.Atom("N"))) == D.Some(C.Over(C.Atom("S"), C.Atom("N")))
 ```
 
-Since each diagnostic names a single position, it cannot express agreement that
-must hold between the argument and the result of one functor. For that, see the
-[agreement example](conformance.qvr.md).
+Since each diagnostic identifies a single position, it cannot express agreement
+that must hold between the argument and the result of one functor. For that,
+see the [agreement example](conformance.qvr.md).

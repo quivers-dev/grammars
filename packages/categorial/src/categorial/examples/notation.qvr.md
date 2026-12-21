@@ -3,16 +3,16 @@ title: "Result first on a leftward slash"
 description: "Parses five formulas in the CCG notation to fix operator precedence, the slash a mode marks, and the backward slash's result."
 ---
 
-Once a transitive verb combines with its object, the resulting verb phrase still
-requires a subject. Writing the result first, we thus obtain
-$(S \backslash NP) / NP$ for the verb and $S \backslash NP$ for the verb
-phrase.
+How does a written formula group, and which operand of a backward slash is its
+result? Once a transitive verb combines with its object, the resulting verb
+phrase still requires a subject. With the result written first, the verb is
+thus $(S \backslash NP) / NP$ and the verb phrase is $S \backslash NP$.
 
 The test below reads five formulas with the `CCG` notation of
 [`categorial.notation`](../notation.qvr.md#writing-a-slash). The first two
-establish how a slash groups with a product and with a conjunction: a product
+check how a slash groups with a product and with a conjunction: a product
 binds more tightly than a slash, and a slash more tightly than a conjunction.
-The remaining three establish which slash bears a given mode and which operand
+The remaining three check which slash bears a given mode and which operand
 of the backward slash is the result. The notation module also defines the
 [argument-first convention](lambek.qvr.md), under which the same verb is
 written differently and denotes the same category.

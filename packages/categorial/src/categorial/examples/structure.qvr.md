@@ -3,13 +3,13 @@ title: "Structural measures of lexical categories"
 description: "Computes spines, order, polarity, and atom counts for four lexical categories and relates count balance to derivability."
 ---
 
-A lexical category already limits what a word can do in a sentence. The
-category of *likes* fixes how many arguments the verb takes and on which sides,
-and the category of the relative pronoun in *the dog who Kim likes* requires
-its clause to be missing a noun phrase. We use the [structural
-measures](../structure.qvr.md) to read such facts off four categories, given in
-(1), and then ask how much they tell us about which sequences of words a
-grammar can derive.
+How much does a lexical category alone determine about what its word can do in
+a sentence? The category of *likes* fixes how many arguments the verb takes and
+on which sides, and the category of the relative pronoun in *the dog who Kim
+likes* requires its clause to be missing a noun phrase. This example applies the
+[structural measures](../structure.qvr.md) to the four categories in (1) and
+then compares what the measures say with the sequences of words that a small
+grammar derives.
 
 $$
 \begin{aligned}
@@ -22,14 +22,16 @@ $$
 ## Spines
 
 The spine of *likes* lists its object before its subject, since the verb
-combines with the object first. Taking a category apart into its target and
-spine and putting it back together should return the category we started with,
-for the categories in (1), for a slash that bears a mode, and for a product,
-whose spine is empty.
+combines with the object first. Decomposing a category into its target and
+spine and rebuilding it should return the original category. The first test
+checks this for two of the categories in (1), for a slash that bears a mode,
+and for a product, whose spine is empty, and it checks the target and spine of
+the relative pronoun directly.
 
 The second test checks that a plain slash written with the constructor for a
-marked slash is rebuilt not as written but in the [canonical
-form](../../categorial.qvr.md#testing-compatibility) of the category.
+marked slash is rebuilt in its own constructor. Both slashes of the category
+tested lie on its spine, and so the rebuilt category is the [canonical
+form](../../categorial.qvr.md#testing-compatibility) of the original.
 
 ```qvr
 import std.data as D
@@ -82,10 +84,13 @@ test "a plain slash written with a mode is rebuilt in canonical form" =
 ## Order
 
 The verbs in (1) have order one, and both the raised subject and the relative
-pronoun have order two. To check the definition against an independent
-statement of it, we compute the order a second time from the spine, as the
+pronoun have order two. To check the recursive definition against equation (4)
+of the module, `order_from_spine` computes the order a second time as the
 maximum of the order of the target and one more than the order of each
-argument, and require the two to agree.
+argument. The first test requires the two to agree on three of the categories
+in (1) and on one category that contains a product and a unary operator. The
+comparison is not fully independent, since `order_from_spine` calls `order` on
+the target and on each argument.
 
 ```qvr
 define deepest(spine : D.List[C.Direction * C.Mode * C.Category], least : Int) : Int !{} =
@@ -130,7 +135,9 @@ test "a modality or a product adds no depth of its own" =
 
 In the category of *who*, the noun phrase occurs positively: the pronoun
 provides the noun phrase that its clause lacks. In the category of *likes*,
-both noun phrases occur negatively, and so the count of `NP` is $-2$.
+both noun phrases occur negatively, and so the count of `NP` is $-2$. The test
+below checks these occurrences and counts, along with one instance of the
+involution of `opposite`.
 
 ```qvr
 test "the gap of a relative clause is a positive occurrence" =
@@ -146,20 +153,21 @@ test "the gap of a relative clause is a positive occurrence" =
 
 Each rule of the [root module](../../categorial.qvr.md) should preserve the
 count of every atomic category, as should the other inferences of the Lambek
-calculus and its extension with unary operators. The first test checks the
-former for application to a transitive verb, for forward and backward
-composition, and for the formation and currying of a product, and the latter
-for type raising, for the unit, and for a pair of unary operators that cancel.
+calculus and its extension with unary operators. The first test checks one
+instance each of the former (application to a transitive verb, forward and
+backward composition, and the formation and currying of a product) and of the
+latter (type raising, the unit, and a pair of unary operators that cancel).
 
-The second test establishes what `balanced` rejects. In *the sleeps*, the
-determiner leaves a deficit of one noun, which `counts` reports directly. A
-sequence of two noun phrases has a surplus, a composition whose functors do not
-share a category is unbalanced in two atomic categories at once, and lowering a
-raised subject to a verb phrase reverses the sign of a count.
+The second test checks what `balanced` rejects. In *the sleeps*, the determiner
+leaves a deficit of one noun, which `counts` reports directly. A sequence of
+two noun phrases has a surplus, a composition whose functors do not share a
+category is unbalanced in two atomic categories at once, and lowering a raised
+subject to a verb phrase reverses the sign of a count.
 
-The last two tests check that features and modes do not affect a count and that
-a category containing an additive connective is identified as lying outside
-the scope of the invariant.
+The last two tests check that a feature and a mode do not affect a count and
+that `multiplicative` rejects a category containing an additive connective.
+The sequent from $NP \wedge PP$ to $NP$ in the last test is derivable but
+unbalanced, which is why the invariant does not extend to such categories.
 
 ```qvr
 define pair(a : C.Category, b : C.Category) : D.List[C.Category] !{} =
@@ -208,12 +216,12 @@ test "an additive connective falls outside the invariant" =
 
 ## Balance and derivations
 
-Finally, we compare the verdict of `balanced` with the number of derivations
+The last test compares the result of `balanced` with the number of derivations
 that a deduction with both rules of application finds, using the lexicon of the
 [application example](application.qvr.md). For *Kim sleeps*, the sequence is
 balanced and has one derivation. For *the sleeps*, it is unbalanced and has
-none. For *sleeps Kim*, it is balanced and has none: the count does not see
-that the verb seeks its subject on the left.
+none. For *sleeps Kim*, it is balanced and has none, since the count is
+insensitive to the side on which the verb seeks its subject.
 
 ```qvr
 object Word : FinSet 4
@@ -250,5 +258,5 @@ test "balance is necessary for a derivation but not sufficient" [numbers=float64
 
 For categories without additive connectives, an imbalance thus rules out a
 derivation, while balance leaves the question open. A parser can use the count
-to reject a sequence of lexical categories before building a chart, with the
-deduction deciding the sequences that pass.
+to reject a sequence of lexical categories before building a chart, and the
+deduction then decides the sequences that pass.
