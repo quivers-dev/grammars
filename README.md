@@ -29,8 +29,8 @@ broad-coverage grammar of a language.
 
 ## Getting started
 
-Use Python 3.14 and Quivers 0.95.0 with its `layers` extra, installed for
-instance by `python -m pip install 'quivers[layers]>=0.95'`. From the root of
+Use Python 3.14 and Quivers 0.96.0 with its `layers` extra, installed for
+instance by `python -m pip install 'quivers[layers]>=0.96'`. From the root of
 a checkout, `qvr ci layout` checks the member manifests and lists the five
 members. Then run `qvr ci source --member linear_proof`, which stages the
 dependencies of [A shared first-order proof](examples/linear_proof/src/linear_proof.qvr.md)
@@ -82,7 +82,7 @@ pins the member versions tested together.
 
 ### Check the source
 
-With Quivers 0.95.0 installed, run `qvr ci layout`, then run
+With Quivers 0.96.0 installed, run `qvr ci layout`, then run
 `qvr ci source --member grammar` or substitute another member name. The checks
 need no data beyond the repository, and continuous integration runs them on
 Linux and macOS.

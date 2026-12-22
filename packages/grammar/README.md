@@ -18,13 +18,13 @@ grammars, but no package implements HPSG or LFG as a formalism.
 
 ## Getting started
 
-The package provides the parts of a grammar that can be written once and reused across formalisms. It requires Quivers 0.95 or later
+The package provides the parts of a grammar that can be written once and reused across formalisms. It requires Quivers 0.96 or later
 with the `layers` extra, on Python 3.14 or later. To use the published
 package, install Quivers and run `qvr add` from the directory that contains
 your project's `qvr.toml`, as below.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.95'
+python -m pip install 'quivers[layers]>=0.96'
 qvr add grammar
 ```
 
@@ -166,7 +166,7 @@ compared within $10^{-9}$.
 
 ## Versions
 
-The manifest identifies version 0.4.0, which requires Quivers 0.95 or later
+The manifest identifies version 0.4.0, which requires Quivers 0.96 or later
 and is the version that the Grammars workspace release publishes. See the
 [changelog](CHANGELOG.md) for the changes in each version.
 
