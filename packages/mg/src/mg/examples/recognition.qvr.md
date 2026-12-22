@@ -293,12 +293,12 @@ the two categories, the recorded name `k`, and the two licensees.
 
 ```qvr
 define recorded(name : String) : Bool !{} =
-    let lexicon = [Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), Item("b", Cat("y", Dotted("k", "nom", Lce("q", End))))]
+    let lexicon = D.Cons(Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), D.Cons(Item("b", Cat("y", Dotted("k", "nom", Lce("q", End)))), D.Nil))
     let names <- F.names_of(lexicon, "c")
     D.member[String](D.eq_string, name, names)
 
 define recorded_count() : Int !{} =
-    let lexicon = [Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), Item("b", Cat("y", Dotted("k", "nom", Lce("q", End))))]
+    let lexicon = D.Cons(Item("a", Cat("x", Checked("k", D.None, Lce("p", End)))), D.Cons(Item("b", Cat("y", Dotted("k", "nom", Lce("q", End)))), D.Nil))
     let names <- F.names_of(lexicon, "c")
     D.length[String](names)
 
