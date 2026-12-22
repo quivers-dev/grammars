@@ -126,14 +126,14 @@ where
         return cursor -> read_word(cursor)
 
     define read_word(cursor : Cursor) : Result[A] !{} =
-        let At(words, start) = cursor
-        case words
+        let At(unread, position) = cursor
+        case unread
             D.Cons(G.Paired(c, m), rest) =>
                 let item = K.ItemAt(c, m, N.Lexical)
-                let value <- tip(item, start)
-                return Done(item, value, rest, start + 1)
+                let value <- tip(item, position)
+                return Done(item, value, rest, position + 1)
             D.Nil =>
-                return Fail(MissingWord(start))
+                return Fail(MissingWord(position))
 
     define join(node : N.History * (Cursor -> Result[A] !{}) * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
         let (step, left, right) = node
@@ -141,7 +141,7 @@ where
 
     define join_at(step : N.History, left : Cursor -> Result[A] !{}, right : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
         let Config(_, spine, policy, permit) = settings
-        let At(_, start) = cursor
+        let At(_, left_edge) = cursor
         let first <- left(cursor)
         case first
             Fail(problem) =>
@@ -158,7 +158,7 @@ where
                                 let value <- branch(item, D.Cons(left_value, D.Cons(right_value, D.Nil)))
                                 return Done(item, value, rest, end)
                             D.None =>
-                                return Fail(RuleFailed(step, start, end))
+                                return Fail(RuleFailed(step, left_edge, end))
 
     define change(node : Int * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
         let (index, child) = node
@@ -166,7 +166,7 @@ where
 
     define change_at(index : Int, child : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
         let Config(changes, _, _, _) = settings
-        let At(_, start) = cursor
+        let At(_, left_edge) = cursor
         let conversion <- D.nth[Conversion](changes, index)
         case conversion
             D.Some(Convert(source, target, op)) =>
@@ -180,11 +180,11 @@ where
                             let value <- branch(item, D.Cons(child_value, D.Nil))
                             return Done(item, value, rest, end)
                         else
-                            return Fail(RuleFailed(N.Changed, start, end))
+                            return Fail(RuleFailed(N.Changed, left_edge, end))
                     Fail(problem) =>
                         return Fail(problem)
             D.None =>
-                return Fail(MissingConversion(index, start))
+                return Fail(MissingConversion(index, left_edge))
 
     define raise(node : C.Direction * C.Mode * C.Category * (Cursor -> Result[A] !{})) : Cursor -> Result[A] !{} =
         let (d, mode, t, child) = node
@@ -192,7 +192,7 @@ where
 
     define raise_at(d : C.Direction, mode : C.Mode, t : C.Category, child : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
         let Config(_, _, policy, permit) = settings
-        let At(_, start) = cursor
+        let At(_, left_edge) = cursor
         let premise <- child(cursor)
         case premise
             Done(K.ItemAt(x, m, h), child_value, rest, end) =>
@@ -209,9 +209,9 @@ where
                                 let value <- branch(item, D.Cons(child_value, D.Nil))
                                 return Done(item, value, rest, end)
                             D.None =>
-                                return Fail(RuleFailed(step, start, end))
+                                return Fail(RuleFailed(step, left_edge, end))
                     _ =>
-                        return Fail(RuleFailed(step, start, end))
+                        return Fail(RuleFailed(step, left_edge, end))
             Fail(problem) =>
                 return Fail(problem)
 
@@ -221,7 +221,7 @@ where
 
     define conjoin_at(left : Cursor -> Result[A] !{}, right : Cursor -> Result[A] !{}, cursor : Cursor) : Result[A] !{} =
         let Config(_, _, _, permit) = settings
-        let At(_, start) = cursor
+        let At(_, left_edge) = cursor
         let first <- left(cursor)
         case first
             Done(K.ItemAt(x, f, _), left_value, D.Cons(G.Paired(conj, op), remaining), middle) =>
@@ -239,9 +239,9 @@ where
                                         let value <- branch(item, D.Cons(left_value, D.Cons(coordinator, D.Cons(right_value, D.Nil))))
                                         return Done(item, value, rest, end)
                                     D.None =>
-                                        return Fail(RuleFailed(N.Coordinated, start, end))
+                                        return Fail(RuleFailed(N.Coordinated, left_edge, end))
                             D.None =>
-                                return Fail(RuleFailed(N.Coordinated, start, end))
+                                return Fail(RuleFailed(N.Coordinated, left_edge, end))
                     Fail(problem) =>
                         return Fail(problem)
             Done(_, _, D.Nil, middle) =>
