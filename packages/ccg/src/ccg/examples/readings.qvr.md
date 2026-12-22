@@ -513,21 +513,30 @@ define extended_dependencies(rows : extended_skeleton.Proofs, want : D.List[T.De
             else
                 return rest - 100.0
 
+define substituted_dependencies() : D.List[T.Dependency] !{} =
+    return D.Cons(T.Depends(0, 0, 2), D.Cons(T.Depends(0, 1, 1), D.Cons(T.Depends(1, 0, 2), D.Nil)))
+
+define distributed_dependencies() : D.List[T.Dependency] !{} =
+    return D.Cons(T.Depends(0, 0, 1), D.Cons(T.Depends(1, 0, 2), D.Nil))
+
+define punctuated_dependencies() : D.List[T.Dependency] !{} =
+    return D.Cons(T.Depends(2, 0, 1), D.Nil)
+
 program substitution_dependencies : Token -> Result
     let rows = parse_proofs(Extended, sentence, 8, extended_skeleton)
-    let want = D.Cons(T.Depends(0, 0, 2), D.Cons(T.Depends(0, 1, 1), D.Cons(T.Depends(1, 0, 2), D.Nil)))
+    let want <- substituted_dependencies()
     let n <- extended_dependencies(rows, want)
     return n
 
 program distribution_dependencies : Token -> Result
     let rows = parse_proofs(Extended, sentence, 8, extended_skeleton)
-    let want = D.Cons(T.Depends(0, 0, 1), D.Cons(T.Depends(1, 0, 2), D.Nil))
+    let want <- distributed_dependencies()
     let n <- extended_dependencies(rows, want)
     return n
 
 program punctuation_dependencies : Token -> Result
     let rows = parse_proofs(Extended, sentence, 8, extended_skeleton)
-    let want = D.Cons(T.Depends(2, 0, 1), D.Nil)
+    let want <- punctuated_dependencies()
     let n <- extended_dependencies(rows, want)
     return n
 

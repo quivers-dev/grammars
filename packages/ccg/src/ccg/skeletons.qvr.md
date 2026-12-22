@@ -248,9 +248,10 @@ define pointwise_over[a : R.Ty](k : Arity(a), op : L.Lambda.Term) : L.Lambda.Ter
     T.conjunction[Int](slots, op)
 
 export define coordinate[a : R.Ty](f : Skeleton(a), c : Skeleton(R.Conjunction), g : Skeleton(a)) : Skeleton(a) !{} =
-    let Skeletal(m, p, k) = f
+    let Skeletal(m, p, _) = f
     let Skeletal(j, op, _) = c
     let Skeletal(n, s, _) = g
+    let k <- arity_of[a](f)
     let lifted <- pointwise_over[a](k, op)
     let middle <- L.Lambda.Term.shift(lifted, 0, m)
     let right <- L.Lambda.Term.shift(s, 0, m + j)
@@ -258,7 +259,8 @@ export define coordinate[a : R.Ty](f : Skeleton(a), c : Skeleton(R.Conjunction),
 
 export define mark_conjunct[a : R.Ty](c : Skeleton(R.Conjunction), g : Skeleton(a)) : Skeleton(R.Arrow(a, a)) !{} =
     let Skeletal(j, op, _) = c
-    let Skeletal(n, s, k) = g
+    let Skeletal(n, s, _) = g
+    let k <- arity_of[a](g)
     let lifted <- pointwise_over[a](k, op)
     let right <- L.Lambda.Term.shift(s, 0, j + 1)
     let operator <- L.Lambda.Term.shift(lifted, 0, 1)
