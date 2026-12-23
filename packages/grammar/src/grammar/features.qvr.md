@@ -306,6 +306,134 @@ where
             return shared
 ```
 
+## The laws as properties
+
+The properties below check the laws stated above on bundles drawn from two
+attributes and two values, so that drawn bundles often share an attribute,
+agree on it or conflict on it, and are sometimes inconsistent by themselves.
+`Drawn` is the family of such bundles and `drawn` reads one as a `Bundle`. A
+property states its law as a computation on drawn bundles that returns whether
+the law holds of them. `associates` unifies across an optional bundle on each
+side, so that associativity is checked where either side is undefined as well.
+Each property checks its law on the cases it draws and proves nothing.
+
+```qvr
+family Drawn : Type
+    constructor Done : Drawn
+    constructor Pair : Bool * Bool * Drawn -> Drawn
+
+define drawn(d : Drawn) : Bundle !{} =
+    case d
+        Done =>
+            return Empty
+        Pair(k, v, rest) =>
+            let tail <- drawn(rest)
+            if k then
+                if v then
+                    return Feature("n", "sg", tail)
+                else
+                    return Feature("n", "pl", tail)
+            else
+                if v then
+                    return Feature("p", "1", tail)
+                else
+                    return Feature("p", "3", tail)
+
+define commutes(x : Drawn, y : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let b <- drawn(y)
+    let ab <- unify(a, b)
+    let ba <- unify(b, a)
+    D.Option.eq[Bundle](Features.Bundle.eq, ab, ba)
+
+define associates(x : Drawn, y : Drawn, z : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let b <- drawn(y)
+    let c <- drawn(z)
+    let ab <- unify(a, b)
+    let bc <- unify(b, c)
+    let left <- after(ab, c)
+    let right <- before(a, bc)
+    D.Option.eq[Bundle](Features.Bundle.eq, left, right)
+where
+    define after(u : D.Option[Bundle], w : Bundle) : D.Option[Bundle] !{} =
+        case u
+            D.None =>
+                return D.None
+            D.Some(v) =>
+                unify(v, w)
+
+    define before(w : Bundle, u : D.Option[Bundle]) : D.Option[Bundle] !{} =
+        case u
+            D.None =>
+                return D.None
+            D.Some(v) =>
+                unify(w, v)
+
+define canonical_identities(x : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let canonical <- collect(a, Empty)
+    let itself <- unify(a, a)
+    let right <- unify(a, Empty)
+    let left <- unify(Empty, a)
+    let one <- D.Option.eq[Bundle](Features.Bundle.eq, itself, canonical)
+    let two <- D.Option.eq[Bundle](Features.Bundle.eq, right, canonical)
+    let three <- D.Option.eq[Bundle](Features.Bundle.eq, left, canonical)
+    return one && two && three
+
+define join_bounds(x : Drawn, y : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let b <- drawn(y)
+    let joined <- unify(a, b)
+    case joined
+        D.None =>
+            return true
+        D.Some(j) =>
+            let left <- subsumes(a, j)
+            let right <- subsumes(b, j)
+            return left && right
+
+define least(x : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let canonical <- collect(a, Empty)
+    let consistent <- D.is_some[Bundle](canonical)
+    let bottom <- subsumes(Empty, a)
+    let reflexive <- subsumes(a, a)
+    return bottom == consistent && reflexive == consistent
+
+define meet_bounds(x : Drawn, y : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let b <- drawn(y)
+    let met <- generalize(a, b)
+    let swapped <- generalize(b, a)
+    let symmetric <- D.Option.eq[Bundle](Features.Bundle.eq, met, swapped)
+    case met
+        D.None =>
+            return symmetric
+        D.Some(m) =>
+            let left <- subsumes(m, a)
+            let right <- subsumes(m, b)
+            return symmetric && left && right
+
+property "unify commutes" [cases=300, size=5] forall (x : Drawn, y : Drawn) =
+    expect commutes(x, y)
+
+property "unify associates" [cases=300, size=4] forall (x : Drawn, y : Drawn, z : Drawn) =
+    expect associates(x, y, z)
+
+property "unify with itself or the empty bundle gives the canonical form" [cases=300, size=5] forall (x : Drawn) =
+    expect canonical_identities(x)
+
+property "the join is an upper bound of its arguments" [cases=300, size=5] forall (x : Drawn, y : Drawn) =
+    expect join_bounds(x, y)
+
+property "the empty bundle is least and an inconsistent bundle is unordered" [cases=300, size=5] forall (x : Drawn) =
+    expect least(x)
+
+property "the meet is symmetric and a lower bound of its arguments" [cases=300, size=5] forall (x : Drawn, y : Drawn) =
+    expect meet_bounds(x, y)
+```
+
 Consistent bundles, taken up to canonical form, thus form a partial order
 under subsumption with a least element, total meets, and partial joins. The
 same three operations are defined for graphs with shared values in [feature

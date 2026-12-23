@@ -307,6 +307,100 @@ export define generalize(h : S.Hierarchy, cycles : G.Cycles, left : G.Graph, rig
     compare_graphs(h, cycles, left, right, false)
 ```
 
+## The laws as properties
+
+The properties below check the laws of this module on graphs drawn from three
+nodes, two attributes and both kinds of fact, under the flat hierarchy and
+the `Acyclic` policy. Many drawn descriptions have no solution, since a drawn
+node need not be reachable from the root or an identification may close a
+cycle, and each law holds of those trivially. `Drawn` is a drawn list of facts
+and `drawn` reads it as a graph with one root, node $0$. Each property checks
+its law on the cases it draws and proves nothing.
+
+```qvr
+family Node : Type
+    constructor First : Node
+    constructor Second : Node
+    constructor Third : Node
+
+family Drawn : Type
+    constructor Done : Drawn
+    constructor Link : Node * Bool * Node * Drawn -> Drawn
+    constructor Share : Node * Node * Drawn -> Drawn
+
+define node(n : Node) : Int !{} =
+    case n
+        First =>
+            return 0
+        Second =>
+            return 1
+        Third =>
+            return 2
+
+define facts(d : Drawn) : D.List[G.Fact] !{} =
+    case d
+        Done =>
+            return D.Nil
+        Link(a, f, b, rest) =>
+            let i <- node(a)
+            let j <- node(b)
+            let tail <- facts(rest)
+            if f then
+                return D.Cons(G.Arc(i, "f", j), tail)
+            else
+                return D.Cons(G.Arc(i, "g", j), tail)
+        Share(a, b, rest) =>
+            let i <- node(a)
+            let j <- node(b)
+            let tail <- facts(rest)
+            return D.Cons(G.Same(i, j), tail)
+
+define drawn(d : Drawn) : G.Graph !{} =
+    let fs <- facts(d)
+    G.rooted(fs)
+
+define reflexive(x : Drawn) : Bool !{} =
+    let g <- drawn(x)
+    let solved <- G.solve(S.Flat, G.Acyclic, g)
+    let itself <- subsumes(S.Flat, G.Acyclic, g, g)
+    let solvable <- D.is_some[G.Graph](solved)
+    return itself == solvable
+
+define lower_bound(x : Drawn, y : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let b <- drawn(y)
+    let met <- generalize(S.Flat, G.Acyclic, a, b)
+    case met
+        D.None =>
+            return true
+        D.Some(m) =>
+            let left <- subsumes(S.Flat, G.Acyclic, m, a)
+            let right <- subsumes(S.Flat, G.Acyclic, m, b)
+            return left && right
+
+define greatest(x : Drawn, y : Drawn, z : Drawn) : Bool !{} =
+    let a <- drawn(x)
+    let b <- drawn(y)
+    let c <- drawn(z)
+    let met <- generalize(S.Flat, G.Acyclic, a, b)
+    let above_a <- subsumes(S.Flat, G.Acyclic, c, a)
+    let above_b <- subsumes(S.Flat, G.Acyclic, c, b)
+    case met
+        D.Some(m) if above_a && above_b =>
+            subsumes(S.Flat, G.Acyclic, c, m)
+        _ =>
+            return true
+
+property "subsumption is reflexive on graphs with a solution" [cases=300, size=5] forall (x : Drawn) =
+    expect reflexive(x)
+
+property "the generalization subsumes both graphs" [cases=300, size=5] forall (x : Drawn, y : Drawn) =
+    expect lower_bound(x, y)
+
+property "every graph that subsumes both graphs subsumes their generalization" [cases=300, size=4] forall (x : Drawn, y : Drawn, z : Drawn) =
+    expect greatest(x, y, z)
+```
+
 Subsumption, unification, and generalization are thus the order, the join,
 and the meet of a single structure on feature graphs, as they are for the
 flat descriptions of [feature bundles](features.qvr.md).

@@ -42,6 +42,7 @@ at the end of the path `head agr number`.
 
 ```qvr
 import grammar.structures as G
+import grammar.structures.closure as R
 import grammar.sorts as S
 import grammar.paths as P
 import grammar.appropriateness as A
@@ -231,6 +232,30 @@ test "a cycle is distinct from structure sharing" =
     expect not feasible(G.Rational, D.Cons(G.Same(5, 6), D.Nil))
     expect not feasible(G.Acyclic, D.Cons(G.Same(0, -1), D.Nil))
     expect not feasible(G.Rational, D.Cons(G.Typed(0, S.Symbol("x")), D.Cons(G.Arc(0, "a", 1), D.Nil)))
+```
+
+Only a cycle that a root reaches is a cycle of the structure. `reachable`
+reads the cycles off the walks that start at a reachable node, so a cycle
+between two nodes that no root reaches leaves `Acyclic` satisfied, while the
+same cycle placed below the root is rejected. `solve` never meets the first
+graph, since it requires every node to be reachable, so the test calls
+`reachable` directly and lists the nodes it returns.
+
+```qvr
+define reached(policy : G.Cycles, facts : D.List[G.Fact]) : D.Option[D.List[Int]] !{} =
+    let found <- R.reachable(G.Roots(D.Cons(0, D.Nil), facts), policy, D.Cons(0, D.Nil))
+    case found
+        D.None =>
+            return D.None
+        D.Some(nodes) =>
+            let listed <- D.set_to_list[Int](nodes)
+            return D.Some(listed)
+
+test "a cycle that no root reaches is not a cycle of the structure" =
+    expect reached(G.Acyclic, D.Cons(G.Arc(0, "a", 1), D.Cons(G.Arc(2, "b", 3), D.Cons(G.Arc(3, "c", 2), D.Nil)))) == D.Some(D.Cons(0, D.Cons(1, D.Nil)))
+    expect reached(G.Rational, D.Cons(G.Arc(0, "a", 1), D.Cons(G.Arc(2, "b", 3), D.Cons(G.Arc(3, "c", 2), D.Nil)))) == D.Some(D.Cons(0, D.Cons(1, D.Nil)))
+    expect reached(G.Acyclic, D.Cons(G.Arc(0, "a", 1), D.Cons(G.Arc(1, "b", 2), D.Cons(G.Arc(2, "c", 1), D.Nil)))) == D.None
+    expect reached(G.Rational, D.Cons(G.Arc(0, "a", 1), D.Cons(G.Arc(1, "b", 2), D.Cons(G.Arc(2, "c", 1), D.Nil)))) == D.Some(D.Cons(0, D.Cons(1, D.Cons(2, D.Nil))))
 ```
 
 ## Functionality below the point of identification
