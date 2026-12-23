@@ -69,6 +69,12 @@ deriving (Fold) for Features.Bundle
 
 export family Bundle : Type = Features.Bundle
 
+#! The value of the first field named `key`, if any.
+#! example "the first field with the key":
+#!     expect lookup("n", Feature("p", "3", Feature("n", "sg", Empty))) == D.Some("sg")
+#!     expect lookup("n", Feature("n", "pl", Feature("n", "sg", Empty))) == D.Some("pl")
+#!     expect lookup("sg", Feature("n", "sg", Empty)) == D.None
+#!     expect lookup("n", Empty) == D.None
 export define lookup(key : String, bundle : Bundle) : D.Option[String] !{} =
     Features.Bundle.fold[D.Option[String]](absent, first_match, bundle)
 where
