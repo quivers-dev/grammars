@@ -147,12 +147,12 @@ define words() : D.List[T.Entry] !{} =
 
 define clause(head : Int, object : Int, subject : Int) : Bool !{} =
     let lexicon <- words()
-    G.accepts(lexicon, "s", G.Node(head, D.Cons(G.Node(2, D.Cons(G.Node(object, D.Nil), D.Cons(G.Node(subject, D.Nil), D.Nil))), D.Nil)))
+    G.accepts(lexicon, "s", G.Node(head, D.Cons(G.Node(2, D.Cons(G.Node(subject, D.Nil), D.Cons(G.Node(object, D.Nil), D.Nil))), D.Nil)))
 
 define successive(mover : Int) : Bool !{} =
     let lexicon <- words()
-    let lower = G.Node(8, D.Cons(G.Node(mover, D.Nil), D.Cons(G.Node(5, D.Nil), D.Nil)))
-    let middle = G.Node(10, D.Cons(G.Node(9, D.Cons(lower, D.Nil)), D.Cons(G.Node(12, D.Nil), D.Nil)))
+    let lower = G.Node(8, D.Cons(G.Node(5, D.Nil), D.Cons(G.Node(mover, D.Nil), D.Nil)))
+    let middle = G.Node(10, D.Cons(G.Node(12, D.Nil), D.Cons(G.Node(9, D.Cons(lower, D.Nil)), D.Nil)))
     G.accepts(lexicon, "s", G.Node(11, D.Cons(middle, D.Nil)))
 
 test "the dependency trees agree with the chart" =
