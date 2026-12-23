@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from functools import cache
-from itertools import permutations
+from itertools import permutations, product
 from pathlib import Path
 from typing import cast
 
@@ -959,6 +959,56 @@ def test_chart_and_independent_recognizer_agree_on_every_ordering(
     """
     for ordering in orderings(words):
         sentence = (*prefix, *ordering)
+        assert _chart_count(page, name, sentence) == count_derivations(chosen, sentence), (
+            name,
+            sentence,
+        )
+
+
+def strings(words: tuple[str, ...], longest: int) -> list[tuple[str, ...]]:
+    """List every string over a vocabulary up to a length.
+
+    Parameters
+    ----------
+    words
+        The vocabulary.
+    longest
+        The greatest length.
+
+    Returns
+    -------
+    list of tuple of str
+        Every string of one to ``longest`` words, shortest first.
+    """
+    return [string for length in range(1, longest + 1) for string in product(words, repeat=length)]
+
+
+@pytest.mark.parametrize(
+    ("page", "name", "chosen", "longest"),
+    [
+        ("charts.qvr.md", "Open", grammar(_SPECIFIERS, "S"), 4),
+        ("charts.qvr.md", "Closed", grammar(_SPECIFIERS, "S", islands=True), 4),
+        ("charts.qvr.md", "Remnant", grammar(_REMNANT, "S"), 4),
+    ],
+)
+def test_chart_and_independent_recognizer_agree_on_every_short_string(
+    page: str, name: str, chosen: Grammar, longest: int
+) -> None:
+    """Compare derivation counts on every string over a grammar's words up to a length.
+
+    Parameters
+    ----------
+    page
+        The example page that declares the chart.
+    name
+        The chart's deduction name.
+    chosen
+        The same grammar for the independent recognizer.
+    longest
+        The greatest string length.
+    """
+    vocabulary = tuple(entry.word for entry in chosen.lexicon)
+    for sentence in strings(vocabulary, longest):
         assert _chart_count(page, name, sentence) == count_derivations(chosen, sentence), (
             name,
             sentence,
