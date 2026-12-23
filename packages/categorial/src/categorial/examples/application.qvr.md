@@ -22,6 +22,7 @@ atom](https://quivers.dev/reference/qvr/lexical-entries/).
 ```qvr
 import categorial as C
 import std.semiring
+import categorial.category as K
 
 object Word : FinSet 4
 object Score : Real 1
@@ -102,6 +103,37 @@ test "only the determiner needs forward application" [numbers=float64] =
 The two deductions differ only in the signatures they extend. The [structure
 examples](structure.qvr.md) return to this lexicon to ask which of these
 outcomes could have been predicted from the categories alone.
+
+## Quoting chart items
+
+A deduction that extends [`Reified`](../rules.qvr.md#quoting-a-chart-item)
+derives a quotation of its items as terms of
+[`Categories`](../category.qvr.md#categories), given a clause for each atom
+it declares. `named` builds the clauses for the atoms of `Nominal` and for
+the four words with `C.atoms`. The test quotes a span of *sleeps*, a span of
+*the*, a slash inside a slash and a word, and checks the direction of each
+slash and the label of each atom.
+
+```qvr
+meta define named : Morph !{} =
+    let categories <- C.atoms("Nominal", SeqCons("NP", SeqCons("N", SeqNil)))
+    let words <- C.atoms("Words", SeqCons("kim", SeqCons("sleeps", SeqCons("the", SeqCons("dog", SeqNil)))))
+    let clauses <- seq_append[MorphClause](categories, words)
+    return Morph(clauses)
+
+deduction Quoted[W = std.semiring.Boolean] : Word -> Word [start=S, depth=3] deriving (Quote[K.Category via named])
+    extends Nominal, C.Reified, C.Application
+    lexicon Words
+
+test "a reified item quotes as its category" =
+    let np = K.Atom("NP")
+    let s = K.Atom("S")
+    expect Quoted.Item.quote(Quoted.span(1, 2, Quoted.Bwd(Quoted.S, Quoted.NP))) == K.Backward(K.Plain, s, np)
+    expect Quoted.Item.quote(Quoted.span(0, 1, Quoted.Fwd(Quoted.NP, Quoted.N))) == K.Forward(K.Plain, np, K.Atom("N"))
+    expect Quoted.Item.quote(Quoted.Fwd(Quoted.Bwd(Quoted.S, Quoted.NP), Quoted.NP)) == K.Forward(K.Plain, K.Backward(K.Plain, s, np), np)
+    expect Quoted.Item.quote(Quoted.dog) == K.Atom("dog")
+    expect not (Quoted.Item.quote(Quoted.N) == np)
+```
 
 ## References
 

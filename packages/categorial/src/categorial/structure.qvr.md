@@ -29,7 +29,6 @@ operation defined by cases on shapes is defined for every category.
 ```qvr
 import std.data as D
 import categorial as C
-import grammar.features as F
 
 export family Shape : Type deriving (Eq, Show)
     constructor Basic : String -> Shape
@@ -42,7 +41,7 @@ export family Shape : Type deriving (Eq, Show)
 #! Classify the outermost connective of a category, disregarding its direction
 #! and mode. A residual lists its result before its argument.
 #! example "the six shapes":
-#!     expect shape(C.Featured("NP", F.Feature("n", "sg", F.Empty))) == Basic("NP")
+#!     expect shape(C.Featured("NP", C.Feature("n", "sg", C.Empty))) == Basic("NP")
 #!     expect shape(C.One) == Unit
 #!     expect shape(C.Boxed(C.Restricted("i"), C.Atom("N"))) == Modal(C.Atom("N"))
 #!     expect shape(C.Backward(C.Restricted("i"), C.Atom("S"), C.Atom("NP"))) == Residual(C.Atom("S"), C.Atom("NP"))
@@ -60,16 +59,10 @@ export define shape(c : C.Category) : Shape !{} =
             return Modal(x)
         C.Boxed(_, x) =>
             return Modal(x)
-        C.Over(x, y) =>
-            return Residual(x, y)
-        C.Under(x, y) =>
-            return Residual(x, y)
         C.Forward(_, x, y) =>
             return Residual(x, y)
         C.Backward(_, x, y) =>
             return Residual(x, y)
-        C.Times(x, y) =>
-            return Multiplicative(x, y)
         C.Tensor(_, x, y) =>
             return Multiplicative(x, y)
         C.Meet(x, y) =>
@@ -124,8 +117,8 @@ checks its operation on one or two categories.
 #! Return the category that remains once every argument on the spine has been
 #! supplied.
 #! example "a transitive verb yields a sentence":
-#!     expect target(C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("NP"))) == C.Atom("S")
-#!     expect target(C.Times(C.Atom("NP"), C.Atom("NP"))) == C.Times(C.Atom("NP"), C.Atom("NP"))
+#!     expect target(C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("NP"))) == C.Atom("S")
+#!     expect target(C.Tensor(C.Plain, C.Atom("NP"), C.Atom("NP"))) == C.Tensor(C.Plain, C.Atom("NP"), C.Atom("NP"))
 export define target(c : C.Category) : C.Category !{} =
     let division <- C.unslash(c)
     case division
@@ -138,7 +131,7 @@ export define target(c : C.Category) : C.Category !{} =
 #! List the arguments on the spine in the order in which the functor combines
 #! with them, each with the direction and mode of its slash.
 #! example "the object precedes the subject":
-#!     expect arguments(C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("PP"))) == D.Cons((C.Right, C.Plain, C.Atom("PP")), D.Cons((C.Left, C.Plain, C.Atom("NP")), D.Nil))
+#!     expect arguments(C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("PP"))) == D.Cons((C.Right, C.Plain, C.Atom("PP")), D.Cons((C.Left, C.Plain, C.Atom("NP")), D.Nil))
 #!     expect arguments(C.Atom("NP")) == D.Nil
 export define arguments(c : C.Category) : D.List[C.Direction * C.Mode * C.Category] !{} =
     let division <- C.unslash(c)
@@ -152,8 +145,8 @@ export define arguments(c : C.Category) : D.List[C.Direction * C.Mode * C.Catego
 #! Count the arguments on the spine.
 #! example "valence":
 #!     expect arity(C.Atom("NP")) == 0
-#!     expect arity(C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("NP"))) == 2
-#!     expect arity(C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP")))) == 1
+#!     expect arity(C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("NP"))) == 2
+#!     expect arity(C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")))) == 1
 export define arity(c : C.Category) : Int !{} =
     let spine <- arguments(c)
     let n <- D.length[C.Direction * C.Mode * C.Category](spine)
@@ -162,7 +155,7 @@ export define arity(c : C.Category) : Int !{} =
 #! Build the category that seeks the listed arguments in order and then yields
 #! the target.
 #! example "rebuilding a transitive verb":
-#!     expect curried(C.Atom("S"), D.Cons((C.Right, C.Plain, C.Atom("NP")), D.Cons((C.Left, C.Plain, C.Atom("NP")), D.Nil))) == C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("NP"))
+#!     expect curried(C.Atom("S"), D.Cons((C.Right, C.Plain, C.Atom("NP")), D.Cons((C.Left, C.Plain, C.Atom("NP")), D.Nil))) == C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("NP"))
 #!     expect curried(C.Atom("S"), D.Nil) == C.Atom("S")
 export define curried(result : C.Category, spine : D.List[C.Direction * C.Mode * C.Category]) : C.Category !{} =
     let innermost_first <- D.reverse[C.Direction * C.Mode * C.Category](spine)
@@ -223,9 +216,9 @@ define larger(a : Int, b : Int) : Int !{} =
 #! Return the depth to which arguments are nested inside arguments.
 #! example "raising a subject increases its order":
 #!     expect order(C.Atom("NP")) == 0
-#!     expect order(C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("NP"))) == 1
-#!     expect order(C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP")))) == 2
-#!     expect order(C.Times(C.Atom("NP"), C.Over(C.Atom("S"), C.Atom("NP")))) == 1
+#!     expect order(C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("NP"))) == 1
+#!     expect order(C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")))) == 2
+#!     expect order(C.Tensor(C.Plain, C.Atom("NP"), C.Forward(C.Plain, C.Atom("S"), C.Atom("NP")))) == 1
 export define order(c : C.Category) : Int !{} =
     let s <- shape(c)
     case s
@@ -317,8 +310,8 @@ define signed(c : C.Category, p : Polarity) : D.List[Polarity * String] !{} =
 #! List the occurrences of atomic categories with their polarities, visiting
 #! the operands of each connective in the order of its constructor.
 #! example "an argument of an argument is positive":
-#!     expect occurrences(C.Under(C.Atom("S"), C.Atom("NP"))) == D.Cons((Positive, "S"), D.Cons((Negative, "NP"), D.Nil))
-#!     expect occurrences(C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP")))) == D.Cons((Positive, "S"), D.Cons((Negative, "S"), D.Cons((Positive, "NP"), D.Nil)))
+#!     expect occurrences(C.Backward(C.Plain, C.Atom("S"), C.Atom("NP"))) == D.Cons((Positive, "S"), D.Cons((Negative, "NP"), D.Nil))
+#!     expect occurrences(C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")))) == D.Cons((Positive, "S"), D.Cons((Negative, "S"), D.Cons((Positive, "NP"), D.Nil)))
 #!     expect occurrences(C.One) == D.Nil
 export define occurrences(c : C.Category) : D.List[Polarity * String] !{} =
     signed(c, Positive)
@@ -382,10 +375,10 @@ define weight(p : Polarity) : Int !{} =
 #! Subtract the number of negative occurrences of an atomic category from the
 #! number of its positive occurrences.
 #! example "a raised subject still counts as one noun phrase":
-#!     expect count("NP", C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP")))) == 1
-#!     expect count("S", C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP")))) == 0
-#!     expect count("NP", C.Under(C.Atom("S"), C.Atom("NP"))) == 0 - 1
-#!     expect count("PP", C.Under(C.Atom("S"), C.Atom("NP"))) == 0
+#!     expect count("NP", C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")))) == 1
+#!     expect count("S", C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")))) == 0
+#!     expect count("NP", C.Backward(C.Plain, C.Atom("S"), C.Atom("NP"))) == 0 - 1
+#!     expect count("PP", C.Backward(C.Plain, C.Atom("S"), C.Atom("NP"))) == 0
 export define count(atom : String, c : C.Category) : Int !{} =
     let found <- occurrences(c)
     let total <- D.fold_left[Polarity * String, Int](add, 0, found)
@@ -413,8 +406,8 @@ where
 
 #! Map each atomic category whose count is nonzero to that count.
 #! example "the count vector of a verb phrase":
-#!     expect counts(C.Under(C.Atom("S"), C.Atom("NP"))) == D.MapCons("NP", 0 - 1, D.MapCons("S", 1, D.MapNil))
-#!     expect counts(C.Over(C.Atom("N"), C.Atom("N"))) == D.MapNil
+#!     expect counts(C.Backward(C.Plain, C.Atom("S"), C.Atom("NP"))) == D.MapCons("NP", 0 - 1, D.MapCons("S", 1, D.MapNil))
+#!     expect counts(C.Forward(C.Plain, C.Atom("N"), C.Atom("N"))) == D.MapNil
 export define counts(c : C.Category) : D.FiniteMap[String, Int] !{} =
     let found <- occurrences(c)
     let m <- tally(found)
@@ -427,9 +420,9 @@ define all_occurrences(cs : D.List[C.Category]) : D.List[Polarity * String] !{} 
 #! Check that every atomic category has the same count in the antecedents,
 #! taken together, as in the succedent.
 #! example "application balances and a missing noun does not":
-#!     expect balanced(D.Cons(C.Atom("NP"), D.Cons(C.Under(C.Atom("S"), C.Atom("NP")), D.Nil)), C.Atom("S"))
-#!     expect balanced(D.Cons(C.Under(C.Atom("S"), C.Atom("NP")), D.Cons(C.Atom("NP"), D.Nil)), C.Atom("S"))
-#!     expect not balanced(D.Cons(C.Over(C.Atom("NP"), C.Atom("N")), D.Cons(C.Under(C.Atom("S"), C.Atom("NP")), D.Nil)), C.Atom("S"))
+#!     expect balanced(D.Cons(C.Atom("NP"), D.Cons(C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), D.Nil)), C.Atom("S"))
+#!     expect balanced(D.Cons(C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), D.Cons(C.Atom("NP"), D.Nil)), C.Atom("S"))
+#!     expect not balanced(D.Cons(C.Forward(C.Plain, C.Atom("NP"), C.Atom("N")), D.Cons(C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), D.Nil)), C.Atom("S"))
 export define balanced(antecedents : D.List[C.Category], succedent : C.Category) : Bool !{} =
     let found <- all_occurrences(antecedents)
     let supplied <- tally(found)
@@ -466,8 +459,8 @@ sequent before an imbalance is taken to refute it.
 ```qvr
 #! Check that a category contains neither additive connective.
 #! example "a conjunction of categories is additive":
-#!     expect multiplicative(C.Over(C.Times(C.Atom("A"), C.One), C.Diamond(C.Plain, C.Atom("B"))))
-#!     expect not multiplicative(C.Over(C.Atom("S"), C.Meet(C.Atom("NP"), C.Atom("PP"))))
+#!     expect multiplicative(C.Forward(C.Plain, C.Tensor(C.Plain, C.Atom("A"), C.One), C.Diamond(C.Plain, C.Atom("B"))))
+#!     expect not multiplicative(C.Forward(C.Plain, C.Atom("S"), C.Meet(C.Atom("NP"), C.Atom("PP"))))
 export define multiplicative(c : C.Category) : Bool !{} =
     let s <- shape(c)
     case s

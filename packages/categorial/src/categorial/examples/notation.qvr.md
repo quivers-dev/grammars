@@ -25,9 +25,9 @@ open notation N.CCG
 test "a transitive verb selects an object and then a subject" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    expect N.category(t=[| "S" / "NP" ⊗ "NP" |]) == C.Over(s, C.Times(np, np))
-    expect N.category(t=[| "NP" ∧ "S" / "NP" |]) == C.Meet(np, C.Over(s, np))
-    expect N.category(t=[| "S" /{"c"} "NP" |]) == C.Forward(C.Restricted("c"), s, np)
-    expect N.category(t=[| ("S" \ "NP") / "NP" |]) == C.Over(C.Under(s, np), np)
-    expect N.category(t=[| "S" \{"*"} "NP" |]) == C.Backward(C.Restricted("*"), s, np)
+    expect [| "S" / "NP" ⊗ "NP" |] == C.Forward(C.Plain, s, C.Tensor(C.Plain, np, np))
+    expect [| "NP" ∧ "S" / "NP" |] == C.Meet(np, C.Forward(C.Plain, s, np))
+    expect [| "S" /{"c"} "NP" |] == C.Forward(C.Restricted("c"), s, np)
+    expect [| ("S" \ "NP") / "NP" |] == C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
+    expect [| "S" \{"*"} "NP" |] == C.Backward(C.Restricted("*"), s, np)
 ```

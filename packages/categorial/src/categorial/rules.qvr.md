@@ -16,6 +16,15 @@ chart, must first quote each item as the corresponding value. This quotation,
 written $q$, is defined by (4). It depends on how the atoms and connectives in
 `X` are interpreted but is independent of the interval that the item occupies.
 
+A chart item could instead hold a term of [`Categories`](category.qvr.md#categories)
+in its category slot, and a deduction whose items are given as facts accepts
+one there. A lexical deduction does not: a lexical category is built from the
+deduction's atoms and holds no data, so an entry cannot write `Atom("NP")`, and
+a rule schema over directions, such as the harmonic composition below, writes
+the slash of its spine as the index value `Fwd` or `Bwd`, which names no
+constructor of `Categories`. The chart thus keeps atoms of its own for the
+connectives, and the quotation relates them to the categories.
+
 $$
 q([i, j] : X) = q(X), \qquad
 q(\mathrm{Fwd}(X, Y)) = q(X) / q(Y), \qquad
@@ -37,16 +46,16 @@ import categorial.category as K
 open K
 
 export meta define atom(constructor : String, label : String) : MorphClause !{} =
-    G.quote_atom("Atom", constructor, label)
+    G.quote_atom("K.Atom", constructor, label)
 
 export meta define atoms(owner : String, labels : Seq[String]) : Seq[MorphClause] !{} =
-    G.quote_atoms("Atom", owner, labels)
+    G.quote_atoms("K.Atom", owner, labels)
 
 #! Quote `S` as an atom, `Fwd` and `Bwd` as slashes, and a span as its category.
 meta define categorial_quote : Morph !{} =
     let s <- atom("G.Chart.S", "S")
-    let fwd = MorphClause("Categorial.Fwd", ValueCall("Over", SeqCons(ValueVar("arg0"), SeqCons(ValueVar("arg1"), SeqNil))))
-    let bwd = MorphClause("Categorial.Bwd", ValueCall("Under", SeqCons(ValueVar("arg0"), SeqCons(ValueVar("arg1"), SeqNil))))
+    let fwd = MorphClause("Categorial.Fwd", ValueCall("K.Forward", SeqCons(ValueCall("K.Plain", SeqNil), SeqCons(ValueVar("arg0"), SeqCons(ValueVar("arg1"), SeqNil)))))
+    let bwd = MorphClause("Categorial.Bwd", ValueCall("K.Backward", SeqCons(ValueCall("K.Plain", SeqNil), SeqCons(ValueVar("arg0"), SeqCons(ValueVar("arg1"), SeqNil)))))
     let span = MorphClause("G.Chart.span", ValueVar("arg2"))
     return Morph(SeqCons(s, SeqCons(fwd, SeqCons(bwd, SeqCons(span, SeqNil)))))
 ```
@@ -193,9 +202,9 @@ export deduction signature Product
     rule curry_forward : span(I, J, Fwd(X, Tns(A, B))) |- span(I, J, Fwd(Fwd(X, B), A))
     rule curry_backward : span(I, J, Bwd(X, Tns(A, B))) |- span(I, J, Bwd(Bwd(X, A), B))
 
-#! Quote `Tns(A, B)` as `Times(A, B)`.
+#! Quote `Tns(A, B)` as `Tensor(Plain, A, B)`.
 export meta define product_clause : MorphClause !{} =
-    return MorphClause("Product.Tns", ValueCall("Times", SeqCons(ValueVar("arg0"), SeqCons(ValueVar("arg1"), SeqNil))))
+    return MorphClause("Product.Tns", ValueCall("K.Tensor", SeqCons(ValueCall("K.Plain", SeqNil), SeqCons(ValueVar("arg0"), SeqCons(ValueVar("arg1"), SeqNil)))))
 ```
 
 ## Modalities

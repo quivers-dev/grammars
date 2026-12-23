@@ -27,14 +27,13 @@ reason but not the two bundles that the reason contains.
 
 ```qvr
 import categorial as C
-import grammar.features as F
 import std.data as D
 
 define nested_agreement_failure() : Bool !{} =
-    let singular = F.Feature("number", "sg", F.Empty)
-    let plural = F.Feature("number", "pl", F.Empty)
-    let left = C.Boxed(C.Plain, C.Over(C.Featured("NP", singular), C.Atom("N")))
-    let right = C.Boxed(C.Plain, C.Over(C.Featured("NP", plural), C.Atom("N")))
+    let singular = C.Feature("number", "sg", C.Empty)
+    let plural = C.Feature("number", "pl", C.Empty)
+    let left = C.Boxed(C.Plain, C.Forward(C.Plain, C.Featured("NP", singular), C.Atom("N")))
+    let right = C.Boxed(C.Plain, C.Forward(C.Plain, C.Featured("NP", plural), C.Atom("N")))
     let diagnostic <- C.explain_unification(left, right)
     case diagnostic
         D.Err(C.At(D.Cons(C.UnaryChild, D.Cons(C.FirstChild, D.Nil)), C.FeatureConflict(_, _))) =>
@@ -66,10 +65,10 @@ define category_failures() : Bool !{} =
     let sentence = C.Atom("S")
     let noun = C.Atom("N")
     let phrase = C.Atom("NP")
-    let forward = C.Over(sentence, noun)
-    let backward = C.Under(sentence, noun)
+    let forward = C.Forward(C.Plain, sentence, noun)
+    let backward = C.Backward(C.Plain, sentence, noun)
     let modal = C.Forward(C.Restricted("application"), sentence, noun)
-    let other_argument = C.Over(sentence, phrase)
+    let other_argument = C.Forward(C.Plain, sentence, phrase)
     let direction <- C.explain_unification(forward, backward)
     let mode <- C.explain_unification(forward, modal)
     let argument <- C.explain_unification(forward, other_argument)
@@ -84,7 +83,7 @@ test "connectives, directions, modes, and atomic arguments have distinct diagnos
     expect category_failures()
 
 test "ordinary unification still elaborates a plain category" =
-    expect C.unify(C.Forward(C.Plain, C.Atom("S"), C.Atom("N")), C.Over(C.Atom("S"), C.Atom("N"))) == D.Some(C.Over(C.Atom("S"), C.Atom("N")))
+    expect C.unify(C.Forward(C.Plain, C.Atom("S"), C.Atom("N")), C.Forward(C.Plain, C.Atom("S"), C.Atom("N"))) == D.Some(C.Forward(C.Plain, C.Atom("S"), C.Atom("N")))
 ```
 
 Since each diagnostic identifies a single position, it cannot express agreement

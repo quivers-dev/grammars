@@ -36,24 +36,29 @@ distinguishes, for instance, a slash that admits composition from one restricted
 to application ([Baldridge & Kruijff,
 2003](https://doi.org/10.3115/1067807.1067836)).
 
-Table 1 pairs each constructor with the notation in (1). A plain slash or
-product has a constructor of its own, and so a category with a plain connective
-can be written in two ways: `Over(X, Y)` and `Forward(Plain, X, Y)` both stand
-for $X / Y$. The operations below build the former and treat the two alike,
-though the derived equality of `Category` distinguishes them.
+Table 1 pairs each constructor with the notation in (1). Each connective has
+one constructor, and a plain connective is the constructor at the mode
+`Plain`: `Forward(Plain, X, Y)` stands for $X / Y$.
 
 | Constructor | Category |
 |---|---|
 | `Atom(p)` | $p$ |
 | `Featured(p, f)` | $p[\phi]$ |
-| `Over(X, Y)`, `Forward(m, X, Y)` | $X / Y$, $X /_m Y$ |
-| `Under(X, Y)`, `Backward(m, X, Y)` | $X \backslash Y$, $X \backslash_m Y$ |
-| `Times(X, Y)`, `Tensor(m, X, Y)` | $X \bullet Y$, $X \bullet_m Y$ |
+| `Forward(m, X, Y)` | $X /_m Y$ |
+| `Backward(m, X, Y)` | $X \backslash_m Y$ |
+| `Tensor(m, X, Y)` | $X \bullet_m Y$ |
 | `One` | $I$ |
 | `Diamond(m, X)`, `Boxed(m, X)` | $\Diamond_m X$, $\Box_m X$ |
 | `Meet(X, Y)`, `Join(X, Y)` | $X \wedge Y$, $X \vee Y$ |
 
-The block below declares `Mode` and `Category` with the constructors of Table 1.
+The block below declares the categories as the object language `Categories`,
+whose sorts `Category` and `Mode` have the constructors of Table 1 and whose
+atoms, attributes, values and mode names are `Name` data. The feature bundle of
+a featured atom is a term of the sort `Bundle`, built from `Empty` and
+`Feature` as the bundles of
+[`grammar.features`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/features.qvr.md)
+are. The block derives the folds of `Category` and `Bundle` and names the
+sorts, and the [notations](notation.qvr.md) write the terms of `Categories`.
 The type checker establishes only that a value is built from these
 constructors. Nothing restricts the strings that name atoms and modes, and a
 feature bundle may be inconsistent until [`canonical`](compatibility.qvr.md#testing-compatibility)
@@ -64,29 +69,83 @@ import std.data as D
 import grammar.features as F
 
 #! Use `Plain` for an unmarked connective and `Restricted` to name its mode.
-export family Mode : Type deriving (Eq, Ord, Show)
-    constructor Plain : Mode
-    constructor Restricted : String -> Mode
-
-#! Represent `X / Y` as `Over(X, Y)`, `X \ Y` as `Under(X, Y)`, and the product
-#! of `X` and `Y` as `Times(X, Y)`.
+#! Represent `X / Y` as `Forward(Plain, X, Y)`, `X \ Y` as
+#! `Backward(Plain, X, Y)`, and the product of `X` and `Y` as
+#! `Tensor(Plain, X, Y)`.
 #! example "a transitive verb":
-#!     expect Over(Under(Atom("S"), Atom("NP")), Atom("NP")) == Over(Under(Atom("S"), Atom("NP")), Atom("NP"))
-#!     expect not (Over(Atom("S"), Atom("NP")) == Under(Atom("S"), Atom("NP")))
-export family Category : Type deriving (Eq, Ord, Show)
-    constructor Atom : String -> Category
-    constructor Over : Category * Category -> Category
-    constructor Under : Category * Category -> Category
-    constructor Times : Category * Category -> Category
-    constructor Featured : String * F.Bundle -> Category
-    constructor Forward : Mode * Category * Category -> Category
-    constructor Backward : Mode * Category * Category -> Category
-    constructor Diamond : Mode * Category -> Category
-    constructor Boxed : Mode * Category -> Category
-    constructor Tensor : Mode * Category * Category -> Category
-    constructor One : Category
-    constructor Meet : Category * Category -> Category
-    constructor Join : Category * Category -> Category
+#!     expect Forward(Plain, Backward(Plain, Atom("S"), Atom("NP")), Atom("NP")) == Forward(Plain, Backward(Plain, Atom("S"), Atom("NP")), Atom("NP"))
+#!     expect not (Forward(Plain, Atom("S"), Atom("NP")) == Backward(Plain, Atom("S"), Atom("NP")))
+export syntax Categories
+    sorts
+        Category : object
+        Bundle : object
+        Mode : object
+        Name : data
+    constructors
+        Plain : -> Mode
+        Restricted : Name -> Mode
+        Empty : -> Bundle
+        Feature : Name, Name, Bundle -> Bundle
+        Atom : Name -> Category
+        Featured : Name, Bundle -> Category
+        Forward : Mode, Category, Category -> Category
+        Backward : Mode, Category, Category -> Category
+        Tensor : Mode, Category, Category -> Category
+        Diamond : Mode, Category -> Category
+        Boxed : Mode, Category -> Category
+        One : -> Category
+        Meet : Category, Category -> Category
+        Join : Category, Category -> Category
+
+deriving (Fold) for Categories.Category
+
+deriving (Fold) for Categories.Bundle
+
+export family Category : Type = Categories.Category
+
+export family Bundle : Type = Categories.Bundle
+
+export family Mode : Type = Categories.Mode
+```
+
+## Feature bundles
+
+A bundle of a featured atom and a bundle of
+[`grammar.features`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/features.qvr.md)
+are built from constructors of the same names and arities, so each is the
+image of the other under the fold that renames those constructors. `features`
+reads a bundle of a category as a bundle of `grammar.features`, whose
+unification the [compatibility module](compatibility.qvr.md) uses, and
+`bundle` reads it back. The test checks that the two folds are inverse on an
+empty bundle and on bundles of one and three pairs.
+
+```qvr
+export define features(b : Bundle) : F.Bundle !{} =
+    Categories.Bundle.fold[F.Bundle](empty, feature, b)
+where
+    define empty(nothing : Unit) : F.Bundle !{} =
+        return F.Empty
+    define feature(fields : String * String * F.Bundle) : F.Bundle !{} =
+        let (key, value, rest) = fields
+        return F.Feature(key, value, rest)
+
+export define bundle(b : F.Bundle) : Bundle !{} =
+    F.Features.Bundle.fold[Bundle](empty, feature, b)
+where
+    define empty(nothing : Unit) : Bundle !{} =
+        return Empty
+    define feature(fields : String * String * Bundle) : Bundle !{} =
+        let (key, value, rest) = fields
+        return Feature(key, value, rest)
+
+test "the two readings of a bundle are inverse" =
+    let three = Feature("p", "3", Feature("n", "sg", Feature("p", "1", Empty)))
+    expect bundle(features(Empty)) == Empty
+    expect bundle(features(Feature("n", "pl", Empty))) == Feature("n", "pl", Empty)
+    expect bundle(features(three)) == three
+    expect features(three) == F.Feature("p", "3", F.Feature("n", "sg", F.Feature("p", "1", F.Empty)))
+    expect features(bundle(F.Feature("n", "pl", F.Empty))) == F.Feature("n", "pl", F.Empty)
+    expect not (features(Feature("n", "sg", Empty)) == F.Feature("n", "pl", F.Empty))
 ```
 
 ## Slashes and their arguments
@@ -98,15 +157,13 @@ has. `unslash` returns all three, along with the mode, and it returns `None` for
 a category that is not headed by a slash.
 
 `slash` builds a category from these four components, and it is inverse to
-`unslash` up to the choice of constructor for a plain slash. For a direction
-$d$, mode $m$, and categories $X$ and $Y$,
+`unslash`. For a direction $d$, mode $m$, and categories $X$ and $Y$,
 
 $$
 \mathrm{unslash}(\mathrm{slash}(d, m, X, Y)) = (d, m, X, Y),
 $$
 
-while `slash` applied to the components of `Forward(Plain, X, Y)` returns
-`Over(X, Y)`. Both operations are total and have no effects. The documented
+and `slash` applied to the components of a slash returns that slash. Both operations are total and have no effects. The documented
 example checks one instance of each clause that it mentions, and the equation
 above is otherwise read off the two definitions by cases. The [structural
 measures](structure.qvr.md) iterate `unslash` to list every argument
@@ -118,34 +175,40 @@ export family Direction : Type deriving (Eq, Ord, Show)
     constructor Right : Direction
     constructor Left : Direction
 
-#! Pass the result before the argument in either direction. For a plain slash,
-#! `slash` returns `Over` or `Under`.
+#! Pass the result before the argument in either direction.
 #! example "direction and mode":
-#!     expect slash(Left, Plain, Atom("S"), Atom("N")) == Under(Atom("S"), Atom("N"))
-#!     expect unslash(Over(Atom("S"), Atom("N"))) == D.Some((Right, Plain, Atom("S"), Atom("N")))
+#!     expect slash(Left, Plain, Atom("S"), Atom("N")) == Backward(Plain, Atom("S"), Atom("N"))
+#!     expect unslash(Forward(Plain, Atom("S"), Atom("N"))) == D.Some((Right, Plain, Atom("S"), Atom("N")))
+#!     expect unslash(Tensor(Plain, Atom("S"), Atom("N"))) == D.None
 #!     expect unslash(Backward(Restricted("i"), Atom("S"), Atom("N"))) == D.Some((Left, Restricted("i"), Atom("S"), Atom("N")))
 export define slash(direction : Direction, mode : Mode, result : Category, argument : Category) : Category !{} =
-    case (direction, mode)
-        (Right, Plain) =>
-            return Over(result, argument)
-        (Left, Plain) =>
-            return Under(result, argument)
-        (Right, _) =>
+    case direction
+        Right =>
             return Forward(mode, result, argument)
-        (Left, _) =>
+        Left =>
             return Backward(mode, result, argument)
 
 export define unslash(category : Category) : D.Option[Direction * Mode * Category * Category] !{} =
     case category
-        Over(x, y) =>
-            return D.Some((Right, Plain, x, y))
-        Under(x, y) =>
-            return D.Some((Left, Plain, x, y))
         Forward(m, x, y) =>
             return D.Some((Right, m, x, y))
         Backward(m, x, y) =>
             return D.Some((Left, m, x, y))
-        _ =>
+        Atom(_) =>
+            return D.None
+        Featured(_, _) =>
+            return D.None
+        Tensor(_, _, _) =>
+            return D.None
+        Diamond(_, _) =>
+            return D.None
+        Boxed(_, _) =>
+            return D.None
+        One =>
+            return D.None
+        Meet(_, _) =>
+            return D.None
+        Join(_, _) =>
             return D.None
 ```
 
@@ -176,25 +239,34 @@ instance of (2). The laws are the standard against which the rules for
 below, and each grammar chooses which of their consequences to admit.
 
 `product` and `unproduct` are the counterparts of `slash` and `unslash`.
-`product` returns `Times` for the plain mode and `Tensor` for a named one, and
-`unproduct` returns the mode and the two factors of either constructor, in
-order, or `None` for any other category.
+`product` returns `Tensor` at the given mode, and `unproduct` returns the mode
+and the two factors of a product, in order, or `None` for any other category.
 
 ```qvr
 export define product(mode : Mode, left : Category, right : Category) : Category !{} =
-    case mode
-        Plain =>
-            return Times(left, right)
-        Restricted(_) =>
-            return Tensor(mode, left, right)
+    return Tensor(mode, left, right)
 
 export define unproduct(category : Category) : D.Option[Mode * Category * Category] !{} =
     case category
-        Times(x, y) =>
-            return D.Some((Plain, x, y))
         Tensor(m, x, y) =>
             return D.Some((m, x, y))
-        _ =>
+        Atom(_) =>
+            return D.None
+        Featured(_, _) =>
+            return D.None
+        Forward(_, _, _) =>
+            return D.None
+        Backward(_, _, _) =>
+            return D.None
+        Diamond(_, _) =>
+            return D.None
+        Boxed(_, _) =>
+            return D.None
+        One =>
+            return D.None
+        Meet(_, _) =>
+            return D.None
+        Join(_, _) =>
             return D.None
 ```
 
@@ -210,8 +282,7 @@ A value of `Binary` identifies a binary connective apart from its operands: a
 slash with its direction and mode, a product with its mode, or one of the two
 additive connectives. For every category $X$ headed by a binary connective, if
 `binary` returns the connective $\circ$ and the operands $X_1$ and $X_2$, then
-$\mathrm{rebuild}(\circ, X_1, X_2)$ is $X$ with a plain connective at its root
-written in its own constructor. The operands of a slash are its result and its
+$\mathrm{rebuild}(\circ, X_1, X_2)$ is $X$. The operands of a slash are its result and its
 argument, in that order. `binary` returns `None` for an atom, the unit, and a
 category headed by a unary operator.
 
@@ -223,23 +294,27 @@ export family Binary : Type deriving (Eq)
     constructor Either : Binary
 
 export define binary(c : Category) : D.Option[Binary * Category * Category] !{} =
-    let division <- unslash(c)
-    case division
-        D.Some((d, m, x, y)) =>
-            return D.Some((Divide(d, m), x, y))
-        D.None =>
-            let pair <- unproduct(c)
-            case pair
-                D.Some((m, x, y)) =>
-                    return D.Some((Multiply(m), x, y))
-                D.None =>
-                    case c
-                        Meet(a, b) =>
-                            return D.Some((Both, a, b))
-                        Join(a, b) =>
-                            return D.Some((Either, a, b))
-                        _ =>
-                            return D.None
+    case c
+        Forward(m, x, y) =>
+            return D.Some((Divide(Right, m), x, y))
+        Backward(m, x, y) =>
+            return D.Some((Divide(Left, m), x, y))
+        Tensor(m, x, y) =>
+            return D.Some((Multiply(m), x, y))
+        Meet(a, b) =>
+            return D.Some((Both, a, b))
+        Join(a, b) =>
+            return D.Some((Either, a, b))
+        Atom(_) =>
+            return D.None
+        Featured(_, _) =>
+            return D.None
+        Diamond(_, _) =>
+            return D.None
+        Boxed(_, _) =>
+            return D.None
+        One =>
+            return D.None
 
 export define rebuild(op : Binary, a : Category, b : Category) : Category !{} =
     case op

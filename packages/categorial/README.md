@@ -87,7 +87,7 @@ combines *the* and *dog* before applying the verb.
 Import [`categorial`](src/categorial.qvr.md) for category constructors and rule
 signatures. In [`categorial.notation`](src/categorial/notation.qvr.md), the CCG
 notation writes `S \ NP` and the Lambek notation writes `NP \ S` for a verb
-phrase that takes a subject on its left. Both produce `Under(S, NP)`.
+phrase that takes a subject on its left. Both produce `Backward(Plain, S, NP)`.
 
 Use [`categorial.unification`](src/categorial/unification.qvr.md) to share feature
 values between a functor's argument and result. In the

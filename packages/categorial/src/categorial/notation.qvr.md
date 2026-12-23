@@ -1,6 +1,6 @@
 ---
 title: "Two conventions for the backward slash"
-description: "Declares a formula language with CCG and Lambek notations, which write the backward slash in opposite argument orders."
+description: "Declares CCG and Lambek notations for categories, which write the backward slash in opposite argument orders."
 ---
 
 In *Kim likes Sandy*, *likes* takes *Sandy* to its right to form a verb phrase,
@@ -16,42 +16,11 @@ its left. In the convention of [Lambek
 $(NP \backslash S) / NP$, with the argument of the backward slash on its left.
 
 The difference is confined to how the backward slash is read. This module
-declares an [object
-language](https://quivers.dev/reference/qvr/object-languages/) of formulas and
-two [notations](https://quivers.dev/reference/qvr/notation/) for it. Whichever
-notation is open, the [category](../categorial.qvr.md) obtained from a quoted
-verb phrase has `S` as the result and `NP` as the argument of that slash.
-
-## Formulas
-
-A formula is a category as written, before its atoms and modes are interpreted.
-`Formula` has one constructor for each connective of the [category
-grammar](category.qvr.md#categories), with a separate constructor for
-each connective that bears a named mode. Atoms and mode names belong to the
-data sort `Name`, and every other constructor builds a term of the object sort
-`Cat`.
-
-```qvr
-import categorial as C
-
-export syntax Formula
-    sorts
-        Cat : object
-        Name : data
-    constructors
-        Named : Name -> Cat
-        Over : Cat, Cat -> Cat
-        Under : Cat, Cat -> Cat
-        Pair : Cat, Cat -> Cat
-        Both : Cat, Cat -> Cat
-        Either : Cat, Cat -> Cat
-        Unit : -> Cat
-        Box : Name, Cat -> Cat
-        Dia : Name, Cat -> Cat
-        Forward : Name, Cat, Cat -> Cat
-        Backward : Name, Cat, Cat -> Cat
-        Product : Name, Cat, Cat -> Cat
-```
+declares two [notations](https://quivers.dev/reference/qvr/notation/) for the
+[object language](https://quivers.dev/reference/qvr/object-languages/) of
+[categories](category.qvr.md#categories). Whichever notation is open, a quoted
+verb phrase is a category with `S` as the result and `NP` as the argument of
+that slash.
 
 ## Atoms and connectives
 
@@ -79,20 +48,22 @@ them. It contains no backward slash, and so a client opens it together with
 one of the two notations of the next section.
 
 ```qvr
-export notation Connectives for Formula
-    atom : n => Named(n)
-    one : "𝟙" => Unit
-    product : X " ⊗ " Y [assoc=left] => Pair(X, Y)
-    tensor : X " ⊗" "{" i "} " Y [assoc=left] => Product(i, X, Y)
-    meet : X " ∧ " Y [assoc=left] => Both(X, Y)
-    join : X " ∨ " Y [assoc=left] => Either(X, Y)
-    box : "□" "{" i "} " X => Box(i, X)
-    diamond : "◇" "{" i "} " X => Dia(i, X)
+import categorial.category as K
+
+export notation Connectives for K.Categories
+    atom : n => K.Atom(n)
+    one : "𝟙" => K.One
+    product : X " ⊗ " Y [assoc=left] => K.Tensor(K.Plain, X, Y)
+    tensor : X " ⊗" "{" i "} " Y [assoc=left] => K.Tensor(K.Restricted(i), X, Y)
+    meet : X " ∧ " Y [assoc=left] => K.Meet(X, Y)
+    join : X " ∨ " Y [assoc=left] => K.Join(X, Y)
+    box : "□" "{" i "} " X => K.Boxed(K.Restricted(i), X)
+    diamond : "◇" "{" i "} " X => K.Diamond(K.Restricted(i), X)
     box = diamond
     box > product
     product = tensor
-    over : X " / " Y [assoc=left] => Over(X, Y)
-    fwd : X " /" "{" i "} " Y [assoc=left] => Forward(i, X, Y)
+    over : X " / " Y [assoc=left] => K.Forward(K.Plain, X, Y)
+    fwd : X " /" "{" i "} " Y [assoc=left] => K.Forward(K.Restricted(i), X, Y)
     over = fwd
     product > over
     over > meet
@@ -111,9 +82,9 @@ Writing $r_{\mathrm{C}}$ and $r_{\mathrm{L}}$ for the readings under `CCG` and
 `Lambek`, respectively,
 
 $$
-r_{\mathrm{C}}(\alpha \backslash \beta) = \mathrm{Under}(r_{\mathrm{C}}(\alpha), r_{\mathrm{C}}(\beta))
+r_{\mathrm{C}}(\alpha \backslash \beta) = \mathrm{Backward}(\mathrm{Plain}, r_{\mathrm{C}}(\alpha), r_{\mathrm{C}}(\beta))
 \qquad
-r_{\mathrm{L}}(\alpha \backslash \beta) = \mathrm{Under}(r_{\mathrm{L}}(\beta), r_{\mathrm{L}}(\alpha)), \tag{1}
+r_{\mathrm{L}}(\alpha \backslash \beta) = \mathrm{Backward}(\mathrm{Plain}, r_{\mathrm{L}}(\beta), r_{\mathrm{L}}(\alpha)), \tag{1}
 $$
 
 and the two readings agree on every other connective. A formula written
@@ -122,87 +93,36 @@ notation, the backward slash has the precedence of the forward slash and
 associates to the left as written.
 
 ```qvr
-export notation CCG for Formula
-    under : X " \\ " Y [assoc=left] => Under(X, Y)
-    bwd : X " \\" "{" i "} " Y [assoc=left] => Backward(i, X, Y)
+export notation CCG for K.Categories
+    under : X " \\ " Y [assoc=left] => K.Backward(K.Plain, X, Y)
+    bwd : X " \\" "{" i "} " Y [assoc=left] => K.Backward(K.Restricted(i), X, Y)
     Connectives.over = under
     under = bwd
 
-export notation Lambek for Formula
-    under : Y " \\ " X [assoc=left] => Under(X, Y)
-    bwd : Y " \\" "{" i "} " X [assoc=left] => Backward(i, X, Y)
+export notation Lambek for K.Categories
+    under : Y " \\ " X [assoc=left] => K.Backward(K.Plain, X, Y)
+    bwd : Y " \\" "{" i "} " X [assoc=left] => K.Backward(K.Restricted(i), X, Y)
     Connectives.over = under
     under = bwd
 ```
 
-## From a quotation to a category
+## Quotations are categories
 
-`category` maps a formula to a value of
-[`Category`](category.qvr.md#categories) connective by connective. A
-plain slash or product becomes the corresponding plain constructor, and a
-connective written with a mode $i$ becomes the constructor that bears the mode
-`Restricted(i)`. The unary operators are always written with a mode. The
-function is total and pure, and it never returns a marked constructor with the
-mode `Plain`.
+A quotation in these notations is a term of the syntax `Categories`, and so a
+quoted formula is a [`Category`](category.qvr.md#categories) with no further
+interpretation. A plain slash or product is the constructor at the mode
+`Plain`, and a connective written with a mode $i$ is the constructor at the
+mode `Restricted(i)`. The unary operators are always written with a mode.
 
 A grammar might allow exactly the same combinations for a slash bearing a
 particular mode as for a plain slash. Since changing the rules of that grammar
-could distinguish the two, `category` retains the mode. The examples check
+could distinguish the two, a quotation retains the mode. The examples check
 particular formulas under both the [CCG
 convention](examples/notation.qvr.md) and the [Lambek
-convention](examples/lambek.qvr.md).
-
-```qvr
-export define category(t : Formula.Cat) : C.Category !{} =
-    case t
-        Named(n) =>
-            return C.Atom(n)
-        Unit =>
-            return C.One
-        Over(x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Over(a, b)
-        Under(x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Under(a, b)
-        Pair(x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Times(a, b)
-        Both(x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Meet(a, b)
-        Either(x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Join(a, b)
-        Box(i, x) =>
-            let a <- category(x)
-            return C.Boxed(C.Restricted(i), a)
-        Dia(i, x) =>
-            let a <- category(x)
-            return C.Diamond(C.Restricted(i), a)
-        Forward(i, x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Forward(C.Restricted(i), a, b)
-        Backward(i, x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Backward(C.Restricted(i), a, b)
-        Product(i, x, y) =>
-            let a <- category(x)
-            let b <- category(y)
-            return C.Tensor(C.Restricted(i), a, b)
-```
-
-The categories that `category` returns can be decomposed with the
-[structural measures](structure.qvr.md) and compared by
+convention](examples/lambek.qvr.md). A quoted category can be decomposed with
+the [structural measures](structure.qvr.md) and compared by
 [unification](compatibility.qvr.md#unification) regardless of the convention in
-which they were written.
+which it was written.
 
 ## References
 

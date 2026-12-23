@@ -22,22 +22,16 @@ $$
 
 The spine of *likes* lists its object before its subject, since the verb
 combines with the object first. Decomposing a category into its target and
-spine and rebuilding it should return the original category. The first test
+spine and rebuilding it should return the original category. The test
 checks this for two of the categories in (1), for a slash that bears a mode,
 and for a product, whose spine is empty, and it checks the target and spine of
 the relative pronoun directly.
-
-The second test checks that a plain slash written with the constructor for a
-marked slash is rebuilt in its own constructor. Both slashes of the category
-tested lie on its spine, and so the rebuilt category is the [canonical
-form](../compatibility.qvr.md#testing-compatibility) of the original.
 
 ```qvr
 import std.data as D
 import std.semiring
 import categorial as C
 import categorial.structure as T
-import grammar.features as F
 
 define np() : C.Category !{} =
     return C.Atom("NP")
@@ -49,16 +43,16 @@ define s() : C.Category !{} =
     return C.Atom("S")
 
 define verb_phrase() : C.Category !{} =
-    return C.Under(C.Atom("S"), C.Atom("NP"))
+    return C.Backward(C.Plain, C.Atom("S"), C.Atom("NP"))
 
 define transitive() : C.Category !{} =
-    return C.Over(C.Under(C.Atom("S"), C.Atom("NP")), C.Atom("NP"))
+    return C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("NP"))
 
 define raised() : C.Category !{} =
-    return C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP")))
+    return C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")))
 
 define relativizer() : C.Category !{} =
-    return C.Over(C.Under(C.Atom("N"), C.Atom("N")), C.Over(C.Atom("S"), C.Atom("NP")))
+    return C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("N"), C.Atom("N")), C.Forward(C.Plain, C.Atom("S"), C.Atom("NP")))
 
 define respine(c : C.Category) : C.Category !{} =
     let t <- T.target(c)
@@ -69,15 +63,10 @@ test "a spine determines its category" =
     expect respine(transitive()) == transitive()
     expect respine(relativizer()) == relativizer()
     expect respine(C.Backward(C.Restricted("*"), s(), np())) == C.Backward(C.Restricted("*"), s(), np())
-    expect respine(C.Times(np(), verb_phrase())) == C.Times(np(), verb_phrase())
-    expect T.arity(C.Times(np(), verb_phrase())) == 0
+    expect respine(C.Tensor(C.Plain, np(), verb_phrase())) == C.Tensor(C.Plain, np(), verb_phrase())
+    expect T.arity(C.Tensor(C.Plain, np(), verb_phrase())) == 0
     expect T.target(relativizer()) == n()
-    expect T.arguments(relativizer()) == D.Cons((C.Right, C.Plain, C.Over(s(), np())), D.Cons((C.Left, C.Plain, n()), D.Nil))
-
-test "a plain slash written with a mode is rebuilt in canonical form" =
-    let marked = C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("S"), C.Atom("NP")), C.Atom("NP"))
-    expect not (respine(marked) == marked)
-    expect C.canonical(marked) == D.Some(respine(marked))
+    expect T.arguments(relativizer()) == D.Cons((C.Right, C.Plain, C.Forward(C.Plain, s(), np())), D.Cons((C.Left, C.Plain, n()), D.Nil))
 ```
 
 ## Order
@@ -116,16 +105,16 @@ test "the order of a functor exceeds the order of each argument" =
     expect T.order(transitive()) == 1
     expect T.order(raised()) == 2
     expect T.order(relativizer()) == 2
-    expect T.order(C.Over(s(), raised())) == 3
+    expect T.order(C.Forward(C.Plain, s(), raised())) == 3
     expect order_from_spine(transitive()) == T.order(transitive())
     expect order_from_spine(raised()) == T.order(raised())
     expect order_from_spine(relativizer()) == T.order(relativizer())
-    expect order_from_spine(C.Over(C.Times(np(), raised()), C.Boxed(C.Plain, verb_phrase()))) == 2
-    expect T.order(C.Over(C.Times(np(), raised()), C.Boxed(C.Plain, verb_phrase()))) == 2
+    expect order_from_spine(C.Forward(C.Plain, C.Tensor(C.Plain, np(), raised()), C.Boxed(C.Plain, verb_phrase()))) == 2
+    expect T.order(C.Forward(C.Plain, C.Tensor(C.Plain, np(), raised()), C.Boxed(C.Plain, verb_phrase()))) == 2
 
 test "a modality or a product adds no depth of its own" =
     expect T.order(C.Diamond(C.Restricted("i"), verb_phrase())) == 1
-    expect T.order(C.Times(raised(), np())) == 2
+    expect T.order(C.Tensor(C.Plain, raised(), np())) == 2
     expect T.order(C.Meet(np(), verb_phrase())) == 1
     expect T.order(C.One) == 0
 ```
@@ -180,12 +169,12 @@ test "application, composition, raising, and currying preserve every count" =
     let y = C.Atom("Y")
     let z = C.Atom("Z")
     expect T.balanced(D.Cons(np(), pair(transitive(), np())), s())
-    expect T.balanced(pair(C.Over(x, y), C.Over(y, z)), C.Over(x, z))
-    expect T.balanced(pair(C.Under(y, z), C.Under(x, y)), C.Under(x, z))
+    expect T.balanced(pair(C.Forward(C.Plain, x, y), C.Forward(C.Plain, y, z)), C.Forward(C.Plain, x, z))
+    expect T.balanced(pair(C.Backward(C.Plain, y, z), C.Backward(C.Plain, x, y)), C.Backward(C.Plain, x, z))
     expect T.balanced(one(np()), raised())
-    expect T.balanced(pair(x, y), C.Times(x, y))
-    expect T.balanced(one(C.Over(z, C.Times(x, y))), C.Over(C.Over(z, y), x))
-    expect T.balanced(one(C.Under(z, C.Times(x, y))), C.Under(C.Under(z, x), y))
+    expect T.balanced(pair(x, y), C.Tensor(C.Plain, x, y))
+    expect T.balanced(one(C.Forward(C.Plain, z, C.Tensor(C.Plain, x, y))), C.Forward(C.Plain, C.Forward(C.Plain, z, y), x))
+    expect T.balanced(one(C.Backward(C.Plain, z, C.Tensor(C.Plain, x, y))), C.Backward(C.Plain, C.Backward(C.Plain, z, x), y))
     expect T.balanced(D.Nil, C.One)
     expect T.balanced(one(C.Diamond(C.Plain, C.Boxed(C.Plain, x))), x)
 
@@ -193,15 +182,15 @@ test "an unbalanced sequent has a surplus or a deficit of some atom" =
     let x = C.Atom("X")
     let y = C.Atom("Y")
     let z = C.Atom("Z")
-    expect not T.balanced(pair(C.Over(np(), n()), verb_phrase()), s())
-    expect T.counts(C.Times(C.Over(np(), n()), verb_phrase())) == D.MapCons("N", 0 - 1, D.MapCons("S", 1, D.MapNil))
+    expect not T.balanced(pair(C.Forward(C.Plain, np(), n()), verb_phrase()), s())
+    expect T.counts(C.Tensor(C.Plain, C.Forward(C.Plain, np(), n()), verb_phrase())) == D.MapCons("N", 0 - 1, D.MapCons("S", 1, D.MapNil))
     expect not T.balanced(pair(np(), np()), np())
-    expect not T.balanced(pair(C.Over(x, y), C.Over(z, y)), C.Over(x, z))
+    expect not T.balanced(pair(C.Forward(C.Plain, x, y), C.Forward(C.Plain, z, y)), C.Forward(C.Plain, x, z))
     expect not T.balanced(one(raised()), verb_phrase())
     expect not T.balanced(D.Nil, np())
 
 test "features and modes do not affect a count" =
-    let plural = C.Featured("NP", F.Feature("number", "pl", F.Empty))
+    let plural = C.Featured("NP", C.Feature("number", "pl", C.Empty))
     expect T.balanced(pair(plural, C.Backward(C.Restricted("*"), s(), np())), s())
     expect T.counts(plural) == T.counts(np())
 
@@ -210,7 +199,7 @@ test "an additive connective falls outside the invariant" =
     expect not T.balanced(one(either), np())
     expect not T.multiplicative(either)
     expect T.multiplicative(relativizer())
-    expect not T.multiplicative(C.Boxed(C.Plain, C.Over(s(), C.Join(np(), n()))))
+    expect not T.multiplicative(C.Boxed(C.Plain, C.Forward(C.Plain, s(), C.Join(np(), n()))))
 ```
 
 ## Balance and derivations
@@ -251,7 +240,7 @@ test "balance is necessary for a derivation but not sufficient" [numbers=float64
     expect derivations(sentence=["Kim", "sleeps"]) == 1 within 1e-9
     expect T.balanced(pair(verb_phrase(), np()), s())
     expect derivations(sentence=["sleeps", "Kim"]) == 0 within 1e-9
-    expect not T.balanced(pair(C.Over(np(), n()), verb_phrase()), s())
+    expect not T.balanced(pair(C.Forward(C.Plain, np(), n()), verb_phrase()), s())
     expect derivations(sentence=["the", "sleeps"]) == 0 within 1e-9
 ```
 

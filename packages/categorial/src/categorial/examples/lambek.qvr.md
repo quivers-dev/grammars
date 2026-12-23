@@ -22,8 +22,8 @@ open notation N.Lambek
 test "a transitive verb selects an object and then a subject" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    expect N.category(t=[| ("NP" \ "S") / "NP" |]) == C.Over(C.Under(s, np), np)
-    expect N.category(t=[| "NP" \{"*"} "S" |]) == C.Backward(C.Restricted("*"), s, np)
+    expect [| ("NP" \ "S") / "NP" |] == C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
+    expect [| "NP" \{"*"} "S" |] == C.Backward(C.Restricted("*"), s, np)
 ```
 
 ## References
