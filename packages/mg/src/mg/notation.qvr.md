@@ -112,55 +112,86 @@ that can be given directly to the
 lexical expression from a pronunciation and a quotation in one step, by
 applying [`mg.chains.lexical`](chains.qvr.md#choosing-the-rules) to the
 result of `stack`, and it returns `D.None` exactly when `stack` does. The
-helpers `read`, `select_side`, and `license` are private to the module.
+fold `reader` and the helpers `selector`, `licensor`, and `cyclic` are private
+to the module.
 
 ```qvr
-export define stack(term : Sequence.Term) : D.Option[M.Stack] !{} =
-    read(term, M.End)
+deriving (Fold) for Sequence.Term
 
-# `read` passes the licensees gathered so far down to the category that bears
-# them. A fold works bottom up and would have to return a function of those
-# licensees, which a function cannot build, so `read`, `select_side`, and
-# `license` recurse through `stack` instead.
-define read(term : Sequence.Term, tail : M.Tail) : D.Option[M.Stack] !{} =
-    case (term, tail)
-        (Base(n), _) =>
-            return D.Some(M.Cat(n, tail))
-        (Negative(rest, name), _) =>
-            read(rest, M.Lce(name, tail))
-        (Select(n, rest), M.End) =>
-            select_side(M.ByStatus, n, rest)
-        (Left(n, rest), M.End) =>
-            select_side(M.OnLeft, n, rest)
-        (Right(n, rest), M.End) =>
-            select_side(M.OnRight, n, rest)
-        (Strong(n, rest), M.End) =>
-            license(M.Overt, n, rest)
-        (Weak(n, rest), M.End) =>
-            license(M.Covert, n, rest)
-        (Via(n, rest), M.End) =>
-            let checked <- stack(rest)
+export define stack(term : Sequence.Term) : D.Option[M.Stack] !{} =
+    let read <- reader(term)
+    read(M.End)
+
+# The fold gives each quotation a function from the licensees gathered below
+# it to the checked stack: a licensee adds itself to the tail, a category
+# takes the whole tail, and every other feature accepts only an empty tail.
+define reader(term : Sequence.Term) : M.Tail -> D.Option[M.Stack] !{} =
+    Sequence.Term.fold[M.Tail -> D.Option[M.Stack]](base, select, left, right, strong, weak, via, negative, term)
+where
+    define base(n : String) : M.Tail -> D.Option[M.Stack] !{} =
+        return tail -> D.Some(M.Cat(n, tail))
+    define select(fields : String * (M.Tail -> D.Option[M.Stack])) : M.Tail -> D.Option[M.Stack] !{} =
+        let n = fields[0]
+        let rest = fields[1]
+        return tail -> selector(M.ByStatus, n, rest, tail)
+    define left(fields : String * (M.Tail -> D.Option[M.Stack])) : M.Tail -> D.Option[M.Stack] !{} =
+        let n = fields[0]
+        let rest = fields[1]
+        return tail -> selector(M.OnLeft, n, rest, tail)
+    define right(fields : String * (M.Tail -> D.Option[M.Stack])) : M.Tail -> D.Option[M.Stack] !{} =
+        let n = fields[0]
+        let rest = fields[1]
+        return tail -> selector(M.OnRight, n, rest, tail)
+    define strong(fields : String * (M.Tail -> D.Option[M.Stack])) : M.Tail -> D.Option[M.Stack] !{} =
+        let n = fields[0]
+        let rest = fields[1]
+        return tail -> licensor(M.Overt, n, rest, tail)
+    define weak(fields : String * (M.Tail -> D.Option[M.Stack])) : M.Tail -> D.Option[M.Stack] !{} =
+        let n = fields[0]
+        let rest = fields[1]
+        return tail -> licensor(M.Covert, n, rest, tail)
+    define via(fields : String * (M.Tail -> D.Option[M.Stack])) : M.Tail -> D.Option[M.Stack] !{} =
+        let n = fields[0]
+        let rest = fields[1]
+        return tail -> cyclic(n, rest, tail)
+    define negative(fields : (M.Tail -> D.Option[M.Stack]) * String) : M.Tail -> D.Option[M.Stack] !{} =
+        let rest = fields[0]
+        let n = fields[1]
+        return tail -> rest(M.Lce(n, tail))
+
+define selector(side : M.Side, name : String, rest : M.Tail -> D.Option[M.Stack], tail : M.Tail) : D.Option[M.Stack] !{} =
+    case tail
+        M.End =>
+            let checked <- rest(M.End)
             case checked
                 D.Some(features) =>
-                    return D.Some(M.Cycle(n, features))
+                    return D.Some(M.Sel(side, M.Separate, name, features))
                 _ =>
                     return D.None
         _ =>
             return D.None
 
-define select_side(side : M.Side, name : String, rest : Sequence.Term) : D.Option[M.Stack] !{} =
-    let checked <- stack(rest)
-    case checked
-        D.Some(features) =>
-            return D.Some(M.Sel(side, M.Separate, name, features))
+define licensor(strength : M.Strength, name : String, rest : M.Tail -> D.Option[M.Stack], tail : M.Tail) : D.Option[M.Stack] !{} =
+    case tail
+        M.End =>
+            let checked <- rest(M.End)
+            case checked
+                D.Some(features) =>
+                    return D.Some(M.Lic(strength, name, features))
+                _ =>
+                    return D.None
         _ =>
             return D.None
 
-define license(strength : M.Strength, name : String, rest : Sequence.Term) : D.Option[M.Stack] !{} =
-    let checked <- stack(rest)
-    case checked
-        D.Some(features) =>
-            return D.Some(M.Lic(strength, name, features))
+define cyclic(name : String, rest : M.Tail -> D.Option[M.Stack], tail : M.Tail) : D.Option[M.Stack] !{} =
+    case tail
+        M.End =>
+            let checked <- rest(M.End)
+            case checked
+                D.Some(features) =>
+                    return D.Some(M.Cycle(name, features))
+                _ =>
+                    return D.None
         _ =>
             return D.None
 
