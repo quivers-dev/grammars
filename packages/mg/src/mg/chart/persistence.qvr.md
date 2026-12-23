@@ -34,13 +34,13 @@ after it, and its status $p$ says how the licensors above it treat it:
 - `pending`: the next licensee is ordinary;
 - `lasting`: the next licensee is persistent and has not been checked;
 - `active(f, q)`: the mover has checked a persistent ${-}f$ and stays active
-  for $f$, and $q$ is the status of its next licensee, or $g$ is `finished`
-  when it has none;
+  for $f$, and $q$ is the status of its next licensee;
+- `spent(f)`: the mover has checked a persistent ${-}f$, stays active for
+  $f$, and has no licensee left, so that $g$ is `finished`;
 - `landed(f)`: the mover is pronounced and has no licensee left, but is still
   active for $f$.
 
-The chart cannot know, when a licensor attracts an active mover with no
-licensee left, whether a higher licensor will attract it again. It lands the
+The chart cannot know, when a licensor attracts a `spent` mover, whether a higher licensor will attract it again. It lands the
 mover at one of these licensors and leaves the entry `landed(f)` in the store.
 A later licensor for $f$ would have the entry as an extended occurrence, and
 no rule lets a licensor read a landed entry, so a derivation in which the
@@ -62,7 +62,7 @@ mover.
 #! is pronounced at its last occurrence.
 export deduction signature Occurrences
     extends C.Selection
-    atoms Every, Again, lasting, active, landed, finished, many, one, every, none, some, tally, sweep, landing, regroup, lasting_argument, quiet
+    atoms Every, Again, lasting, active, spent, landed, finished, many, one, every, none, some, tally, sweep, landing, regroup, lasting_argument, quiet
     rule unbounded : |- capacity(many)
     rule share : probe(I, J, R, M, K, L, P, F, T, Acc, Ys, hold(A, B, Q, F, U, Zs), many) |- probe(I, J, R, M, K, L, P, F, T, Acc, Ys, Zs, many)
     rule admit_any : probe(I, J, R, M, K, L, P, F, T, Acc, Ys, nil, many) |- push(I, J, R, M, Acc, hold(K, L, P, F, T, Ys))
@@ -99,9 +99,11 @@ export deduction signature Counting
     rule count_lasting : tally(I, J, Want, R, Mode, S, hold(K, L, lasting, Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, some, succ(N))
     rule count_reached : tally(I, J, Want, R, Mode, S, hold(K, L, active(Owner, Q), Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, some, succ(N))
     rule count_extended : tally(I, J, Want, R, Mode, S, hold(K, L, active(Want, Q), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, succ(N)) when Name != Want
+    rule count_spent : tally(I, J, Want, R, Mode, S, hold(K, L, spent(Want), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, succ(N))
     rule skip_pending : tally(I, J, Want, R, Mode, S, hold(K, L, pending, Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Name != Want
     rule skip_lasting : tally(I, J, Want, R, Mode, S, hold(K, L, lasting, Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Name != Want
     rule skip_active : tally(I, J, Want, R, Mode, S, hold(K, L, active(Owner, Q), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Name != Want && Owner != Want
+    rule skip_spent : tally(I, J, Want, R, Mode, S, hold(K, L, spent(Owner), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Owner != Want
     rule skip_landed : tally(I, J, Want, R, Mode, S, hold(K, L, landed(Owner), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Owner != Want
     rule exactly_one : tally(I, J, Want, R, one, S, nil, O, succ(zero)) |- sweep(I, J, Want, R, O, S, nil, nil)
     rule at_least_one : tally(I, J, Want, R, every, S, nil, O, succ(N)) |- sweep(I, J, Want, R, O, S, nil, nil)
@@ -132,16 +134,18 @@ export deduction signature Checking
     rule ordinary_moves : sweep(I, J, Want, R, O, hold(K, L, pending, Want, next(Lce(G), T), Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, pending, G, T, Acc), Ls)
     rule ordinary_persists : sweep(I, J, Want, R, O, hold(K, L, pending, Want, next(Again(G), T), Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, lasting, G, T, Acc), Ls)
     rule first_lands : sweep(I, J, Want, R, O, hold(K, L, lasting, Want, end, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, landed(Want), finished, end, Acc), hold(K, L, pending, Want, end, Ls))
-    rule first_waits : sweep(I, J, Want, R, O, hold(K, L, lasting, Want, end, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, active(Want, pending), finished, end, Acc), Ls)
+    rule first_waits : sweep(I, J, Want, R, O, hold(K, L, lasting, Want, end, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, spent(Want), finished, end, Acc), Ls)
     rule first_moves : sweep(I, J, Want, R, O, hold(K, L, lasting, Want, next(Lce(G), T), Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, active(Want, pending), G, T, Acc), Ls)
     rule first_persists : sweep(I, J, Want, R, O, hold(K, L, lasting, Want, next(Again(G), T), Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, active(Want, lasting), G, T, Acc), Ls)
-    rule extended_lands : sweep(I, J, Want, R, none, hold(K, L, active(Want, Q), finished, end, Rest), Acc, Ls) |- sweep(I, J, Want, R, none, Rest, hold(K, L, landed(Want), finished, end, Acc), hold(K, L, pending, Want, end, Ls))
+    rule extended_lands : sweep(I, J, Want, R, none, hold(K, L, spent(Want), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, none, Rest, hold(K, L, landed(Want), finished, end, Acc), hold(K, L, pending, Want, end, Ls))
     rule extended_waits : sweep(I, J, Want, R, none, hold(K, L, active(Want, Q), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, none, Rest, hold(K, L, active(Want, Q), Name, T, Acc), Ls) when Name != Want
-    rule last_lands : sweep(I, J, Want, R, some, hold(K, L, active(Want, Q), finished, end, Rest), Acc, Ls) |- sweep(I, J, Want, R, some, Rest, Acc, hold(K, L, pending, Want, end, Ls))
-    rule last_moves : sweep(I, J, Want, R, some, hold(K, L, active(Want, Q), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, some, Rest, hold(K, L, Q, Name, T, Acc), Ls) when Name != Want && Name != finished
+    rule extended_waits_spent : sweep(I, J, Want, R, none, hold(K, L, spent(Want), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, none, Rest, hold(K, L, spent(Want), Name, T, Acc), Ls)
+    rule last_lands : sweep(I, J, Want, R, some, hold(K, L, spent(Want), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, some, Rest, Acc, hold(K, L, pending, Want, end, Ls))
+    rule last_moves : sweep(I, J, Want, R, some, hold(K, L, active(Want, Q), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, some, Rest, hold(K, L, Q, Name, T, Acc), Ls) when Name != Want
     rule keep_pending : sweep(I, J, Want, R, O, hold(K, L, pending, Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, pending, Name, T, Acc), Ls) when Name != Want
     rule keep_lasting : sweep(I, J, Want, R, O, hold(K, L, lasting, Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, lasting, Name, T, Acc), Ls) when Name != Want
     rule keep_active : sweep(I, J, Want, R, O, hold(K, L, active(Owner, Q), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, active(Owner, Q), Name, T, Acc), Ls) when Name != Want && Owner != Want
+    rule keep_spent : sweep(I, J, Want, R, O, hold(K, L, spent(Owner), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, spent(Owner), Name, T, Acc), Ls) when Owner != Want
     rule keep_landed : sweep(I, J, Want, R, O, hold(K, L, landed(Owner), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, landed(Owner), Name, T, Acc), Ls) when Owner != Want
     rule checked : sweep(I, J, Want, R, O, nil, Acc, Ls) |- landing(I, J, R, Ls, nil, Acc)
     rule land_skip : landing(I, J, R, hold(K, L, P, G, T, Ls), Sk, S) |- landing(I, J, R, Ls, hold(K, L, P, G, T, Sk), S)
