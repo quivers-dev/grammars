@@ -110,6 +110,47 @@ export deduction signature GeneralizedComposition
     rule forward_mixed3[n : Nat, e : C.Dir, f : C.Dir, g : C.Dir] : span(I, K, Fwd(X, Y)), span(K, J, g(f(e(Y, U), V), W)) |- span(I, J, g(f(e(X, U), V), W))
     rule backward_mixed3[n : Nat, e : C.Dir, f : C.Dir, g : C.Dir] : span(I, K, g(f(e(Y, U), V), W)), span(K, J, Bwd(X, Y)) |- span(I, J, g(f(e(X, U), V), W))
     rules forward_mixed3[n == 3] where e != f || f != g, backward_mixed3[n == 3] where e != f || f != g
+
+#! The three readings of a spine in `ccg.rules.Spine` as charts at degree
+#! two. `SpineSchema` declares composition over two transferred slashes of
+#! independent directions, `e` the innermost and `f` the outer, without
+#! instantiating it. Each extension admits the assignments that one reading
+#! classifies as harmonic or as crossed: `Innermost` inspects `e`,
+#! `AnyOpposite` calls a step crossed if either slash opposes the primary,
+#! and `Uniform` admits only `e == f`. A grammar that admits both kinds under
+#! `Innermost` or `AnyOpposite` extends `GeneralizedComposition`, and one
+#! that admits both under `Uniform` extends `Composition`.
+export deduction signature SpineSchema
+    extends C.Application
+    rule forward_spine[e : C.Dir, f : C.Dir] : span(I, K, Fwd(X, Y)), span(K, J, f(e(Y, U), V)) |- span(I, J, f(e(X, U), V))
+    rule backward_spine[e : C.Dir, f : C.Dir] : span(I, K, f(e(Y, U), V)), span(K, J, Bwd(X, Y)) |- span(I, J, f(e(X, U), V))
+
+export deduction signature InnermostHarmonic
+    extends SpineSchema
+    rules forward_spine[e in {Fwd}], backward_spine[e in {Bwd}]
+
+export deduction signature InnermostCrossed
+    extends SpineSchema
+    rules forward_spine[e in {Bwd}], backward_spine[e in {Fwd}]
+
+export deduction signature UniformHarmonic
+    extends SpineSchema
+    rules forward_spine[e in {Fwd}, f in {Fwd}], backward_spine[e in {Bwd}, f in {Bwd}]
+
+export deduction signature UniformCrossed
+    extends SpineSchema
+    rules forward_spine[e in {Bwd}, f in {Bwd}], backward_spine[e in {Fwd}, f in {Fwd}]
+
+#! At degree two a step is harmonic under `AnyOpposite` just in case both
+#! transferred slashes agree with the primary, which is the harmonic case of
+#! `Uniform`.
+export deduction signature AnyOppositeHarmonic
+    extends UniformHarmonic
+
+export deduction signature AnyOppositeCrossed
+    extends SpineSchema
+    rules forward_spine[e in {Bwd}], backward_spine[e in {Fwd}]
+    rules forward_spine[e in {Fwd}, f in {Bwd}], backward_spine[e in {Bwd}, f in {Fwd}]
 ```
 
 ## Two ways of transmitting an argument

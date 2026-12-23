@@ -51,6 +51,33 @@ export deduction signature BoundedTwo
     rules forward_after_two[n == 1], backward_after_two[n == 1]
     rule forward_after_two_apply : span(I, K, Fwd(X, Y), bc2), span(K, J, Y, R) |- span(I, J, X, ot)
     rule backward_after_two_apply : span(I, K, Y, L), span(K, J, Bwd(X, Y), fc2) |- span(I, J, X, ot)
+
+export index Degree = ot | fc | bc | fc2 | bc2 | fc3 | bc3
+
+#! The policy `N.Bounded` as a chart at bound three. A mark records the
+#! direction and degree of the composition that derived a constituent. The
+#! result of a composition of positive degree in a direction is the primary
+#! premise of no application or degree-one composition in that direction, the
+#! result of a degree-one composition is the primary premise of no step in its
+#! direction, and the result of a degree-two composition is the secondary
+#! premise of no degree-three composition in its direction. The rules of
+#! `N.NormalForm` cover the primary premises marked `ot`, `fc` and `bc` at
+#! degrees zero and one.
+export deduction signature BoundedThree
+    extends DegreeTwo
+    atoms fc3, bc3
+    rule forward_apply_after[p : Degree] : span(I, K, Fwd(X, Y), p), span(K, J, Y, R) |- span(I, J, X, ot)
+    rule backward_apply_after[p : Degree] : span(I, K, Y, L), span(K, J, Bwd(X, Y), p) |- span(I, J, X, ot)
+    rule forward_one_after[n : Nat, p : Degree, e : C.Dir] : span(I, K, Fwd(X, Y), p), span(K, J, Y |e Z ... n, R) |- span(I, J, X |e Z ... n, fc)
+    rule backward_one_after[n : Nat, p : Degree, e : C.Dir] : span(I, K, Y |e Z ... n, L), span(K, J, Bwd(X, Y), p) |- span(I, J, X |e Z ... n, bc)
+    rule forward_two_of_three[n : Nat, p : Degree, e : C.Dir, f : C.Dir] : span(I, K, Fwd(X, Y), p), span(K, J, f(e(Y, U), V), R) |- span(I, J, f(e(X, U), V), fc2)
+    rule backward_two_of_three[n : Nat, p : Degree, e : C.Dir, f : C.Dir] : span(I, K, f(e(Y, U), V), L), span(K, J, Bwd(X, Y), p) |- span(I, J, f(e(X, U), V), bc2)
+    rule forward_three_of_three[n : Nat, p : Degree, s : Degree, e : C.Dir, f : C.Dir, g : C.Dir] : span(I, K, Fwd(X, Y), p), span(K, J, g(f(e(Y, U), V), W), s) |- span(I, J, g(f(e(X, U), V), W), fc3)
+    rule backward_three_of_three[n : Nat, p : Degree, s : Degree, e : C.Dir, f : C.Dir, g : C.Dir] : span(I, K, g(f(e(Y, U), V), W), s), span(K, J, Bwd(X, Y), p) |- span(I, J, g(f(e(X, U), V), W), bc3)
+    rules forward_apply_after[p in {bc2, bc3}], backward_apply_after[p in {fc2, fc3}]
+    rules forward_one_after[n == 1, p in {bc2, bc3}], backward_one_after[n == 1, p in {fc2, fc3}]
+    rules forward_two_of_three[n == 2, p in {ot, bc, fc2, bc2, fc3, bc3}], backward_two_of_three[n == 2, p in {ot, fc, bc2, fc2, bc3, fc3}]
+    rules forward_three_of_three[n == 3, p in {ot, bc, fc2, bc2, fc3, bc3}, s in {ot, fc, bc, bc2, fc3, bc3}], backward_three_of_three[n == 3, p in {ot, fc, bc2, fc2, bc3, fc3}, s in {ot, fc, bc, fc2, bc3, fc3}]
 ```
 
 ## References

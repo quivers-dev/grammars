@@ -14,6 +14,9 @@ The fence below declares `Mixed` and its lexicon.
 import ccg as C
 import ccg.raising as R
 import ccg.modal as M
+import ccg.rules as CR
+import categorial as K
+import std.data as D
 import std.semiring
 
 object Word : FinSet 48
@@ -187,6 +190,137 @@ test "binary coordination requires matching conjuncts and a coordinator" [number
     expect count_two(sentence=["s", "and", "s"]) == 1 within 1e-9
     expect count_two(sentence=["s", "and", "x"]) == 0 within 1e-9
     expect count_two(sentence=["s", "s"]) == 0 within 1e-9
+```
+
+deduction signature SpineWords
+    extends C.SpineSchema
+    atoms Y, U, V, w
+
+lexicon SpineLexicon for SpineWords
+    "p" : Fwd(S, Y) = w
+    "ff" : Fwd(Fwd(Y, U), V) = w
+    "bf" : Fwd(Bwd(Y, U), V) = w
+    "fb" : Bwd(Fwd(Y, U), V) = w
+    "bb" : Bwd(Bwd(Y, U), V) = w
+    "u" : U = w
+    "v" : V = w
+
+deduction InnermostHarmonicChart[W = std.semiring.Counting] : Word -> Word [start=S, depth=8]
+    extends SpineWords, C.InnermostHarmonic
+    lexicon SpineLexicon
+
+deduction InnermostCrossedChart[W = std.semiring.Counting] : Word -> Word [start=S, depth=8]
+    extends SpineWords, C.InnermostCrossed
+    lexicon SpineLexicon
+
+deduction UniformHarmonicChart[W = std.semiring.Counting] : Word -> Word [start=S, depth=8]
+    extends SpineWords, C.UniformHarmonic
+    lexicon SpineLexicon
+
+deduction UniformCrossedChart[W = std.semiring.Counting] : Word -> Word [start=S, depth=8]
+    extends SpineWords, C.UniformCrossed
+    lexicon SpineLexicon
+
+deduction AnyOppositeHarmonicChart[W = std.semiring.Counting] : Word -> Word [start=S, depth=8]
+    extends SpineWords, C.AnyOppositeHarmonic
+    lexicon SpineLexicon
+
+deduction AnyOppositeCrossedChart[W = std.semiring.Counting] : Word -> Word [start=S, depth=8]
+    extends SpineWords, C.AnyOppositeCrossed
+    lexicon SpineLexicon
+
+program innermost_harmonic : Word -> Count
+    let chart = parse(InnermostHarmonicChart, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program innermost_crossed : Word -> Count
+    let chart = parse(InnermostCrossedChart, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program uniform_harmonic : Word -> Count
+    let chart = parse(UniformHarmonicChart, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program uniform_crossed : Word -> Count
+    let chart = parse(UniformCrossedChart, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program any_opposite_harmonic : Word -> Count
+    let chart = parse(AnyOppositeHarmonicChart, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program any_opposite_crossed : Word -> Count
+    let chart = parse(AnyOppositeCrossedChart, sentence)
+    score count = chart.goal_weight()
+    return count
+
+#! Whether `ccg.rules.compose` admits the forward composition of degree two of
+#! `S/Y` with the secondary whose innermost transferred slash points in
+#! direction `e` and whose outer one points in direction `f`.
+define composes(spine : CR.Spine, choice : CR.Crossing, e : K.Direction, f : K.Direction) : Bool !{} =
+    let inner <- K.slash(e, K.Plain, K.Atom("Y"), K.Atom("U"))
+    let secondary <- K.slash(f, K.Plain, inner, K.Atom("V"))
+    let result <- CR.compose(K.Right, 2, spine, choice, K.Forward(K.Plain, K.Atom("S"), K.Atom("Y")), secondary)
+    case result
+        D.Some(_) =>
+            return true
+        D.None =>
+            return false
+
+test "each chart reading of a spine admits the compositions that compose admits under that reading" [numbers=float64] =
+    expect innermost_harmonic(sentence=["p", "ff", "v", "u"]) == 2 within 1e-9
+    expect composes(CR.Innermost, CR.HarmonicOnly, K.Right, K.Right)
+    expect innermost_harmonic(sentence=["u", "p", "bf", "v"]) == 0 within 1e-9
+    expect not composes(CR.Innermost, CR.HarmonicOnly, K.Left, K.Right)
+    expect innermost_harmonic(sentence=["v", "p", "fb", "u"]) == 1 within 1e-9
+    expect composes(CR.Innermost, CR.HarmonicOnly, K.Right, K.Left)
+    expect innermost_harmonic(sentence=["u", "v", "p", "bb"]) == 0 within 1e-9
+    expect not composes(CR.Innermost, CR.HarmonicOnly, K.Left, K.Left)
+    expect innermost_crossed(sentence=["p", "ff", "v", "u"]) == 1 within 1e-9
+    expect not composes(CR.Innermost, CR.CrossedOnly, K.Right, K.Right)
+    expect innermost_crossed(sentence=["u", "p", "bf", "v"]) == 1 within 1e-9
+    expect composes(CR.Innermost, CR.CrossedOnly, K.Left, K.Right)
+    expect innermost_crossed(sentence=["v", "p", "fb", "u"]) == 0 within 1e-9
+    expect not composes(CR.Innermost, CR.CrossedOnly, K.Right, K.Left)
+    expect innermost_crossed(sentence=["u", "v", "p", "bb"]) == 1 within 1e-9
+    expect composes(CR.Innermost, CR.CrossedOnly, K.Left, K.Left)
+    expect uniform_harmonic(sentence=["p", "ff", "v", "u"]) == 2 within 1e-9
+    expect composes(CR.Uniform, CR.HarmonicOnly, K.Right, K.Right)
+    expect uniform_harmonic(sentence=["u", "p", "bf", "v"]) == 0 within 1e-9
+    expect not composes(CR.Uniform, CR.HarmonicOnly, K.Left, K.Right)
+    expect uniform_harmonic(sentence=["v", "p", "fb", "u"]) == 0 within 1e-9
+    expect not composes(CR.Uniform, CR.HarmonicOnly, K.Right, K.Left)
+    expect uniform_harmonic(sentence=["u", "v", "p", "bb"]) == 0 within 1e-9
+    expect not composes(CR.Uniform, CR.HarmonicOnly, K.Left, K.Left)
+    expect uniform_crossed(sentence=["p", "ff", "v", "u"]) == 1 within 1e-9
+    expect not composes(CR.Uniform, CR.CrossedOnly, K.Right, K.Right)
+    expect uniform_crossed(sentence=["u", "p", "bf", "v"]) == 0 within 1e-9
+    expect not composes(CR.Uniform, CR.CrossedOnly, K.Left, K.Right)
+    expect uniform_crossed(sentence=["v", "p", "fb", "u"]) == 0 within 1e-9
+    expect not composes(CR.Uniform, CR.CrossedOnly, K.Right, K.Left)
+    expect uniform_crossed(sentence=["u", "v", "p", "bb"]) == 1 within 1e-9
+    expect composes(CR.Uniform, CR.CrossedOnly, K.Left, K.Left)
+    expect any_opposite_harmonic(sentence=["p", "ff", "v", "u"]) == 2 within 1e-9
+    expect composes(CR.AnyOpposite, CR.HarmonicOnly, K.Right, K.Right)
+    expect any_opposite_harmonic(sentence=["u", "p", "bf", "v"]) == 0 within 1e-9
+    expect not composes(CR.AnyOpposite, CR.HarmonicOnly, K.Left, K.Right)
+    expect any_opposite_harmonic(sentence=["v", "p", "fb", "u"]) == 0 within 1e-9
+    expect not composes(CR.AnyOpposite, CR.HarmonicOnly, K.Right, K.Left)
+    expect any_opposite_harmonic(sentence=["u", "v", "p", "bb"]) == 0 within 1e-9
+    expect not composes(CR.AnyOpposite, CR.HarmonicOnly, K.Left, K.Left)
+    expect any_opposite_crossed(sentence=["p", "ff", "v", "u"]) == 1 within 1e-9
+    expect not composes(CR.AnyOpposite, CR.CrossedOnly, K.Right, K.Right)
+    expect any_opposite_crossed(sentence=["u", "p", "bf", "v"]) == 1 within 1e-9
+    expect composes(CR.AnyOpposite, CR.CrossedOnly, K.Left, K.Right)
+    expect any_opposite_crossed(sentence=["v", "p", "fb", "u"]) == 1 within 1e-9
+    expect composes(CR.AnyOpposite, CR.CrossedOnly, K.Right, K.Left)
+    expect any_opposite_crossed(sentence=["u", "v", "p", "bb"]) == 1 within 1e-9
+    expect composes(CR.AnyOpposite, CR.CrossedOnly, K.Left, K.Left)
 ```
 
 The [conformance tests](conformance.qvr.md) compare the categories these rules derive directly, without a selecting word, and the [deeper examples](deeper.qvr.md) repeat the comparison at degrees beyond the finite schemata.

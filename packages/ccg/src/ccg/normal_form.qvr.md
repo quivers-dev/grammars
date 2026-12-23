@@ -47,6 +47,46 @@ export deduction signature NormalForm
     rule fwd_cross_bc : span(I, K, Fwd(X, Y), bc), span(K, J, Bwd(Y, Z), R) |- span(I, J, Bwd(X, Z), fc)
     rule bwd_cross_ot : span(I, K, Fwd(Y, Z), L), span(K, J, Bwd(X, Y), ot) |- span(I, J, Fwd(X, Z), bc)
     rule bwd_cross_fc : span(I, K, Fwd(Y, Z), L), span(K, J, Bwd(X, Y), fc) |- span(I, J, Fwd(X, Z), bc)
+
+#! The policy `Inert` as a chart: a constituent marked `inert`, the result of
+#! a composition of positive degree, is the primary premise of no rule. A
+#! lexicon for the signature assigns `active` to each entry.
+export deduction signature InertForm
+    extends C.Categorial
+    atoms active, inert
+    rule fwd_app_active : span(I, K, Fwd(X, Y), active), span(K, J, Y, R) |- span(I, J, X, active)
+    rule bwd_app_active : span(I, K, Y, L), span(K, J, Bwd(X, Y), active) |- span(I, J, X, active)
+    rule fwd_comp_active : span(I, K, Fwd(X, Y), active), span(K, J, Fwd(Y, Z), R) |- span(I, J, Fwd(X, Z), inert)
+    rule bwd_comp_active : span(I, K, Bwd(Y, Z), L), span(K, J, Bwd(X, Y), active) |- span(I, J, Bwd(X, Z), inert)
+    rule fwd_cross_active : span(I, K, Fwd(X, Y), active), span(K, J, Bwd(Y, Z), R) |- span(I, J, Bwd(X, Z), inert)
+    rule bwd_cross_active : span(I, K, Fwd(Y, Z), L), span(K, J, Bwd(X, Y), active) |- span(I, J, Fwd(X, Z), inert)
+
+export index Origin = plain | fcomp | bcomp | fraised | braised | conjoined | opened
+
+#! The policy `BoundedRaising` as a chart with application and composition of
+#! degree one, type raising on a marker, ternary coordination, and
+#! punctuation. A mark records the history of a constituent: `fcomp` and
+#! `bcomp` the two directions of composition, `fraised` and `braised` the two
+#! directions of raising, `conjoined` coordination, `opened` an initial mark,
+#! and `plain` every other history. A lexicon for the signature assigns
+#! `plain` to each entry.
+export deduction signature RaisingForm
+    extends C.Categorial
+    atoms plain, fcomp, bcomp, fraised, braised, conjoined, opened, RaiseRight, RaiseLeft, Conj, Initial, Final
+    rule raise_forward_marked[p : Origin] : span(I, J, RaiseRight(X, T), p) |- span(I, J, Fwd(T, Bwd(T, X)), fraised)
+    rule raise_backward_marked[p : Origin] : span(I, J, RaiseLeft(X, T), p) |- span(I, J, Bwd(T, Fwd(T, X)), braised)
+    rule fwd_app_marked[p : Origin] : span(I, K, Fwd(X, Y), p), span(K, J, Y, R) |- span(I, J, X, plain)
+    rule bwd_app_marked[p : Origin] : span(I, K, Y, L), span(K, J, Bwd(X, Y), p) |- span(I, J, X, plain)
+    rule fwd_comp_marked[n : Nat, p : Origin, s : Origin, e : C.Dir] : span(I, K, Fwd(X, Y), p), span(K, J, Y |e Z ... n, s) |- span(I, J, X |e Z ... n, fcomp)
+    rule bwd_comp_marked[n : Nat, p : Origin, s : Origin, e : C.Dir] : span(I, K, Y |e Z ... n, s), span(K, J, Bwd(X, Y), p) |- span(I, J, X |e Z ... n, bcomp)
+    rule coordinate_marked : span(I, K, X, L), span(K, M, Conj, Q), span(M, J, X, R) |- span(I, J, X, conjoined)
+    rule initial_marked : span(I, K, Initial, Q), span(K, J, X, R) |- span(I, J, X, opened)
+    rule final_marked[p : Origin] : span(I, K, X, p), span(K, J, Final, Q) |- span(I, J, X, plain)
+    rules raise_forward_marked[p in {plain, fcomp, bcomp, fraised, braised, opened}], raise_backward_marked[p in {plain, fcomp, bcomp, fraised, braised, opened}]
+    rules fwd_app_marked[p in {plain, bcomp, braised, conjoined, opened}], bwd_app_marked[p in {plain, fcomp, fraised, conjoined, opened}]
+    rules fwd_comp_marked[n == 1, p in {plain, bcomp, fraised, braised, conjoined, opened}, s in {plain, fcomp, bcomp, fraised, conjoined, opened}]
+    rules bwd_comp_marked[n == 1, p in {plain, fcomp, fraised, braised, conjoined, opened}, s in {plain, fcomp, bcomp, braised, conjoined, opened}]
+    rules final_marked[p in {plain, fcomp, bcomp, fraised, braised, conjoined}]
 ```
 
 ## Tracking degree and origin

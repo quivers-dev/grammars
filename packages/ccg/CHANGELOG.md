@@ -10,12 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `ccg.proof.trace` replays a proof and builds a value at each node, and `Proof` derives a fold.
 - `ccg.skeletons.Arity` is evidence for the arity of a semantic type, and `ccg.skeletons.count` converts it to an integer.
 - `ccg.dependencies.pointwise` returns `None` for a negative arity.
+- `ccg.normal_form.InertForm` states the policy `Inert` as a chart signature, and `ccg.normal_form.RaisingForm` states the policy `BoundedRaising` as one at degree one, with type raising, coordination and punctuation.
+- `ccg.SpineSchema` and its six extensions `InnermostHarmonic`, `InnermostCrossed`, `UniformHarmonic`, `UniformCrossed`, `AnyOppositeHarmonic` and `AnyOppositeCrossed` state the three readings of a mixed spine at degree two as chart signatures.
+- `ccg.bounded_normal_form.BoundedThree` states the policy `Bounded` as a chart signature at bound three, and `ccg.bounded_normal_form.Degree` indexes its marks.
 
 ### Changed
 
-- **Breaking.** `ccg.dependencies.conjunction(n, c)` is now `conjunction[A](arguments, c)`, which takes the list of the conjuncts' arguments. A client that holds an integer arity calls `pointwise`.
-- **Breaking.** `ccg.skeletons.word[a](n)` is now `word[a](arity)`, which takes a value of `Arity(a)`, for instance `ArrowArity(ArrowArity(TruthArity))` for a transitive verb.
-- **Breaking.** `inspect`, `inspect_with_changes`, `Judgment`, `Judged`, `Inspection`, `Accepted` and `Rejected` move from `ccg.proof` to the new module `ccg.inspection`.
 - **Breaking.** `ccg.dependencies.conjunction(n, c)` is now `conjunction[A](arguments, c)`, which takes the list of the conjuncts' arguments. A client that holds an integer arity calls `pointwise`.
 - **Breaking.** `ccg.skeletons.word[a](n)` is now `word[a](arity)`, which takes a value of `Arity(a)`, for instance `ArrowArity(ArrowArity(TruthArity))` for a transitive verb.
 - **Breaking.** `inspect`, `inspect_with_changes`, `Judgment`, `Judged`, `Inspection`, `Accepted` and `Rejected` move from `ccg.proof` to the new module `ccg.inspection`.
