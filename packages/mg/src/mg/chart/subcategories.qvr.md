@@ -24,7 +24,7 @@ import mg.chart as C
 ## Marked features
 
 A marked feature is `Marked(f, m)`, where `f` is a feature of the [base
-signature](../mg.qvr.md) and `m` a list of marks built from `mark` and `bare`.
+signature](../../mg.qvr.md#features-in-the-chart) and `m` a list of marks built from `mark` and `bare`.
 A mark is `property(p)`, `require(q)`, or `variable(x)`, and a requirement is
 `present(p)`, `absent(p)`, or `either(q, r)`. Torr's
 $\textit{helps} :: d\{{+}\mathrm{ACC}\}{=}\ v\{{+}\mathrm{3SG}.\mathrm{PRES}\}$
