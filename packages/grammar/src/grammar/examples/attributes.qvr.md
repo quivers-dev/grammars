@@ -34,10 +34,10 @@ import std.data as D
 open notation N.Attributes
 
 test "person and number constrain different attributes" =
-    let third = N.bundle(t=[| "person" = "3" | ∅ |])
-    let singular = N.bundle(t=[| "number" = "sg" | ∅ |])
-    let both = N.bundle(t=[| "number" = "sg" | "person" = "3" | ∅ |])
-    let plural = N.bundle(t=[| "number" = "pl" | ∅ |])
+    let third = [| "person" = "3" | ∅ |]
+    let singular = [| "number" = "sg" | ∅ |]
+    let both = [| "number" = "sg" | "person" = "3" | ∅ |]
+    let plural = [| "number" = "pl" | ∅ |]
     expect F.unify(third, singular) == D.Some(both)
     expect F.unify(singular, third) == D.Some(both)
     expect F.unify(both, plural) == D.None

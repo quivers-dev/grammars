@@ -1,6 +1,6 @@
 ---
 title: "Writing a feature description"
-description: "Provides a notation for writing feature descriptions as attribute and value pairs, and interprets each description as a feature bundle."
+description: "Provides a notation for writing feature bundles as attribute and value pairs."
 ---
 
 An expression can be described as third person without specifying its number
@@ -9,12 +9,10 @@ descriptions are compatible requires a way of writing each independently of
 the other, preferably one closer to the attribute–value matrices of the
 linguistics literature than nested constructor calls are.
 
-This module provides three things: (i) an [object
-language](https://quivers.dev/reference/qvr/object-languages/) of
-descriptions; (ii) a
-[notation](https://quivers.dev/reference/qvr/notation/) for writing its
-terms; and (iii) the interpretation of a description as a [feature
-bundle](features.qvr.md).
+This module provides a
+[notation](https://quivers.dev/reference/qvr/notation/) for the [feature
+bundles](features.qvr.md) of the object language `Features`, so that a
+description is written as a bundle and needs no interpretation.
 
 ## Attribute–value pairs
 
@@ -31,53 +29,19 @@ the remaining constraints, and `∅` indicates that all other attributes are
 left unspecified. The vertical bar thus associates to the right, and every
 description ends in `∅`.
 
-The block below declares the object language `Description`, whose sort
-`Bundle` has the two constructors of the grammar and whose attribute names
-and values are `Label` data, and the notation `Attributes`, which gives each
-constructor its concrete form.
+The block below declares the notation `Attributes`, which gives each
+constructor of `Features` its concrete form. A quotation in this notation is a
+term of sort `Features.Bundle`, and so it preserves the order in which the
+pairs are written and accepts a description that repeats an attribute with
+conflicting values. [Unification](features.qvr.md) identifies reordered
+descriptions and rejects inconsistent ones.
 
 ```qvr
 import grammar.features as F
 
-export syntax Description
-    sorts
-        Bundle : object
-        Label : data
-    constructors
-        Empty : -> Bundle
-        Field : Label, Label, Bundle -> Bundle
-
-export notation Attributes for Description
+export notation Attributes for F.Features
     empty : "∅" => Empty
-    field : k " = " v " | " rest => Field(k, v, rest)
-```
-
-## Interpreting the description
-
-The interpretation $\mathrm{bundle}$ maps each description to a bundle by
-structural recursion.
-
-$$
-\mathrm{bundle}(\varnothing) = \mathtt{Empty}
-\qquad
-\mathrm{bundle}(k = v \mid d) = \mathtt{Feature}(k, v, \mathrm{bundle}(d))
-$$
-
-Since `bundle` preserves the order in which the pairs are written, it
-distinguishes two descriptions that differ only in the order of their fields.
-It also accepts a description that repeats an attribute with conflicting
-values. We intend both properties. The interpretation transcribes a
-description and never fails, and it is [unification](features.qvr.md) that
-identifies reordered descriptions and rejects inconsistent ones.
-
-```qvr
-export define bundle(t : Description.Bundle) : F.Bundle !{} =
-    case t
-        Empty =>
-            return F.Empty
-        Field(k, v, rest) =>
-            let tail <- bundle(rest)
-            return F.Feature(k, v, tail)
+    field : k " = " v " | " rest => Feature(k, v, rest)
 ```
 
 The [agreement example](examples/attributes.qvr.md) imports the notation and

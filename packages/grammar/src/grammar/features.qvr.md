@@ -43,8 +43,12 @@ $$
 and two consistent bundles that differ only in the order or the repetition of
 their pairs denote the same function.
 
-The block below declares the type and its one accessor. `lookup` reads a
-bundle as written: it returns the value of the first pair for the attribute
+The block below declares bundles as the object language `Features`, whose
+sort `Bundle` has the two constructors `Empty` and `Feature` and whose
+attribute names and values are `Label` data, derives its fold, names the sort
+`Bundle`, and defines its one accessor. The [attribute
+notation](notation.qvr.md) writes the terms of the same syntax. `lookup` reads
+a bundle as written: it returns the value of the first pair for the attribute
 and `D.None` if there is no such pair. The result is $\mathrm{den}(B)(k)$
 whenever $B$ is consistent, and for an inconsistent bundle it depends on the
 order of the pairs. Both declarations have the empty effect row and neither
@@ -53,12 +57,20 @@ can fail.
 ```qvr
 import std.data as D
 
-export family Bundle : Type deriving (Eq, Ord, Show, Fold)
-    constructor Empty : Bundle
-    constructor Feature : String * String * Bundle -> Bundle
+export syntax Features
+    sorts
+        Bundle : object
+        Label : data
+    constructors
+        Empty : -> Bundle
+        Feature : Label, Label, Bundle -> Bundle
+
+deriving (Fold) for Features.Bundle
+
+export family Bundle : Type = Features.Bundle
 
 export define lookup(key : String, bundle : Bundle) : D.Option[String] !{} =
-    Bundle.fold[D.Option[String]](absent, first_match, bundle)
+    Features.Bundle.fold[D.Option[String]](absent, first_match, bundle)
 where
     define absent(nothing : Unit) : D.Option[String] !{} =
         return D.None
@@ -113,7 +125,7 @@ define insert(key : String, value : String, into : Bundle) : D.Option[Bundle] !{
                             return D.Some(Feature(k, v, rest))
 
 define collect(source : Bundle, into : Bundle) : D.Option[Bundle] !{} =
-    Bundle.fold[D.Option[Bundle]](start, add, source)
+    Features.Bundle.fold[D.Option[Bundle]](start, add, source)
 where
     define start(nothing : Unit) : D.Option[Bundle] !{} =
         return D.Some(into)
@@ -229,7 +241,7 @@ export define subsumes(general : Bundle, specific : Bundle) : Bool !{} =
     let checked <- collect(specific, Empty)
     case checked
         D.Some(_) =>
-            let same <- D.Option.eq[Bundle](Bundle.eq, common, checked)
+            let same <- D.Option.eq[Bundle](Features.Bundle.eq, common, checked)
             return same
         D.None =>
             return false
@@ -273,7 +285,7 @@ export define generalize(left : Bundle, right : Bundle) : D.Option[Bundle] !{} =
             return D.None
 
 define intersection(x : Bundle, y : Bundle) : Bundle !{} =
-    Bundle.fold[Bundle](none, keep, x)
+    Features.Bundle.fold[Bundle](none, keep, x)
 where
     define none(nothing : Unit) : Bundle !{} =
         return Empty

@@ -64,7 +64,7 @@ it.
 | [`grammar.features`](src/grammar/features.qvr.md) | flat feature bundles | partial functions under extension; unification as join, generalization as meet |
 | [`grammar.sign`](src/grammar/sign.qvr.md) | category–meaning pairs | lambda terms compared by normal form |
 | [`grammar.yield`](src/grammar/yield.qvr.md) | chart items over two intervals; concatenation and interleaving | fan-out two; linear, nonerasing yield functions |
-| [`grammar.notation`](src/grammar/notation.qvr.md) | a notation for bundles | interpretation by structural recursion |
+| [`grammar.notation`](src/grammar/notation.qvr.md) | a notation for bundles | quotations are terms of the syntax `Features` |
 | [`grammar.sorts`](src/grammar/sorts.qvr.md) | sort hierarchies with multiple inheritance | the subtype order; meets and joins of finite sets of sorts |
 | [`grammar.structures`](src/grammar/structures.qvr.md) | solving and unifying feature structures with shared values; re-exports `grammar.structures.graphs` | unification at a path |
 | [`grammar.structures.graphs`](src/grammar/structures/graphs.qvr.md) | descriptions, graphs, and reading a solved graph | rooted graphs |
