@@ -389,6 +389,7 @@ _CASES = [
     ("Cyclic", _CYCLIC, "whoever do you think that mary saw", 1),
     ("Cyclic", _CYCLIC, "whom do you think that mary saw", 0),
     ("Cyclic", _CYCLIC, "do you think whoever that mary saw", 0),
+    ("Cyclic", _CYCLIC, "whoever do you think that you think that mary saw", 1),
 ]
 
 

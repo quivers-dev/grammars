@@ -101,7 +101,7 @@ test "a persistent licensor attracts every mover and an ordinary one exactly one
 
 *Whoever* is first attracted by *that*, its ordinary occurrence, and stays
 active for ${-}\mathit{wh}$; *do* is then its extended occurrence and the
-last, where it is pronounced. The ordinary *who* is attracted by *that* alone
+last, where it is pronounced. The ordinary *whom* is attracted by *that* alone
 and cannot be pronounced at the front of the main clause, and *whoever* cannot
 be pronounced at the embedded licensor either, since *do* would attract it
 again.
@@ -111,6 +111,14 @@ test "a persistent licensee is attracted by every licensor on its way and pronou
     expect cyclic(sentence=["whoever", "do", "you", "think", "that", "mary", "saw"]) == 1 within 1e-9
     expect cyclic(sentence=["whom", "do", "you", "think", "that", "mary", "saw"]) == 0 within 1e-9
     expect cyclic(sentence=["do", "you", "think", "whoever", "that", "mary", "saw"]) == 0 within 1e-9
+```
+
+With a second embedded clause, the higher *that* is an extended occurrence
+below the last, and *whoever* waits there to be pronounced at *do*.
+
+```qvr
+test "a persistent licensee waits at an extended occurrence below the last" [numbers=float64, fuel=200000000] =
+    expect cyclic(sentence=["whoever", "do", "you", "think", "that", "you", "think", "that", "mary", "saw"]) == 1 within 1e-9
 ```
 
 ## The same trees over dependencies
