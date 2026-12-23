@@ -6,7 +6,7 @@ description: "A chart signature for Schneider's Third Merge: a hidden pivot that
 Some constructions appear to share one constituent between two clauses, neither
 of which contains the other, and a chart grammar must let a selector in one
 clause reach a nominal inside the other without making the second clause an
-argument. [Schneider (2023, §3 and Figure 2)](https://aclanthology.org/2023.scil-1.1/)
+argument. [Schneider (2023, §3 and Figure 2)](https://doi.org/10.7275/vdc6-2286)
 adds to minimalist grammars a selector $\#f$ and a pivot feature $\}f$, which a
 nominal bears after its category, as in $\textit{cats} :: n.\}n$. Merge4 hides
 a pivot inside a *secondary root*, which keeps growing while the pivot is
@@ -169,4 +169,4 @@ a parasitic gap, each with counterparts in which one requirement fails.
 
 ## References
 
-- Schneider, J. (2023). A third structure building operation for Minimalist Grammars. *Proceedings of the Society for Computation in Linguistics 2023*, 6–14. [aclanthology.org/2023.scil-1.1](https://aclanthology.org/2023.scil-1.1/)
+- Schneider, J. (2023). A third structure building operation for Minimalist Grammars. *Proceedings of the Society for Computation in Linguistics 2023*, 6–14. [doi:10.7275/vdc6-2286](https://doi.org/10.7275/vdc6-2286)

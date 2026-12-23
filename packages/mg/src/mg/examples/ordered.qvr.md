@@ -16,6 +16,11 @@ The fence below imports the signatures and declares the vocabulary object
 ```qvr
 import mg.chart as C
 import mg.chart.ordered as O
+import mg.adjunction as A
+import mg.chains as M
+import mg.operations as Op
+import mg.examples.rule_profiles as Profiles
+import std.data as D
 import std.semiring
 
 object Word : FinSet 10
@@ -126,6 +131,69 @@ test "adjectives attach in the order of the hierarchy and an incomparable phrase
     expect fowlie(sentence=["the", "wolf", "in", "the", "woods"]) == 1 within 1e-9
     expect fowlie(sentence=["the", "big", "wolf", "in", "the", "woods"]) == 2 within 1e-9
     expect fowlie(sentence=["the", "wolf", "near", "the", "woods"]) == 1 within 1e-9
+```
+
+## The same orders over chains
+
+The function [`ordered`](../adjunction.qvr.md#the-partial-order) states the
+same proposal over chains, with the hierarchy and the eligibility relation
+passed as functions. With the hierarchy of the grammar above, it yields a
+string for the orders that the chart derives and none for the order that the
+chart rejects. The words are abbreviated to single letters, *t* for *the*,
+*b* for *big*, *a* for *bad*, *w* for *wolf*, *i* for *in*, and *v* for
+*woods*.
+
+```qvr
+define modifies(w : String, y : String) : Bool !{} =
+    return (w == "size" || w == "good" || w == "m" || w == "p") && y == "n"
+
+define outranks(w : String, z : String) : Bool !{} =
+    return w == z || (w == "size" && (z == "good" || z == "m" || z == "n")) || (w == "good" && (z == "m" || z == "n")) || (w == "m" && z == "n")
+
+define noun_phrase(text : String) : D.Option[M.Expression] !{} =
+    let rules <- Profiles.standard()
+    let det <- M.lexical("t", M.Sel(M.ByStatus, M.Separate, "n", M.Cat("d", M.End)))
+    let noun <- M.lexical(text, M.Cat("n", M.End))
+    Op.merge(rules, M.Pending, det, noun)
+
+define adjectives(first : String, second : String) : D.Option[String] !{} =
+    let rules <- Profiles.standard()
+    let noun <- M.lexical("w", M.Cat("n", M.End))
+    let low <- level(first)
+    let high <- level(second)
+    let one <- M.lexical(first, M.Cat(low, M.End))
+    let two <- M.lexical(second, M.Cat(high, M.End))
+    let base <- A.begin(noun)
+    let inner <- A.ordered(rules, M.Transparent, M.ByStatus, modifies, outranks, one, base)
+    let outer <- A.ordered(rules, M.Transparent, M.ByStatus, modifies, outranks, two, inner)
+    let det <- M.lexical("t", M.Sel(M.ByStatus, M.Separate, "n", M.Cat("d", M.End)))
+    let item <- A.project(outer)
+    let phrase <- Op.merge(rules, M.Pending, det, item)
+    M.complete("d", phrase)
+where
+    define level(text : String) : String !{} =
+        if text == "b" then
+            return "size"
+        else
+            return "good"
+
+define located() : D.Option[String] !{} =
+    let rules <- Profiles.standard()
+    let noun <- M.lexical("w", M.Cat("n", M.End))
+    let prep <- M.lexical("i", M.Sel(M.ByStatus, M.Separate, "d", M.Cat("p", M.End)))
+    let object <- noun_phrase("v")
+    let phrase <- Op.merge(rules, M.Pending, prep, object)
+    let base <- A.begin(noun)
+    let attached <- A.ordered(rules, M.Transparent, M.ByStatus, modifies, outranks, phrase, base)
+    let det <- M.lexical("t", M.Sel(M.ByStatus, M.Separate, "n", M.Cat("d", M.End)))
+    let item <- A.project(attached)
+    let whole <- Op.merge(rules, M.Pending, det, item)
+    M.complete("d", whole)
+
+test "the chain functions accept the orders that the chart derives" =
+    expect adjectives(first="a", second="b") == D.Some("tbaw")
+    expect adjectives(first="b", second="a") == D.None
+    expect located() == D.Some("twitv")
 ```
 
 ## A host or a modifier that moves

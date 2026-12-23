@@ -9,7 +9,7 @@ bare pivot is selected directly, a pivot that stays in place inside a completed
 clause is pronounced with that clause as an amalgam, and a pivot that moves is
 linked to its host, which the main clause reintroduces before the pivot
 finishes moving. This example counts the derivations of strings of each kind,
-following [Schneider (2023, §3)](https://aclanthology.org/2023.scil-1.1/), and
+following [Schneider (2023, §3)](https://doi.org/10.7275/vdc6-2286), and
 of counterparts in which one requirement fails. The words are placeholders
 chosen to make the order of the output legible, and the tests check the
 strings they list.
@@ -22,7 +22,7 @@ import mg.chart as C
 import mg.chart.secondary as Third
 import std.semiring
 
-object Word : FinSet 24
+object Word : FinSet 23
 object Count : Real 1
 ```
 
@@ -138,4 +138,4 @@ test "a bound pivot moves once before its host is reintroduced" [numbers=float64
 
 ## References
 
-- Schneider, J. (2023). A third structure building operation for Minimalist Grammars. *Proceedings of the Society for Computation in Linguistics 2023*, 6–14. [aclanthology.org/2023.scil-1.1](https://aclanthology.org/2023.scil-1.1/)
+- Schneider, J. (2023). A third structure building operation for Minimalist Grammars. *Proceedings of the Society for Computation in Linguistics 2023*, 6–14. [doi:10.7275/vdc6-2286](https://doi.org/10.7275/vdc6-2286)
