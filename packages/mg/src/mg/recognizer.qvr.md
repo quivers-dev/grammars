@@ -18,8 +18,9 @@ whose items contain a [store of movers](chart.qvr.md#items-and-stores) of any
 length, and it receives the lexicon and the rules as input facts at run time.
 The deduction is evaluated under the Boolean semiring, and its
 [finite witness](https://quivers.dev/guides/deduction/#finding-and-replaying-a-finite-proof)
-returns a checked certificate for the goal. A structural recursion over the
-certificate then gives the explicit proof that the chain operations replay.
+returns a checked certificate for the goal. An interpretation of the certificate,
+one clause per rule, then gives the explicit proof that the chain operations
+replay.
 
 The result distinguishes five outcomes. `Parsed(t)` contains a proof `t`.
 `Rejected` reports that the closure of the deduction is complete and contains
@@ -55,8 +56,8 @@ export family Recognition : Type
 A certificate records one derivation of the goal, rule by rule, with the
 premises of each step as its children. Most of the rules of the chart manage
 stores and features without corresponding to a step of an explicit proof, and
-`project` passes through them to the premise that contains a derivation. Four
-kinds of rule correspond to proof steps:
+the interpretation `projection` below passes the value of their first premise
+through unchanged. Four kinds of rule correspond to proof steps:
 
 - `entry` gives `Leaf(e)` for the entry whose index $e$ the `word` fact
   records;
@@ -75,161 +76,172 @@ passed before it took one, which the certificate records as `pass` steps. The
 front of the store in the same way, since the store of the chart orders its
 entries as the chain operations do.
 
-`project(p)` returns `D.Some(t)` for the proof `t` of a certificate `p`, and
-it has no effects. It has a case for every rule of `Search` that concludes a
-`span`, a `state`, a `pool`, or one of the items between a pool and its
-state, and the walks of a licensor have their cases in the two helpers. It
-thus returns `D.None` only for a certificate of another item, such as an
-input fact, which `recognize` reports as invalid. The type checker
-establishes that each case matches the arity of its rule. That the projected
-tree replays to the recognized string is checked by the
-[recognition examples](examples/recognition.qvr.md) for their sentences.
+The carrier of the interpretation is `Projection`. `Proof(t)` is the proof of
+a state, a pool, or one of the items between them; `Walk(k, t)` is a walk of
+a licensor over the store, with the proof $t$ of the head that started it and
+the number $k$ of matching movers passed so far; and `Inert` is the value of an
+input fact other than a `word`, which only rules that pass their first
+premise through consume. The interpretation has one clause for each rule of
+`Search`, and the checker refuses it when a rule lacks one, so a rule added to
+a signature that `Search` extends must be given its reading here.
 
-Two private helpers precede `project` in the fence below. `chosen` follows
-the walk of a licensor back to the state that started it and counts the
-`pass` steps, and `unattended` follows the walk of `vacated` in the same way.
+A step that receives a value of the wrong kind, for instance a `pass` over a
+value that is not a walk, cannot occur in a certificate of `Search`, since
+each rule's premises are the conclusions of rules of known kind. The
+operations still state it, as `Unprojected(r)` for the rule $r$ at which it
+occurs, and [`recognize`](#the-domain-of-the-search) reports such a value as
+`Invalid`.
+
+The fence below declares the carrier, the interpretation, and its operations.
+`through` passes its first premise on, `opened` starts a walk, `passed`
+counts a matching mover, and the remaining operations build the proof steps
+listed above.
 
 ```qvr
-define entry_index(e : F.Search.Item) : Int !{} =
-    case e
-        F.Search.succ(rest) =>
-            let n <- entry_index(rest)
-            return n + 1
-        _ =>
-            return 0
+export family Projection : Type
+    constructor Inert : Projection
+    constructor Proof : T.Tree -> Projection
+    constructor Walk : Int * T.Tree -> Projection
+    constructor Unprojected : String -> Projection
 
-define chosen(p : F.Search.Certificate, passed : Int) : D.Option[Int * F.Search.Certificate] !{} =
-    case p
-        F.Search.Certificate.rule.restored(_, _, _, _, _, _, _, _, _, _, _, c) =>
-            chosen(c, passed)
-        F.Search.Certificate.rule.put_back(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            chosen(c, passed)
-        F.Search.Certificate.rule.take(_, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            chosen(c, passed)
-        F.Search.Certificate.rule.bypass(_, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            chosen(c, passed)
-        F.Search.Certificate.rule.pass(_, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            chosen(c, passed + 1)
-        F.Search.Certificate.rule.attract(_, _, _, _, _, _, c) =>
-            return D.Some((passed, c))
-        F.Search.Certificate.rule.weak_attract(_, _, _, _, _, _, c) =>
-            return D.Some((passed, c))
-        F.Search.Certificate.rule.visit(_, _, _, _, _, _, c) =>
-            return D.Some((passed, c))
-        F.Search.Certificate.rule.target(_, _, _, _, _, _, c, _) =>
-            return D.Some((passed, c))
-        _ =>
-            return D.None
+#! Read a certificate of the search as the explicit proof that the chain
+#! operations replay. Rules that manage stores pass their first premise on.
+export interpret projection : F.Search -> Projection
+    rule entry = leaf
+    rule seed = through
+    rule accept = through_first
+    rule direct = through
+    rule gather = through
+    rule reverse = through
+    rule reversed = through
+    rule settle = through
+    rule check = through_first
+    rule distinct = through
+    rule compete = through
+    rule admit = through
+    rule select_by_status = through_first
+    rule select_on_left = through_first
+    rule select_on_right = through_first
+    rule complement = through
+    rule specifier = through_first
+    rule island_specifier = through_first
+    rule store_argument = through
+    rule merge_right = joined
+    rule merge_left = joined
+    rule merge_moving = joined
+    rule attract = opened
+    rule bypass = through
+    rule pass = passed
+    rule take = through
+    rule put_back = through
+    rule restored = through
+    rule move_final = attracted
+    rule move_again = attracted
+    rule pronounce = through_first
+    rule fixed_right = fixed
+    rule fixed_left = fixed
+    rule pronounce_high = attracted_fixed
+    rule weak_attract = opened
+    rule covert_final = attracted
+    rule covert_again = attracted
+    rule target = opened_first
+    rule land_right = attracted
+    rule visit = opened
+    rule raise = attracted
+    rule unattended = through
+    rule vacant_step = through
+    rule vacated = vacated
+    axiom fact = inert
 
-define attracted(spell : Pronunciation, found : F.Search.Certificate) : D.Option[T.Tree] !{} =
-    let picked <- chosen(found, 0)
-    case picked
-        D.Some((which, head)) =>
-            let tree <- project(head)
-            case tree
-                D.Some(t) =>
-                    return D.Some(T.Attract(which, spell, t))
-                _ =>
-                    return D.None
-        _ =>
-            return D.None
+define inert(item : F.Search.Item) : Projection !{} =
+    return Inert
 
-define joined(spell : Pronunciation, selector : F.Search.Certificate, selected : F.Search.Certificate) : D.Option[T.Tree] !{} =
-    let head <- project(selector)
-    let argument <- project(selected)
-    case (head, argument)
-        (D.Some(h), D.Some(a)) =>
-            return D.Some(T.Join(spell, h, a))
-        _ =>
-            return D.None
+define leaf(i : Int, j : Int, e : Int, features : F.Search.Item, fact : Projection) : Projection !{} =
+    return Proof(T.Leaf(e))
 
-define unattended(p : F.Search.Certificate) : D.Option[T.Tree] !{} =
-    case p
-        F.Search.Certificate.rule.vacant_step(_, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            unattended(c)
-        F.Search.Certificate.rule.unattended(_, _, _, _, _, _, c) =>
-            let tree <- project(c)
-            case tree
-                D.Some(t) =>
-                    return D.Some(T.Attract(0, Pending, t))
-                _ =>
-                    return D.None
-        _ =>
-            return D.None
+define through(premise : Projection) : Projection !{} =
+    return premise
 
-#! Project a checked certificate to the explicit proof that the chain
-#! operations replay. Rules that manage stores pass through their first premise.
-export define project(p : F.Search.Certificate) : D.Option[T.Tree] !{} =
-    case p
-        F.Search.Certificate.rule.entry(_, _, _, e, _, _) =>
-            let index <- entry_index(e)
-            return D.Some(T.Leaf(index))
-        F.Search.Certificate.rule.merge_right(_, _, _, _, _, _, _, _, _, s, a) =>
-            joined(Pending, s, a)
-        F.Search.Certificate.rule.merge_left(_, _, _, _, _, _, _, _, _, s, a) =>
-            joined(Pending, s, a)
-        F.Search.Certificate.rule.merge_moving(_, _, _, _, _, _, _, _, _, _, _, _, _, s, a) =>
-            joined(Pending, s, a)
-        F.Search.Certificate.rule.fixed_right(_, _, _, _, _, _, _, _, _, _, _, s, a) =>
-            joined(Fixed, s, a)
-        F.Search.Certificate.rule.fixed_left(_, _, _, _, _, _, _, _, _, _, _, s, a) =>
-            joined(Fixed, s, a)
-        F.Search.Certificate.rule.move_final(_, _, _, _, _, _, _, f) =>
-            attracted(Pending, f)
-        F.Search.Certificate.rule.move_again(_, _, _, _, _, _, _, _, _, _, f) =>
-            attracted(Pending, f)
-        F.Search.Certificate.rule.pronounce_high(_, _, _, _, _, _, _, _, _, f, _) =>
-            attracted(Fixed, f)
-        F.Search.Certificate.rule.covert_final(_, _, _, _, _, _, _, _, f) =>
-            attracted(Pending, f)
-        F.Search.Certificate.rule.covert_again(_, _, _, _, _, _, _, _, _, _, f) =>
-            attracted(Pending, f)
-        F.Search.Certificate.rule.land_right(_, _, _, _, _, _, _, f) =>
-            attracted(Pending, f)
-        F.Search.Certificate.rule.raise(_, _, _, _, _, _, _, _, _, f) =>
-            attracted(Pending, f)
-        F.Search.Certificate.rule.vacated(_, _, _, _, _, _, v) =>
-            unattended(v)
-        F.Search.Certificate.rule.seed(_, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.accept(_, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.direct(_, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.gather(_, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.reverse(_, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.reversed(_, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.settle(_, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.check(_, _, _, _, _, _, _, _, _, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.distinct(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.compete(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.admit(_, _, _, _, _, _, _, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.select_by_status(_, _, _, _, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.select_on_left(_, _, _, _, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.select_on_right(_, _, _, _, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.complement(_, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.specifier(_, _, _, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.island_specifier(_, _, _, _, _, _, c, _) =>
-            project(c)
-        F.Search.Certificate.rule.store_argument(_, _, _, _, _, _, _, _, c) =>
-            project(c)
-        F.Search.Certificate.rule.pronounce(_, _, _, _, _, _, _, _, c, _) =>
-            project(c)
-        _ =>
-            return D.None
+define through_first(premise : Projection, condition : Projection) : Projection !{} =
+    return premise
+
+define joined_as(rule : String, spell : Pronunciation, selector : Projection, selected : Projection) : Projection !{} =
+    case selector
+        Proof(head) =>
+            case selected
+                Proof(argument) =>
+                    return Proof(T.Join(spell, head, argument))
+                Walk(_, _) =>
+                    return Unprojected(rule)
+                Inert =>
+                    return Unprojected(rule)
+                Unprojected(at) =>
+                    return Unprojected(at)
+        Walk(_, _) =>
+            return Unprojected(rule)
+        Inert =>
+            return Unprojected(rule)
+        Unprojected(at) =>
+            return Unprojected(at)
+
+define joined(selector : Projection, selected : Projection) : Projection !{} =
+    joined_as("merge", Pending, selector, selected)
+
+define fixed(selector : Projection, selected : Projection) : Projection !{} =
+    joined_as("fixed merge", Fixed, selector, selected)
+
+define opened(head : Projection) : Projection !{} =
+    case head
+        Proof(t) =>
+            return Walk(0, t)
+        Walk(_, _) =>
+            return Unprojected("attract")
+        Inert =>
+            return Unprojected("attract")
+        Unprojected(at) =>
+            return Unprojected(at)
+
+define opened_first(head : Projection, condition : Projection) : Projection !{} =
+    opened(head)
+
+define passed(walk : Projection) : Projection !{} =
+    case walk
+        Walk(k, t) =>
+            return Walk(k + 1, t)
+        Proof(_) =>
+            return Unprojected("pass")
+        Inert =>
+            return Unprojected("pass")
+        Unprojected(at) =>
+            return Unprojected(at)
+
+define attracted_as(spell : Pronunciation, found : Projection) : Projection !{} =
+    case found
+        Walk(k, t) =>
+            return Proof(T.Attract(k, spell, t))
+        Proof(_) =>
+            return Unprojected("move")
+        Inert =>
+            return Unprojected("move")
+        Unprojected(at) =>
+            return Unprojected(at)
+
+define attracted(found : Projection) : Projection !{} =
+    attracted_as(Pending, found)
+
+define attracted_fixed(found : Projection, condition : Projection) : Projection !{} =
+    attracted_as(Fixed, found)
+
+define vacated(walk : Projection) : Projection !{} =
+    case walk
+        Proof(t) =>
+            return Proof(T.Attract(0, Pending, t))
+        Walk(_, _) =>
+            return Unprojected("vacated")
+        Inert =>
+            return Unprojected("vacated")
+        Unprojected(at) =>
+            return Unprojected(at)
 ```
 
 ## The domain of the search
@@ -329,12 +341,16 @@ export define recognize_within(rules : Rules, lexicon : D.List[T.Entry], start :
                                 let checked <- F.Search.Certificate.check(all, goal, p)
                                 case checked
                                     F.Search.WitnessResult.Valid =>
-                                        let tree <- project(p)
+                                        let tree <- projection(p)
                                         case tree
-                                            D.Some(t) =>
+                                            Proof(t) =>
                                                 return Parsed(t)
-                                            _ =>
-                                                return Invalid("certificate has no proof tree")
+                                            Walk(_, _) =>
+                                                return Invalid("certificate projects a walk of the store, not a proof")
+                                            Inert =>
+                                                return Invalid("certificate projects an input fact, not a proof")
+                                            Unprojected(rule) =>
+                                                return Invalid("certificate has no proof tree at " + rule)
                                     _ =>
                                         return Invalid("certificate failed its check")
                             F.Search.WitnessResult.Refuted =>

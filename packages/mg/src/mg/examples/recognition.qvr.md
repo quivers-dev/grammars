@@ -286,10 +286,13 @@ the input and measure the memory that building it requires, see the
 The recognizer codes each feature name as a numeral, and two names that
 receive the same numeral are the same item to the rules. A name that occurs
 only after a `Checked` or `Dotted` record must thus still be
-[listed](../recognizer/facts.qvr.md#feature-names). The lexicon below puts
-the licensees `p` and `q` behind one record of each kind. The test checks
-that both are listed, and that the list has six names: the start category,
-the two categories, the recorded name `k`, and the two licensees.
+[listed](../recognizer/facts.qvr.md#feature-names). The lexicon of the first
+test puts the licensees `p` and `q` behind one record of each kind. The test
+checks that both are listed, and that the list has six names: the start
+category, the two categories, the recorded name `k`, and the two licensees.
+The second test parses with such a lexicon: *a* bears `p` behind a `Checked`
+record and *b* bears `q` behind a `Dotted` one, and the head *h* attracts `p`,
+so *a h* is accepted and *b h* is not.
 
 ```qvr
 define recorded(name : String) : Bool !{} =
@@ -306,6 +309,18 @@ test "names that follow a Checked or Dotted record receive their own codes" =
     expect recorded(name="p")
     expect recorded(name="q")
     expect recorded_count() == 6
+
+define behind_record(word : String) : D.Option[String] !{} =
+    let rules <- Profiles.standard()
+    let h = Item("h", Sel(ByStatus, Separate, "x", Lic(Overt, "p", Cat("c", End))))
+    let a = Item("a", Cat("x", Checked("k", D.None, Lce("p", End))))
+    let b = Item("b", Cat("x", Dotted("k", "nom", Lce("q", End))))
+    let lexicon = D.Cons(h, D.Cons(a, D.Cons(b, D.Nil)))
+    replay(rules, lexicon, "c", D.Cons(word, D.Cons("h", D.Nil)))
+
+test "a licensee behind a record of checking keeps its own name in the search" =
+    expect behind_record(word="a") == D.Some("ah")
+    expect behind_record(word="b") == D.None
 ```
 
 ## References

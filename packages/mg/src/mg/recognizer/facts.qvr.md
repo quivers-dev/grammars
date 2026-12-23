@@ -37,8 +37,8 @@ $$
 \frac{\mathrm{word}(i, j, e, \gamma)}{\mathrm{span}(i, j, \gamma)}\ \texttt{entry}
 $$
 
-The third field $e$ is the index of the entry in the lexicon, written in unary.
-No rule reads it, but it is part of the `word` fact, and so a
+The third field $e$ is the index of the entry in the lexicon. No rule reads
+it, but it is part of the `word` fact, and so a
 [checked certificate](../recognizer.qvr.md#from-a-certificate-to-a-proof)
 identifies the entry at each of its leaves. Two entries with the same features
 at the same position thus give two distinct facts and two distinct
@@ -53,14 +53,17 @@ is whether the goal is derivable.
 export deduction Search[W = std.semiring.Boolean] : Domain -> Domain
     extends C.Selection, C.Movement, Spellout.EarlySpellout, Spellout.Extraposition, Spellout.Cycles
     atoms blocked
-    constructor word : Int * Int * Item * Item -> Item
+    constructor word : Int * Int * Int * Item -> Item
     rule entry : word(I, J, E, F) |- span(I, J, F)
 ```
 
 ## Feature names
 
-An item of a deduction cannot contain a string, and so each feature name is
-replaced by a numeral. `names_of(lexicon, start)` collects the names: the list
+The rules of the store and of the walks compare feature names with guards such
+as `when F != G`, and the compiler refuses such a guard in a deduction any of
+whose item constructors has a field other than `Int` or `Item`: a constructor
+`name : String -> Item` in `Search` gives "term guards require the deduction's
+closed item declarations". Each feature name is thus replaced by a numeral. `names_of(lexicon, start)` collects the names: the list
 begins as the start category alone, and each name of the lexicon that is not
 yet present is added at the front. `code(names, name)` writes the name at
 position $p$ of that list as $\mathrm{succ}^{p}(\mathrm{zero})$. Two
@@ -72,8 +75,7 @@ which no listed name has, though two unlisted names share it. `names_of` collect
 name in the lexicon is listed and only a name that the lexicon lacks is
 unlisted. `numeral(n)` is $\mathrm{succ}^{n}(\mathrm{zero})$ for
 $n \geq 0$. The same numerals give the bound of the
-[Shortest Move Constraint](../chart.qvr.md#items-and-stores) and the index of
-an entry. None of the three functions has effects.
+[Shortest Move Constraint](../chart.qvr.md#items-and-stores). None of the three functions has effects.
 
 ```qvr
 export define numeral(n : Int) : Search.Item !{} =
@@ -305,14 +307,14 @@ The exported functions have the following contracts, and none has effects.
 Every fact has the Boolean weight true.
 
 ```qvr
-define silent(last : Int, e : Search.Item, features : Search.Item, facts : Search.WeightedItems) : Search.WeightedItems !{} =
+define silent(last : Int, e : Int, features : Search.Item, facts : Search.WeightedItems) : Search.WeightedItems !{} =
     let positions <- D.range(0, last + 1)
     D.fold_left[Int, Search.WeightedItems](place, facts, positions)
 where
     define place(so_far : Search.WeightedItems, at : Int) : Search.WeightedItems !{} =
         return Search.weighted_cons(Search.word(at, at, e, features), true, so_far)
 
-define spoken(text : String, tokens : D.List[String], e : Search.Item, features : Search.Item, facts : Search.WeightedItems) : Search.WeightedItems !{} =
+define spoken(text : String, tokens : D.List[String], e : Int, features : Search.Item, facts : Search.WeightedItems) : Search.WeightedItems !{} =
     let n <- D.length[String](tokens)
     let positions <- D.range(0, n)
     let numbered <- D.zip[Int, String](positions, tokens)
@@ -339,7 +341,7 @@ where
         case (state[1], entry)
             (D.Some(so_far), T.Item(text, stack)) =>
                 let translated <- stack_item(names, stack)
-                let e <- numeral(state[0])
+                let e = state[0]
                 case translated
                     D.Some(features) =>
                         if text == "" then
