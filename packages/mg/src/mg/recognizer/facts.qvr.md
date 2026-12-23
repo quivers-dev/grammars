@@ -63,7 +63,17 @@ The rules of the store and of the walks compare feature names with guards such
 as `when F != G`, and the compiler refuses such a guard in a deduction any of
 whose item constructors has a field other than `Int` or `Item`: a constructor
 `name : String -> Item` in `Search` gives "term guards require the deduction's
-closed item declarations". Each feature name is thus replaced by a numeral.
+closed item declarations". The guards could instead become premises: with names
+kept as strings in `name` items, an input relation `apart(F, G)` listing every
+ordered pair of distinct names would stand for `F != G`, and a deduction with
+such premises needs no guard. But the guards belong to the signatures that
+`Search` extends, `distinct` and `bypass` in [`C.Movement`](../chart.qvr.md)
+and `vacant_step` in [`Spellout.EarlySpellout`](../chart/spellout.qvr.md), which
+every chart grammar of the package extends with atoms for names. Replacing
+them by premises would oblige each of those grammars to state `apart` for
+every pair of its atoms, a number of facts quadratic in its names, to spare
+the recognizer a translation. Each feature name is thus replaced by a numeral,
+and the signatures keep their guards.
 `names_of(lexicon, start)` collects the names: the list begins as the start
 category alone, and each name of the lexicon that is not yet present is added
 at the front. `code(names, name)` writes the name at position $p$ of that list
