@@ -23,7 +23,7 @@ import mg.examples.rule_profiles as Profiles
 import std.data as D
 import std.semiring
 
-object Word : FinSet 10
+object Word : FinSet 12
 object Count : Real 1
 ```
 
@@ -209,9 +209,9 @@ with the mover in place.
 
 ```qvr
 deduction Moving[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
-    extends C.Structural, C.Transparent, C.Shortest, C.Movement, O.Ordered
+    extends C.Structural, C.Transparent, C.Shortest, C.Movement, O.Ordered, O.EmptyHead
     rule requested_goal : |- goal_category(S)
-    atoms D, N, Good, Wh, word
+    atoms D, N, Good, Wh, Case, word
     rule good_order : |- above(Good, N)
     rule good_self : |- above(Good, Good)
     rule noun_self : |- above(N, N)
@@ -223,6 +223,8 @@ deduction Moving[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0
         "wolfwh" : next(Pair(N, N), next(Lce(Wh), end)) = word
         "badwh" : next(Pair(Good, Good), next(Lce(Wh), end)) = word
         "c" : next(Sel(D), next(Lic(Wh), next(Cat(S), end))) = word
+        "wolfk" : next(Pair(N, N), next(Lce(Case), end)) = word
+        "ck" : next(Sel(D), next(Lic(Wh), next(Lic(Case), next(Cat(S), end)))) = word
 
 program moving : Word -> Count
     let chart = parse(Moving, sentence)
@@ -234,6 +236,19 @@ test "a host or a modifier with a licensee moves and leaves the other in place" 
     expect moving(sentence=["c", "the", "bad", "wolfwh"]) == 0 within 1e-9
     expect moving(sentence=["badwh", "c", "the", "wolf"]) == 1 within 1e-9
     expect moving(sentence=["c", "the", "badwh", "wolf"]) == 0 within 1e-9
+```
+
+When both have licensees, Fowlie's fifth case stores both, and the result has
+an empty head, which *the* selects and so places right after itself. In
+*wolfk badwh ck the*, the modifier *badwh* is attracted first and the host
+*wolfk* second, each landing in front of what has been built. No other order of
+the two movers is derived, and neither is pronounced in place.
+
+```qvr
+test "when both a host and a modifier move, the result has an empty head" [numbers=float64, fuel=60000000] =
+    expect moving(sentence=["wolfk", "badwh", "ck", "the"]) == 1 within 1e-9
+    expect moving(sentence=["badwh", "wolfk", "ck", "the"]) == 0 within 1e-9
+    expect moving(sentence=["ck", "the", "badwh", "wolfk"]) == 0 within 1e-9
 ```
 
 ## References

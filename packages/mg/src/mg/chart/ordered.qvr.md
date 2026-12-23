@@ -67,12 +67,9 @@ In the last two cases the level condition is $W \not< Z$, that is, $W \geq Z$
 or $W$ and $Z$ incomparable, and each case thus has one rule for each. As in
 Merge, a mover that adjunction creates goes in front of the head's store, and
 the two stores are combined by the same `pool`, so that the [Shortest Move
-Constraint](../chart.qvr.md#items-and-stores) applies. In Fowlie's fifth case,
-where both the modifier and the host still have licensees, the result
-$\langle \epsilon, \alpha C \rangle$ has an empty head. Every item of the chart
-locates its head at an interval of the input, and an empty head has no
-position until something attaches to it, so that case is not a rule of this
-signature.
+Constraint](../chart.qvr.md#items-and-stores) applies. Fowlie's fifth case,
+where both the modifier and the host still have licensees, is stated by the
+signature `EmptyHead` below.
 
 The rules read the modifier in two passes. The first, `assemble`, collects
 $\alpha$ in reverse order and stops at the first licensee or at the end of the
@@ -117,9 +114,53 @@ export deduction signature Ordered
     rule unwound : unwind(I, J, end, Built, Xs, Ys) |- pool(I, J, Built, join, Xs, Ys)
 ```
 
+## An empty head
+
+In Fowlie's fifth case both the modifier and the host still have licensees,
+so both enter the store, and the result $\langle \epsilon, \alpha C \rangle$
+has an empty head:
+
+$$
+\frac{\langle s, [W, X]\,\alpha\gamma \rangle :: \mu \qquad \langle t, [Y, Z]\,\beta \rangle :: \nu}
+     {\langle \epsilon, \alpha C \rangle :: \langle s, \gamma \rangle :: \langle t, \beta \rangle :: \mu \cdot \nu}
+\quad \gamma, \beta \neq \epsilon,\ W \not< Z
+$$
+
+Every other item of the chart has its head at an interval of the input. An
+empty head has no position until it combines with something pronounced, and
+the chart records it at the interval $[-1, -1]$, which no word occupies. The
+rules of the base chart combine adjacent intervals, so they combine an
+unplaced item only with another unplaced one, and the result is again
+unplaced, as it should be, since its head is still empty. The rules below
+place an unplaced item when it combines with a placed one: an unplaced
+argument or host sits at the edge of the selector or the modifier next to it,
+an unplaced selector or modifier at the edge of its argument or host, and an
+unplaced head that a mover lands in front of at the mover's right edge. Each
+placing rule requires its partner to be placed, so that two unplaced items are
+combined by the base rule alone.
+
+```qvr
+#! Fowlie's fifth case: when both the modifier and the host move, the result has
+#! an empty head, which is placed when it combines with a pronounced item.
+export deduction signature EmptyHead
+    extends Ordered, C.Movement
+    rule both_move_ordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(U, V, Host, next(Pair(Y, Z), next(Lce(G2), T2)), Ys), adjoins(W, Y), above(W, Z) |- unwind(-1, -1, Acc, next(Pair(Y, W), end), hold(K, L, pending, G, T, hold(U, V, pending, G2, T2, Xs)), Ys)
+    rule both_move_unordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(U, V, Host, next(Pair(Y, Z), next(Lce(G2), T2)), Ys), adjoins(W, Y), apart(W, Z) |- unwind(-1, -1, Acc, next(Pair(Y, Z), end), hold(K, L, pending, G, T, hold(U, V, pending, G2, T2, Xs)), Ys)
+    rule place_complement_right : selects(I, Edge, Kind, right, F, R, Xs), argument(-1, -1, Kind, F, end, Ys) |- pool(I, Edge, R, join, Xs, Ys) when Edge != -1
+    rule place_complement_left : selects(Edge, J, Kind, left, F, R, Xs), argument(-1, -1, Kind, F, end, Ys) |- pool(Edge, J, R, join, Xs, Ys) when Edge != -1
+    rule place_selector_right : selects(-1, -1, Kind, right, F, R, Xs), argument(Edge, J, Kind, F, end, Ys) |- pool(Edge, J, R, join, Xs, Ys) when Edge != -1
+    rule place_selector_left : selects(-1, -1, Kind, left, F, R, Xs), argument(I, Edge, Kind, F, end, Ys) |- pool(I, Edge, R, join, Xs, Ys) when Edge != -1
+    rule place_host_ordered : adjunct(I, Edge, W, Acc, end, Xs), state(-1, -1, Host, next(Pair(Y, Z), end), Ys), adjoins(W, Y), above(W, Z) |- unwind(I, Edge, Acc, next(Pair(Y, W), end), Xs, Ys) when Edge != -1
+    rule place_modifier_ordered : adjunct(-1, -1, W, Acc, end, Xs), state(Edge, J, Host, next(Pair(Y, Z), end), Ys), adjoins(W, Y), above(W, Z) |- unwind(Edge, J, Acc, next(Pair(Y, W), end), Xs, Ys) when Edge != -1
+    rule place_host_unordered : state(-1, -1, Host, next(Pair(Y, Z), end), Ys), adjunct(Edge, J, W, Acc, end, Xs), adjoins(W, Y), apart(W, Z) |- unwind(Edge, J, Acc, next(Pair(Y, Z), end), Xs, Ys) when Edge != -1
+    rule place_modifier_unordered : state(I, Edge, Host, next(Pair(Y, Z), end), Ys), adjunct(-1, -1, W, Acc, end, Xs), adjoins(W, Y), apart(W, Z) |- unwind(I, Edge, Acc, next(Pair(Y, Z), end), Xs, Ys) when Edge != -1
+    rule place_landing : found(-1, -1, overt, F, R, I, Edge, pending, end, Xs) |- state(I, Edge, derived, R, Xs) when Edge != -1
+    rule place_mover : found(Edge, J, overt, F, R, -1, -1, pending, end, Xs) |- state(Edge, J, derived, R, Xs) when Edge != -1
+```
+
 The [ordered adjunction examples](../examples/ordered.qvr.md) derive Fowlie's
 *the big bad wolf* and *wolf in the woods*, reject *the bad big wolf*, and
-check the third and fourth cases.
+check the third, fourth, and fifth cases.
 
 ## References
 

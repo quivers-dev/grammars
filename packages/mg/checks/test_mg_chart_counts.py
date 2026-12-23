@@ -358,6 +358,34 @@ def category(feature: Feature) -> str | None:
     return None
 
 
+_EMPTY = -1
+
+
+def join(left: tuple[int, int], right: tuple[int, int]) -> tuple[int, int] | None:
+    """Concatenate two intervals, either of which may be the empty string.
+
+    Parameters
+    ----------
+    left
+        The interval pronounced first, or ``(_EMPTY, _EMPTY)`` for an empty string.
+    right
+        The interval pronounced second, or ``(_EMPTY, _EMPTY)`` for an empty string.
+
+    Returns
+    -------
+    tuple[int, int] | None
+        The interval of the concatenation, or ``None`` when two nonempty
+        intervals are not adjacent.
+    """
+    if left[0] == _EMPTY:
+        return right
+    if right[0] == _EMPTY:
+        return left
+    if left[1] == right[0]:
+        return (left[0], right[1])
+    return None
+
+
 def merge(grammar: Grammar, head: Item, argument: Item) -> Iterator[Item]:
     """Apply Merge to a selector and the item that it selects.
 
@@ -388,12 +416,11 @@ def merge(grammar: Grammar, head: Item, argument: Item) -> Iterator[Item]:
     remaining = argument.features[1:]
     if not remaining:
         side = "right" if head.lexical else grammar.specifier_side
-        if side == "right" and head.end == argument.start:
-            start, end = head.start, argument.end
-        elif side == "left" and argument.end == head.start:
-            start, end = argument.start, head.end
-        else:
+        own, other = (head.start, head.end), (argument.start, argument.end)
+        span = join(own, other) if side == "right" else join(other, own)
+        if span is None:
             return
+        start, end = span
         store = combine_stores((*head.movers, *argument.movers))
         if store is not None:
             yield Item(start=start, end=end, lexical=False, features=rest, movers=store)
@@ -432,10 +459,11 @@ def move(item: Item) -> Iterator[Item]:
         rest = percolate(item.features[0].marks, chain.features[0].marks, item.features[1:])
         remaining = chain.features[1:]
         if not remaining:
-            if chain.end == item.start:
+            span = join((chain.start, chain.end), (item.start, item.end))
+            if span is not None:
                 yield Item(
-                    start=chain.start,
-                    end=item.end,
+                    start=span[0],
+                    end=span[1],
                     lexical=False,
                     features=rest,
                     movers=others,
@@ -454,7 +482,7 @@ def move(item: Item) -> Iterator[Item]:
 
 
 def adjoin(grammar: Grammar, adjunct: Item, host: Item) -> Iterator[Item]:
-    """Apply Fowlie's Adjoin (Definition 5.3, cases 1 to 4).
+    """Apply Fowlie's Adjoin (Definition 5.3, all five cases).
 
     Parameters
     ----------
@@ -497,12 +525,11 @@ def adjoin(grammar: Grammar, adjunct: Item, host: Item) -> Iterator[Item]:
         return
     features = (*alpha, Feature(kind="pair", name=y, level=level, marks=()))
     if not gamma and not beta:
-        if ordered and adjunct.end == host.start:
-            start, end = adjunct.start, host.end
-        elif not ordered and host.end == adjunct.start:
-            start, end = host.start, adjunct.end
-        else:
+        modifier, modified = (adjunct.start, adjunct.end), (host.start, host.end)
+        span = join(modifier, modified) if ordered else join(modified, modifier)
+        if span is None:
             return
+        start, end = span
         store = combine_stores((*adjunct.movers, *host.movers))
     elif not gamma:
         start, end = adjunct.start, adjunct.end
@@ -513,7 +540,12 @@ def adjoin(grammar: Grammar, adjunct: Item, host: Item) -> Iterator[Item]:
         chain = Mover(start=adjunct.start, end=adjunct.end, features=gamma)
         store = combine_stores((chain, *adjunct.movers, *host.movers))
     else:
-        return
+        start, end = _EMPTY, _EMPTY
+        chains = (
+            Mover(start=adjunct.start, end=adjunct.end, features=gamma),
+            Mover(start=host.start, end=host.end, features=beta),
+        )
+        store = combine_stores((*chains, *adjunct.movers, *host.movers))
     if store is not None:
         yield Item(start=start, end=end, lexical=False, features=features, movers=store)
 
@@ -727,6 +759,8 @@ _MOVING = grammar(
         "wolfwh": "[N,N] -Wh",
         "badwh": "[Good,Good] -Wh",
         "c": "=D +Wh S",
+        "wolfk": "[N,N] -Case",
+        "ck": "=D +Wh +Case S",
     },
     "S",
     above=(("Good", "N"), ("Good", "Good"), ("N", "N")),
@@ -857,6 +891,9 @@ def test_pinned_counts_of_the_independent_recognizer() -> None:
         (_MOVING, "c the bad wolfwh", 0),
         (_MOVING, "badwh c the wolf", 1),
         (_MOVING, "c the badwh wolf", 0),
+        (_MOVING, "wolfk badwh ck the", 1),
+        (_MOVING, "badwh wolfk ck the", 0),
+        (_MOVING, "ck the badwh wolfk", 0),
         (_AGREEMENT, "decl he pres trans helps him", 1),
         (_AGREEMENT, "decl him pres trans helps he", 0),
         (_AGREEMENT, "decl him pres trans helps him", 0),
@@ -885,6 +922,7 @@ def test_pinned_counts_of_the_independent_recognizer() -> None:
         ("ordered.qvr.md", "Fowlie", _FOWLIE, (), ("the", "wolf", "in", "the", "woods")),
         ("ordered.qvr.md", "Moving", _MOVING, (), ("wolfwh", "c", "the", "bad")),
         ("ordered.qvr.md", "Moving", _MOVING, (), ("badwh", "c", "the", "wolf")),
+        ("ordered.qvr.md", "Moving", _MOVING, (), ("wolfk", "badwh", "ck", "the")),
         (
             "subcategories.qvr.md",
             "Agreement",
