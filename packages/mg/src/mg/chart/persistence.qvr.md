@@ -117,7 +117,11 @@ occurrence. An active mover at an extended occurrence stays active, unless
 some ordinary occurrence is counted at the same licensor, in which case the
 licensor is its last extended occurrence: it lands if it has no licensee left
 and otherwise stops being active. The movers that land are collected and land
-in the order in which their strings precede the licensor's.
+one after another in front of the licensor, each adjacent to what has been
+built, in any order. Graf and Kostyszyn (2021, §4) leave open how phrases that
+land at one licensor are ordered, and so the chart derives every order; the
+[functions over dependency trees](../dependencies.qvr.md#dependency-trees-and-what-moves)
+instead order them by the tree or by a rank of the lexical entries.
 
 ```qvr
 #! Each occurrence advances, activates, deactivates, or lands its mover.

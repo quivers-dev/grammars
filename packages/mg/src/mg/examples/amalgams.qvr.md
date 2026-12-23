@@ -116,7 +116,7 @@ join its store, and its licensor attracts *ofwhom* into the main root.
 ```qvr
 test "only a licensor of the main root attracts out of a hidden pivot" [numbers=float64, fuel=200000000] =
     expect amalgams(sentence=["ofwhom", "has", "I", "think", "it", "was", "painting"]) == 1 within 1e-9
-    expect amalgams(sentence=["ofwhom", "adores", "I", "thinkwh", "it", "was", "painting"]) == 0 within 1e-9
+    expect amalgams(sentence=["ofwhom", "has", "I", "thinkwh", "it", "was", "painting"]) == 0 within 1e-9
 ```
 
 ## A parasitic gap

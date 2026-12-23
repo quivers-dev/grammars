@@ -40,6 +40,7 @@ The fence below imports the chain values, the proof trees, and the
 import mg.chains as M
 import mg.derivations as T
 import mg.recognizer.facts as F
+import mg.selection as P
 import std.data as D
 open M
 
@@ -288,25 +289,38 @@ the `span` of the start category from position 0 to the number of tokens, and
 so a prefix or a substring of the input does not count as a parse.
 
 The private function `incorporating` tests a lexicon for an incorporating
-selector, and the two exported functions follow it.
+selector. A stack incorporates when a selector that requests head movement
+occurs before its category, after only selectors, licensors, and the
+licensors of case valuation and cycles. The two exported functions follow.
 
 ```qvr
 define incorporates(stack : Stack) : Bool !{} =
-    case stack
-        Sel(_, Separate, _, rest) =>
-            incorporates(rest)
-        Sel(_, _, _, _) =>
-            return true
-        Lic(_, _, rest) =>
-            incorporates(rest)
-        Valued(_, _, rest) =>
-            incorporates(rest)
-        Temporary(_, _, rest) =>
-            incorporates(rest)
-        Cycle(_, rest) =>
-            incorporates(rest)
-        _ =>
-            return false
+    Stack.fold[Bool](selector, passed_licensor, passed_record, passed_record, passed_named, stopped_named, stopped_category, stopped_adjunct, stopped_deferred, stopped_named, stopped_category, stopped_annotated, stack)
+where
+    define selector(fields : Side * Incorporation * String * Bool) : Bool !{} =
+        case fields[1]
+            Separate =>
+                return fields[3]
+            Prefix =>
+                return true
+            Suffix =>
+                return true
+    define passed_licensor(fields : Strength * String * Bool) : Bool !{} =
+        return fields[2]
+    define passed_record(fields : String * String * Bool) : Bool !{} =
+        return fields[2]
+    define passed_named(fields : String * Bool) : Bool !{} =
+        return fields[1]
+    define stopped_named(fields : String * Bool) : Bool !{} =
+        return false
+    define stopped_category(fields : String * Tail) : Bool !{} =
+        return false
+    define stopped_adjunct(fields : Side * String * Tail) : Bool !{} =
+        return false
+    define stopped_deferred(rest : Bool) : Bool !{} =
+        return false
+    define stopped_annotated(fields : P.Marks * Bool) : Bool !{} =
+        return false
 
 define incorporating(lexicon : D.List[T.Entry]) : Bool !{} =
     D.any[T.Entry](entry_incorporates, lexicon)
