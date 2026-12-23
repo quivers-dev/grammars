@@ -119,26 +119,31 @@ declaration is the type `Movers`, whose single constructor `Slots` takes one
 slot of each type in the order of the names.
 
 The licensee names must be distinct, since each is the suffix of its type and
-of its constructors. A generator returns declarations and cannot report an
-error, so `declare` does not check the names itself; `distinct_licensees`
-tests them, and a module that splices `declare` asserts it statically on the
-same names. With the generated types, a computation can refer to a particular
-mover without further arguments on the chart rules, as the
-[introductory grammar](mg/examples/movement.qvr.md) does.
+of its constructors. `declare` therefore refuses a sequence in which a name
+occurs twice, and the splice fails with the message "a licensee name occurs
+twice" before any declaration is made. With the generated types, a computation
+can refer to a particular mover without further arguments on the chart rules,
+as the [introductory grammar](mg/examples/movement.qvr.md) does.
 
-The definition below builds the slot types with `slot_types`, the argument
-types of `Slots` with `slot_fields`, and appends the `Movers` family.
+The definition below checks the names with `distinct_licensees`, builds the
+slot types with `slot_types` and the argument types of `Slots` with
+`slot_fields`, and appends the `Movers` family.
 
 ```qvr
 #! Generate a typed slot for each licensee in the order in which it occurs in
-#! the inventory.
-export meta define declare(licensees : Seq[String]) : Seq[SynDecl] !{} =
-    let types <- slot_types(licensees)
-    let fields <- slot_fields(licensees)
-    let slots = ConstructorSig("Slots", SeqNil, fields, TypeName("Movers"))
-    let movers = DeclFamily("Movers", SeqNil, SeqNil, SeqCons(slots, SeqNil))
-    let declarations <- seq_append[SynDecl](types, SeqCons(movers, SeqNil))
-    return declarations
+#! the inventory, refusing an inventory in which a name occurs twice.
+export meta define declare(licensees : Seq[String]) : Seq[SynDecl] !{refusal} =
+    let distinct <- distinct_licensees(licensees)
+    if distinct then
+        let types <- slot_types(licensees)
+        let fields <- slot_fields(licensees)
+        let slots = ConstructorSig("Slots", SeqNil, fields, TypeName("Movers"))
+        let movers = DeclFamily("Movers", SeqNil, SeqNil, SeqCons(slots, SeqNil))
+        let declarations <- seq_append[SynDecl](types, SeqCons(movers, SeqNil))
+        return declarations
+    else
+        let refused <- refuse[Seq[SynDecl]]("a licensee name occurs twice")
+        return refused
 
 meta define slot_types(names : Seq[String]) : Seq[SynDecl] !{} =
     case names
@@ -162,7 +167,7 @@ meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
             return SeqCons(TypeName("Slot" + name), rest)
 #! Whether no licensee name occurs twice, so that the declarations of `declare`
 #! have distinct names.
-export meta define distinct_licensees(licensees : Seq[String]) : Bool !{} =
+meta define distinct_licensees(licensees : Seq[String]) : Bool !{} =
     case licensees
         SeqNil =>
             return true

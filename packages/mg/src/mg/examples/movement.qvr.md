@@ -35,7 +35,6 @@ import mg as M
 import mg.chart as C
 import std.semiring
 
-static assert M.distinct_licensees(SeqCons("Wh", SeqCons("Case", SeqNil)))
 $M.declare(SeqCons("Wh", SeqCons("Case", SeqNil)))
 
 define displaced() : Movers !{} =
