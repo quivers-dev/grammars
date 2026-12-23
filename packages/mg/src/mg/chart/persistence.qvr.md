@@ -95,18 +95,18 @@ export deduction signature Counting
     extends Occurrences
     rule attract_one : state(I, J, derived, next(Lic(Want), R), Xs) |- tally(I, J, Want, R, one, Xs, Xs, none, zero)
     rule attract_every : state(I, J, derived, next(Every(Want), R), Xs) |- tally(I, J, Want, R, every, Xs, Xs, none, zero)
-    rule count_pending : tally(I, J, Want, R, Mode, S, hold(K, L, pending, Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, some, succ(N))
-    rule count_lasting : tally(I, J, Want, R, Mode, S, hold(K, L, lasting, Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, some, succ(N))
-    rule count_reached : tally(I, J, Want, R, Mode, S, hold(K, L, active(Owner, Q), Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, some, succ(N))
-    rule count_extended : tally(I, J, Want, R, Mode, S, hold(K, L, active(Want, Q), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, succ(N)) when Name != Want
-    rule count_spent : tally(I, J, Want, R, Mode, S, hold(K, L, spent(Want), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, succ(N))
-    rule skip_pending : tally(I, J, Want, R, Mode, S, hold(K, L, pending, Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Name != Want
-    rule skip_lasting : tally(I, J, Want, R, Mode, S, hold(K, L, lasting, Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Name != Want
-    rule skip_active : tally(I, J, Want, R, Mode, S, hold(K, L, active(Owner, Q), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Name != Want && Owner != Want
-    rule skip_spent : tally(I, J, Want, R, Mode, S, hold(K, L, spent(Owner), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Owner != Want
-    rule skip_landed : tally(I, J, Want, R, Mode, S, hold(K, L, landed(Owner), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, S, Rest, O, N) when Owner != Want
-    rule exactly_one : tally(I, J, Want, R, one, S, nil, O, succ(zero)) |- sweep(I, J, Want, R, O, S, nil, nil)
-    rule at_least_one : tally(I, J, Want, R, every, S, nil, O, succ(N)) |- sweep(I, J, Want, R, O, S, nil, nil)
+    rule count_pending : tally(I, J, Want, R, Mode, Store, hold(K, L, pending, Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, some, succ(N))
+    rule count_lasting : tally(I, J, Want, R, Mode, Store, hold(K, L, lasting, Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, some, succ(N))
+    rule count_reached : tally(I, J, Want, R, Mode, Store, hold(K, L, active(Owner, Q), Want, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, some, succ(N))
+    rule count_extended : tally(I, J, Want, R, Mode, Store, hold(K, L, active(Want, Q), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, succ(N)) when Name != Want
+    rule count_spent : tally(I, J, Want, R, Mode, Store, hold(K, L, spent(Want), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, succ(N))
+    rule skip_pending : tally(I, J, Want, R, Mode, Store, hold(K, L, pending, Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, N) when Name != Want
+    rule skip_lasting : tally(I, J, Want, R, Mode, Store, hold(K, L, lasting, Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, N) when Name != Want
+    rule skip_active : tally(I, J, Want, R, Mode, Store, hold(K, L, active(Owner, Q), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, N) when Name != Want && Owner != Want
+    rule skip_spent : tally(I, J, Want, R, Mode, Store, hold(K, L, spent(Owner), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, N) when Owner != Want
+    rule skip_landed : tally(I, J, Want, R, Mode, Store, hold(K, L, landed(Owner), Name, T, Rest), O, N) |- tally(I, J, Want, R, Mode, Store, Rest, O, N) when Owner != Want
+    rule exactly_one : tally(I, J, Want, R, one, Store, nil, O, succ(zero)) |- sweep(I, J, Want, R, O, Store, nil, nil)
+    rule at_least_one : tally(I, J, Want, R, every, Store, nil, O, succ(N)) |- sweep(I, J, Want, R, O, Store, nil, nil)
 ```
 
 ## Checking the occurrences
@@ -148,11 +148,11 @@ export deduction signature Checking
     rule keep_spent : sweep(I, J, Want, R, O, hold(K, L, spent(Owner), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, spent(Owner), Name, T, Acc), Ls) when Owner != Want
     rule keep_landed : sweep(I, J, Want, R, O, hold(K, L, landed(Owner), Name, T, Rest), Acc, Ls) |- sweep(I, J, Want, R, O, Rest, hold(K, L, landed(Owner), Name, T, Acc), Ls) when Owner != Want
     rule checked : sweep(I, J, Want, R, O, nil, Acc, Ls) |- landing(I, J, R, Ls, nil, Acc)
-    rule land_skip : landing(I, J, R, hold(K, L, P, G, T, Ls), Sk, S) |- landing(I, J, R, Ls, hold(K, L, P, G, T, Sk), S)
-    rule land_take : landing(I, J, R, hold(K, I, P, G, T, Ls), Sk, S) |- regroup(K, J, R, Ls, Sk, S)
-    rule regroup_step : regroup(I, J, R, Ls, hold(K, L, P, G, T, Sk), S) |- regroup(I, J, R, hold(K, L, P, G, T, Ls), Sk, S)
-    rule regrouped : regroup(I, J, R, Ls, nil, S) |- landing(I, J, R, Ls, nil, S)
-    rule landed_all : landing(I, J, R, nil, nil, S) |- state(I, J, derived, R, S)
+    rule land_skip : landing(I, J, R, hold(K, L, P, G, T, Ls), Sk, Store) |- landing(I, J, R, Ls, hold(K, L, P, G, T, Sk), Store)
+    rule land_take : landing(I, J, R, hold(K, I, P, G, T, Ls), Sk, Store) |- regroup(K, J, R, Ls, Sk, Store)
+    rule regroup_step : regroup(I, J, R, Ls, hold(K, L, P, G, T, Sk), Store) |- regroup(I, J, R, hold(K, L, P, G, T, Ls), Sk, Store)
+    rule regrouped : regroup(I, J, R, Ls, nil, Store) |- landing(I, J, R, Ls, nil, Store)
+    rule landed_all : landing(I, J, R, nil, nil, Store) |- state(I, J, derived, R, Store)
 ```
 
 A grammar extends `Counting` and `Checking`. The [examples of persistent
