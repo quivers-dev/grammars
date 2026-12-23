@@ -6,7 +6,9 @@ description: "Torr's he helps him in a chart with subcategorized features: an ob
 A chart grammar with [subcategories](../chart/subcategories.qvr.md) checks case
 and agreement where Torr's analysis checks them and nowhere else. This example
 counts the derivations of *he helps him* and of the strings in which one
-requirement fails. The tests check the strings they list.
+requirement fails. The tests below check some of the strings named on this
+page, and a separate check in `checks/test_mg_chart_counts.py` compares every
+ordering of their words with an independent recognizer.
 
 The fence below imports the signatures and declares the vocabulary object
 `Word` and the object `Count` in which a count is returned.
@@ -87,10 +89,8 @@ $-\mathrm{3SG}$ holds of *they* and fails of *he*, reverses both outcomes.
 test "the verb's case requirement holds at selection and its agreement requirement at tense" [numbers=float64, fuel=60000000] =
     expect agreement(sentence=["decl", "he", "pres", "trans", "helps", "him"]) == 1 within 1e-9
     expect agreement(sentence=["decl", "him", "pres", "trans", "helps", "he"]) == 0 within 1e-9
-    expect agreement(sentence=["decl", "him", "pres", "trans", "helps", "him"]) == 0 within 1e-9
     expect agreement(sentence=["decl", "they", "pres", "trans", "helps", "him"]) == 0 within 1e-9
     expect agreement(sentence=["decl", "they", "pres", "trans", "help", "him"]) == 1 within 1e-9
-    expect agreement(sentence=["decl", "he", "pres", "trans", "help", "him"]) == 0 within 1e-9
 ```
 
 ## References
