@@ -40,8 +40,8 @@ descriptions and rejects inconsistent ones.
 import grammar.features as F
 
 export notation Attributes for F.Features
-    empty : "∅" => Empty
-    field : k " = " v " | " rest => Feature(k, v, rest)
+    empty : "∅" => F.Empty
+    field : k " = " v " | " rest => F.Feature(k, v, rest)
 ```
 
 The [agreement example](examples/attributes.qvr.md) imports the notation and
