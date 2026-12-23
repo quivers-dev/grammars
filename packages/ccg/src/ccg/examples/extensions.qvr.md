@@ -130,18 +130,22 @@ test "at bound two the direction-only filter loses the sole B2 B2 proof" [number
 
 ## The directional restriction at degree one
 
-The sequence $S/B$, $B/D$, $D$ has two derivations in a chart with application and harmonic composition of degree one: $S/B$ applies to the result of applying $B/D$ to $D$, or composes with $B/D$ to give $S/D$, which then applies to $D$. [Eisner (1996, §4)](https://doi.org/10.3115/981863.981874) excludes the second, since the result of a forward composition serves there as the primary premise of forward application. The chart `Eisner` extends [`NormalForm`](../normal_form.qvr.md#the-directional-restriction) and the chart `Free` extends the same rules without marks, and both receive the same three words. The test checks that `Free` counts two derivations and `Eisner` one, and that a lexical functor applies to a lexical argument in `Eisner`, which needs the rule `fwd_app_ot` with both premises marked `ot`.
+The sequence $S/B$, $B/D$, $D$ has two derivations in a chart with application and harmonic composition of degree one: $S/B$ applies to the result of applying $B/D$ to $D$, or composes with $B/D$ to give $S/D$, which then applies to $D$. [Eisner (1996, §4)](https://doi.org/10.3115/981863.981874) excludes the second, since the result of a forward composition serves there as the primary premise of forward application. The chart `Eisner` extends [`NormalForm`](../normal_form.qvr.md#the-directional-restriction) and the chart `Free` extends the same rules without marks, and both receive the same three words. The test checks that `Free` counts two derivations and `Eisner` one, and that a lexical functor applies to a lexical argument in `Eisner`, which needs the rule `fwd_app_ot` with both premises marked `ot`. In *yz xy zw w*, backward crossed composition of $Y/Z$ and $S\backslash Y$ gives $S/Z$ marked `bc`, which may apply to the $Z$ of *zw w* but whose forward composition with $Z/W$ is marked `fc` and cannot then apply to $W$, so `Eisner` counts one derivation, as a separate count of the twelve rules confirms.
 
 ```qvr
 deduction signature Marked
     extends N.NormalForm
-    atoms B, D
+    atoms B, D, Y, Z, W
 
 lexicon Pair for Marked
     "sb" : Fwd(S, B) = ot
     "bd" : Fwd(B, D) = ot
     "d" : D = ot
     "b" : B = ot
+    "yz" : Fwd(Y, Z) = ot
+    "xy" : Bwd(S, Y) = ot
+    "zw" : Fwd(Z, W) = ot
+    "w" : W = ot
 
 deduction Eisner[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
     extends Marked
@@ -170,6 +174,8 @@ test "the directional restriction keeps one of the two derivations of S/B B/D D"
     expect eisner(sentence=["sb", "bd", "d"]) == 1 within 1e-9
     expect eisner(sentence=["sb", "b"]) == 1 within 1e-9
     expect eisner(sentence=["b", "sb"]) == 0 within 1e-9
+    expect eisner(sentence=["yz", "xy", "zw", "w"]) == 1 within 1e-9
+    expect eisner(sentence=["yz", "xy", "w", "zw"]) == 0 within 1e-9
 ```
 
 The [proof checker](../proof.qvr.md) states the same restriction as the policy `N.Eisner`. The test below replays the two derivations of the same three words as explicit proofs: under the policy `N.All` both derive $S$, and under `N.Eisner` only the one without a composed primary premise does, as the two charts count.
