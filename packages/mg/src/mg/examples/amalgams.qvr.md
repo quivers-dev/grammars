@@ -11,8 +11,10 @@ linked to its host, which the main clause reintroduces before the pivot
 finishes moving. This example counts the derivations of strings of each kind,
 following [Schneider (2023, §3)](https://doi.org/10.7275/vdc6-2286), and
 of counterparts in which one requirement fails. The words are placeholders
-chosen to make the order of the output legible, and the tests check the
-strings they list.
+chosen to make the order of the output legible. The tests below check some of
+the strings named on this page, and a separate check in
+`checks/test_mg_third_merge.py` compares every one of them with an independent
+recognizer.
 
 The fence below imports the signatures and declares the vocabulary object
 `Word` and the object `Count` in which a count is returned.
@@ -72,9 +74,6 @@ program bare : Word -> Count
 ```qvr
 test "a third selector takes a bare pivot as an ordinary argument" [numbers=float64, fuel=60000000] =
     expect bare(sentence=["adores", "cats"]) == 1 within 1e-9
-    expect bare(sentence=["catsk", "adoresk"]) == 1 within 1e-9
-    expect bare(sentence=["adores", "dogs"]) == 0 within 1e-9
-    expect bare(sentence=["adores", "mice"]) == 0 within 1e-9
 ```
 
 ## A stationary pivot
@@ -110,7 +109,6 @@ program amalgam : Word -> Count
 test "a complete secondary clause docks with its pivot on either side of a selector" [numbers=float64, fuel=200000000] =
     expect amalgam(sentence=["adores", "I", "think", "it", "was", "cats"]) == 1 within 1e-9
     expect amalgam(sentence=["I", "think", "it", "was", "cats", "chase", "mice"]) == 1 within 1e-9
-    expect amalgam(sentence=["I", "think", "it", "was", "cats"]) == 0 within 1e-9
     expect amalgam(sentence=["adores", "I", "thinks", "it", "was", "cats"]) == 0 within 1e-9
 ```
 
@@ -179,10 +177,8 @@ program gap : Word -> Count
 ```qvr
 test "a bound pivot moves once before its host is reintroduced" [numbers=float64, fuel=60000000] =
     expect gap(sentence=["W", "H", "V"]) == 1 within 1e-9
-    expect gap(sentence=["W", "Hn", "Vn"]) == 1 within 1e-9
     expect gap(sentence=["W", "Hd", "Vd"]) == 0 within 1e-9
     expect gap(sentence=["Wk", "H", "V"]) == 0 within 1e-9
-    expect gap(sentence=["W", "H", "Vn"]) == 0 within 1e-9
 ```
 
 ## References
