@@ -63,19 +63,20 @@ The rules of the store and of the walks compare feature names with guards such
 as `when F != G`, and the compiler refuses such a guard in a deduction any of
 whose item constructors has a field other than `Int` or `Item`: a constructor
 `name : String -> Item` in `Search` gives "term guards require the deduction's
-closed item declarations". Each feature name is thus replaced by a numeral. `names_of(lexicon, start)` collects the names: the list
-begins as the start category alone, and each name of the lexicon that is not
-yet present is added at the front. `code(names, name)` writes the name at
-position $p$ of that list as $\mathrm{succ}^{p}(\mathrm{zero})$. Two
-occurrences of a listed name thus become the same item, and two distinct
-listed names become distinct items, which is all that the rules compare.
-
-A name that is not in the list receives the numeral of the list's length,
-which no listed name has, though two unlisted names share it. `names_of` collects the name of every feature of each entry, and so every
-name in the lexicon is listed and only a name that the lexicon lacks is
-unlisted. `numeral(n)` is $\mathrm{succ}^{n}(\mathrm{zero})$ for
-$n \geq 0$. The same numerals give the bound of the
-[Shortest Move Constraint](../chart.qvr.md#items-and-stores). None of the three functions has effects.
+closed item declarations". Each feature name is thus replaced by a numeral.
+`names_of(lexicon, start)` collects the names: the list begins as the start
+category alone, and each name of the lexicon that is not yet present is added
+at the front. `code(names, name)` writes the name at position $p$ of that list
+as $\mathrm{succ}^{p}(\mathrm{zero})$. Two occurrences of a listed name thus
+become the same item, and two distinct listed names become distinct items,
+which is all that the rules compare. A name that is not in the list receives
+the numeral of the list's length, which no listed name has, though two
+unlisted names share it. `names_of` collects the name of every feature of each
+entry, and so every name in the lexicon is listed and only a name that the
+lexicon lacks is unlisted. `numeral(n)` is $\mathrm{succ}^{n}(\mathrm{zero})$
+for $n \geq 0$. The same numerals give the bound of the [Shortest Move
+Constraint](../chart.qvr.md#items-and-stores). None of the three functions has
+effects.
 
 ```qvr
 export define numeral(n : Int) : Search.Item !{} =
