@@ -396,7 +396,8 @@ where
     define entry(so_far : Search.WeightedItems, cell : Bool * Side) : Search.WeightedItems !{} =
         let status <- status_of(cell[0])
         let form <- form_of(cell[1])
-        case M.side(order, cell[0], cell[1])
+        let placed <- M.side(order, cell[0], cell[1])
+        case placed
             D.Some(OnLeft) =>
                 return Search.weighted_cons(Search.direction(status, form, Search.left), true, so_far)
             D.Some(_) =>
