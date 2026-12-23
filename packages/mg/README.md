@@ -105,6 +105,10 @@ its role.
 | [`mg.chart`](src/mg/chart.qvr.md) | Deduction signatures for Merge and Move over input positions, with a recursive store that holds any number of movers under the Shortest Move Constraint. |
 | [`mg.chart.attachment`](src/mg/chart/attachment.qvr.md) | Chart signatures for operations that are not driven by an ordinary selector: adjunction, coordination with shared movers, head movement, and missing expressions. |
 | [`mg.chart.spellout`](src/mg/chart/spellout.qvr.md) | Chart signatures for covert checking, pronunciation at an intermediate landing site, rightward movement, and successive-cyclic licensors. |
+| [`mg.chart.ordered`](src/mg/chart/ordered.qvr.md) | A chart signature for Fowlie's minimalist grammars with adjunction, in which category pairs record the last comparable modifier and a partial order decides which modifier may attach next. |
+| [`mg.chart.subcategories`](src/mg/chart/subcategories.qvr.md) | A chart signature for Torr's subcategorized features: requirements checked against properties at Merge and Move, and variables that pass checked information to later positions of a head. |
+| [`mg.chart.secondary`](src/mg/chart/secondary.qvr.md) | A chart signature for Schneider's Third Merge: a hidden pivot that a secondary root carries, amalgams that dock as one constituent, and linked pairs that resolve as parasitic gaps. |
+| [`mg.chart.persistence`](src/mg/chart/persistence.qvr.md) | A chart signature for persistent licensors and licensees: a licensor counts the ordinary and extended occurrences in its store, and a persistent mover is pronounced at its last landing. |
 | [`mg.chains`](src/mg/chains.qvr.md) | Features, lexical items, and expressions as tuples of chains, with the Rules record fixing argument order, locality, and extraction. |
 | [`mg.locality`](src/mg/locality.qvr.md) | The Shortest Move Constraint on stores of movers and the policies that decide whether movers escape a specifier or adjunct. |
 | [`mg.operations`](src/mg/operations.qvr.md) | Merge and Move as functions on tuples of chains, with the Rules record fixing argument order, pronunciation, head movement, and case valuation. |
@@ -153,6 +157,11 @@ The derived strings and counts are illustrative output for small lexicons.
   Each selectional requirement constrains a particular step of a derivation. The example derives *he helps him* and varies one mark at a time. Each mismatch
   blocks the derivation at the step that checks the mark, and two phrases with
   distinct case values still compete under the Shortest Move Constraint.
+- [Amalgams and parasitic gaps in a chart](src/mg/examples/amalgams.qvr.md).
+  Schneider's Third Merge is counted in a chart. Bare pivots, a Horn amalgam
+  on either side of its selector, extraction out of a pivot, and a parasitic
+  gap are derived, and each counterpart that fails one requirement has no
+  derivation.
 - [Extending the chart signatures](src/mg/examples/charts.qvr.md). A grammar adds its own rules to the chart signatures. Three grammars count the
   derivations of a remnant-movement string, decide membership under the
   Boolean semiring with a local rule, and unify hypotheses, so that one overt
@@ -176,6 +185,15 @@ The derived strings and counts are illustrative output for small lexicons.
 - [Reading a small lexicon](src/mg/examples/notation.qvr.md). A quoted feature sequence should denote the same stack as the constructors build. Six quotations
   equal or differ from the expected stacks as predicted, and quoted items
   derive *dv*, *vd*, and *wv* under Merge and Move.
+- [Persistent features in a chart](src/mg/examples/occurrences.qvr.md).
+  Graf and Kostyszyn's occurrence counts are stated in a counting chart.
+  Multiple fronting with a persistent licensor and successive cyclic movement
+  with a persistent licensee are counted, and each counterpart in which one
+  count fails has no derivation.
+- [Adjective order in a chart](src/mg/examples/ordered.qvr.md). Fowlie's
+  grammar of strictly ordered prenominal adjectives and an unordered
+  prepositional phrase is stated with the ordered adjunction signature and
+  counted in a chart.
 - [Persistent features](src/mg/examples/persistence.qvr.md). The example shows what changes when a licensor or a licensee persists after checking. Small dependency trees
   show a licensee checking successive licensors, a licensor attracting several
   wh phrases, and the order of jointly attracted phrases following their case
@@ -192,6 +210,11 @@ The derived strings and counts are illustrative output for small lexicons.
 - [Amalgams and parasitic gaps](src/mg/examples/secondary.qvr.md). Third Merge connects a second root to a derivation. Bare pivots, a Horn
   amalgam, subextraction, and parasitic gaps converge, and each control fails
   the one requirement that it violates.
+- [Case and agreement in a chart](src/mg/examples/subcategories.qvr.md).
+  Torr's *he helps him* is counted in a chart with subcategorized features. The
+  object's case requirement is checked at selection and the subject's agreement
+  requirement at tense, and the strings in which one requirement fails have no
+  derivation.
 
 ## Checks
 

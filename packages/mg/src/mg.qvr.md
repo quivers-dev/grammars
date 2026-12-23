@@ -72,7 +72,11 @@ Shortest Move Constraint, with signatures for selection order and specifier
 islands. [`mg.chart.spellout`](mg/chart/spellout.qvr.md) adds covert,
 rightward, and successive-cyclic movement, and
 [`mg.chart.attachment`](mg/chart/attachment.qvr.md) adds adjunction,
-coordination, head movement, and slash features. The
+coordination, head movement, and slash features.
+[`mg.chart.ordered`](mg/chart/ordered.qvr.md) adds ordered adjunction,
+[`mg.chart.subcategories`](mg/chart/subcategories.qvr.md) subcategorized
+features, [`mg.chart.secondary`](mg/chart/secondary.qvr.md) Third Merge, and
+[`mg.chart.persistence`](mg/chart/persistence.qvr.md) persistent features. The
 [worked grammars](mg/examples/charts.qvr.md) extend a signature with a lexicon,
 a local rule, or a different semiring.
 
