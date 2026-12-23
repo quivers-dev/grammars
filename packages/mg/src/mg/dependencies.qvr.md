@@ -188,25 +188,23 @@ which they move, whatever their rank, so a phrase attracted by a higher
 licensor precedes every phrase attracted by a lower one.
 
 The definitions below implement the stable sort by traversing the store from
-right to left and inserting each phrase before any phrase of equal rank. A
+right to left and inserting each phrase before any phrase of equal rank. The
+group of phrases landing at a site is kept in order of rank, so `insert` places
+a phrase between the phrases of lower rank and the rest. A
 phrase is pronounced at a site only when the licensor checks its last
 licensee or attracts it by an extended occurrence after that licensee, and
 `land` then silences the identifier of its previous site.
 
 ```qvr
-# insert and advance recurse over the list by hand: each step reads an argument
-# (the phrase, or the licensor's name and freshness), and a function passed to a
-# fold of std.data cannot capture one.
 define insert(phrase : Phrase, group : D.List[Phrase]) : D.List[Phrase] !{} =
-    case group
-        D.Nil =>
-            return D.Cons(phrase, D.Nil)
-        D.Cons(item, rest) =>
-            if phrase.rank <= item.rank then
-                return D.Cons(phrase, group)
-            else
-                let later <- insert(phrase, rest)
-                return D.Cons(item, later)
+    let lower <- D.filter[Phrase](below, group)
+    let rest <- D.filter[Phrase](at_or_above, group)
+    D.append[Phrase](lower, D.Cons(phrase, rest))
+where
+    define below(item : Phrase) : Bool !{} =
+        return item.rank < phrase.rank
+    define at_or_above(item : Phrase) : Bool !{} =
+        return phrase.rank <= item.rank
 
 define prepend(group : D.List[Phrase], rest : Plan) : Plan !{} =
     let backwards <- D.reverse[Phrase](group)
@@ -252,18 +250,19 @@ condition on $m$ stated above.
 
 ```qvr
 define advance(name : String, fresh : Bool, xs : D.List[Candidate], clock : Clock) : Matches !{} =
-    case xs
-        D.Nil =>
-            return {count = 0, movers = D.Nil, landing = D.Nil, clock = clock}
-        D.Cons(item, rest) =>
-            let result <- advance(name, fresh, rest, clock)
-            let Live(features, active, phrase) = item
-            let moved <- step(name, fresh, features, active)
-            case moved
-                D.Some((tail, persistent)) =>
-                    land(tail, persistent, phrase, result)
-                D.None =>
-                    return {count = result.count, movers = D.Cons(item, result.movers), landing = result.landing, clock = result.clock}
+    let backwards <- D.reverse[Candidate](xs)
+    D.fold_left[Candidate, Matches](visit, {count = 0, movers = D.Nil, landing = D.Nil, clock = clock}, backwards)
+where
+    define visit(fields : Matches * Candidate) : Matches !{} =
+        let result = fields[0]
+        let item = fields[1]
+        let Live(features, active, phrase) = item
+        let moved <- step(name, fresh, features, active)
+        case moved
+            D.Some((tail, persistent)) =>
+                land(tail, persistent, phrase, result)
+            D.None =>
+                return {count = result.count, movers = D.Cons(item, result.movers), landing = result.landing, clock = result.clock}
 
 define check(name : String, many : Bool, draft : Draft) : D.Option[Draft] !{} =
     let fresh <- D.any[Candidate](primary, draft.movers)
