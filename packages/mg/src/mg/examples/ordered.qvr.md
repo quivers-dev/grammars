@@ -8,7 +8,9 @@ modifiers in the order that a partial order on categories allows and no other.
 This example states the grammar of
 [Fowlie (2013, §5.1)](https://aclanthology.org/W13-3002/) and counts the
 derivations of her examples, then gives the host and the modifier licensees of
-their own. Each test checks the strings it lists.
+their own. The tests check some of the strings named on this page, and a
+separate check in `checks/test_mg_chart_counts.py` compares every ordering of
+their words with an independent recognizer.
 
 The fence below imports the signatures and declares the vocabulary object
 `Word` and the object `Count` in which a count is returned.
@@ -128,7 +130,6 @@ derivation.
 test "adjectives attach in the order of the hierarchy and an incomparable phrase anywhere on the right" [numbers=float64, fuel=60000000] =
     expect fowlie(sentence=["the", "big", "bad", "wolf"]) == 1 within 1e-9
     expect fowlie(sentence=["the", "bad", "big", "wolf"]) == 0 within 1e-9
-    expect fowlie(sentence=["the", "wolf", "in", "the", "woods"]) == 1 within 1e-9
     expect fowlie(sentence=["the", "big", "wolf", "in", "the", "woods"]) == 2 within 1e-9
     expect fowlie(sentence=["the", "wolf", "near", "the", "woods"]) == 1 within 1e-9
 ```
@@ -235,7 +236,6 @@ test "a host or a modifier with a licensee moves and leaves the other in place" 
     expect moving(sentence=["wolfwh", "c", "the", "bad"]) == 1 within 1e-9
     expect moving(sentence=["c", "the", "bad", "wolfwh"]) == 0 within 1e-9
     expect moving(sentence=["badwh", "c", "the", "wolf"]) == 1 within 1e-9
-    expect moving(sentence=["c", "the", "badwh", "wolf"]) == 0 within 1e-9
 ```
 
 When both have licensees, Fowlie's fifth case stores both, and the result has
@@ -248,7 +248,6 @@ the two movers is derived, and neither is pronounced in place.
 test "when both a host and a modifier move, the result has an empty head" [numbers=float64, fuel=60000000] =
     expect moving(sentence=["wolfk", "badwh", "ck", "the"]) == 1 within 1e-9
     expect moving(sentence=["badwh", "wolfk", "ck", "the"]) == 0 within 1e-9
-    expect moving(sentence=["ck", "the", "badwh", "wolfk"]) == 0 within 1e-9
 ```
 
 ## References
