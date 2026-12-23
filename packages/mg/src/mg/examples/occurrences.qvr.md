@@ -19,6 +19,10 @@ The fence below imports the signatures and declares the vocabulary object
 ```qvr
 import mg.chart as C
 import mg.chart.persistence as P
+import mg.chains as M
+import mg.dependencies as G
+import mg.derivations as T
+import std.data as D
 import std.semiring
 
 object Word : FinSet 12
@@ -90,6 +94,47 @@ test "a persistent licensee is attracted by every licensor on its way and pronou
     expect fronting(sentence=["whoever", "do", "you", "think", "that", "mary", "saw"]) == 1 within 1e-9
     expect fronting(sentence=["who", "do", "you", "think", "that", "mary", "saw"]) == 0 within 1e-9
     expect fronting(sentence=["do", "you", "think", "whoever", "that", "mary", "saw"]) == 0 within 1e-9
+```
+
+## The same trees over dependencies
+
+The function [`accepts`](../dependencies.qvr.md#the-root-condition) checks
+Graf and Kostyszyn's conditions on dependency trees. Over the same lexicon,
+it accepts the trees of the strings that the chart derives and rejects those
+of the strings that it does not. A tree is written with the indices of its
+words in the list `words` below.
+
+```qvr
+define words() : D.List[T.Entry] !{} =
+    let mover = M.Cat("d", M.Lce("wh", M.End))
+    let plain = M.Cat("d", M.End)
+    let transitive = M.Sel(M.ByStatus, M.Separate, "d", M.Sel(M.ByStatus, M.Separate, "d", M.Cat("v", M.End)))
+    let every = M.Sel(M.ByStatus, M.Separate, "v", M.All("wh", M.Cat("s", M.End)))
+    let one = M.Sel(M.ByStatus, M.Separate, "v", M.Lic(M.Overt, "wh", M.Cat("s", M.End)))
+    let persistent = M.Cat("d", M.Repeat("wh", M.End))
+    let embedded = M.Sel(M.ByStatus, M.Separate, "v", M.Lic(M.Overt, "wh", M.Cat("e", M.End)))
+    let think = M.Sel(M.ByStatus, M.Separate, "e", M.Sel(M.ByStatus, M.Separate, "d", M.Cat("v", M.End)))
+    let first = D.Cons(T.Item("who", mover), D.Cons(T.Item("whom", mover), D.Cons(T.Item("sees", transitive), D.Cons(T.Item("Q", every), D.Cons(T.Item("q", one), D.Cons(T.Item("mary", plain), D.Nil))))))
+    let second = D.Cons(T.Item("whoever", persistent), D.Cons(T.Item("saw", transitive), D.Cons(T.Item("that", embedded), D.Cons(T.Item("think", think), D.Cons(T.Item("do", one), D.Cons(T.Item("you", plain), D.Nil))))))
+    D.append[T.Entry](first, second)
+
+define clause(head : Int, object : Int, subject : Int) : Bool !{} =
+    let lexicon <- words()
+    G.accepts(lexicon, "s", G.Node(head, D.Cons(G.Node(2, D.Cons(G.Node(object, D.Nil), D.Cons(G.Node(subject, D.Nil), D.Nil))), D.Nil)))
+
+define cyclic(mover : Int) : Bool !{} =
+    let lexicon <- words()
+    let lower = G.Node(7, D.Cons(G.Node(mover, D.Nil), D.Cons(G.Node(5, D.Nil), D.Nil)))
+    let middle = G.Node(9, D.Cons(G.Node(8, D.Cons(lower, D.Nil)), D.Cons(G.Node(11, D.Nil), D.Nil)))
+    G.accepts(lexicon, "s", G.Node(10, D.Cons(middle, D.Nil)))
+
+test "the dependency trees agree with the chart" =
+    expect clause(head=3, object=1, subject=0)
+    expect not clause(head=4, object=1, subject=0)
+    expect clause(head=4, object=1, subject=5)
+    expect not clause(head=3, object=5, subject=5)
+    expect cyclic(mover=6)
+    expect not cyclic(mover=0)
 ```
 
 ## References

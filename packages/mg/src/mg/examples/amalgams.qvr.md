@@ -22,7 +22,7 @@ import mg.chart as C
 import mg.chart.secondary as Third
 import std.semiring
 
-object Word : FinSet 23
+object Word : FinSet 24
 object Count : Real 1
 ```
 
@@ -63,6 +63,7 @@ deduction Amalgams[W = std.semiring.Counting] : Word -> Word [start=S, tolerance
         "Wk" : next(Cat(N), next(Pivot(N), next(Lce(Case), end))) = word
         "H" : next(Sel(N), next(Cat(S), end)) = word
         "Hd" : next(Sel(N), next(Cat(D), end)) = word
+        "Hn" : next(Sel(N), next(Cat(N), end)) = word
         "V" : next(Seek(N), next(Lic(Case), next(Sel(S), next(Lic(Wh), next(Cat(S), end))))) = word
         "Vd" : next(Seek(N), next(Lic(Case), next(Sel(D), next(Lic(Wh), next(Cat(S), end))))) = word
         "Vn" : next(Seek(N), next(Lic(Case), next(Sel(N), next(Lic(Wh), next(Cat(S), end))))) = word
@@ -123,14 +124,16 @@ test "only a licensor of the main root attracts out of a hidden pivot" [numbers=
 The host *H* hides the pivot *W*, whose licensees are ${-}\mathit{case}\
 {-}\mathit{wh}$. *V* links them (3merge-4), checks *case* on the bound pivot
 (move3), reintroduces *H* with its selector for $s$ (chain-merge1), and
-attracts the released pivot with ${+}\mathit{wh}$, which gives *W H V*. A host
-of category $d$ cannot be linked, a pivot whose only licensee is *case* would
+attracts the released pivot with ${+}\mathit{wh}$, which gives *W H V*. A
+nominal host *Hn* is linked and reintroduced in the same way by *Vn*, which
+selects $n$. A host of category $d$ cannot be linked, a pivot whose only licensee is *case* would
 have to finish moving while bound, and a selector for $n$ does not reintroduce
 a clausal host.
 
 ```qvr
 test "a bound pivot moves once before its host is reintroduced" [numbers=float64, fuel=60000000] =
     expect amalgams(sentence=["W", "H", "V"]) == 1 within 1e-9
+    expect amalgams(sentence=["W", "Hn", "Vn"]) == 1 within 1e-9
     expect amalgams(sentence=["W", "Hd", "Vd"]) == 0 within 1e-9
     expect amalgams(sentence=["Wk", "H", "V"]) == 0 within 1e-9
     expect amalgams(sentence=["W", "H", "Vn"]) == 0 within 1e-9
