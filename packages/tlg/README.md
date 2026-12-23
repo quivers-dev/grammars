@@ -39,10 +39,10 @@ discontinuous dependencies.
 
 To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`. To use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and the second table under [Interface](#interface) says which module serves which task.
 
-The commands install Quivers 0.96 or later with the `layers` extra, which requires Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project.
+The commands install Quivers 0.97 or later with the `layers` extra, which requires Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.96'
+python -m pip install 'quivers[layers]>=0.97'
 qvr add tlg
 ```
 
@@ -167,7 +167,7 @@ The literate tests compare verdicts, certificates, terms, and derivation counts 
 
 ## Versions
 
-The manifest identifies version 0.4.0, which requires Quivers 0.96 or later. The Grammars workspace publishes the package, and `qvr add tlg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
+The manifest identifies version 0.4.0, which requires Quivers 0.97 or later. The Grammars workspace publishes the package, and `qvr add tlg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
 
 ## License
 
