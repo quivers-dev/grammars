@@ -118,6 +118,10 @@ helpers `read`, `select_side`, and `license` are private to the module.
 export define stack(term : Sequence.Term) : D.Option[M.Stack] !{} =
     read(term, M.End)
 
+# `read` passes the licensees gathered so far down to the category that bears
+# them. A fold works bottom up and would have to return a function of those
+# licensees, which a function cannot build, so `read`, `select_side`, and
+# `license` recurse through `stack` instead.
 define read(term : Sequence.Term, tail : M.Tail) : D.Option[M.Stack] !{} =
     case (term, tail)
         (Base(n), _) =>
