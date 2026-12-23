@@ -5,7 +5,7 @@ quivers = ">=0.96"
 modules = ["categorial", "categorial.category", "categorial.compatibility", "categorial.rules", "categorial.unification", "categorial.notation", "categorial.structure", "categorial.interpretation"]
 description = "Defines categories with slashes, products, and modalities, their unification with diagnostics, and deduction signatures for grammars to extend."
 source = "src"
-examples = ["application", "conformance", "diagnostics", "lambek", "notation", "structure"]
+examples = ["application", "conformance", "diagnostics", "lambek", "laws", "notation", "structure"]
 
 [dependencies]
 grammar = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }
