@@ -127,7 +127,9 @@ the step concludes, and a lexical leaf becomes `Word`. The proof checker then
 replays the term against the signs of the words.
 
 The first test below requires the proof checker to accept the proof term of
-the certificate that search finds. The second compares the two counts of
+the certificate that search finds, for the sentence and for the span *jo likes*
+of category $S/NP$, which only the raised subject composed with the verb
+derives. The second compares the two counts of
 derivations. `proofs` builds every proof of three words from the leaves that
 the lexicon offers, a `Word` for each entry and a forward raising over $S$
 where the lexicon has the raising marker, and from the four binary steps of the
@@ -232,14 +234,18 @@ define signs(tokens : String[Fin 3]) : D.List[GS.Sign[C.Category]] !{} =
     let c <- sign_of(tokens[2])
     return D.Cons(a, D.Cons(b, D.Cons(c, D.Nil)))
 
-#! Whether the proof checker derives S from a proof term.
-define derives_s(proof : P.Proof, words : D.List[GS.Sign[C.Category]]) : Bool !{} =
+#! Whether the proof checker derives the category c from a proof term.
+define derives(proof : P.Proof, words : D.List[GS.Sign[C.Category]], c : C.Category) : Bool !{} =
     let result <- P.check(R.Innermost, N.All, permit, proof, words)
     case result
-        D.Some(GS.Paired(c, _)) =>
-            C.Category.eq(c, C.Atom("S"))
+        D.Some(GS.Paired(d, _)) =>
+            C.Category.eq(d, c)
         D.None =>
             return false
+
+#! Whether the proof checker derives S from a proof term.
+define derives_s(proof : P.Proof, words : D.List[GS.Sign[C.Category]]) : Bool !{} =
+    derives(proof, words, C.Atom("S"))
 
 #! Whether search finds a certificate of S whose proof term the proof
 #! checker accepts.
@@ -351,10 +357,40 @@ define hand_count(tokens : String[Fin 3]) : Int !{} =
     let all <- proofs(tokens)
     accepted(words, all)
 
+#! Whether search finds a certificate of S/NP over the first two words, which
+#! only raising and forward composition derive, and the proof checker
+#! derives S/NP from its proof term and the signs of those words.
+define composed_checks(tokens : String[Fin 3]) : Bool !{} =
+    let goal = Checked.span(0, 2, Checked.Fwd(Checked.S, Checked.NP))
+    let found <- Checked.Certificate.search(tokens, Checked.weighted_nil, goal, 1000, 100000)
+    case found
+        Checked.WitnessResult.Proved(certificate) =>
+            let proof <- skeleton(certificate)
+            let a <- sign_of(tokens[0])
+            let b <- sign_of(tokens[1])
+            let words = D.Cons(a, D.Cons(b, D.Nil))
+            case proof
+                D.Some(p) =>
+                    derives(p, words, C.Forward(C.Plain, C.Atom("S"), C.Atom("NP")))
+                D.None =>
+                    return false
+        Checked.WitnessResult.Refuted =>
+            return false
+        Checked.WitnessResult.Incomplete(_) =>
+            return false
+        Checked.WitnessResult.Invalid_query(_) =>
+            return false
+        Checked.WitnessResult.Valid =>
+            return false
+        Checked.WitnessResult.Invalid_certificate(_, _) =>
+            return false
+
 test "the proof checker accepts the proof term of the certificate that search finds" =
     expect skeleton_checks(tokens=["jo", "likes", "mo"])
     expect skeleton_checks(tokens=["mo", "likes", "jo"])
     expect not skeleton_checks(tokens=["likes", "jo", "mo"])
+    expect composed_checks(tokens=["jo", "likes", "mo"])
+    expect not composed_checks(tokens=["mo", "likes", "jo"])
 
 test "the proof checker and the chart count the same derivations" [numbers=float64] =
     expect hand_count(tokens=["jo", "likes", "mo"]) == 3
