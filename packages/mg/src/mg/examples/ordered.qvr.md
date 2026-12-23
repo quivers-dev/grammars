@@ -114,8 +114,7 @@ right and leaves the level at $N$.
 
 *The big wolf in the woods* has two derivations, one in which the
 prepositional phrase adjoins before *big* and one in which it adjoins after,
-since an incomparable modifier leaves the level as it is. For the same reason
-*the bad big wolf in the woods* still has none. The entry *near* bears its
+since an incomparable modifier leaves the level as it is. The entry *near* bears its
 selector after its category pair, so it selects its object only after it has
 adjoined, as Fowlie's $\alpha$ allows, and *the wolf near the woods* has one
 derivation.
@@ -126,7 +125,6 @@ test "adjectives attach in the order of the hierarchy and an incomparable phrase
     expect fowlie(sentence=["the", "bad", "big", "wolf"]) == 0 within 1e-9
     expect fowlie(sentence=["the", "wolf", "in", "the", "woods"]) == 1 within 1e-9
     expect fowlie(sentence=["the", "big", "wolf", "in", "the", "woods"]) == 2 within 1e-9
-    expect fowlie(sentence=["the", "bad", "big", "wolf", "in", "the", "woods"]) == 0 within 1e-9
     expect fowlie(sentence=["the", "wolf", "near", "the", "woods"]) == 1 within 1e-9
 ```
 

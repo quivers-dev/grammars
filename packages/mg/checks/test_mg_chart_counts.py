@@ -925,3 +925,44 @@ def test_chart_and_independent_recognizer_agree_on_every_ordering(
             name,
             sentence,
         )
+
+
+@pytest.mark.parametrize(
+    ("page", "name", "chosen", "sentence", "expected"),
+    [
+        (
+            "ordered.qvr.md",
+            "Fowlie",
+            _FOWLIE,
+            ("the", "bad", "big", "wolf", "in", "the", "woods"),
+            0,
+        ),
+        (
+            "ordered.qvr.md",
+            "Fowlie",
+            _FOWLIE,
+            ("the", "big", "bad", "wolf", "in", "the", "woods"),
+            3,
+        ),
+    ],
+)
+def test_longer_sentences_agree(
+    page: str, name: str, chosen: Grammar, sentence: tuple[str, ...], expected: int
+) -> None:
+    """Compare the chart and the recognizer on sentences too long for the page's tests.
+
+    Parameters
+    ----------
+    page
+        The example page that declares the chart.
+    name
+        The chart's deduction name.
+    chosen
+        The same grammar for the independent recognizer.
+    sentence
+        The words to parse.
+    expected
+        The derivation count that both must give.
+    """
+    assert count_derivations(chosen, sentence) == expected
+    assert _chart_count(page, name, sentence) == expected
