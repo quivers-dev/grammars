@@ -35,7 +35,6 @@ antecedent from a list of categories.
 ```qvr
 import std.data as D
 import categorial as C
-import grammar.features as F
 import tlg.structure as T
 import tlg.proof as P
 import tlg.count as K
@@ -75,15 +74,15 @@ test "an argument of an argument occurs positively" =
     let np = C.Atom("np")
     let s = C.Atom("s")
     let n = C.Atom("n")
-    let tv = C.Over(C.Under(s, np), np)
-    let rel = C.Over(C.Under(n, n), C.Over(s, np))
+    let tv = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
+    let rel = C.Forward(C.Plain, C.Backward(C.Plain, n, n), C.Forward(C.Plain, s, np))
     expect K.occurrences(p=np, a=tv) == (0, 2)
     expect K.occurrences(p=s, a=tv) == (1, 0)
     expect K.occurrences(p=np, a=rel) == (1, 0)
     expect K.occurrences(p=n, a=rel) == (1, 1)
     expect K.count(p=np, a=tv) == D.Some(-2)
     expect K.count(p=n, a=rel) == D.Some(0)
-    expect K.count(p=np, a=C.Times(np, C.Over(s, np))) == D.Some(0)
+    expect K.count(p=np, a=C.Tensor(C.Plain, np, C.Forward(C.Plain, s, np))) == D.Some(0)
 ```
 
 The order of a category records how deeply its arguments are themselves
@@ -96,15 +95,15 @@ test "order counts the nesting of arguments" =
     let s = C.Atom("s")
     let n = C.Atom("n")
     let m = C.Restricted("island")
-    let tv = C.Over(C.Under(s, np), np)
-    let rel = C.Over(C.Under(n, n), C.Over(s, np))
+    let tv = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
+    let rel = C.Forward(C.Plain, C.Backward(C.Plain, n, n), C.Forward(C.Plain, s, np))
     expect K.order(a=np) == 0
     expect K.order(a=tv) == 1
     expect K.order(a=rel) == 2
-    expect K.order(a=C.Over(s, C.Under(s, np))) == 2
-    expect K.order(a=C.Times(np, tv)) == 1
+    expect K.order(a=C.Forward(C.Plain, s, C.Backward(C.Plain, s, np))) == 2
+    expect K.order(a=C.Tensor(C.Plain, np, tv)) == 1
     expect K.order(a=C.Diamond(m, C.Boxed(m, rel))) == 2
-    expect K.order(a=C.Over(s, C.Over(s, C.Over(s, np)))) == 3
+    expect K.order(a=C.Forward(C.Plain, s, C.Forward(C.Plain, s, C.Forward(C.Plain, s, np)))) == 3
 ```
 
 ## Sequents refuted without search
@@ -127,9 +126,9 @@ test "a missing or surplus argument unbalances the sequent" =
     let np = C.Atom("np")
     let s = C.Atom("s")
     let n = C.Atom("n")
-    let tv = C.Over(C.Under(s, np), np)
-    let iv = C.Under(s, np)
-    let rel = C.Over(C.Under(n, n), C.Over(s, np))
+    let tv = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
+    let iv = C.Backward(C.Plain, s, np)
+    let rel = C.Forward(C.Plain, C.Backward(C.Plain, n, n), C.Forward(C.Plain, s, np))
     let l = associative()
     let svo = words(D.Cons(np, D.Cons(tv, D.Cons(np, D.Nil))), s)
     let sv = words(D.Cons(np, D.Cons(tv, D.Nil)), s)
@@ -169,7 +168,7 @@ licenses.
 test "the count is blind to word order" =
     let np = C.Atom("np")
     let s = C.Atom("s")
-    let tv = C.Over(C.Under(s, np), np)
+    let tv = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
     let l = associative()
     let lp = With(Exchange(C.Plain), l)
     let vso = words(D.Cons(tv, D.Cons(np, D.Cons(np, D.Nil))), s)
@@ -194,9 +193,9 @@ category fails the count.
 test "type lifting preserves the count" =
     let np = C.Atom("np")
     let s = C.Atom("s")
-    let lifted = Entails(Hyp(np), C.Over(s, C.Under(s, np)))
-    let crossed = Entails(Hyp(np), C.Over(s, C.Over(s, np)))
-    let wrong = Entails(Hyp(np), C.Over(s, C.Under(np, np)))
+    let lifted = Entails(Hyp(np), C.Forward(C.Plain, s, C.Backward(C.Plain, s, np)))
+    let crossed = Entails(Hyp(np), C.Forward(C.Plain, s, C.Forward(C.Plain, s, np)))
+    let wrong = Entails(Hyp(np), C.Forward(C.Plain, s, C.Backward(C.Plain, np, np)))
     expect K.balance(calc=NL, s=lifted) == K.Balanced
     expect K.balance(calc=NL, s=crossed) == K.Balanced
     expect K.prove(calc=NL, s=crossed) == P.Refuted
@@ -223,19 +222,19 @@ test "brackets, the unit, and linear postulates leave the count unchanged" =
     let modal = With(UnaryMode(m), NL)
     let mobile = marked_exchange(C.Plain, m, modal)
     let unital = With(WithUnit, NL)
-    let f = Hyp(C.Over(a, b))
+    let f = Hyp(C.Forward(C.Plain, a, b))
     let moved = Entails(Combine(C.Plain, Bracket(m, Hyp(C.Boxed(m, b))), f), a)
     expect K.balance(calc=modal, s=Entails(Hyp(C.Diamond(m, C.Boxed(m, a))), a)) == K.Balanced
     expect K.balance(calc=modal, s=Entails(Hyp(C.Diamond(m, C.Boxed(m, a))), b)) == K.Unbalanced(a, 1, 0)
     expect K.balance(calc=mobile, s=moved) == K.Balanced
     expect agree(mobile, moved)
-    expect K.balance(calc=unital, s=Entails(Hyp(a), C.Times(a, C.One))) == K.Balanced
+    expect K.balance(calc=unital, s=Entails(Hyp(a), C.Tensor(C.Plain, a, C.One))) == K.Balanced
     expect K.balance(calc=unital, s=Entails(Hyp(a), C.One)) == K.Unbalanced(a, 1, 0)
     expect agree(unital, Entails(Hyp(a), C.One))
 
 test "a featured atom is counted apart from the bare atom" =
     let n = C.Atom("N")
-    let sg = C.Featured("N", F.Feature("num", "sg", F.Empty))
+    let sg = C.Featured("N", C.Feature("num", "sg", C.Empty))
     expect K.balance(calc=NL, s=Entails(Hyp(sg), sg)) == K.Balanced
     expect K.balance(calc=NL, s=Entails(Hyp(sg), n)) == K.Unbalanced(sg, 1, 0)
     expect agree(NL, Entails(Hyp(sg), n))
@@ -250,10 +249,10 @@ test "the empty antecedent counts zero" =
     let a = C.Atom("a")
     let b = C.Atom("b")
     let star = With(AllowEmpty, NL)
-    expect K.balance(calc=star, s=Entails(Empty, C.Over(a, a))) == K.Balanced
-    expect K.balance(calc=star, s=Entails(Empty, C.Over(a, b))) == K.Unbalanced(a, 0, 1)
-    expect agree(star, Entails(Empty, C.Over(a, a)))
-    expect agree(star, Entails(Empty, C.Over(a, b)))
+    expect K.balance(calc=star, s=Entails(Empty, C.Forward(C.Plain, a, a))) == K.Balanced
+    expect K.balance(calc=star, s=Entails(Empty, C.Forward(C.Plain, a, b))) == K.Unbalanced(a, 0, 1)
+    expect agree(star, Entails(Empty, C.Forward(C.Plain, a, a)))
+    expect agree(star, Entails(Empty, C.Forward(C.Plain, a, b)))
 ```
 
 ## Where the count does not apply
@@ -283,7 +282,7 @@ test "resource-changing laws and additives suspend the screen" =
     let contracting = With(Contract(C.Plain), NL)
     let expanding = With(Expand(C.Plain), NL)
     let additives = With(Additives, NL)
-    let copy = Entails(Hyp(a), C.Times(a, a))
+    let copy = Entails(Hyp(a), C.Tensor(C.Plain, a, a))
     let merge = Entails(Combine(C.Plain, Hyp(a), Hyp(a)), a)
     let inject = Entails(Hyp(a), C.Join(a, b))
     expect K.balance(calc=weak, s=Entails(pair, a)) == K.Inapplicable(K.ResourceLaw(Weaken(C.Right, C.Plain)))
@@ -308,9 +307,9 @@ test "an ill-formed query is reported before any count" =
     let b = C.Atom("b")
     let m = C.Restricted("i")
     let unbalanced = Entails(Combine(C.Plain, Hyp(a), Hyp(b)), a)
-    expect K.balance(calc=NL, s=Entails(Empty, C.Over(a, b))) == K.IllFormed
+    expect K.balance(calc=NL, s=Entails(Empty, C.Forward(C.Plain, a, b))) == K.IllFormed
     expect K.balance(calc=NL, s=Entails(Hyp(C.Forward(m, a, b)), a)) == K.IllFormed
-    expect K.prove(calc=NL, s=Entails(Empty, C.Over(a, b))) == P.Invalid
+    expect K.prove(calc=NL, s=Entails(Empty, C.Forward(C.Plain, a, b))) == P.Invalid
     expect K.balance(calc=NL, s=unbalanced) == K.Unbalanced(b, 1, 0)
     expect K.search(calc=NL, s=unbalanced, contractions=-1) == P.Invalid
 ```

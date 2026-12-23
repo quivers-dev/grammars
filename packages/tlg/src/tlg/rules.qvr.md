@@ -1,6 +1,6 @@
 ---
 title: "Cut-free inference"
-description: "One enumeration of cut-free rule instances for multimodal Lambek sequents, consulted by both proof search and certificate checking."
+description: "Cut-free rule instances for a multimodal calculus given as a value with its structural postulates, consulted by both proof search and certificate checking."
 ---
 
 A prover and a proof checker for one calculus must be kept from disagreeing. If each encodes the rules separately, the prover may find proofs that the

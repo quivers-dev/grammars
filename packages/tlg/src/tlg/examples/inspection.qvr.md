@@ -71,7 +71,7 @@ test "inspection keeps the exact left division rule and the premise order" =
     let arg = Entails(Hyp(b), b)
     let body = Entails(Hyp(a), a)
     let step = R.Premises(R.DivisionL(C.Right, Here), arg, body)
-    let root = Entails(Combine(C.Plain, Hyp(C.Over(a, b)), Hyp(b)), a)
+    let root = Entails(Combine(C.Plain, Hyp(C.Forward(C.Plain, a, b)), Hyp(b)), a)
     expect division_view(root, arg, body, step)
 ```
 
@@ -105,8 +105,8 @@ define unary_view(root : Sequent, premise : Sequent, rule : R.Step, product_rule
 test "a hypothetical argument remains unlocated under division introduction" =
     let a = C.Atom("a")
     let b = C.Atom("b")
-    let pair = C.Times(a, b)
-    let root = Entails(Hyp(a), C.Over(pair, b))
+    let pair = C.Tensor(C.Plain, a, b)
+    let root = Entails(Hyp(a), C.Forward(C.Plain, pair, b))
     let premise = Entails(Combine(C.Plain, Hyp(a), Hyp(b)), pair)
     let rule = R.Premise(R.DivisionR(C.Right), premise)
     let product_rule = R.Premises(R.ProductR, Entails(Hyp(a), a), Entails(Hyp(b), b))
@@ -135,8 +135,8 @@ test "inspection locates the first invalid premise in the certificate" =
     let x = Entails(Hyp(a), a)
     let y = Entails(Hyp(b), b)
     let z = Entails(Hyp(c), c)
-    let pair = Entails(Combine(C.Plain, Hyp(b), Hyp(c)), C.Times(b, c))
-    let root = Entails(Combine(C.Plain, Hyp(a), Combine(C.Plain, Hyp(b), Hyp(c))), C.Times(a, C.Times(b, c)))
+    let pair = Entails(Combine(C.Plain, Hyp(b), Hyp(c)), C.Tensor(C.Plain, b, c))
+    let root = Entails(Combine(C.Plain, Hyp(a), Combine(C.Plain, Hyp(b), Hyp(c))), C.Tensor(C.Plain, a, C.Tensor(C.Plain, b, c)))
     let step = R.Premises(R.ProductR, x, pair)
     let nested = R.Premises(R.ProductR, y, z)
     let invalid = P.Apply(R.Identity, P.Close)
@@ -150,7 +150,7 @@ test "a valid sequent can reject an incorrect rule or a premature close" =
     let b = C.Atom("b")
     let x = Entails(Hyp(a), a)
     let y = Entails(Hyp(b), b)
-    let root = Entails(Combine(C.Plain, Hyp(a), Hyp(b)), C.Times(a, b))
+    let root = Entails(Combine(C.Plain, Hyp(a), Hyp(b)), C.Tensor(C.Plain, a, b))
     let reversed = R.Premises(R.ProductR, y, x)
     expect has_issue(NL, root, P.Close, P.At(D.Nil, root, P.CannotClose))
     expect has_issue(NL, root, P.Split(reversed, P.Close, P.Close), P.At(D.Nil, root, P.UnlicensedStep(reversed)))
@@ -162,9 +162,8 @@ The unit rule closes a proof of $\mathbf{1}$ from an empty antecedent when the
 calculus licenses the unit. Under $\mathbf{NL}$, the same sequent is outside
 the signature, and the diagnostic is `IllFormedRoot`. For identities, the
 sequent in the returned tree uses the
-[canonical category](../structure.qvr.md#checking-a-sequent). The two spellings
-of the plain forward slash, `Forward(Plain, a, b)` and `Over(a, b)`, can thus
-form a single identity.
+[canonical category](../structure.qvr.md#checking-a-sequent). Two orders of
+writing the pairs of one feature bundle can thus form a single identity.
 
 ```qvr
 define closes_as(calc : Calculus, root : Sequent, canonical_root : Sequent, step : R.Step) : Bool !{} =
@@ -179,13 +178,12 @@ define closes_as(calc : Calculus, root : Sequent, canonical_root : Sequent, step
 
 test "inspection records the closing rule and the canonical sequent" =
     let root = Entails(Empty, C.One)
-    let a = C.Atom("a")
-    let b = C.Atom("b")
-    let slash = C.Over(a, b)
-    let identity = Entails(Hyp(C.Forward(C.Plain, a, b)), slash)
+    let unsorted = C.Featured("N", C.Feature("p", "3", C.Feature("n", "sg", C.Empty)))
+    let sorted = C.Featured("N", C.Feature("n", "sg", C.Feature("p", "3", C.Empty)))
+    let identity = Entails(Hyp(unsorted), sorted)
     expect closes_as(With(WithUnit, NL), root, root, R.UnitR)
     expect has_issue(NL, root, P.Close, P.At(D.Nil, root, P.IllFormedRoot))
-    expect closes_as(NL, identity, Entails(Hyp(slash), slash), R.Identity)
+    expect closes_as(NL, identity, Entails(Hyp(sorted), sorted), R.Identity)
 ```
 
 ## Aligning equal hypotheses
@@ -209,7 +207,7 @@ define word_location(occurrence : V.Occurrence[P.ProofNode]) : V.Location !{} =
 define align_two() : Bool !{} =
     let a = C.Atom("a")
     let leaf = Entails(Hyp(a), a)
-    let root = Entails(Combine(C.Plain, Hyp(a), Hyp(a)), C.Times(a, a))
+    let root = Entails(Combine(C.Plain, Hyp(a), Hyp(a)), C.Tensor(C.Plain, a, a))
     let step = R.Premises(R.ProductR, leaf, leaf)
     let result <- P.inspect(NL, root, P.Split(step, P.Close, P.Close))
     case result

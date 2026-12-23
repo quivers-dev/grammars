@@ -466,12 +466,12 @@ $o(a/(b \backslash a)) = 2$.
 ```qvr example
 let a = C.Atom("a")
 let b = C.Atom("b")
-let f = Hyp(C.Over(a, b))
+let f = Hyp(C.Forward(C.Plain, a, b))
 expect balance(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(b)), a)) == Balanced
 expect balance(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(a)), a)) == Unbalanced(a, 2, 1)
 expect prove(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(a)), a)) == P.Refuted
-expect count(p=b, a=C.Over(a, b)) == D.Some(-1)
-expect order(a=C.Over(a, C.Under(a, b))) == 2
+expect count(p=b, a=C.Forward(C.Plain, a, b)) == D.Some(-1)
+expect order(a=C.Forward(C.Plain, a, C.Backward(C.Plain, a, b))) == 2
 ```
 
 The [worked comparison](examples/count.qvr.md) applies the count to relative

@@ -59,8 +59,8 @@ category $B \backslash A$ yields an $A$ when preceded by a $B$, and one of
 category $A \bullet B$ is an $A$ followed by a $B$. The constructors of the
 category type, which is defined in
 [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md),
-take the result first in both divisions, so that `Over(A, B)` is $A/B$ and
-`Under(A, B)` is $B \backslash A$. The chart atoms `Fwd(A, B)` and `Bwd(A, B)`
+take the result first in both divisions, so that `Forward(Plain, A, B)` is
+$A/B$ and `Backward(Plain, A, B)` is $B \backslash A$. The chart atoms `Fwd(A, B)` and `Bwd(A, B)`
 follow the same convention.
 
 The three connectives are related by the *residuation laws*

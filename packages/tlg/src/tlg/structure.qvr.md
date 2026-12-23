@@ -476,7 +476,7 @@ of $\mathbf{1}$.
 
 ```qvr example
 let a = C.Atom("a")
-let s = Entails(Empty, C.Over(a, a))
+let s = Entails(Empty, C.Forward(C.Plain, a, a))
 expect canonical(calc=NL, s=s) == D.None
 expect canonical(calc=With(AllowEmpty, NL), s=s) == D.Some(s)
 expect canonical(calc=With(AllowEmpty, NL), s=Entails(Empty, C.One)) == D.None

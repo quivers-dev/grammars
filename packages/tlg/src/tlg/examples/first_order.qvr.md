@@ -33,7 +33,6 @@ elimination.
 ```qvr
 import std.data as D
 import categorial as C
-import grammar.features as F
 import tlg.first_order as M
 open M
 
@@ -136,18 +135,18 @@ test "plain category spellings translate alike and unsupported subcategories are
     let s = C.Atom("s")
     let first = boundary(0)
     let last = boundary(2)
-    let needed = translate(C.Over(s, n), first, last, 0)
+    let needed = translate(C.Forward(C.Plain, s, n), first, last, 0)
     let explicit = translate(C.Forward(C.Plain, s, n), first, last, 0)
-    let product = translate(C.Times(n, n), first, last, 0)
+    let product = translate(C.Tensor(C.Plain, n, n), first, last, 0)
     let tensor = translate(C.Tensor(C.Plain, n, n), first, last, 0)
-    let feature = C.Featured("n", F.Feature("number", "plural", F.Empty))
+    let feature = C.Featured("n", C.Feature("number", "plural", C.Empty))
     let restricted = C.Forward(C.Restricted("m"), s, n)
     expect needed != D.None
     expect explicit == needed
     expect product != D.None
     expect tensor == product
-    expect translate(C.Over(s, feature), first, last, 0) == D.None
-    expect translate(C.Times(n, restricted), first, last, 0) == D.None
+    expect translate(C.Forward(C.Plain, s, feature), first, last, 0) == D.None
+    expect translate(C.Tensor(C.Plain, n, restricted), first, last, 0) == D.None
 ```
 
 ## Order of quantification
@@ -238,9 +237,9 @@ test "Lambek connectives constrain the shared endpoints" =
     let det = All(Implies(span("n", five, x), span("np", four, x)))
     let verb = All(Implies(span("np", x, six), span("s", x, seven)))
     let pair = Exists(Tensor(span("n", four, x), span("np", x, six)))
-    expect translate(a=C.Over(np, n), l=four, r=five, parameters=0) == D.Some(det)
-    expect translate(a=C.Under(s, np), l=six, r=seven, parameters=0) == D.Some(verb)
-    expect translate(a=C.Times(n, np), l=four, r=six, parameters=0) == D.Some(pair)
+    expect translate(a=C.Forward(C.Plain, np, n), l=four, r=five, parameters=0) == D.Some(det)
+    expect translate(a=C.Backward(C.Plain, s, np), l=six, r=seven, parameters=0) == D.Some(verb)
+    expect translate(a=C.Tensor(C.Plain, n, np), l=four, r=six, parameters=0) == D.Some(pair)
     expect translate(a=C.Forward(C.Restricted("m"), np, n), l=four, r=five, parameters=0) == D.None
     expect translate(a=n, l=x, r=six, parameters=0) == D.None
 ```
@@ -258,7 +257,7 @@ in the result of the inner implication.
 ```qvr
 test "the two arguments of a transitive verb have distinct endpoints" =
     let np = C.Atom("np")
-    let transitive = C.Over(C.Under(C.Atom("s"), np), np)
+    let transitive = C.Forward(C.Plain, C.Backward(C.Plain, C.Atom("s"), np), np)
     let x = M.Logic.Term.var(0)
     let y = M.Logic.Term.var(1)
     let l = constant("1")
@@ -380,7 +379,7 @@ unindexed categories but violates the positional requirements of the verb.
 test "the position translation distinguishes two occurrences of np" =
     let np = C.Atom("np")
     let s = C.Atom("s")
-    let v = C.Over(C.Under(s, np), np)
+    let v = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
     let verb = Specialize(Hyp(1), boundary(3))
     let subject = Specialize(Apply(verb, Hyp(2)), boundary(0))
     let swapped = Specialize(Apply(verb, Hyp(0)), boundary(0))
@@ -399,7 +398,7 @@ test "MILL1 admits the empty proof context" =
     let a = C.Atom("a")
     let body = span("a", boundary(0), M.Logic.Term.var(0))
     let id = Generalize(Abstract(body, Hyp(0)))
-    expect check_sentence(xs=D.Nil, p=id, goal=C.Over(a, a))
+    expect check_sentence(xs=D.Nil, p=id, goal=C.Forward(C.Plain, a, a))
 ```
 
 The checks in this file accept or reject given certificates, and so they bound

@@ -36,6 +36,7 @@ $S$ as the goal category.
 ```qvr
 import tlg as T
 import tlg.chart as H
+import tlg.multimodal as M
 import std.semiring
 
 object Word : FinSet 16
@@ -186,7 +187,7 @@ deduction signature Extended
     rule borrow_mobile : node(fork(plain, X, Y)) |- rewrite(fork(plain, X, Y), fork(mobile, X, Y))
 
 lexicon Extra for Extended
-    atoms mover, locked, unit_word, empty_arg, both_readings, choice, np, projected, protected, wrong, read_pair, makes_pair
+    atoms mover, locked, unit_word, empty_arg, both_readings, choice, np, projected, protected, wrong, read_pair, makes_pair, fits, boxed_arg, unboxed_arg
     "mobile" : Lex(ModeFwd(mobile, S, N)) = mover
     "fixed" : Lex(ModeFwd(fixed, S, N)) = locked
     "unit" : Lex(Times(S, One)) = unit_word
@@ -199,6 +200,9 @@ lexicon Extra for Extended
     "bad" : Lex(Diamond(mobile, Boxed(fixed, S))) = wrong
     "pair" : Lex(Fwd(S, Times(N, A))) = read_pair
     "a" : Lex(A) = makes_pair
+    "fits" : Lex(Bwd(S, A)) = fits
+    "boxed" : Lex(Bwd(S, Boxed(mobile, Diamond(mobile, N)))) = boxed_arg
+    "unboxed" : Lex(Bwd(S, Boxed(mobile, N))) = unboxed_arg
 
 deduction Enriched[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
     extends Extended
@@ -220,7 +224,12 @@ plain fork, provided the argument occurs on the appropriate side. The fixed
 slash should still fail there. For the unary counit
 $\Diamond_m \Box_m^{\downarrow} S \vdash S$, the test varies whether the two
 modal indices agree: the entry *ok* has matching modes and derives $S$, while
-*bad* pairs a mobile diamond with a fixed box and does not.
+*bad* pairs a mobile diamond with a fixed box and does not. A box on the goal
+puts a bracket around the antecedent: *boxed* requires
+$\Box_m^{\downarrow}\Diamond_m N$, which $N$ derives because
+$\langle N \rangle^m \vdash \Diamond_m N$, and *unboxed* requires
+$\Box_m^{\downarrow} N$, which $N$ does not derive, since nothing removes the
+bracket from $\langle N \rangle^m$.
 
 ```qvr
 test "a downstream mode postulate enables just the chosen residual" =
@@ -229,6 +238,8 @@ test "a downstream mode postulate enables just the chosen residual" =
     expect not admitted(n=2, words=["Kim", "mobile"])
     expect admitted(n=1, words=["ok"])
     expect not admitted(n=1, words=["bad"])
+    expect admitted(n=2, words=["Kim", "boxed"])
+    expect not admitted(n=2, words=["Kim", "unboxed"])
 ```
 
 ## Empty subproofs
@@ -255,7 +266,9 @@ Substituting $N \vee N$ checks that the difficulty lies with the second
 disjunct.
 
 When $N \vee A$ is itself the category that a functor requires, as with *some*,
-an $N$ suffices to establish the disjunction by introduction.
+an $N$ suffices to establish the disjunction by introduction, and so does an
+$A$, through the right disjunct. *fits* requires an $A$, which $N \wedge A$
+supplies through its second conjunct.
 
 ```qvr
 test "a join on the left requires both readings of the lexical item" =
@@ -263,6 +276,8 @@ test "a join on the left requires both readings of the lexical item" =
     expect admitted(n=2, words=["also", "runs"])
     expect not admitted(n=2, words=["choice", "runs"])
     expect admitted(n=2, words=["Kim", "some"])
+    expect admitted(n=2, words=["a", "some"])
+    expect admitted(n=2, words=["both", "fits"])
 ```
 
 ## Adding exchange
@@ -298,8 +313,7 @@ assign categories without `Lex`. Application combines two nonempty spans into a
 strictly longer span, and the only unary rule maps an alias to $N$, so the
 grammar is acyclic and the
 [counting semiring](https://quivers.dev/reference/stdlib/semiring.qvr/) yields
-a finite number. Extending `Lambek` also imports currying and would require a
-policy for cyclic dependencies.
+a finite number.
 
 *Kim* can receive $N$ from a lexical entry or through `local_name`. This yields
 two derivations of *Kim runs*, each of which requires *Kim* to precede *runs*.
@@ -323,6 +337,76 @@ program count : Word -> Answer
 test "the same word can contribute through a local lexical rule" [numbers=float64] =
     expect count(sentence=["Kim", "runs"]) == 2 within 1e-9
     expect count(sentence=["runs", "Kim"]) == 0 within 1e-9
+```
+
+Composition, currying and product formation also combine spans into longer
+ones or remove a product from a category, so the grammars that extend
+`Associative`, `Lambek` and the [weighted modal rules](../multimodal.qvr.md)
+`Control` count finitely as well. In `Composed`, at each node of a bracketing of
+*Kim must see Lee* exactly one of application and composition applies, so the
+sentence has five derivations, one for each bracketing of four words, and
+*Kim see Lee* has two. In
+`Paired`, a functor that selects the product $N \bullet A$ applies to the
+product of its two arguments or, after currying, to each in turn. In `Moved`,
+each of the three rules of `Control` lets a clause with a gap meet a pronoun
+that selects $N / \Diamond\Box^{\downarrow} B$ on its left: `counit_arg` for a
+rightward functor, `perm_arg` for a leftward one, and `x_comp` for a
+rightward functor composed with a leftward functor over its result.
+
+```qvr
+deduction Composed[W = std.semiring.Counting] : Word -> Word [start=S, depth=6]
+    extends T.Associative[n <= 1]
+    atoms N, kim, must, see, lee
+    lexicon
+        "Kim" : Fwd(S, Bwd(S, N)) = kim
+        "must" : Fwd(Bwd(S, N), Bwd(S, N)) = must
+        "see" : Fwd(Bwd(S, N), N) = see
+        "Lee" : N = lee
+
+deduction Paired[W = std.semiring.Counting] : Word -> Word [start=S, depth=6]
+    extends T.Lambek[n <= 1]
+    atoms N, A, gives, kim, red
+    lexicon
+        "gives" : Fwd(S, Tns(N, A)) = gives
+        "Kim" : N = kim
+        "red" : A = red
+
+deduction Moved[W = std.semiring.Counting] : Word -> Word [start=S, depth=6]
+    extends T.NonAssociative, M.Control
+    atoms N, B, C, likes, seen, said, which, which_said
+    lexicon
+        "likes" : Fwd(N, B) = likes
+        "seen" : Bwd(N, B) = seen
+        "said" : Bwd(C, N) = said
+        "which" : Bwd(S, Fwd(N, Dia(Box(B)))) = which
+        "which-said" : Bwd(S, Fwd(C, Dia(Box(B)))) = which_said
+
+program composed : Word -> Answer
+    let chart = parse(Composed, sentence)
+    score total = chart.goal_weight()
+    return total
+
+program paired : Word -> Answer
+    let chart = parse(Paired, sentence)
+    score total = chart.goal_weight()
+    return total
+
+program moved : Word -> Answer
+    let chart = parse(Moved, sentence)
+    score total = chart.goal_weight()
+    return total
+
+test "composition, currying and structural control count their derivations" [numbers=float64] =
+    expect composed(sentence=["Kim", "must", "see", "Lee"]) == 5 within 1e-9
+    expect composed(sentence=["Kim", "see", "Lee"]) == 2 within 1e-9
+    expect composed(sentence=["Lee", "Kim", "see"]) == 0 within 1e-9
+    expect paired(sentence=["gives", "Kim", "red"]) == 2 within 1e-9
+    expect paired(sentence=["gives", "red", "Kim"]) == 0 within 1e-9
+    expect moved(sentence=["likes", "which"]) == 1 within 1e-9
+    expect moved(sentence=["seen", "which"]) == 1 within 1e-9
+    expect moved(sentence=["likes", "said", "which-said"]) == 1 within 1e-9
+    expect moved(sentence=["which", "likes"]) == 0 within 1e-9
+    expect moved(sentence=["said", "likes", "which-said"]) == 0 within 1e-9
 ```
 
 The comparisons above are made over strings. The

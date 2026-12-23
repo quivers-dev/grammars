@@ -16,6 +16,8 @@ import categorial as C
 import tlg.chart as H
 import tlg.structure as T
 import tlg.proof as P
+import categorial.category as K
+import substructural_logic.calculi as SL
 open T
 
 #! A fact ask(X, A) requests the sequent X |- A, and the reserved word query
@@ -303,18 +305,18 @@ define cases() : D.List[Sequent] !{} =
     let b = C.Atom("b")
     let c = C.Atom("c")
     let leaves <- arrangements(a, b, c)
-    let products <- sequents(leaves, D.Cons(C.Times(C.Times(a, b), c), D.Cons(C.Times(a, C.Times(b, c)), D.Nil)))
-    let forward <- arrangements(C.Over(a, b), C.Over(b, c), c)
+    let products <- sequents(leaves, D.Cons(C.Tensor(C.Plain, C.Tensor(C.Plain, a, b), c), D.Cons(C.Tensor(C.Plain, a, C.Tensor(C.Plain, b, c)), D.Nil)))
+    let forward <- arrangements(C.Forward(C.Plain, a, b), C.Forward(C.Plain, b, c), c)
     let applications <- sequents(forward, D.Cons(a, D.Nil))
-    let backward <- arrangements(c, C.Under(b, c), C.Under(a, b))
+    let backward <- arrangements(c, C.Backward(C.Plain, b, c), C.Backward(C.Plain, a, b))
     let coapplications <- sequents(backward, D.Cons(a, D.Nil))
-    let divisions = D.Cons(C.Over(a, c), D.Cons(C.Under(a, c), D.Nil))
-    let chain <- pairs(C.Over(a, b), C.Over(b, c))
+    let divisions = D.Cons(C.Forward(C.Plain, a, c), D.Cons(C.Backward(C.Plain, a, c), D.Nil))
+    let chain <- pairs(C.Forward(C.Plain, a, b), C.Forward(C.Plain, b, c))
     let compositions <- sequents(chain, divisions)
-    let cochain <- pairs(C.Under(b, c), C.Under(a, b))
+    let cochain <- pairs(C.Backward(C.Plain, b, c), C.Backward(C.Plain, a, b))
     let cocompositions <- sequents(cochain, divisions)
-    let factors <- pairs(C.Times(a, b), c)
-    let unpacked <- sequents(factors, D.Cons(C.Times(a, C.Times(b, c)), D.Cons(C.Times(C.Times(a, b), c), D.Cons(C.Times(c, C.Times(a, b)), D.Nil))))
+    let factors <- pairs(C.Tensor(C.Plain, a, b), c)
+    let unpacked <- sequents(factors, D.Cons(C.Tensor(C.Plain, a, C.Tensor(C.Plain, b, c)), D.Cons(C.Tensor(C.Plain, C.Tensor(C.Plain, a, b), c), D.Cons(C.Tensor(C.Plain, c, C.Tensor(C.Plain, a, b)), D.Nil))))
     D.concat[Sequent](D.Cons(products, D.Cons(applications, D.Cons(coapplications, D.Cons(compositions, D.Cons(cocompositions, D.Cons(unpacked, D.Nil)))))))
 ```
 
@@ -359,4 +361,213 @@ test "chart and search agree on every generated sequent in NLP" [fuel=1000000000
 
 test "chart and search agree on every generated sequent in LP" [fuel=1000000000] =
     expect lp_mismatches() == D.Nil
+```
+
+## The calculi of the Logics packages
+
+[`substructural_logic.calculi`](https://github.com/quivers-dev/logics/blob/main/packages/substructural_logic/src/substructural_logic/calculi.qvr.md)
+states $\mathbf{NL}$, $\mathbf{L}$, $\mathbf{NLP}$ and $\mathbf{LP}$ as
+deductions whose proofs are finite certificates, with association and exchange
+as structural laws, and its `verdict` answers a question about a sequent only
+after the deduction's own checker has replayed the certificate that search
+returns. `logic_formula` reads a category as a formula of that package by the
+derived fold of `Category`, with the plain mode and the named modes carried
+over and a featured atom outside the fragment, and `logic_antecedent` reads an
+antecedent as an item of the deduction. The tests require the verdict of
+`prove` to coincide with the verdict of each deduction on every generated
+sequent.
+
+```qvr
+define logic_mode(m : C.Mode) : SL.Mode !{} =
+    case m
+        C.Plain =>
+            return SL.Plain
+        C.Restricted(name) =>
+            return SL.Named(name)
+
+#! Both formulas, or None if either is missing.
+define both(a : D.Option[SL.Formula], b : D.Option[SL.Formula]) : D.Option[SL.Formula * SL.Formula] !{} =
+    case (a, b)
+        (D.Some(f), D.Some(g)) =>
+            return D.Some((f, g))
+        (D.Some(_), D.None) =>
+            return D.None
+        (D.None, _) =>
+            return D.None
+
+#! The formula of a category, or None for a category with a feature bundle.
+define logic_formula(x : C.Category) : D.Option[SL.Formula] !{} =
+    K.Categories.Category.fold[D.Option[SL.Formula]](atom, featured, forward, backward, tensor, diamond, boxed, one, meet, join, x)
+where
+    define atom(name : String) : D.Option[SL.Formula] !{} =
+        return D.Some(SL.Atom(name))
+    define featured(fields : String * C.Bundle) : D.Option[SL.Formula] !{} =
+        return D.None
+    define forward(fields : C.Mode * D.Option[SL.Formula] * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (m, a, b) = fields
+        let mode <- logic_mode(m)
+        let p <- both(a, b)
+        case p
+            D.Some((f, g)) =>
+                return D.Some(SL.Slash(SL.Rightward, mode, f, g))
+            D.None =>
+                return D.None
+    define backward(fields : C.Mode * D.Option[SL.Formula] * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (m, a, b) = fields
+        let mode <- logic_mode(m)
+        let p <- both(a, b)
+        case p
+            D.Some((f, g)) =>
+                return D.Some(SL.Slash(SL.Leftward, mode, f, g))
+            D.None =>
+                return D.None
+    define tensor(fields : C.Mode * D.Option[SL.Formula] * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (m, a, b) = fields
+        let mode <- logic_mode(m)
+        let p <- both(a, b)
+        case p
+            D.Some((f, g)) =>
+                return D.Some(SL.Times(mode, f, g))
+            D.None =>
+                return D.None
+    define diamond(fields : C.Mode * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (m, a) = fields
+        let mode <- logic_mode(m)
+        case a
+            D.Some(f) =>
+                return D.Some(SL.Diamond(mode, f))
+            D.None =>
+                return D.None
+    define boxed(fields : C.Mode * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (m, a) = fields
+        let mode <- logic_mode(m)
+        case a
+            D.Some(f) =>
+                return D.Some(SL.Box(mode, f))
+            D.None =>
+                return D.None
+    define one(nothing : Unit) : D.Option[SL.Formula] !{} =
+        return D.Some(SL.One)
+    define meet(fields : D.Option[SL.Formula] * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (a, b) = fields
+        let p <- both(a, b)
+        case p
+            D.Some((f, g)) =>
+                return D.Some(SL.Meet(f, g))
+            D.None =>
+                return D.None
+    define join(fields : D.Option[SL.Formula] * D.Option[SL.Formula]) : D.Option[SL.Formula] !{} =
+        let (a, b) = fields
+        let p <- both(a, b)
+        case p
+            D.Some((f, g)) =>
+                return D.Some(SL.Join(f, g))
+            D.None =>
+                return D.None
+
+#! The item of an antecedent in the deduction G, or None when a hypothesis has
+#! no formula.
+define logic_antecedent(module G : Deduction[W = std.semiring.Boolean] extends SL.Core, x : Structure) : D.Option[G.Item] !{} =
+    case x
+        Empty =>
+            return D.Some(G.empty)
+        Hyp(a) =>
+            let f <- logic_formula(a)
+            case f
+                D.Some(g) =>
+                    return D.Some(G.hyp(g))
+                D.None =>
+                    return D.None
+        Combine(m, l, r) =>
+            let left <- logic_antecedent(G, l)
+            let right <- logic_antecedent(G, r)
+            let mode <- logic_mode(m)
+            case (left, right)
+                (D.Some(u), D.Some(v)) =>
+                    return D.Some(G.node(mode, u, v))
+                (D.Some(_), D.None) =>
+                    return D.None
+                (D.None, _) =>
+                    return D.None
+        Bracket(m, inner) =>
+            let y <- logic_antecedent(G, inner)
+            let mode <- logic_mode(m)
+            case y
+                D.Some(u) =>
+                    return D.Some(G.bracket(mode, u))
+                D.None =>
+                    return D.None
+
+#! The verdict of the deduction G on a sequent: a proof whose certificate
+#! replays, a refutation, or no verdict.
+define logic_verdict(module G : Deduction[W = std.semiring.Boolean] extends SL.Core, s : Sequent) : D.Option[Bool] !{} =
+    let Entails(x, a) = s
+    let g <- logic_antecedent(G, x)
+    let c <- logic_formula(a)
+    case (g, c)
+        (D.Some(item), D.Some(f)) =>
+            let v <- SL.verdict(G, item, f)
+            case v
+                SL.Proved =>
+                    return D.Some(true)
+                SL.Refuted =>
+                    return D.Some(false)
+                SL.Invalid =>
+                    return D.None
+                SL.Incomplete =>
+                    return D.None
+                SL.Rejected =>
+                    return D.None
+        (D.Some(_), D.None) =>
+            return D.None
+        (D.None, _) =>
+            return D.None
+
+define nl_logic_differs(s : Sequent) : Bool !{} =
+    let logic <- logic_verdict(SL.NL, s)
+    let search <- searched(NL, s)
+    disagree(logic, search)
+
+define l_logic_differs(s : Sequent) : Bool !{} =
+    let logic <- logic_verdict(SL.L, s)
+    let search <- searched(With(Associate(C.Plain), NL), s)
+    disagree(logic, search)
+
+define nlp_logic_differs(s : Sequent) : Bool !{} =
+    let logic <- logic_verdict(SL.NLP, s)
+    let search <- searched(With(Exchange(C.Plain), NL), s)
+    disagree(logic, search)
+
+define lp_logic_differs(s : Sequent) : Bool !{} =
+    let logic <- logic_verdict(SL.LP, s)
+    let search <- searched(With(Exchange(C.Plain), With(Associate(C.Plain), NL)), s)
+    disagree(logic, search)
+
+define nl_logic_mismatches() : D.List[Sequent] !{} =
+    let all <- cases()
+    D.filter[Sequent](nl_logic_differs, all)
+
+define l_logic_mismatches() : D.List[Sequent] !{} =
+    let all <- cases()
+    D.filter[Sequent](l_logic_differs, all)
+
+define nlp_logic_mismatches() : D.List[Sequent] !{} =
+    let all <- cases()
+    D.filter[Sequent](nlp_logic_differs, all)
+
+define lp_logic_mismatches() : D.List[Sequent] !{} =
+    let all <- cases()
+    D.filter[Sequent](lp_logic_differs, all)
+
+test "the Logics deductions and search agree on every generated sequent in NL" [fuel=1000000000] =
+    expect nl_logic_mismatches() == D.Nil
+
+test "the Logics deductions and search agree on every generated sequent in L" [fuel=1000000000] =
+    expect l_logic_mismatches() == D.Nil
+
+test "the Logics deductions and search agree on every generated sequent in NLP" [fuel=1000000000] =
+    expect nlp_logic_mismatches() == D.Nil
+
+test "the Logics deductions and search agree on every generated sequent in LP" [fuel=1000000000] =
+    expect lp_logic_mismatches() == D.Nil
 ```

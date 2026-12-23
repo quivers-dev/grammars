@@ -1,6 +1,6 @@
 ---
 title: "Finding and checking a proof"
-description: "Proof certificates with functions that replay, inspect, and search for them, including search with a per-branch contraction budget."
+description: "Search, replay and inspection of proofs in a calculus given as a value, including search with a per-branch contraction budget."
 ---
 
 Deciding whether a sequent is derivable and checking that a given derivation of it is correct have different costs. Deciding derivability in the associative Lambek

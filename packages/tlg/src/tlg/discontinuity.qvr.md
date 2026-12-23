@@ -65,9 +65,9 @@ export family Operator : Type deriving (Eq, Show)
 export define arrow(op : Operator, result : C.Category, argument : C.Category) : C.Category !{} =
     case op
         Prefixation =>
-            return C.Over(result, argument)
+            return C.Forward(C.Plain, result, argument)
         Suffixation =>
-            return C.Under(result, argument)
+            return C.Backward(C.Plain, result, argument)
         Extraction =>
             return C.Forward(C.Restricted("tlg.gap"), result, argument)
         Infixation =>
@@ -75,9 +75,9 @@ export define arrow(op : Operator, result : C.Category, argument : C.Category) :
 
 define parts(a : C.Category) : D.Option[Operator * C.Category * C.Category] !{} =
     case a
-        C.Over(x, y) =>
+        C.Forward(C.Plain, x, y) =>
             return D.Some((Prefixation, x, y))
-        C.Under(x, y) =>
+        C.Backward(C.Plain, x, y) =>
             return D.Some((Suffixation, x, y))
         C.Forward(C.Restricted("tlg.gap"), x, y) =>
             return D.Some((Extraction, x, y))
@@ -92,7 +92,7 @@ define admitted(a : C.Category) : Bool !{} =
             return true
         C.Featured(_, _) =>
             return true
-        C.Times(x, y) =>
+        C.Tensor(C.Plain, x, y) =>
             let l <- admitted(x)
             let r <- admitted(y)
             return l && r
@@ -349,10 +349,10 @@ define merge(p : Derivation, x : Reading, y : Reading) : D.Option[Reading] !{} =
         Pair(_, _) if ok =>
             let joined <- D.append[Marker](f, arg)
             let xs <- reduce(D.Nil, joined)
-            return D.Some(Labeled(C.Times(a, b), xs))
+            return D.Some(Labeled(C.Tensor(C.Plain, a, b), xs))
         Unpack(_, i, j, _) if ok =>
             case a
-                C.Times(l, r) =>
+                C.Tensor(C.Plain, l, r) =>
                     let changed <- splice(i, l, j, r, f, arg)
                     case changed
                         D.Some(joined) =>
@@ -444,7 +444,7 @@ reuses occurrence 0 and is rejected even though the types fit.
 ```qvr example
 let a = C.Atom("a")
 let b = C.Atom("b")
-expect infer(p=Use(Assume(0, C.Over(a, b)), Assume(0, b))) == D.None
+expect infer(p=Use(Assume(0, C.Forward(C.Plain, a, b)), Assume(0, b))) == D.None
 ```
 
 The [lexical charts](displacement.qvr.md) recognize strings with these two

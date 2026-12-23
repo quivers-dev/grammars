@@ -133,7 +133,7 @@ is the infix $\mathit{noun} \downarrow S$.
 ```qvr
 deduction Idiom[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
     extends D.SplitLexicon, D.Intercalation
-    atoms N, start_word, end_word, name, noun, middle, distractor
+    atoms N, Z, start_word, end_word, name, noun, middle, distractor, filler
     lexicon
         "left" : Initial(Extract(S, N)) = start_word
         "right" : Final(Extract(S, N)) = end_word
@@ -142,8 +142,21 @@ deduction Idiom[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
         "B" : Final(noun) = end_word
         "inside" : Infix(S, noun) = middle
         "other" : noun = distractor
+        "outer" : Initial(Extract(Extract(S, Z), N)) = start_word
+        "closing" : Final(Extract(Extract(S, Z), N)) = end_word
+        "opening" : Initial(N) = start_word
+        "ending" : Final(N) = end_word
+        "z" : Z = filler
 
 define idiom(words : String[Fin 3]) : Bool !{} =
+    let goals <- Idiom.goals(words, Idiom.weighted_nil)
+    case goals
+        Idiom.weighted_cons(_, yes, _) =>
+            return yes
+        Idiom.weighted_nil =>
+            return false
+
+define nested(words : String[Fin 5]) : Bool !{} =
     let goals <- Idiom.goals(words, Idiom.weighted_nil)
     case goals
         Idiom.weighted_cons(_, yes, _) =>
@@ -163,6 +176,20 @@ test "extraction wraps an argument and infixation wraps the functor" =
     expect not idiom(words=["left", "other", "right"])
     expect not idiom(words=["Kim", "left", "right"])
     expect not idiom(words=["left", "inside", "B"])
+```
+
+When the argument of an extract is itself discontinuous, its separator stays
+open in the result. In *outer opening z ending closing*, the pair *outer ...
+closing* has the type $(S \uparrow Z) \uparrow N$ and wraps the pair *opening
+... ending* of type $N$, which leaves the gap around *z*, and the result
+$S \uparrow Z$ then wraps *z*. The rule `open_extraction` thus has to place
+the separator of its result at the separator of the inner pair. Moving *z*
+outside the inner pair leaves no gap for it to fill.
+
+```qvr
+test "an open extraction keeps the separator of a discontinuous argument" =
+    expect nested(words=["outer", "opening", "z", "ending", "closing"])
+    expect not nested(words=["outer", "z", "opening", "ending", "closing"])
 ```
 
 The three grammars exercise the rules of the lexical chart with one open

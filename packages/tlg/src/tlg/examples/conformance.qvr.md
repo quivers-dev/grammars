@@ -37,7 +37,6 @@ a failure of `witnessed`.
 import std.data as D
 import categorial as C
 import categorial.notation as N
-import grammar.features as F
 import tlg.structure as T
 import tlg.rules as R
 import tlg.proof as P
@@ -78,8 +77,8 @@ argument requirement.
 test "application checks direction and consumes exactly one argument" =
     let a = C.Atom("a")
     let b = C.Atom("b")
-    let f = Hyp(C.Over(a, b))
-    let g = Hyp(C.Under(a, b))
+    let f = Hyp(C.Forward(C.Plain, a, b))
+    let g = Hyp(C.Backward(C.Plain, a, b))
     expect proved(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(b)), a))
     expect proved(calc=NL, s=Entails(Combine(C.Plain, Hyp(b), g), a))
     expect P.prove(calc=NL, s=Entails(Combine(C.Plain, Hyp(b), f), a)) == P.Refuted
@@ -103,9 +102,9 @@ refuted.
 test "both type liftings require hypothetical reasoning even in NL" =
     let a = C.Atom("a")
     let b = C.Atom("b")
-    expect proved(calc=NL, s=Entails(Hyp(a), C.Over(b, C.Under(b, a))))
-    expect proved(calc=NL, s=Entails(Hyp(a), C.Under(b, C.Over(b, a))))
-    expect P.prove(calc=NL, s=Entails(Hyp(a), C.Over(b, C.Over(b, a)))) == P.Refuted
+    expect proved(calc=NL, s=Entails(Hyp(a), C.Forward(C.Plain, b, C.Backward(C.Plain, b, a))))
+    expect proved(calc=NL, s=Entails(Hyp(a), C.Backward(C.Plain, b, C.Forward(C.Plain, b, a))))
+    expect P.prove(calc=NL, s=Entails(Hyp(a), C.Forward(C.Plain, b, C.Forward(C.Plain, b, a)))) == P.Refuted
 ```
 
 To compose $a/b$ with $b/c$, the hypothetical $c$ must combine first with
@@ -119,13 +118,13 @@ test "association licenses harmonic composition without changing order" =
     let a = C.Atom("a")
     let b = C.Atom("b")
     let c = C.Atom("c")
-    let f = Hyp(C.Over(a, b))
-    let g = Hyp(C.Over(b, c))
-    let s = Entails(Combine(C.Plain, f, g), C.Over(a, c))
+    let f = Hyp(C.Forward(C.Plain, a, b))
+    let g = Hyp(C.Forward(C.Plain, b, c))
+    let s = Entails(Combine(C.Plain, f, g), C.Forward(C.Plain, a, c))
     let assoc = With(Associate(C.Plain), NL)
     expect P.prove(calc=NL, s=s) == P.Refuted
     expect proved(calc=assoc, s=s)
-    expect P.prove(calc=assoc, s=Entails(Combine(C.Plain, g, f), C.Over(a, c))) == P.Refuted
+    expect P.prove(calc=assoc, s=Entails(Combine(C.Plain, g, f), C.Forward(C.Plain, a, c))) == P.Refuted
 ```
 
 ## Products and structure
@@ -143,9 +142,9 @@ test "product respects association and permutation independently" =
     let a = C.Atom("a")
     let b = C.Atom("b")
     let c = C.Atom("c")
-    let pair = C.Times(a, b)
-    let rebracket = Entails(Hyp(C.Times(pair, c)), C.Times(a, C.Times(b, c)))
-    let permute = Entails(Hyp(pair), C.Times(b, a))
+    let pair = C.Tensor(C.Plain, a, b)
+    let rebracket = Entails(Hyp(C.Tensor(C.Plain, pair, c)), C.Tensor(C.Plain, a, C.Tensor(C.Plain, b, c)))
+    let permute = Entails(Hyp(pair), C.Tensor(C.Plain, b, a))
     let assoc = With(Associate(C.Plain), NL)
     let nlp = With(Exchange(C.Plain), NL)
     expect P.prove(calc=NL, s=rebracket) == P.Refuted
@@ -171,13 +170,13 @@ test "ordinary L refuses empty hypotheses even inside a nonempty goal" =
     let b = C.Atom("b")
     let l = With(Associate(C.Plain), NL)
     let star = With(AllowEmpty, l)
-    let empty_goal = Entails(Empty, C.Under(a, a))
-    let nested = Entails(Hyp(C.Under(b, C.Under(a, a))), b)
+    let empty_goal = Entails(Empty, C.Backward(C.Plain, a, a))
+    let nested = Entails(Hyp(C.Backward(C.Plain, b, C.Backward(C.Plain, a, a))), b)
     expect P.prove(calc=l, s=empty_goal) == P.Invalid
     expect proved(calc=star, s=empty_goal)
     expect P.prove(calc=l, s=nested) == P.Refuted
     expect proved(calc=star, s=nested)
-    expect proved(calc=star, s=Entails(Hyp(a), C.Times(C.Over(b, b), a)))
+    expect proved(calc=star, s=Entails(Hyp(a), C.Tensor(C.Plain, C.Forward(C.Plain, b, b), a)))
 ```
 
 Adding `AllowEmpty` licenses empty antecedents, while adding `WithUnit` also
@@ -195,8 +194,8 @@ test "the unit admits the empty antecedent, but the empty antecedent does not ad
     let sequent = Entails(Empty, C.One)
     expect P.prove(calc=With(AllowEmpty, l), s=sequent) == P.Invalid
     expect proved(calc=unital, s=sequent)
-    expect proved(calc=unital, s=Entails(Hyp(C.Times(C.One, a)), a))
-    expect proved(calc=unital, s=Entails(Hyp(a), C.Times(a, C.One)))
+    expect proved(calc=unital, s=Entails(Hyp(C.Tensor(C.Plain, C.One, a)), a))
+    expect proved(calc=unital, s=Entails(Hyp(a), C.Tensor(C.Plain, a, C.One)))
     expect P.prove(calc=unital, s=Entails(Hyp(a), C.One)) == P.Refuted
 
 test "rule enumeration presupposes a sequent that the entry points have validated" =
@@ -227,7 +226,7 @@ test "brackets protect boundaries and distinguish diamond from its right adjoint
     let m = C.Restricted("island")
     let n = C.Restricted("quote")
     let calc = With(UnaryMode(m), With(UnaryMode(n), With(Associate(C.Plain), NL)))
-    let f = Hyp(C.Over(a, b))
+    let f = Hyp(C.Forward(C.Plain, a, b))
     expect proved(calc=calc, s=Entails(Hyp(C.Diamond(m, C.Boxed(m, a))), a))
     expect proved(calc=calc, s=Entails(Hyp(a), C.Boxed(m, C.Diamond(m, a))))
     expect P.prove(calc=calc, s=Entails(Hyp(a), C.Diamond(m, C.Boxed(m, a)))) == P.Refuted
@@ -273,7 +272,7 @@ test "only marked structural subtrees may cross the controlled boundary" =
     let b = C.Atom("b")
     let m = C.Restricted("move")
     let calc = marked_exchange(C.Plain, m, With(UnaryMode(m), NL))
-    let f = Hyp(C.Over(a, b))
+    let f = Hyp(C.Forward(C.Plain, a, b))
     expect proved(calc=calc, s=Entails(Combine(C.Plain, Bracket(m, Hyp(C.Boxed(m, b))), f), a))
     expect P.prove(calc=calc, s=Entails(Combine(C.Plain, Hyp(b), f), a)) == P.Refuted
     expect P.prove(calc=calc, s=Entails(Combine(C.Plain, Bracket(m, Hyp(b)), f), a)) == P.Refuted
@@ -301,19 +300,19 @@ test "the weighted control rules have distinct structural premises" =
     let before = Fork(C.Plain, Mark(m, Slot(0)), Slot(1))
     let after = Fork(C.Plain, Slot(1), Mark(m, Slot(0)))
     let mobile = With(Postulate(after, before), base)
-    let f = Hyp(N.category([| "A" / "B" |]))
-    let g = Hyp(N.category([| "A" \ "C" |]))
-    let left = Hyp(N.category([| "B" \ "A" |]))
+    let f = Hyp([| "A" / "B" |])
+    let g = Hyp([| "A" \ "C" |])
+    let left = Hyp([| "B" \ "A" |])
     let hole = C.Diamond(m, C.Boxed(m, C.Atom("B")))
-    let target = C.Over(C.Atom("A"), hole)
+    let target = C.Forward(C.Plain, C.Atom("A"), hole)
     let combined = Combine(C.Plain, f, g)
-    let crossing = Entails(combined, C.Over(C.Atom("C"), hole))
+    let crossing = Entails(combined, C.Forward(C.Plain, C.Atom("C"), hole))
     expect proved(calc=base, s=Entails(f, target))
     expect P.prove(calc=base, s=Entails(left, target)) == P.Refuted
     expect proved(calc=mobile, s=Entails(left, target))
     expect P.prove(calc=base, s=crossing) == P.Refuted
     expect proved(calc=mobile, s=crossing)
-    expect P.prove(calc=mobile, s=Entails(combined, C.Over(C.Atom("C"), C.Atom("B")))) == P.Refuted
+    expect P.prove(calc=mobile, s=Entails(combined, C.Forward(C.Plain, C.Atom("C"), C.Atom("B")))) == P.Refuted
 ```
 
 ## Additive and multiplicative branching
@@ -335,7 +334,7 @@ test "the additives share context and product splits it" =
     expect proved(calc=calc, s=Entails(Hyp(C.Join(a, b)), C.Join(b, a)))
     expect P.prove(calc=calc, s=Entails(Hyp(C.Join(a, b)), a)) == P.Refuted
     expect P.prove(calc=calc, s=Entails(Hyp(a), C.Meet(a, b))) == P.Refuted
-    expect P.prove(calc=calc, s=Entails(Hyp(a), C.Times(a, a))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Hyp(a), C.Tensor(C.Plain, a, a))) == P.Refuted
     expect P.prove(calc=NL, s=Entails(Hyp(a), C.Join(a, b))) == P.Invalid
 ```
 
@@ -353,7 +352,7 @@ test "weakening, expansion and contraction act in their declared directions" =
     let b = C.Atom("b")
     let sequent = Entails(Combine(C.Plain, Hyp(a), Hyp(b)), a)
     let repeat = Entails(Combine(C.Plain, Hyp(a), Hyp(a)), a)
-    let copy = Entails(Hyp(a), C.Times(a, a))
+    let copy = Entails(Hyp(a), C.Tensor(C.Plain, a, a))
     let contraction = With(Contract(C.Plain), NL)
     expect P.prove(calc=NL, s=sequent) == P.Refuted
     expect proved(calc=With(Weaken(C.Right, C.Plain), NL), s=sequent)
@@ -370,16 +369,16 @@ test "a refuted premise refutes a two-premise step and an exhausted budget leave
     let c = C.Atom("c")
     let d = C.Atom("d")
     let calc = With(AllowEmpty, With(Contract(C.Plain), NL))
-    let open_factor = C.Over(a, b)
+    let open_factor = C.Forward(C.Plain, a, b)
     let refuted_factor = c
-    let proved_factor = C.Over(c, c)
-    expect P.prove(calc=calc, s=Entails(Empty, C.Times(open_factor, refuted_factor))) == P.Refuted
-    expect P.prove(calc=calc, s=Entails(Empty, C.Times(open_factor, C.Over(d, b)))) == P.Incomplete
-    expect P.prove(calc=calc, s=Entails(Empty, C.Times(open_factor, proved_factor))) == P.Incomplete
-    expect P.prove(calc=calc, s=Entails(Empty, C.Times(refuted_factor, open_factor))) == P.Refuted
-    expect P.prove(calc=calc, s=Entails(Empty, C.Times(proved_factor, d))) == P.Refuted
-    expect P.prove(calc=calc, s=Entails(Empty, C.Times(proved_factor, open_factor))) == P.Incomplete
-    expect witnessed(calc=calc, s=Entails(Empty, C.Times(proved_factor, C.Over(d, d))), limit=0)
+    let proved_factor = C.Forward(C.Plain, c, c)
+    expect P.prove(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, open_factor, refuted_factor))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, open_factor, C.Forward(C.Plain, d, b)))) == P.Incomplete
+    expect P.prove(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, open_factor, proved_factor))) == P.Incomplete
+    expect P.prove(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, refuted_factor, open_factor))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, proved_factor, d))) == P.Refuted
+    expect P.prove(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, proved_factor, open_factor))) == P.Incomplete
+    expect witnessed(calc=calc, s=Entails(Empty, C.Tensor(C.Plain, proved_factor, C.Forward(C.Plain, d, d))), limit=0)
 ```
 
 ## A certificate written by hand
@@ -394,7 +393,7 @@ test "a changed goal or a fabricated subproof fails replay" =
     let b = C.Atom("b")
     let rule = R.Premises(R.DivisionL(C.Right, Here), Entails(Hyp(b), b), Entails(Hyp(a), a))
     let proof = P.Split(rule, P.Close, P.Close)
-    let antecedent = Combine(C.Plain, Hyp(C.Over(a, b)), Hyp(b))
+    let antecedent = Combine(C.Plain, Hyp(C.Forward(C.Plain, a, b)), Hyp(b))
     expect P.check(calc=NL, s=Entails(antecedent, a), proof=proof)
     expect not P.check(calc=NL, s=Entails(antecedent, b), proof=proof)
     expect not P.check(calc=NL, s=Entails(antecedent, a), proof=P.Apply(rule, P.Close))
@@ -423,7 +422,7 @@ define read_proof(calc : Calculus, s : Sequent, terms : D.List[L.Lambda.Term]) :
 test "division introduction shifts free variables before abstraction" =
     let a = C.Atom("a")
     let b = C.Atom("b")
-    let lifted = Entails(Hyp(a), C.Over(b, C.Under(b, a)))
+    let lifted = Entails(Hyp(a), C.Forward(C.Plain, b, C.Backward(C.Plain, b, a)))
     let x = L.Lambda.Term.var(0)
     let y = L.Lambda.Term.var(1)
     expect read_proof(calc=NL, s=lifted, terms=D.Cons(x, D.Nil)) == D.Some(L.Lam(L.App(x, y)))
@@ -440,9 +439,9 @@ test "composition binds the argument of the second function" =
     let a = C.Atom("a")
     let b = C.Atom("b")
     let c = C.Atom("c")
-    let fs = Hyp(C.Over(a, b))
-    let gs = Hyp(C.Over(b, c))
-    let s = Entails(Combine(C.Plain, fs, gs), C.Over(a, c))
+    let fs = Hyp(C.Forward(C.Plain, a, b))
+    let gs = Hyp(C.Forward(C.Plain, b, c))
+    let s = Entails(Combine(C.Plain, fs, gs), C.Forward(C.Plain, a, c))
     let f = L.Const("f", L.Unknown("f"))
     let g = L.Const("g", L.Unknown("g"))
     let x = L.Lambda.Term.var(0)
@@ -462,7 +461,7 @@ test "a discharged gap can be medial, an ordinary slash cannot" =
     let np = C.Atom("np")
     let s = C.Atom("s")
     let adj = C.Atom("adj")
-    let verb = C.Over(C.Over(C.Under(s, np), adj), np)
+    let verb = C.Forward(C.Plain, C.Forward(C.Plain, C.Backward(C.Plain, s, np), adj), np)
     let clause = G.Use(G.Use(G.Use(G.Assume(1, verb), G.Assume(3, np)), G.Assume(2, adj)), G.Assume(0, np))
     let goal = C.Forward(C.Restricted("tlg.gap"), s, np)
     let expected = G.Labeled(goal, D.Cons(G.Token(0, np), D.Cons(G.Token(1, verb), D.Cons(G.Token(2, adj), D.Nil))))
@@ -509,15 +508,15 @@ assumption of the unit is rejected.
 test "a labeled proof tracks occurrences, discharges and product substitution" =
     let x = C.Atom("x")
     let y = C.Atom("y")
-    let f = C.Over(x, y)
-    let pair = C.Times(f, y)
+    let f = C.Forward(C.Plain, x, y)
+    let pair = C.Tensor(C.Plain, f, y)
     let body = G.Use(G.Assume(1, f), G.Assume(2, y))
     let source = G.Assume(3, pair)
     expect G.infer(p=G.Unpack(source, 1, 2, body)) == D.Some(G.Labeled(x, D.Cons(G.Token(3, pair), D.Nil)))
     expect G.infer(p=G.Unpack(source, 2, 1, body)) == D.None
     expect G.infer(p=G.Pair(G.Assume(1, f), G.Assume(2, y))) == D.Some(G.Labeled(pair, D.Cons(G.Token(1, f), D.Cons(G.Token(2, y), D.Nil))))
     expect G.infer(p=G.Abstract(G.Prefixation, 2, body)) == D.Some(G.Labeled(f, D.Cons(G.Token(1, f), D.Nil)))
-    expect G.infer(p=G.Abstract(G.Suffixation, 1, body)) == D.Some(G.Labeled(C.Under(x, f), D.Cons(G.Token(2, y), D.Nil)))
+    expect G.infer(p=G.Abstract(G.Suffixation, 1, body)) == D.Some(G.Labeled(C.Backward(C.Plain, x, f), D.Cons(G.Token(2, y), D.Nil)))
     expect G.infer(p=G.Abstract(G.Extraction, 1, G.Assume(1, f))) == D.None
     expect G.infer(p=G.Use(G.Assume(1, f), G.Assume(1, y))) == D.None
     expect G.infer(p=G.Use(G.Assume(1, f), G.Assume(2, x))) == D.None
@@ -526,17 +525,19 @@ test "a labeled proof tracks occurrences, discharges and product substitution" =
 
 ## The boundary of the formula language
 
-Since `Forward(Plain, a, b)` and `Over(a, b)` represent the same category,
-identity should relate the two. A mode other than the plain one requires a
+Since two orders of the pairs of a feature bundle describe the same category,
+identity should relate them. A mode other than the plain one requires a
 declaration even when it could first appear in a premise introduced by a
 structural rule.
 
 ```qvr
-test "plain notational variants normalize and undeclared modes stay unavailable" =
+test "orders of a bundle normalize and undeclared modes stay unavailable" =
     let a = C.Atom("a")
     let b = C.Atom("b")
     let m = C.Restricted("i")
-    let s = Entails(Hyp(C.Forward(C.Plain, a, b)), C.Over(a, b))
+    let unsorted = C.Featured("N", C.Feature("p", "3", C.Feature("n", "sg", C.Empty)))
+    let sorted = C.Featured("N", C.Feature("n", "sg", C.Feature("p", "3", C.Empty)))
+    let s = Entails(Hyp(unsorted), sorted)
     expect P.prove(calc=NL, s=s) == P.Proved(P.Close)
     expect P.prove(calc=With(Link(C.Plain, m), NL), s=s) == P.Invalid
     expect P.prove(calc=With(Contract(m), NL), s=s) == P.Invalid
@@ -556,8 +557,8 @@ identity function.
 test "product, exchange and meet preserve lexical assignments" =
     let a = C.Atom("a")
     let b = C.Atom("b")
-    let pair = C.Times(a, b)
-    let s = Entails(Hyp(pair), C.Times(b, a))
+    let pair = C.Tensor(C.Plain, a, b)
+    let s = Entails(Hyp(pair), C.Tensor(C.Plain, b, a))
     let u = L.Const("u", L.Unknown("p"))
     let v = L.Const("v", L.Unknown("q"))
     expect read_proof(calc=With(Exchange(C.Plain), NL), s=s, terms=D.Cons(u, D.Nil)) == D.Some(L.Pair(L.Snd(u), L.Fst(u)))
@@ -601,7 +602,7 @@ test "a structural postulate can move a marked constituent across just one sibli
     let l = Fork(C.Plain, Mark(m, Slot(0)), Slot(1))
     let r = Fork(C.Plain, Slot(1), Mark(m, Slot(0)))
     let start = Combine(C.Plain, Bracket(m, Hyp(C.Boxed(m, a))), Hyp(b))
-    let goal = Entails(start, C.Times(b, a))
+    let goal = Entails(start, C.Tensor(C.Plain, b, a))
     let base = With(UnaryMode(m), NL)
     let calc = With(Postulate(l, r), base)
     let f = L.Const("f", L.Unknown("e"))
@@ -625,8 +626,8 @@ is repeated on both sides of the turnstile.
 ```qvr
 test "compatible lexical features do not prove an identity" =
     let n = C.Atom("N")
-    let sg = C.Featured("N", F.Feature("num", "sg", F.Empty))
-    let bad = C.Featured("N", F.Feature("num", "sg", F.Feature("num", "pl", F.Empty)))
+    let sg = C.Featured("N", C.Feature("num", "sg", C.Empty))
+    let bad = C.Featured("N", C.Feature("num", "sg", C.Feature("num", "pl", C.Empty)))
     expect C.matches(left=n, right=sg)
     expect P.prove(calc=NL, s=Entails(Hyp(sg), n)) == P.Refuted
     expect P.prove(calc=NL, s=Entails(Hyp(bad), bad)) == P.Invalid

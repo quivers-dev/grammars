@@ -28,11 +28,28 @@ def _count(atom: str, formula: Formula) -> int:
     return _count(atom, left) + sign * _count(atom, right)
 
 
+_CONSTRUCTORS = {"Over": "Forward", "Under": "Backward", "Times": "Tensor"}
+
+
 def _render(formula: Formula) -> str:
+    """Write a formula as a category at the plain mode.
+
+    Parameters
+    ----------
+    formula
+        An atom, or a connective tag of ``_CONSTRUCTORS`` with two subformulas.
+
+    Returns
+    -------
+    str
+        The QVR term built from ``C.Forward``, ``C.Backward`` and ``C.Tensor``
+        at ``C.Plain``.
+    """
     if isinstance(formula, str):
         return formula
     connective, left, right = formula
-    return f"C.{connective}({_render(left)}, {_render(right)})"
+    name = _CONSTRUCTORS[connective]
+    return f"C.{name}(C.Plain, {_render(left)}, {_render(right)})"
 
 
 def _compound() -> Iterator[Formula]:

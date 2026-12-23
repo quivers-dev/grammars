@@ -65,8 +65,8 @@ The table below links each public module with its role. A client supplies the at
 | [`tlg.multimodal`](src/tlg/multimodal.qvr.md) | Compiles three patterns of modal structural control into weighted forward rules, so derivations with non-peripheral gaps can be counted. |
 | [`tlg.structure`](src/tlg/structure.qvr.md) | Calculi as lists of structural permissions added to NL, structured sequents with modes and brackets, and their validation. |
 | [`tlg.postulate`](src/tlg/postulate.qvr.md) | Matches a structural postulate against an antecedent, returning the rewritten structure and the permutation of lexical meanings. |
-| [`tlg.rules`](src/tlg/rules.qvr.md) | One enumeration of cut-free rule instances for multimodal Lambek sequents, consulted by both proof search and certificate checking. |
-| [`tlg.proof`](src/tlg/proof.qvr.md) | Proof certificates with functions that replay, inspect, and search for them, including search with a per-branch contraction budget. |
+| [`tlg.rules`](src/tlg/rules.qvr.md) | Cut-free rule instances for a multimodal calculus given as a value with its structural postulates, consulted by both proof search and certificate checking. |
+| [`tlg.proof`](src/tlg/proof.qvr.md) | Search, replay and inspection of proofs in a calculus given as a value, including search with a per-branch contraction budget. |
 | [`tlg.semantics`](src/tlg/semantics.qvr.md) | Computes the lambda term that a checked certificate assigns to its sequent, tracking hypotheses through structural and logical steps. |
 | [`tlg.discontinuity`](src/tlg/discontinuity.qvr.md) | Checks labeled natural deductions in the style of Hepple, whose four implications let abstraction leave a medial gap. |
 | [`tlg.displacement`](src/tlg/displacement.qvr.md) | Two lexical charts for the displacement calculus: wrapping around a single separator, and recognition of a permutation closure. |
@@ -80,7 +80,8 @@ The modules fall into four groups, according to the task they serve, as the tabl
 | Task | Modules |
 |---|---|
 | Deciding whether a lexicon derives a string under a given logic | [`tlg`](src/tlg.qvr.md), [`tlg.chart`](src/tlg/chart.qvr.md), [`tlg.multimodal`](src/tlg/multimodal.qvr.md) |
-| Deciding whether a sequent is derivable and checking a given proof | [`tlg.structure`](src/tlg/structure.qvr.md), [`tlg.postulate`](src/tlg/postulate.qvr.md), [`tlg.rules`](src/tlg/rules.qvr.md), [`tlg.proof`](src/tlg/proof.qvr.md), [`tlg.count`](src/tlg/count.qvr.md) |
+| Deciding whether a sequent is derivable in NL, L, NLP or LP | the deductions of `substructural_logic.calculi`, compared with search in the [agreement example](src/tlg/examples/agreement.qvr.md) |
+| Deciding derivability and checking a proof in a calculus given as a value, with postulates or contraction | [`tlg.structure`](src/tlg/structure.qvr.md), [`tlg.postulate`](src/tlg/postulate.qvr.md), [`tlg.rules`](src/tlg/rules.qvr.md), [`tlg.proof`](src/tlg/proof.qvr.md), [`tlg.count`](src/tlg/count.qvr.md) |
 | Reading the meaning of a proof | [`tlg.semantics`](src/tlg/semantics.qvr.md) |
 | Deriving a discontinuous dependency | [`tlg.discontinuity`](src/tlg/discontinuity.qvr.md), [`tlg.displacement`](src/tlg/displacement.qvr.md), [`tlg.hypersequent`](src/tlg/hypersequent.qvr.md), [`tlg.grishin`](src/tlg/grishin.qvr.md), [`tlg.first_order`](src/tlg/first_order.qvr.md) |
 

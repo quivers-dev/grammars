@@ -52,7 +52,7 @@ def _targets() -> list[str]:
             ]
         )
         for goal, reachable in _cases(associate, exchange):
-            category = goal.replace("Times", "C.Times")
+            category = goal.replace("Times(", "C.Tensor(C.Plain, ")
             lines.append(
                 f"    expect verdict(calc, Entails(start, {category})) "
                 f"== {int(reachable)}"

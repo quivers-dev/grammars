@@ -74,7 +74,7 @@ export family Operation : Type deriving (Eq, Show)
     constructor Concat : Operation
     constructor Wrap : Int -> Operation
 
-#! Both residuals take the result first, following the convention in C.Under for
+#! Both residuals take the result first, following the convention in C.Backward for
 #! the leftward division.
 export family Formula : Type deriving (Eq, Show)
     constructor Atom : String * Int -> Formula
