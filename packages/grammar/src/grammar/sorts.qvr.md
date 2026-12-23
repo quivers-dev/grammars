@@ -29,6 +29,7 @@ below declares both types.
 
 ```qvr
 import std.data as D
+import std.semiring
 
 export family Sort : Type deriving (Eq, Show)
     constructor AnySort : Sort
@@ -57,15 +58,60 @@ $$
 A symbol is thus a subtype only of itself and of $\top$, and a kind that no
 declaration mentions is comparable only with itself and $\top$.
 
-`subtype` decides the relation. For two kinds, the private `reaches` searches
-upward from $a$ through its immediate supertypes, recording the names already
-visited along the current path and refusing to revisit them. The search thus
-terminates on any finite list of declarations, including a cyclic one, and it
-returns `true` just in case some chain of declarations leads from $a$ to $b$.
+`Subtypes` states the closure $E^{\ast}$ as a Boolean deduction. Its input
+items `below(a, b)` are the declared pairs, and its derived items `above(a, b)`
+are the pairs that a chain of one or more declarations connects. `order` takes
+the closure of a hierarchy's declarations, which is finite and terminates on a
+cyclic hierarchy, and `subtype` decides the relation for two kinds by asking
+whether `above(a, b)` is among the derived items.
 
 ```qvr
-#! Check whether `x` is a subtype of `y`, visiting each named sort at most once
-#! along a path.
+object Point : FinSet 1
+
+#! `above(a, b)` holds when a chain of one or more declarations leads up from
+#! `a` to `b`.
+export deduction Subtypes[W = std.semiring.Boolean] : Point -> Point
+    constructor below : String * String -> Item
+    constructor above : String * String -> Item
+    rule declared : below(A, B) |- above(A, B)
+    rule chain : above(A, B), below(B, C) |- above(A, C)
+
+#! List the items derived from the declarations of `h`.
+export define order(h : Hierarchy) : Subtypes.WeightedItems !{} =
+    let facts <- Hierarchy.fold[Subtypes.WeightedItems](none, declare, h)
+    Subtypes.closure(facts)
+where
+    define none(nothing : Unit) : Subtypes.WeightedItems !{} =
+        return Subtypes.weighted_nil
+
+    define declare(fields : String * String * Subtypes.WeightedItems) : Subtypes.WeightedItems !{} =
+        let (child, parent, rest) = fields
+        return Subtypes.weighted_cons(Subtypes.below(child, parent), true, rest)
+
+define derived(closure : Subtypes.WeightedItems, goal : Subtypes.Item) : Bool !{} =
+    Subtypes.WeightedItems.fold[Bool](none, hit, closure)
+where
+    define none(nothing : Unit) : Bool !{} =
+        return false
+
+    define hit(cell : Subtypes.Item * Bool * Bool) : Bool !{} =
+        let (item, weight, rest) = cell
+        return rest || (weight && item == goal)
+
+define precedes(closure : Subtypes.WeightedItems, x : Sort, y : Sort) : Bool !{} =
+    case (x, y)
+        (_, AnySort) =>
+            return true
+        (Kind(a), Kind(b)) =>
+            if a == b then
+                return true
+            else
+                derived(closure, Subtypes.above(a, b))
+        _ =>
+            let same <- Sort.eq(x, y)
+            return same
+
+#! Check whether `x` is a subtype of `y`.
 #! example "the subtype order":
 #!     expect subtype(Below("word", "sign", Below("sign", "top", Flat)), Kind("word"), Kind("top"))
 #!     expect not subtype(Below("word", "sign", Flat), Kind("sign"), Kind("word"))
@@ -76,32 +122,11 @@ returns `true` just in case some chain of declarations leads from $a$ to $b$.
 #!     expect subtype(Below("x", "y", Below("y", "x", Flat)), Kind("y"), Kind("x"))
 export define subtype(h : Hierarchy, x : Sort, y : Sort) : Bool !{} =
     case (x, y)
-        (_, AnySort) =>
-            return true
-        (Kind(a), Kind(b)) =>
-            let found <- reaches(h, a, b, D.Nil, h)
-            return found
+        (Kind(_), Kind(_)) =>
+            let closure <- order(h)
+            precedes(closure, x, y)
         _ =>
-            let same <- Sort.eq(x, y)
-            return same
-
-define reaches(h : Hierarchy, a : String, b : String, seen : D.List[String], edges : Hierarchy) : Bool !{} =
-    if a == b then
-        return true
-    else
-        case edges
-            Flat =>
-                return false
-            Below(child, parent, tail) =>
-                let visited <- D.member[String](D.eq_string, parent, seen)
-                if a == child && not visited then
-                    let up <- reaches(h, parent, b, D.Cons(a, seen), h)
-                    if up then
-                        return true
-                    else
-                        reaches(h, a, b, seen, tail)
-                else
-                    reaches(h, a, b, seen, tail)
+            precedes(Subtypes.weighted_nil, x, y)
 ```
 
 ## Checking strictness
@@ -109,11 +134,11 @@ define reaches(h : Hierarchy, a : String, b : String, seen : D.List[String], edg
 For $\le$ to be a [partial
 order](https://ncatlab.org/nlab/show/partial+order), it must be
 antisymmetric, and this holds just in case the declarations contain no cycle.
-Declaring $a$ to be an immediate subtype of $b$ excludes $b$ as a subtype of
-$a$, and so `valid` checks, for each declared pair $(a, b)$, that $b \not\le
-a$. Since $\le$ is reflexive and transitive, this single condition rules out
-both a declaration that $a$ is below itself and a sequence of declarations
-that together imply as much.
+A declared pair $(a, b)$ together with $b \le a$ yields a chain of declarations
+from $a$ back to $a$, and conversely a chain from a name back to itself begins
+with a declared pair whose upper member is below its lower one. The
+declarations are thus acyclic just in case the closure derives no item
+`above(a, a)`, and this is what `valid` checks.
 
 No other operation in this module calls `valid`. The claims about meets and
 joins below assume a hierarchy for which it returns `true`. On a cyclic
@@ -128,18 +153,19 @@ bound that the search returns then depends on the order of the declarations.
 #!     expect not valid(Below("a", "b", Below("b", "c", Below("c", "a", Flat))))
 #!     expect not valid(Below("a", "a", Flat))
 export define valid(h : Hierarchy) : Bool !{} =
-    check(h, h)
-
-define check(h : Hierarchy, edges : Hierarchy) : Bool !{} =
-    Hierarchy.fold[Bool](none, strict, edges)
+    let closure <- order(h)
+    Subtypes.WeightedItems.fold[Bool](none, strict, closure)
 where
     define none(nothing : Unit) : Bool !{} =
         return true
 
-    define strict(fields : String * String * Bool) : Bool !{} =
-        let (x, y, rest) = fields
-        let cycle <- subtype(h, Kind(y), Kind(x))
-        return rest && not cycle
+    define strict(cell : Subtypes.Item * Bool * Bool) : Bool !{} =
+        let (item, weight, rest) = cell
+        case item
+            Subtypes.above(a, b) =>
+                return rest && not (weight && a == b)
+            _ =>
+                return rest
 ```
 
 ## Finding a bound
@@ -173,16 +199,17 @@ need be considered, and these are the sorts that `endpoints` gathers. The
 argument for upper bounds is the same with the second member of each pair.
 
 ```qvr
-define before(h : Hierarchy, down : Bool, x : Sort, y : Sort) : Bool !{} =
+define before(closure : Subtypes.WeightedItems, down : Bool, x : Sort, y : Sort) : Bool !{} =
     if down then
-        subtype(h, x, y)
+        precedes(closure, x, y)
     else
-        subtype(h, y, x)
+        precedes(closure, y, x)
 
 define bound(h : Hierarchy, down : Bool, requirements : D.List[Sort]) : D.Option[Sort] !{} =
+    let closure <- order(h)
     let names <- endpoints(down, h, D.Cons(AnySort, requirements))
-    let options <- candidates(h, down, requirements, names)
-    greatest(h, down, options, options)
+    let options <- candidates(closure, down, requirements, names)
+    greatest(closure, down, options, options)
 
 define endpoints(down : Bool, edges : Hierarchy, names : D.List[Sort]) : D.List[Sort] !{} =
     let declared <- Hierarchy.fold[D.List[Sort]](none, side, edges)
@@ -199,11 +226,11 @@ where
         else
             return D.Cons(Kind(parent), rest)
 
-define candidates(h : Hierarchy, down : Bool, requirements : D.List[Sort], names : D.List[Sort]) : D.List[Sort] !{} =
+define candidates(closure : Subtypes.WeightedItems, down : Bool, requirements : D.List[Sort], names : D.List[Sort]) : D.List[Sort] !{} =
     D.filter[Sort](fits, names)
 where
     define fits(c : Sort) : Bool !{} =
-        dominates(h, not down, c, requirements)
+        dominates(closure, not down, c, requirements)
 ```
 
 ## More than two constraints
@@ -239,17 +266,17 @@ export define meet_all(h : Hierarchy, requirements : D.List[Sort]) : D.Option[So
         _ =>
             bound(h, true, requirements)
 
-define greatest(h : Hierarchy, down : Bool, all : D.List[Sort], rest : D.List[Sort]) : D.Option[Sort] !{} =
+define greatest(closure : Subtypes.WeightedItems, down : Bool, all : D.List[Sort], rest : D.List[Sort]) : D.Option[Sort] !{} =
     D.find[Sort](bounds_all, rest)
 where
     define bounds_all(candidate : Sort) : Bool !{} =
-        dominates(h, down, candidate, all)
+        dominates(closure, down, candidate, all)
 
-define dominates(h : Hierarchy, down : Bool, candidate : Sort, xs : D.List[Sort]) : Bool !{} =
+define dominates(closure : Subtypes.WeightedItems, down : Bool, candidate : Sort, xs : D.List[Sort]) : Bool !{} =
     D.all[Sort](below_candidate, xs)
 where
     define below_candidate(x : Sort) : Bool !{} =
-        before(h, down, x, candidate)
+        before(closure, down, x, candidate)
 ```
 
 ## Failure and underspecification

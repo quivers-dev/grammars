@@ -45,6 +45,7 @@ productions. The dependency above is the expression $\mathtt{comp}^{\ast}\
 ```qvr
 import grammar.structures as G
 import std.data as D
+import grammar.structures.closure as C
 
 export family Path : Type deriving (Eq, Show)
     constructor Epsilon : Path
@@ -54,7 +55,7 @@ export family Path : Type deriving (Eq, Show)
     constructor Star : Path -> Path
 ```
 
-## A single step
+## Evaluation as a closure
 
 An expression is evaluated on a set of nodes and not on a single node, since
 alternatives and iteration can lead from one node to several. For a set $S
@@ -65,25 +66,8 @@ $$
 R_\rho(S) = \lbrace \delta^{\ast}(q, \pi) : q \in S,\ \pi \in L(\rho),\ \delta^{\ast}(q, \pi) \text{ is defined} \rbrace
 $$
 
-For a single attribute, each starting node determines at most one value.
-Since distinct nodes may share this value, the set of nodes reached may be
-smaller than the starting set. The private `advance` computes this case,
-adding the value of the attribute at each node of `todo` to `targets`.
-
-```qvr
-define advance(g : G.Graph, k : String, todo : D.Set[Int]) : D.Set[Int] !{} =
-    let sources <- D.set_to_list[Int](todo)
-    let targets <- D.filter_map[Int, Int](step, sources)
-    D.set_from_list[Int](D.ord_int, targets)
-where
-    define step(i : Int) : D.Option[Int] !{} =
-        G.follow(g, i, k)
-```
-
-## Iteration
-
-The set $R_\rho(S)$ can be computed by recursion on $\rho$ without
-enumerating $L(\rho)$, which may be infinite.
+The set can be computed by recursion on $\rho$ without enumerating
+$L(\rho)$, which may be infinite.
 
 $$
 R_\varepsilon(S) = S
@@ -101,21 +85,30 @@ $$
 R_{\rho^{\ast}}(S) = \bigcup_{n \ge 0} R_\rho^{n}(S)
 $$
 
-The private `run` has one case for each equation. For `Then(p, q)`, it
-follows `q` from each node reachable by following `p`. For `Either(p, q)`,
-it follows both from the same set of nodes and takes the union of the
-results.
+The first four equations are a recursion on $\rho$. The last is a least fixed
+point: $R_{\rho^{\ast}}(S)$ is the least set that contains $S$ and is closed
+under one more pass through $\rho$. It is thus the set of nodes reachable from
+$S$ in the graph whose edges join each node $q$ to the members of
+$R_\rho(\lbrace q \rbrace)$, and `run` computes it with the deduction
+[`Reach`](structures/closure.qvr.md#cycles-and-sharing) that also decides
+which nodes of a structure are reachable from its roots. For each node $q$ of
+the graph, `iterate` evaluates the body of the star from $q$ and adds one
+`edge(q, r)` item for each endpoint $r$, adds one `root(q)` item for each node
+of $S$, and reads $R_{\rho^{\ast}}(S)$ off the `reached` items of the closure.
 
-For `Star(p)`, zero steps are always possible, and so the starting nodes
-themselves belong to the result. The local `saturate` then follows `p` from
-the nodes added in the previous round and adds whichever of the results are
-not yet present, stopping when a round adds nothing. Because the result only
-grows and is bounded by the finite set $Q$, at most $|Q|$ rounds can add a
-node, and the union above is reached when one adds none. The procedure thus
-terminates on a cyclic graph, and it terminates even if `p` itself admits the
-empty path.
+The closure is finite, since its items are nodes and pairs of nodes, and so
+the evaluation terminates on a cyclic graph, even if the body of a star admits
+the empty path.
 
 ```qvr
+define advance(g : G.Graph, k : String, todo : D.Set[Int]) : D.Set[Int] !{} =
+    let sources <- D.set_to_list[Int](todo)
+    let targets <- D.filter_map[Int, Int](step, sources)
+    D.set_from_list[Int](D.ord_int, targets)
+where
+    define step(i : Int) : D.Option[Int] !{} =
+        G.follow(g, i, k)
+
 define run(g : G.Graph, path : Path, sources : D.Set[Int]) : D.Set[Int] !{} =
     case path
         Epsilon =>
@@ -129,18 +122,48 @@ define run(g : G.Graph, path : Path, sources : D.Set[Int]) : D.Set[Int] !{} =
         Then(a, b) =>
             let middle <- run(g, a, sources)
             run(g, b, middle)
-        Star(p) =>
-            saturate(p, sources, sources)
+        Star(body) =>
+            iterate(g, body, sources)
+
+define iterate(g : G.Graph, body : Path, sources : D.Set[Int]) : D.Set[Int] !{} =
+    let universe <- G.nodes(g)
+    let ids <- D.set_to_list[Int](universe)
+    let edges <- D.fold_left[Int, C.Reach.WeightedItems](passes, C.Reach.weighted_nil, ids)
+    let starts <- D.set_to_list[Int](sources)
+    let items <- D.fold_left[Int, C.Reach.WeightedItems](root_item, edges, starts)
+    let closure <- C.Reach.closure(items)
+    C.Reach.WeightedItems.fold[D.Set[Int]](nothing_reached, reached, closure)
 where
-    define saturate(body : Path, fringe : D.Set[Int], seen : D.Set[Int]) : D.Set[Int] !{} =
-        case fringe
-            D.SetNil =>
-                return seen
-            _ =>
-                let reached <- run(g, body, fringe)
-                let fresh <- D.set_difference[Int](D.ord_int, reached, seen)
-                let known <- D.set_union[Int](D.ord_int, fresh, seen)
-                saturate(body, fresh, known)
+    define passes(known : C.Reach.WeightedItems, q : Int) : C.Reach.WeightedItems !{} =
+        let ends <- run(g, body, D.SetCons(q, D.SetNil))
+        let targets <- D.set_to_list[Int](ends)
+        edges_from(q, targets, known)
+
+    define root_item(known : C.Reach.WeightedItems, q : Int) : C.Reach.WeightedItems !{} =
+        return C.Reach.weighted_cons(C.Reach.root(q), true, known)
+
+    define nothing_reached(nothing : Unit) : D.Set[Int] !{} =
+        return D.SetNil
+
+    define reached(cell : C.Reach.Item * Bool * D.Set[Int]) : D.Set[Int] !{} =
+        let (item, weight, rest) = cell
+        case item
+            C.Reach.reached(q) if weight =>
+                D.set_insert[Int](D.ord_int, q, rest)
+            C.Reach.reached(_) =>
+                return rest
+            C.Reach.root(_) =>
+                return rest
+            C.Reach.edge(_, _) =>
+                return rest
+            C.Reach.walk(_, _) =>
+                return rest
+
+define edges_from(q : Int, targets : D.List[Int], known : C.Reach.WeightedItems) : C.Reach.WeightedItems !{} =
+    D.fold_left[Int, C.Reach.WeightedItems](edge_item, known, targets)
+where
+    define edge_item(acc : C.Reach.WeightedItems, r : Int) : C.Reach.WeightedItems !{} =
+        return C.Reach.weighted_cons(C.Reach.edge(q, r), true, acc)
 ```
 
 ## Testing an identity
@@ -160,10 +183,12 @@ position and returns the empty set if there is no such root. `coincides`
 decides the test, and so it returns `false` when either position is out of
 range.
 
-The module contains no tests of its own. The [example with a
-cycle](examples/conformance.qvr.md) checks `coincides` on one graph, in which
-infinitely many paths match the first expression, with two expressions that
-should succeed and two that should fail.
+The module contains no tests of its own. The [examples with
+cycles](examples/conformance.qvr.md) check `coincides` on two graphs, in each
+of which infinitely many paths match the starred expression, and the second
+of which needs two passes through the star. The host check
+`checks/test_grammar_closures.py` compares `endpoints` with a direct
+evaluation on seeded random graphs.
 
 ```qvr
 #! Return the set of endpoints reachable along a matching path from the root at

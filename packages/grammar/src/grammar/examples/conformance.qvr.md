@@ -15,7 +15,7 @@ the smallest graph that exhibits it: (i) sharing across the roots of a rule;
 (ii) the difference between sharing and cycles; (iii) functionality below an
 identification; (iv) subsumption and generalization under control; (v)
 subsumption between cyclic graphs; (vi) inherited appropriateness; (vii)
-unbounded paths; and (viii) meets of more than two sorts. Each test supports
+unbounded paths, on two cyclic graphs; and (viii) meets of more than two sorts. Each test supports
 a claim about the graphs it names and not about the operations in general.
 
 ## A rule with three roots
@@ -383,6 +383,26 @@ test "unbounded functional paths over a cyclic graph" =
     expect not topic(P.Step("obj"))
     expect not topic(P.Then(P.Star(P.Step("comp")), P.Step("subj")))
     expect topic(P.Then(P.Star(P.Either(P.Epsilon, P.Step("comp"))), P.Step("obj")))
+```
+
+In the graph above, one pass through the body of the star already reaches the
+node that bears `obj`. In the graph `deeper` below, `comp` leads around a
+cycle of three nodes and only the third bears `obj`, so the star must be
+iterated twice before the final step applies. The second and third
+expectations show that one `comp` step does not reach the object and that two
+fixed steps do.
+
+```qvr
+define deeper(path : P.Path) : Bool !{} =
+    let links = D.Cons(G.Arc(0, "comp", 1), D.Cons(G.Arc(1, "comp", 2), D.Cons(G.Arc(2, "comp", 0), D.Nil)))
+    let graph <- G.rooted(D.Cons(G.Arc(0, "topic", 3), D.Cons(G.Arc(2, "obj", 3), links)))
+    P.coincides(graph, 0, P.Step("topic"), 0, path)
+
+test "a star iterated twice around a longer cycle" =
+    expect deeper(P.Then(P.Star(P.Step("comp")), P.Step("obj")))
+    expect not deeper(P.Then(P.Step("comp"), P.Step("obj")))
+    expect deeper(P.Then(P.Then(P.Step("comp"), P.Step("comp")), P.Step("obj")))
+    expect not deeper(P.Then(P.Star(P.Step("comp")), P.Step("subj")))
 ```
 
 ## Combining all the restrictions on a node

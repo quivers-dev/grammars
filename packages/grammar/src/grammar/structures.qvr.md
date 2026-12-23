@@ -66,7 +66,7 @@ export define solve(h : S.Hierarchy, cycles : Cycles, g : Graph) : D.Option[Grap
     let ok <- S.valid(h)
     case roots
         D.Cons(_, _) if ok && positive =>
-            let Roots(rs, fs) <- quotient(roots, facts, facts)
+            let Roots(rs, fs) <- quotient(roots, facts)
             let mentioned <- identifiers(fs, rs)
             let result <- coalesce(h, fs, D.Nil)
             case result
@@ -74,7 +74,7 @@ export define solve(h : S.Hierarchy, cycles : Cycles, g : Graph) : D.Option[Grap
                     return D.None
                 D.Some(xs) =>
                     let graph = Roots(rs, xs)
-                    let visited <- visit(graph, cycles, rs, D.Nil, D.SetNil)
+                    let visited <- reachable(graph, cycles, rs)
                     case visited
                         D.None =>
                             return D.None
@@ -177,7 +177,7 @@ export define project(g : Graph, id : Int) : D.Option[Graph] !{} =
     let exists <- D.member[Int](D.eq_int, id, ids)
     if exists then
         let roots = D.Cons(id, D.Nil)
-        let visited <- visit(g, Rational, roots, D.Nil, D.SetNil)
+        let visited <- reachable(g, Rational, roots)
         case visited
             D.Some(known) =>
                 let subset <- restrict(known, fs)
