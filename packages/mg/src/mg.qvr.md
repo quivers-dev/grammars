@@ -16,7 +16,9 @@ use: (i) as rules of a [deduction system](https://quivers.dev/guides/deduction/)
 over positions in an input, which a chart parser can run under any
 [semiring](https://quivers.dev/reference/qvr/semirings/); (ii) as functions on
 expressions, which apply one rule at a time and return `D.None` when a
-condition on that rule fails; and (iii) as an interpreter and a recognizer for
+condition on that rule fails, and which carry the pronounced string of each
+phrase, since a rule of a deduction can locate a phrase in the input but cannot
+build a string by concatenation; and (iii) as an interpreter and a recognizer for
 explicit derivation trees over a finite lexicon. This module declares the
 feature notation that every chart grammar shares and a generator of typed
 slots for movers. The next two sections state the formalism and say where the
