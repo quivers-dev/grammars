@@ -199,9 +199,16 @@ everything after it. An entry that contains it can check the features before
 it, but no state whose next feature is `blocked` has a successor, just as the
 chain operations that the recognizer uses would never check that feature. A
 [subcategory](../selection.qvr.md) or a [hypothesis](../hypotheses.qvr.md), in
-contrast, changes what Merge and Move allow, and the chart has no rules for
-either. The translation of a lexicon that contains one fails, and the
-recognizer reports the request as unsupported.
+contrast, changes what Merge and Move allow. The chart states both, in the
+signatures [`Percolation`](../chart/subcategories.qvr.md) and
+[`Hypotheses`](../chart/attachment.qvr.md#slash-features), but `Search` extends
+neither: the table above gives no item for `Annotated`, `Specified`, or
+`Hypothesis`, and the [interpretation](../recognizer.qvr.md#from-a-certificate-to-a-proof)
+that turns a certificate into a proof has no clause for the rules of either
+signature. The translation of a lexicon that contains one fails, and the
+recognizer reports the request as unsupported. A grammar with subcategories or
+hypotheses is parsed by a chart deduction that extends those signatures, as in
+the [subcategories example](../examples/subcategories.qvr.md).
 
 Two private functions implement the table, one for a tail and one for a
 stack, and each returns `D.None` for a feature of the last row.
