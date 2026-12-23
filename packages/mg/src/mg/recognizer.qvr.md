@@ -63,11 +63,13 @@ through unchanged. Four kinds of rule correspond to proof steps:
 - `entry` gives `Leaf(e)` for the entry whose index $e$ the `word` fact
   records;
 - `merge_right`, `merge_left`, and `merge_moving` give `Join(Pending, s, a)`
-  for the proofs $s$ and $a$ of the selector and the argument, and
-  `fixed_right` and `fixed_left` give `Join(Fixed, s, a)`;
+  for the proofs $s$ and $a$ of the selector and the argument, as do their
+  counterparts for marked features, `marked_merge_right`, `marked_merge_left`,
+  and `marked_merge_moving`, and `fixed_right` and `fixed_left` give
+  `Join(Fixed, s, a)`;
 - `move_final`, `move_again`, `covert_final`, `covert_again`, `land_right`,
-  and `raise` give `Attract(k, Pending, s)`, and `pronounce_high` gives
-  `Attract(k, Fixed, s)`;
+  `raise`, `marked_move_final`, and `marked_move_again` give
+  `Attract(k, Pending, s)`, and `pronounce_high` gives `Attract(k, Fixed, s)`;
 - `vacated`, the rule by which a successive-cyclic licensor deletes itself,
   gives `Attract(0, Pending, s)`.
 
@@ -152,6 +154,59 @@ export interpret projection : F.Search -> Projection
     rule unattended = through
     rule vacant_step = through
     rule vacated = vacated
+    rule marked_accept = through_first
+    rule marked_select_by_status = through_first
+    rule marked_select_on_left = through_first
+    rule marked_select_on_right = through_first
+    rule marked_complement = through
+    rule marked_specifier = through_first
+    rule marked_island_specifier = through_first
+    rule marked_merge_right = joined
+    rule marked_merge_left = joined
+    rule marked_merge_moving = joined
+    rule marked_attract = opened
+    rule marked_move_final = attracted
+    rule marked_move_again = attracted
+    rule test_property = through
+    rule test_variable = through
+    rule test_require = through
+    rule eval_either = through
+    rule eval_present = through
+    rule eval_absent = through
+    rule look_other_property = through
+    rule look_requirement = through
+    rule look_variable = through
+    rule present_found = through
+    rule absent_found = through
+    rule present_missing = through
+    rule absent_missing = through
+    rule satisfied = through
+    rule first_holds = through
+    rule first_fails = through
+    rule tested = through
+    rule walk_position = through
+    rule walked = through
+    rule share_property = through
+    rule share_requirement = through
+    rule share_variable = through
+    rule unshared = through
+    rule scan_found = through
+    rule scan_other_variable = through
+    rule scan_property = through
+    rule scan_requirement = through
+    rule scan_end = through
+    rule copy_start = through
+    rule flip_step = through
+    rule flipped = through
+    rule unite_variable = through
+    rule unite_property = through
+    rule unite_requirement = through
+    rule among_found = through
+    rule among_other = through
+    rule among_end = through
+    rule united = through
+    rule rebuild_step = through
+    rule rebuilt = through
     axiom fact = inert
 
 define inert(item : F.Search.Item) : Projection !{} =
@@ -261,7 +316,7 @@ when the lexicon has recursive silent entries. The
 and the [silent cycles](examples/recognition.qvr.md#silent-cycles) check both
 points on particular lexicons.
 
-Five settings fall outside the search:
+Six settings fall outside the search:
 
 1. `Unrestricted`, under which the number of movers per licensee can grow
    without limit, or a capacity below one;
@@ -272,9 +327,13 @@ Five settings fall outside the search:
    [incorporation rules](chart/attachment.qvr.md#the-domain-of-head-movement)
    cover only a bare head or a head with one complement;
 4. an empty token, which no lexical entry can spell;
-5. a lexicon with a [subcategory or a hypothesis](recognizer/facts.qvr.md#features).
+5. covert movement, when the `covert` field is true and the lexicon bears
+   [marks](recognizer/facts.qvr.md#features), since the chart's rules for
+   marked features include no pronunciation at an intermediate landing site;
+6. a lexicon with a [hypothesis](recognizer/facts.qvr.md#features).
 
-The search ranges over Merge, Move, and the options of the `Rules` record.
+The search ranges over Merge, Move, the [subcategories](selection.qvr.md) that
+restrict them, and the options of the `Rules` record.
 [Ordered adjunction](adjunction.qvr.md), [coordination](coordination.qvr.md),
 [Third Merge](third.qvr.md), and [persistent features](dependencies.qvr.md)
 have their own procedures and are not inferences of the recognizer.
@@ -334,11 +393,12 @@ export define recognize_within(rules : Rules, lexicon : D.List[T.Entry], start :
     let capacity <- F.bound(rules.locality)
     let empty <- D.member[String](D.eq_string, "", tokens)
     let heads <- incorporating(lexicon)
+    let marked <- F.marked(lexicon)
     case rules.specifiers
         Shared =>
             return Unsupported
         _ =>
-            if capacity <= 0 || empty || (rules.heads && heads) then
+            if capacity <= 0 || empty || (rules.heads && heads) || (rules.covert && marked) then
                 return Unsupported
             else
                 let names <- F.names_of(lexicon, start)

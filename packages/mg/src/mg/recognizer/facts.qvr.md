@@ -17,6 +17,7 @@ one-element object `Domain` over which the deduction is stated.
 ```qvr
 import mg.chart as C
 import mg.chart.spellout as Spellout
+import mg.chart.subcategories as Sub
 import mg.chains as M
 import mg.derivations as T
 import mg.selection as P
@@ -51,7 +52,7 @@ is whether the goal is derivable.
 #! The rules of the chart with the lexicon and the choice of rules supplied as
 #! facts. The index of an entry is kept in its lexical item.
 export deduction Search[W = std.semiring.Boolean] : Domain -> Domain
-    extends C.Selection, C.Movement, Spellout.EarlySpellout, Spellout.Extraposition, Spellout.Cycles
+    extends C.Selection, C.Movement, Spellout.EarlySpellout, Spellout.Extraposition, Spellout.Cycles, Sub.Percolation
     atoms blocked
     constructor word : Int * Int * Int * Item -> Item
     rule entry : word(I, J, E, F) |- span(I, J, F)
@@ -60,20 +61,45 @@ export deduction Search[W = std.semiring.Boolean] : Domain -> Domain
 ## Feature names
 
 The rules of the store and of the walks compare feature names with guards such
-as `when F != G`, and the compiler refuses such a guard in a deduction any of
-whose item constructors has a field other than `Int` or `Item`: a constructor
-`name : String -> Item` in `Search` gives "term guards require the deduction's
-closed item declarations". The guards could instead become premises: with names
-kept as strings in `name` items, an input relation `apart(F, G)` listing every
-ordered pair of distinct names would stand for `F != G`, and a deduction with
-such premises needs no guard. But the guards belong to the signatures that
-`Search` extends, `distinct` and `bypass` in [`C.Movement`](../chart.qvr.md)
-and `vacant_step` in [`Spellout.EarlySpellout`](../chart/spellout.qvr.md), which
-every chart grammar of the package extends with atoms for names. Replacing
-them by premises would oblige each of those grammars to state `apart` for
-every pair of its atoms, a number of facts quadratic in its names, to spare
-the recognizer a translation. Each feature name is thus replaced by a numeral,
-and the signatures keep their guards.
+as `when F != G`: `distinct` in [`C.Stores`](../chart.qvr.md), `bypass` in
+[`C.Movement`](../chart.qvr.md),
+`vacant_step` in [`Spellout.Cycles`](../chart/spellout.qvr.md), and
+`look_other_property`, `scan_other_variable`, and `among_other` in the
+[subcategory signatures](../chart/subcategories.qvr.md). The compiler accepts
+such a guard only in a deduction whose item constructors have fields of type
+`Int` or `Item`. A constructor `name : String -> Item` in `Search` makes it
+refuse every inherited guard with "term guards require the deduction's closed
+item declarations", and so the names of a lexicon known only at run time cannot
+be kept as strings. The other ways of stating the inequality are each refused
+or change the grammars that extend the chart signatures:
+
+1. A premise `apart(F, G)` stated once for each ordered pair of distinct names,
+   as a rule without premises, counts as the guard does. But every grammar
+   that extends the signatures would have to state those rules for its own
+   names, a number quadratic in its names.
+2. A premise `apart(F, G)` derived inside the chart from the names that its
+   items hold gives each name as many derivations as the chart has items that
+   hold it, and those derivations multiply the count of every derivation that
+   uses `apart`. Under the counting semiring the run stops with "an entry is
+   not a count below 9007199254740992".
+3. A meta generator cannot add the rules, since a deduction body admits no
+   splice and a generated declaration cannot be a rule.
+4. A rule schema `apart_pair[f : Name, g : Name]` instantiated at the pairs of
+   distinct names counts as the guard does when the grammar declares it, but
+   the grammar must also declare the index sort `Name` of its names. Declared
+   in a signature and instantiated by the extending grammar, its instances are
+   refused as the same rule, "instances 'apart_pair_a_b' and 'apart_pair_b_a'
+   of schema 'apart_pair' are the same rule", since the compiler reads the
+   index values as variables of the signature. This is the route that a
+   repair of that refusal would open: the signatures would carry the schema
+   and the premise, a grammar would add only its `index` of names and one
+   `rules` line, and the recognizer, which is Boolean, would supply `apart`
+   for its names among its input facts.
+5. Facts derived outside the chart, by a Boolean closure over the names, cannot
+   be supplied to a counting chart, which has no list of input facts.
+
+Each feature name is thus replaced by a numeral, the signatures keep their
+guards, and no grammar that extends them states anything for its names.
 `names_of(lexicon, start)` collects the names: the list begins as the start
 category alone, and each name of the lexicon that is not yet present is added
 at the front. `code(names, name)` writes the name at position $p$ of that list
@@ -144,7 +170,8 @@ where
     define single(f : String) : D.List[String] !{} =
         return D.Cons(f, D.Nil)
     define specified(fields : P.Marks * D.List[String]) : D.List[String] !{} =
-        return fields[1]
+        let marked <- mark_names(fields[0])
+        D.append[String](marked, fields[1])
     define hypothesis(fields : String * D.List[String] * D.List[String]) : D.List[String] !{} =
         let rest <- D.append[String](fields[1], fields[2])
         return D.Cons(fields[0], rest)
@@ -177,15 +204,40 @@ where
         let rest <- tail_names(fields[1])
         return D.Cons(fields[0], rest)
     define annotated(fields : P.Marks * D.List[String]) : D.List[String] !{} =
-        return fields[1]
+        let marked <- mark_names(fields[0])
+        D.append[String](marked, fields[1])
+
+# Every property, variable, and required property of a list of marks, in order.
+define mark_names(marks : P.Marks) : D.List[String] !{} =
+    P.Marks.fold[D.List[String]](finish, named, marks)
+where
+    define finish(nothing : Unit) : D.List[String] !{} =
+        return D.Nil
+    define named(fields : P.Information * D.List[String]) : D.List[String] !{} =
+        case fields[0]
+            P.Property(p) =>
+                return D.Cons(p, fields[1])
+            P.Variable(x) =>
+                return D.Cons(x, fields[1])
+            P.Require(q) =>
+                let required <- requirement_names(q)
+                D.append[String](required, fields[1])
+
+define requirement_names(requirement : P.Requirement) : D.List[String] !{} =
+    P.Requirement.fold[D.List[String]](single, single, both, requirement)
+where
+    define single(name : String) : D.List[String] !{} =
+        return D.Cons(name, D.Nil)
+    define both(fields : D.List[String] * D.List[String]) : D.List[String] !{} =
+        D.append[String](fields[0], fields[1])
 ```
 
 ## Features
 
 The table gives the item that replaces each feature of
 [`mg.chains`](../chains.qvr.md), with `rest` for the features that follow it.
-Most features have a counterpart among the atoms of the chart. The last three
-rows are the cases without one: a record that the search does not need, a
+Most features have a counterpart among the atoms of the chart. The rows after
+the marks are the cases without one: a record that the search does not need, a
 feature that the search cannot check, and a feature that makes the entire
 lexicon untranslatable.
 
@@ -200,28 +252,44 @@ lexicon untranslatable.
 | `Cycle(f, rest)` | `Cycle(f)` | |
 | `Cat(f, rest)`, `Lce(f, rest)` | `Cat(f)`, `Lce(f)` | |
 | `Extrapose(f)` | `Lce(Post(f))` | |
+| `Annotated(m, rest)`, `Specified(m, rest)` | the marks `m` on the first feature of `rest` | |
 | `Checked`, `Dotted` | (erased) | a record of earlier checking, read as for `Valued` |
 | `Repeat`, `All`, `Adj`, `Deferred`, `Seek`, `Pivot`, incorporating `Sel` | `blocked` | the operations that check them are not rules of the recognizer |
-| `Annotated`, `Specified`, `Hypothesis` | (none) | see below |
+| `Hypothesis` | (none) | see below |
 
 The atom `blocked` occurs in no rule and replaces the feature together with
 everything after it. An entry that contains it can check the features before
 it, but no state whose next feature is `blocked` has a successor, just as the
-chain operations that the recognizer uses would never check that feature. A
-[subcategory](../selection.qvr.md) or a [hypothesis](../hypotheses.qvr.md), in
-contrast, changes what Merge and Move allow. The chart states both, in the
-signatures [`Percolation`](../chart/subcategories.qvr.md) and
-[`Hypotheses`](../chart/attachment.qvr.md#slash-features), but `Search` extends
-neither: the table above gives no item for `Annotated`, `Specified`, or
-`Hypothesis`, and the [interpretation](../recognizer.qvr.md#from-a-certificate-to-a-proof)
-that turns a certificate into a proof has no clause for the rules of either
-signature. The translation of a lexicon that contains one fails, and the
-recognizer reports the request as unsupported. A grammar with subcategories or
-hypotheses is parsed by a chart deduction that extends those signatures, as in
-the [subcategories example](../examples/subcategories.qvr.md).
+chain operations that the recognizer uses would never check that feature.
 
-Two private functions implement the table, one for a tail and one for a
-stack, and each returns `D.None` for a feature of the last row.
+A lexicon in which some feature bears marks, through `Annotated` or
+`Specified`, is translated as the
+[subcategory signatures](../chart/subcategories.qvr.md) of the chart require.
+Every feature is written as `Marked(f, m)`, with `bare` for a feature without
+marks, and the marks of an `Annotated` or `Specified` position go on the
+feature that follows it. A property, a variable, and the property named in a
+requirement are coded as numerals, as feature names are. The rules of
+`Percolation`, which `Search` extends, give marked features selection in each
+direction, categories, overt licensors, and licensees, and no other rules. In a
+lexicon with marks, a covert licensor, a successive-cyclic licensor, and a
+rightward licensee are thus `blocked`, as is a position that bears two lists
+of marks. A lexicon without marks is translated with unmarked features, to
+which no rule of `Percolation` applies.
+
+A [hypothesis](../hypotheses.qvr.md) has no counterpart. The chain operations
+introduce one with `assume`, not through a lexical entry, and the
+[`Tree`](../derivations.qvr.md) of an explicit proof has no step that assumes
+or discharges one. A certificate that used the rules of the chart's
+[`Hypotheses`](../chart/attachment.qvr.md#slash-features) would thus have no
+proof to project. The translation of a lexicon that contains a `Hypothesis`
+fails, and the recognizer reports the request as unsupported.
+
+The private functions below implement the table: `marks_item` and
+`requirement_item` translate marks, `marked_as` writes a feature in the form
+the lexicon requires, `remarked` puts marks on the feature that follows them,
+and `tail_item` and `stack_item` translate a tail and a stack, each returning
+`D.None` for a `Hypothesis`. The exported `marked(lexicon)` is true when some
+entry of the lexicon bears marks.
 
 ```qvr
 define prefix(feature : Search.Item, more : D.Option[Search.Item]) : D.Option[Search.Item] !{} =
@@ -231,21 +299,71 @@ define prefix(feature : Search.Item, more : D.Option[Search.Item]) : D.Option[Se
         _ =>
             return D.None
 
-define tail_item(names : D.List[String], tail : Tail) : D.Option[Search.Item] !{} =
-    Tail.fold[D.Option[Search.Item]](finish, licensee, rightward, persistent, unsupported, hypothesis, dotted, checked, tail)
+define requirement_item(names : D.List[String], requirement : P.Requirement) : Search.Item !{} =
+    P.Requirement.fold[Search.Item](present, absent, either, requirement)
+where
+    define present(p : String) : Search.Item !{} =
+        let name <- code(names, p)
+        return Search.present(name)
+    define absent(p : String) : Search.Item !{} =
+        let name <- code(names, p)
+        return Search.absent(name)
+    define either(fields : Search.Item * Search.Item) : Search.Item !{} =
+        return Search.either(fields[0], fields[1])
+
+define marks_item(names : D.List[String], marks : P.Marks) : Search.Item !{} =
+    P.Marks.fold[Search.Item](finish, add, marks)
+where
+    define finish(nothing : Unit) : Search.Item !{} =
+        return Search.bare
+    define add(fields : P.Information * Search.Item) : Search.Item !{} =
+        case fields[0]
+            P.Property(p) =>
+                let name <- code(names, p)
+                return Search.mark(Search.property(name), fields[1])
+            P.Variable(x) =>
+                let name <- code(names, x)
+                return Search.mark(Search.variable(name), fields[1])
+            P.Require(q) =>
+                let requirement <- requirement_item(names, q)
+                return Search.mark(Search.require(requirement), fields[1])
+
+define marked_as(marked : Bool, feature : Search.Item) : Search.Item !{} =
+    if marked then
+        return Search.Marked(feature, Search.bare)
+    else
+        return feature
+
+# Marks go on a feature that has none; a second list of marks blocks it.
+define remarked(names : D.List[String], marks : P.Marks, more : D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+    case more
+        D.Some(Search.next(Search.Marked(feature, Search.bare), rest)) =>
+            let translated <- marks_item(names, marks)
+            return D.Some(Search.next(Search.Marked(feature, translated), rest))
+        D.Some(Search.next(Search.Marked(_, _), _)) =>
+            return D.Some(Search.blocked)
+        _ =>
+            return more
+
+define tail_item(names : D.List[String], marked : Bool, tail : Tail) : D.Option[Search.Item] !{} =
+    Tail.fold[D.Option[Search.Item]](finish, licensee, rightward, persistent, specified, hypothesis, dotted, checked, tail)
 where
     define finish(nothing : Unit) : D.Option[Search.Item] !{} =
         return D.Some(Search.end)
     define licensee(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         let name <- code(names, fields[0])
-        prefix(Search.Lce(name), fields[1])
+        let feature <- marked_as(marked, Search.Lce(name))
+        prefix(feature, fields[1])
     define rightward(f : String) : D.Option[Search.Item] !{} =
-        let name <- code(names, f)
-        return D.Some(Search.next(Search.Lce(Search.Post(name)), Search.end))
+        if marked then
+            return D.Some(Search.blocked)
+        else
+            let name <- code(names, f)
+            return D.Some(Search.next(Search.Lce(Search.Post(name)), Search.end))
     define persistent(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         return D.Some(Search.blocked)
-    define unsupported(fields : P.Marks * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
-        return D.None
+    define specified(fields : P.Marks * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
+        remarked(names, fields[0], fields[1])
     define hypothesis(fields : String * D.Option[Search.Item] * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         return D.None
     define dotted(fields : String * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
@@ -253,39 +371,51 @@ where
     define checked(fields : String * D.Option[String] * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         return fields[2]
 
-define stack_item(names : D.List[String], stack : Stack) : D.Option[Search.Item] !{} =
+define stack_item(names : D.List[String], marked : Bool, stack : Stack) : D.Option[Search.Item] !{} =
     Stack.fold[D.Option[Search.Item]](selector, licensor, record, record, cycle, blocked, category, adjunct, deferred, blocked, pivot, annotated, stack)
 where
     define selector(fields : Side * Incorporation * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         let name <- code(names, fields[2])
         case (fields[1], fields[0])
             (Separate, ByStatus) =>
-                prefix(Search.Sel(name), fields[3])
+                let feature <- marked_as(marked, Search.Sel(name))
+                prefix(feature, fields[3])
             (Separate, OnLeft) =>
-                prefix(Search.LeftSel(name), fields[3])
+                let feature <- marked_as(marked, Search.LeftSel(name))
+                prefix(feature, fields[3])
             (Separate, OnRight) =>
-                prefix(Search.RightSel(name), fields[3])
+                let feature <- marked_as(marked, Search.RightSel(name))
+                prefix(feature, fields[3])
             _ =>
                 return D.Some(Search.blocked)
     define licensor(fields : Strength * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         let name <- code(names, fields[1])
         case fields[0]
             Overt =>
-                prefix(Search.Lic(name), fields[2])
+                let feature <- marked_as(marked, Search.Lic(name))
+                prefix(feature, fields[2])
             Covert =>
-                prefix(Search.Weak(name), fields[2])
+                if marked then
+                    return D.Some(Search.blocked)
+                else
+                    prefix(Search.Weak(name), fields[2])
     define record(fields : String * String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         let name <- code(names, fields[0])
-        prefix(Search.Lic(name), fields[2])
+        let feature <- marked_as(marked, Search.Lic(name))
+        prefix(feature, fields[2])
     define cycle(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
-        let name <- code(names, fields[0])
-        prefix(Search.Cycle(name), fields[1])
+        if marked then
+            return D.Some(Search.blocked)
+        else
+            let name <- code(names, fields[0])
+            prefix(Search.Cycle(name), fields[1])
     define blocked(fields : String * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
         return D.Some(Search.blocked)
     define category(fields : String * Tail) : D.Option[Search.Item] !{} =
         let name <- code(names, fields[0])
-        let more <- tail_item(names, fields[1])
-        prefix(Search.Cat(name), more)
+        let more <- tail_item(names, marked, fields[1])
+        let feature <- marked_as(marked, Search.Cat(name))
+        prefix(feature, more)
     define adjunct(fields : Side * String * Tail) : D.Option[Search.Item] !{} =
         return D.Some(Search.blocked)
     define deferred(rest : D.Option[Search.Item]) : D.Option[Search.Item] !{} =
@@ -293,7 +423,53 @@ where
     define pivot(fields : String * Tail) : D.Option[Search.Item] !{} =
         return D.Some(Search.blocked)
     define annotated(fields : P.Marks * D.Option[Search.Item]) : D.Option[Search.Item] !{} =
-        return D.None
+        remarked(names, fields[0], fields[1])
+
+define tail_marked(tail : Tail) : Bool !{} =
+    Tail.fold[Bool](finish, passed, unmarked, passed, specified, hypothesis, record, checked, tail)
+where
+    define finish(nothing : Unit) : Bool !{} =
+        return false
+    define passed(fields : String * Bool) : Bool !{} =
+        return fields[1]
+    define unmarked(f : String) : Bool !{} =
+        return false
+    define specified(fields : P.Marks * Bool) : Bool !{} =
+        return true
+    define hypothesis(fields : String * Bool * Bool) : Bool !{} =
+        return fields[1] || fields[2]
+    define record(fields : String * String * Bool) : Bool !{} =
+        return fields[2]
+    define checked(fields : String * D.Option[String] * Bool) : Bool !{} =
+        return fields[2]
+
+define stack_marked(stack : Stack) : Bool !{} =
+    Stack.fold[Bool](selector, licensor, record, record, passed, passed, category, adjunct, deferred, passed, category, annotated, stack)
+where
+    define selector(fields : Side * Incorporation * String * Bool) : Bool !{} =
+        return fields[3]
+    define licensor(fields : Strength * String * Bool) : Bool !{} =
+        return fields[2]
+    define record(fields : String * String * Bool) : Bool !{} =
+        return fields[2]
+    define passed(fields : String * Bool) : Bool !{} =
+        return fields[1]
+    define category(fields : String * Tail) : Bool !{} =
+        tail_marked(fields[1])
+    define adjunct(fields : Side * String * Tail) : Bool !{} =
+        tail_marked(fields[2])
+    define deferred(rest : Bool) : Bool !{} =
+        return rest
+    define annotated(fields : P.Marks * Bool) : Bool !{} =
+        return true
+
+export define marked(lexicon : D.List[T.Entry]) : Bool !{} =
+    D.any[T.Entry](entry_marked, lexicon)
+where
+    define entry_marked(entry : T.Entry) : Bool !{} =
+        case entry
+            T.Item(_, stack) =>
+                stack_marked(stack)
 ```
 
 ## Words and options
@@ -350,9 +526,10 @@ where
 #! state of the fold is the index of the next entry and the facts so far.
 export define words(names : D.List[String], lexicon : D.List[T.Entry], tokens : D.List[String], facts : Search.WeightedItems) : D.Option[Search.WeightedItems] !{} =
     let last <- D.length[String](tokens)
-    words_at(names, lexicon, tokens, facts, last)
+    let annotated <- marked(lexicon)
+    words_at(names, lexicon, tokens, facts, last, annotated)
 
-define words_at(names : D.List[String], lexicon : D.List[T.Entry], tokens : D.List[String], facts : Search.WeightedItems, last : Int) : D.Option[Search.WeightedItems] !{} =
+define words_at(names : D.List[String], lexicon : D.List[T.Entry], tokens : D.List[String], facts : Search.WeightedItems, last : Int, annotated : Bool) : D.Option[Search.WeightedItems] !{} =
     let state <- D.fold_left[T.Entry, Int * D.Option[Search.WeightedItems]](add_entry, (0, D.Some(facts)), lexicon)
     return state[1]
 where
@@ -360,7 +537,7 @@ where
         let failed : D.Option[Search.WeightedItems] = D.None
         case (state[1], entry)
             (D.Some(so_far), T.Item(text, stack)) =>
-                let translated <- stack_item(names, stack)
+                let translated <- stack_item(names, annotated, stack)
                 let e = state[0]
                 case translated
                     D.Some(features) =>

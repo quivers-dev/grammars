@@ -35,6 +35,7 @@ import mg.examples.rule_profiles as Profiles
 import mg.derivations as T
 import mg.recognizer as R
 import mg.recognizer.facts as F
+import mg.selection as P
 import std.data as D
 open M
 open T
@@ -321,6 +322,60 @@ define behind_record(word : String) : D.Option[String] !{} =
 test "a licensee behind a record of checking keeps its own name in the search" =
     expect behind_record(word="a") == D.Some("ah")
     expect behind_record(word="b") == D.None
+```
+
+## Case and agreement
+
+A lexicon whose features bear [marks](../selection.qvr.md) is searched with the
+rules of the chart's [subcategory signatures](../chart/subcategories.qvr.md).
+The lexicon below is the one that the
+[subcategory example](subcategories.qvr.md) states as a chart grammar, Torr's
+*he helps him*, written with the constructors of `mg.chains`. The recognizer
+should accept and reject the strings that the chart counts once and not at all,
+and the test checks the four strings of that page. A covert option with this
+lexicon lies outside the search, as does a lexicon with a hypothesis.
+
+```qvr
+define pronoun(text : String, marks : P.Marks) : D.List[Entry] !{} =
+    return D.Cons(Item(text, Cat("d", Specified(marks, Lce("case", End)))), D.Cons(Item(text, Annotated(marks, Cat("d", End))), D.Nil))
+
+define agreement_lexicon() : D.List[Entry] !{} =
+    let x = P.Mark(P.Variable("x"), P.Bare)
+    let he <- pronoun("he", P.Mark(P.Property("nom"), P.Mark(P.Property("sg3"), P.Bare)))
+    let him <- pronoun("him", P.Mark(P.Property("acc"), P.Mark(P.Property("sg3"), P.Bare)))
+    let they <- pronoun("they", P.Mark(P.Property("nom"), P.Mark(P.Property("pl3"), P.Bare)))
+    let helps = Item("helps", Annotated(P.Mark(P.Require(P.Present("acc")), P.Bare), Sel(ByStatus, Separate, "d", Annotated(P.Mark(P.Require(P.Present("sg3")), P.Mark(P.Property("pres"), P.Bare)), Cat("v", End)))))
+    let help = Item("help", Annotated(P.Mark(P.Require(P.Present("acc")), P.Bare), Sel(ByStatus, Separate, "d", Annotated(P.Mark(P.Require(P.Absent("sg3")), P.Mark(P.Property("pres"), P.Bare)), Cat("v", End)))))
+    let trans = Item("trans", Annotated(x, Sel(ByStatus, Separate, "v", Sel(ByStatus, Separate, "d", Annotated(x, Cat("lv", End))))))
+    let pres = Item("pres", Annotated(P.Mark(P.Require(P.Present("pres")), x), Sel(ByStatus, Separate, "lv", Annotated(P.Mark(P.Require(P.Present("nom")), x), Lic(Overt, "case", Annotated(P.Mark(P.Property("fin"), x), Cat("t", End)))))))
+    let decl = Item("decl", Annotated(x, Sel(ByStatus, Separate, "t", Annotated(P.Mark(P.Property("decl"), x), Cat("s", End)))))
+    let heads = D.Cons(helps, D.Cons(help, D.Cons(trans, D.Cons(pres, D.Cons(decl, D.Nil)))))
+    let objects <- D.append[Entry](him, they)
+    let pronouns <- D.append[Entry](he, objects)
+    D.append[Entry](pronouns, heads)
+
+define agreement(subject : String, verb : String, object : String, covert : Bool) : D.Option[String] !{} =
+    let rules = {order = Structural, locality = Capacity(1), specifiers = Transparent, heads = false, covert = covert, rightward = false}
+    let lexicon <- agreement_lexicon()
+    let tokens = D.Cons("decl", D.Cons(subject, D.Cons("pres", D.Cons("trans", D.Cons(verb, D.Cons(object, D.Nil))))))
+    replay(rules, lexicon, "s", tokens)
+
+define assumed() : D.Option[String] !{} =
+    let rules <- Profiles.standard()
+    let gap = Item("", Cat("d", Hypothesis("d", Lce("wh", End), Lce("wh", End))))
+    let v = Item("v", Sel(ByStatus, Separate, "d", Cat("c", End)))
+    let tokens = D.Cons("v", D.Nil)
+    replay(rules, D.Cons(gap, D.Cons(v, D.Nil)), "c", tokens)
+
+test "the search checks case at selection and agreement at tense as the chart does" [fuel=60000000] =
+    expect agreement(subject="he", verb="helps", object="him", covert=false) == D.Some("declheprestranshelpshim")
+    expect agreement(subject="him", verb="helps", object="he", covert=false) == D.None
+    expect agreement(subject="they", verb="helps", object="him", covert=false) == D.None
+    expect agreement(subject="they", verb="help", object="him", covert=false) == D.Some("decltheyprestranshelphim")
+
+test "covert movement with marks and a lexical hypothesis lie outside the search" =
+    expect agreement(subject="he", verb="helps", object="him", covert=true) == D.Some("unsupported")
+    expect assumed() == D.Some("unsupported")
 ```
 
 ## References
