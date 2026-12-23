@@ -194,6 +194,9 @@ licensee or attracts it by an extended occurrence after that licensee, and
 `land` then silences the identifier of its previous site.
 
 ```qvr
+# insert and advance recurse over the list by hand: each step reads an argument
+# (the phrase, or the licensor's name and freshness), and a function passed to a
+# fold of std.data cannot capture one.
 define insert(phrase : Phrase, group : D.List[Phrase]) : D.List[Phrase] !{} =
     case group
         D.Nil =>
@@ -206,12 +209,11 @@ define insert(phrase : Phrase, group : D.List[Phrase]) : D.List[Phrase] !{} =
                 return D.Cons(item, later)
 
 define prepend(group : D.List[Phrase], rest : Plan) : Plan !{} =
-    case group
-        D.Nil =>
-            return rest
-        D.Cons(item, more) =>
-            let tail <- prepend(more, rest)
-            return Then(item.plan, tail)
+    let backwards <- D.reverse[Phrase](group)
+    D.fold_left[Phrase, Plan](precede, rest, backwards)
+where
+    define precede(fields : Plan * Phrase) : Plan !{} =
+        return Then(fields[1].plan, fields[0])
 
 define silence(previous : Int, old : D.List[Int]) : D.List[Int] !{} =
     if previous < 0 then
