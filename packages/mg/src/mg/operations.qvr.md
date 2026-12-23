@@ -47,7 +47,7 @@ $$
 
 A lexical selector takes a complement on its right, a derived selector takes a
 specifier on its left, and an argument that still has licensees to check is
-stored unpronounced. In `merge`, the function `direction` generalizes the
+stored unpronounced. In `merge`, the function `M.side` generalizes the
 choice of side in the first two rules to the
 [table of orders](chains.qvr.md#choosing-the-rules), and Merge fails where
 that table is undefined. The function `link` implements the choice between
@@ -60,7 +60,7 @@ policy.
 Two further options are attached to these rules. First, when `covert` is
 enabled, an argument with licensees can be merged with the pronunciation
 choice `Fixed`. It is then pronounced in its Merge position, on the side that
-`direction` gives (the right, in the display), and its chain enters the store
+`M.side` gives (the right, in the display), and its chain enters the store
 with an empty string:
 
 $$
@@ -92,32 +92,12 @@ the category's marks to the coindexed positions that remain on the selector.
 On an expression without marks, neither step has any effect. `move_at`
 applies the same two steps to a licensor and the licensee it checks.
 
-The definitions below are `direction`, `split`, `link`, and `merge`. Of these,
+The definitions below are `split`, `link`, and `merge`. Of these,
 `link` and `merge` are exported; `merge` returns `D.None` if either argument
 is `D.None`, if the first feature of the selector is not a selector for the
 category of the selected expression, or if any condition above fails.
 
 ```qvr
-define direction(order : Order, simple : Bool, side : Side) : D.Option[Side] !{} =
-    case (order, side)
-        (HeadInitial, ByStatus) =>
-            return D.Some(OnRight)
-        (HeadInitial, _) =>
-            return D.None
-        (Directional, ByStatus) =>
-            return D.None
-        (Directional, OnRight) if not simple =>
-            return D.None
-        (_, ByStatus) =>
-            if simple then
-                return D.Some(OnRight)
-            else
-                return D.Some(OnLeft)
-        (Structural, _) =>
-            return D.None
-        _ =>
-            return D.Some(side)
-
 # Incorporation affects only the selected head. Keep the boundaries of the
 # selecting head intact, since the dependents left behind may themselves move.
 define split(action : Incorporation, parts : Yield, selected : Yield) : Yield * String !{} =
@@ -163,7 +143,7 @@ export define merge(rules : Rules, spell : Pronunciation, selector : D.Option[Ex
             let compatible <- P.allows(positive[0], negative[0])
             case (positive[1], negative[1])
                 (Sel(side, action, wanted, stack), Cat(actual, tail)) if wanted == actual && compatible =>
-                    let slot <- direction(rules.order, simple, side)
+                    let slot <- M.side(rules.order, simple, side)
                     let plain <- Incorporation.eq(action, Separate)
                     if not plain && not (simple && rules.heads) then
                         return D.None

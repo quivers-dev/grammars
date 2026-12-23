@@ -291,8 +291,10 @@ token lists *ab*, *c* and *a*, *bc* are distinct inputs even though their
 concatenations are the same.
 
 The options become facts as follows. The goal category and the capacity give
-`goal_category` and `capacity` facts; the `order` field gives the `direction`
-facts of the [table of orders](../chart.qvr.md#the-domain-of-merge); the
+`goal_category` and `capacity` facts; the `order` field gives a `direction`
+fact for each defined entry of `M.side`, the [table of
+orders](../chains.qvr.md#choosing-the-rules), which matches the
+[order signatures of the chart](../chart.qvr.md#the-domain-of-merge); the
 `specifiers` field gives `specifiers(transparent)` or
 `specifiers(island)`; and the `covert` and `rightward` fields each give an
 `enabled` fact when they are true.
@@ -386,16 +388,32 @@ export define bound(limit : Locality) : Int !{} =
         Unrestricted =>
             return 0
 
+# The direction facts are the defined entries of the table of orders.
 define orders(order : Order, facts : Search.WeightedItems) : Search.WeightedItems !{} =
-    let lexical_right = Search.direction(Search.simple, Search.by_status, Search.right)
-    case order
-        Structural =>
-            return Search.weighted_cons(lexical_right, true, Search.weighted_cons(Search.direction(Search.derived, Search.by_status, Search.left), true, facts))
-        HeadInitial =>
-            return Search.weighted_cons(lexical_right, true, Search.weighted_cons(Search.direction(Search.derived, Search.by_status, Search.right), true, facts))
-        Directional =>
-            return Search.weighted_cons(Search.direction(Search.simple, Search.on_left, Search.left), true, Search.weighted_cons(Search.direction(Search.derived, Search.on_left, Search.left), true, Search.weighted_cons(Search.direction(Search.simple, Search.on_right, Search.right), true, facts)))
-        Flexible =>
-            let directed = Search.weighted_cons(Search.direction(Search.simple, Search.on_left, Search.left), true, Search.weighted_cons(Search.direction(Search.derived, Search.on_left, Search.left), true, Search.weighted_cons(Search.direction(Search.simple, Search.on_right, Search.right), true, Search.weighted_cons(Search.direction(Search.derived, Search.on_right, Search.right), true, facts))))
-            return Search.weighted_cons(lexical_right, true, Search.weighted_cons(Search.direction(Search.derived, Search.by_status, Search.left), true, directed))
+    let cells = D.Cons((true, ByStatus), D.Cons((false, ByStatus), D.Cons((true, OnLeft), D.Cons((false, OnLeft), D.Cons((true, OnRight), D.Cons((false, OnRight), D.Nil))))))
+    D.fold_left[Bool * Side, Search.WeightedItems](entry, facts, cells)
+where
+    define entry(so_far : Search.WeightedItems, cell : Bool * Side) : Search.WeightedItems !{} =
+        let status <- status_of(cell[0])
+        let form <- form_of(cell[1])
+        case M.side(order, cell[0], cell[1])
+            D.Some(OnLeft) =>
+                return Search.weighted_cons(Search.direction(status, form, Search.left), true, so_far)
+            D.Some(_) =>
+                return Search.weighted_cons(Search.direction(status, form, Search.right), true, so_far)
+            D.None =>
+                return so_far
+    define status_of(simple : Bool) : Search.Item !{} =
+        if simple then
+            return Search.simple
+        else
+            return Search.derived
+    define form_of(direction : Side) : Search.Item !{} =
+        case direction
+            ByStatus =>
+                return Search.by_status
+            OnLeft =>
+                return Search.on_left
+            OnRight =>
+                return Search.on_right
 ```

@@ -179,8 +179,9 @@ in the examples.
 
 The `order` field determines the side on which a selector with direction $d$
 places its argument, as a partial function of $d$ and of whether the selector
-is lexical. The table gives this function, which
-[Merge](operations.qvr.md#merge) consults; Merge returns `D.None` for a
+is lexical. The table gives this function, `side`, which
+[Merge](operations.qvr.md#merge) and the [facts of the
+recognizer](recognizer/facts.qvr.md#words-and-options) consult; Merge returns `D.None` for a
 combination marked as undefined. `Structural` and `HeadInitial` thus reject a
 selector with an explicit direction, `Directional` rejects one without, and
 only `Flexible` accepts both kinds.
@@ -233,6 +234,29 @@ export family Extraction : Type
     constructor Shared : Extraction
 
 export record Rules {order : Order, locality : Locality, specifiers : Extraction, heads : Bool, covert : Bool, rightward : Bool}
+
+#! The table of orders: the side on which a selector with the given direction
+#! places its argument, or `D.None` where the order leaves it undefined. Merge
+#! and the facts of the recognizer both read this table.
+export define side(order : Order, simple : Bool, direction : Side) : D.Option[Side] !{} =
+    case (order, direction)
+        (HeadInitial, ByStatus) =>
+            return D.Some(OnRight)
+        (HeadInitial, _) =>
+            return D.None
+        (Directional, ByStatus) =>
+            return D.None
+        (Directional, OnRight) if not simple =>
+            return D.None
+        (_, ByStatus) =>
+            if simple then
+                return D.Some(OnRight)
+            else
+                return D.Some(OnLeft)
+        (Structural, _) =>
+            return D.None
+        _ =>
+            return D.Some(direction)
 
 export define lexical(text : String, features : Stack) : D.Option[Expression] !{} =
     return D.Some(Expr(true, Parts("", text, ""), features, D.Nil))
