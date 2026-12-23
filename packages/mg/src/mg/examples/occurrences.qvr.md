@@ -25,16 +25,17 @@ import mg.derivations as T
 import std.data as D
 import std.semiring
 
-object Word : FinSet 12
+object Word : FinSet 13
 object Count : Real 1
 ```
 
 ## The grammar
 
 The head *Q* attracts every phrase with ${-}\mathit{wh}$ through a persistent
-licensor, and *q* through an ordinary one. *Who* and *whom* bear an ordinary
-${-}\mathit{wh}$, and *whoever* a persistent one. The verbs *sees* and *saw*
-take an object and a subject, *that* heads an embedded clause with an
+licensor, and *q* through an ordinary one. The subject *who* and the object
+*whom* bear an ordinary ${-}\mathit{wh}$, and the object *whoever* a persistent
+one; objects have the category $o$, so that a verb cannot take a subject in
+their place. The verbs *sees* and *saw* take an object and a subject, *that* heads an embedded clause with an
 ordinary licensor, *think* takes such a clause and a subject, and *do* heads a
 main clause with an ordinary licensor. The grammar `Fronting` has the words of
 the first test below and `Cyclic` those of the second.
@@ -43,15 +44,16 @@ the first test below and `Cyclic` those of the second.
 deduction signature Shared
     extends C.Structural, C.Transparent, P.Counting, P.Checking
     rule requested_goal : |- goal_category(S)
-    atoms D, V, E, Wh, word
+    atoms D, O, V, E, Wh, word
 
 deduction Fronting[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
     extends Shared
     lexicon
         "who" : next(Cat(D), next(Lce(Wh), end)) = word
-        "whom" : next(Cat(D), next(Lce(Wh), end)) = word
+        "whom" : next(Cat(O), next(Lce(Wh), end)) = word
         "mary" : next(Cat(D), end) = word
-        "sees" : next(Sel(D), next(Sel(D), next(Cat(V), end))) = word
+        "him" : next(Cat(O), end) = word
+        "sees" : next(Sel(O), next(Sel(D), next(Cat(V), end))) = word
         "Q" : next(Sel(V), next(Every(Wh), next(Cat(S), end))) = word
         "q" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = word
 
@@ -63,10 +65,10 @@ program fronting : Word -> Count
 deduction Cyclic[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
     extends Shared
     lexicon
-        "who" : next(Cat(D), next(Lce(Wh), end)) = word
-        "whoever" : next(Cat(D), next(Again(Wh), end)) = word
+        "whom" : next(Cat(O), next(Lce(Wh), end)) = word
+        "whoever" : next(Cat(O), next(Again(Wh), end)) = word
         "mary" : next(Cat(D), end) = word
-        "saw" : next(Sel(D), next(Sel(D), next(Cat(V), end))) = word
+        "saw" : next(Sel(O), next(Sel(D), next(Cat(V), end))) = word
         "that" : next(Sel(V), next(Lic(Wh), next(Cat(E), end))) = word
         "think" : next(Sel(E), next(Sel(D), next(Cat(V), end))) = word
         "do" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = word
@@ -80,7 +82,7 @@ program cyclic : Word -> Count
 
 ## A persistent licensor
 
-*Sees* takes *whom* and *who*, which both enter the store, and the persistent
+*Sees* takes the object *whom* and the subject *who*, which both enter the store, and the persistent
 licensor of *Q* is an occurrence of both and lands them in either order. The
 ordinary licensor of *q* would be an occurrence of both, which its count of
 exactly one excludes, and it attracts a single *whom*. A persistent licensor
@@ -92,7 +94,7 @@ test "a persistent licensor attracts every mover and an ordinary one exactly one
     expect fronting(sentence=["whom", "who", "Q", "sees"]) == 1 within 1e-9
     expect fronting(sentence=["who", "whom", "q", "sees"]) == 0 within 1e-9
     expect fronting(sentence=["whom", "q", "mary", "sees"]) == 1 within 1e-9
-    expect fronting(sentence=["Q", "mary", "sees", "mary"]) == 0 within 1e-9
+    expect fronting(sentence=["Q", "mary", "sees", "him"]) == 0 within 1e-9
 ```
 
 ## A persistent licensee
@@ -107,7 +109,7 @@ again.
 ```qvr
 test "a persistent licensee is attracted by every licensor on its way and pronounced at the last" [numbers=float64, fuel=60000000] =
     expect cyclic(sentence=["whoever", "do", "you", "think", "that", "mary", "saw"]) == 1 within 1e-9
-    expect cyclic(sentence=["who", "do", "you", "think", "that", "mary", "saw"]) == 0 within 1e-9
+    expect cyclic(sentence=["whom", "do", "you", "think", "that", "mary", "saw"]) == 0 within 1e-9
     expect cyclic(sentence=["do", "you", "think", "whoever", "that", "mary", "saw"]) == 0 within 1e-9
 ```
 
@@ -121,15 +123,17 @@ words in the list `words` below.
 
 ```qvr
 define words() : D.List[T.Entry] !{} =
-    let mover = M.Cat("d", M.Lce("wh", M.End))
+    let subject = M.Cat("d", M.Lce("wh", M.End))
+    let object = M.Cat("o", M.Lce("wh", M.End))
     let plain = M.Cat("d", M.End)
-    let transitive = M.Sel(M.ByStatus, M.Separate, "d", M.Sel(M.ByStatus, M.Separate, "d", M.Cat("v", M.End)))
+    let pronoun = M.Cat("o", M.End)
+    let transitive = M.Sel(M.ByStatus, M.Separate, "o", M.Sel(M.ByStatus, M.Separate, "d", M.Cat("v", M.End)))
     let every = M.Sel(M.ByStatus, M.Separate, "v", M.All("wh", M.Cat("s", M.End)))
     let one = M.Sel(M.ByStatus, M.Separate, "v", M.Lic(M.Overt, "wh", M.Cat("s", M.End)))
-    let persistent = M.Cat("d", M.Repeat("wh", M.End))
+    let persistent = M.Cat("o", M.Repeat("wh", M.End))
     let embedded = M.Sel(M.ByStatus, M.Separate, "v", M.Lic(M.Overt, "wh", M.Cat("e", M.End)))
     let think = M.Sel(M.ByStatus, M.Separate, "e", M.Sel(M.ByStatus, M.Separate, "d", M.Cat("v", M.End)))
-    let first = D.Cons(T.Item("who", mover), D.Cons(T.Item("whom", mover), D.Cons(T.Item("sees", transitive), D.Cons(T.Item("Q", every), D.Cons(T.Item("q", one), D.Cons(T.Item("mary", plain), D.Nil))))))
+    let first = D.Cons(T.Item("who", subject), D.Cons(T.Item("whom", object), D.Cons(T.Item("sees", transitive), D.Cons(T.Item("Q", every), D.Cons(T.Item("q", one), D.Cons(T.Item("mary", plain), D.Cons(T.Item("him", pronoun), D.Nil)))))))
     let second = D.Cons(T.Item("whoever", persistent), D.Cons(T.Item("saw", transitive), D.Cons(T.Item("that", embedded), D.Cons(T.Item("think", think), D.Cons(T.Item("do", one), D.Cons(T.Item("you", plain), D.Nil))))))
     D.append[T.Entry](first, second)
 
@@ -139,17 +143,17 @@ define clause(head : Int, object : Int, subject : Int) : Bool !{} =
 
 define successive(mover : Int) : Bool !{} =
     let lexicon <- words()
-    let lower = G.Node(7, D.Cons(G.Node(mover, D.Nil), D.Cons(G.Node(5, D.Nil), D.Nil)))
-    let middle = G.Node(9, D.Cons(G.Node(8, D.Cons(lower, D.Nil)), D.Cons(G.Node(11, D.Nil), D.Nil)))
-    G.accepts(lexicon, "s", G.Node(10, D.Cons(middle, D.Nil)))
+    let lower = G.Node(8, D.Cons(G.Node(mover, D.Nil), D.Cons(G.Node(5, D.Nil), D.Nil)))
+    let middle = G.Node(10, D.Cons(G.Node(9, D.Cons(lower, D.Nil)), D.Cons(G.Node(12, D.Nil), D.Nil)))
+    G.accepts(lexicon, "s", G.Node(11, D.Cons(middle, D.Nil)))
 
 test "the dependency trees agree with the chart" =
     expect clause(head=3, object=1, subject=0)
     expect not clause(head=4, object=1, subject=0)
     expect clause(head=4, object=1, subject=5)
-    expect not clause(head=3, object=5, subject=5)
-    expect successive(mover=6)
-    expect not successive(mover=0)
+    expect not clause(head=3, object=6, subject=5)
+    expect successive(mover=7)
+    expect not successive(mover=1)
 ```
 
 ## References
