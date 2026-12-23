@@ -139,7 +139,7 @@ test "plain category spellings translate alike and unsupported subcategories are
     let explicit = translate(C.Forward(C.Plain, s, n), first, last, 0)
     let product = translate(C.Tensor(C.Plain, n, n), first, last, 0)
     let tensor = translate(C.Tensor(C.Plain, n, n), first, last, 0)
-    let feature = C.Featured("n", C.Feature("number", "plural", C.Empty))
+    let feature = C.Featured("n", C.Last("number", "plural"))
     let restricted = C.Forward(C.Restricted("m"), s, n)
     expect needed != D.None
     expect explicit == needed

@@ -62,12 +62,13 @@ import grammar.features as F
 import categorial.category as K
 open K
 
-define nominal(c : Category) : D.Option[String * Bundle] !{} =
+define nominal(c : Category) : D.Option[String * F.Bundle] !{} =
     case c
         Atom(x) =>
-            return D.Some((x, Empty))
+            return D.Some((x, F.Empty))
         Featured(x, f) =>
-            return D.Some((x, f))
+            let fields <- features(f)
+            return D.Some((x, fields))
         Forward(_, _, _) =>
             return D.None
         Backward(_, _, _) =>
@@ -88,9 +89,9 @@ define nominal(c : Category) : D.Option[String * Bundle] !{} =
 #! Unify the feature bundles at corresponding leaves, requiring the modes on
 #! corresponding connectives to agree.
 #! example "atomic agreement inside a slash":
-#!     expect unify(Forward(Plain, Atom("S"), Atom("N")), Forward(Plain, Atom("S"), Featured("N", Feature("case", "acc", Empty)))) == D.Some(Forward(Plain, Atom("S"), Featured("N", Feature("case", "acc", Empty))))
+#!     expect unify(Forward(Plain, Atom("S"), Atom("N")), Forward(Plain, Atom("S"), Featured("N", Last("case", "acc")))) == D.Some(Forward(Plain, Atom("S"), Featured("N", Last("case", "acc"))))
 #!     expect not matches(Backward(Plain, Atom("A"), Atom("B")), Forward(Plain, Atom("A"), Atom("B")))
-#!     expect not matches(Featured("N", Feature("n", "sg", Empty)), Featured("N", Feature("n", "pl", Empty)))
+#!     expect not matches(Featured("N", Last("n", "sg")), Featured("N", Last("n", "pl")))
 #!     expect not matches(Tensor(Restricted("x"), One, One), Tensor(Plain, One, One))
 #!     expect not matches(Meet(One, One), Join(One, One))
 #!     expect not matches(Diamond(Plain, One), Boxed(Plain, One))
@@ -151,7 +152,7 @@ export family Incompatibility : Type deriving (Eq, Show)
     constructor DirectionMismatch : Direction * Direction -> Incompatibility
     constructor ModeMismatch : Mode * Mode -> Incompatibility
     constructor AtomMismatch : String * String -> Incompatibility
-    constructor FeatureConflict : Bundle * Bundle -> Incompatibility
+    constructor FeatureConflict : F.Bundle * F.Bundle -> Incompatibility
 
 export family Mismatch : Type deriving (Eq, Show)
     constructor At : D.List[Component] * Incompatibility -> Mismatch
@@ -209,15 +210,11 @@ define unify_at(left : Category, right : Category, backward : D.List[Component])
                     case (a, b)
                         (D.Some((x, f)), D.Some((y, g))) =>
                             if x == y then
-                                let p <- features(f)
-                                let q <- features(g)
-                                let fields <- F.unify(p, q)
+                                let fields <- F.unify(f, g)
                                 case fields
-                                    D.Some(F.Empty) =>
-                                        return D.Ok(Atom(x))
                                     D.Some(h) =>
-                                        let unified <- bundle(h)
-                                        return D.Ok(Featured(x, unified))
+                                        let unified <- featured(x, h)
+                                        return D.Ok(unified)
                                     D.None =>
                                         rejected(backward, FeatureConflict(f, g))
                             else
@@ -243,7 +240,7 @@ define unify_unary(m : Mode, n : Mode, x : Category, y : Category, diamond : Boo
 #! example "the reported position and reason":
 #!     expect explain_unification(Forward(Plain, Atom("S"), Atom("N")), Backward(Restricted("m"), Atom("S"), Atom("N"))) == D.Err(At(D.Nil, DirectionMismatch(Right, Left)))
 #!     expect explain_unification(Forward(Plain, Atom("A"), Atom("B")), Forward(Plain, Atom("X"), Atom("Y"))) == D.Err(At(D.Cons(FirstChild, D.Nil), AtomMismatch("A", "X")))
-#!     expect explain_unification(Featured("N", Feature("n", "sg", Feature("n", "pl", Empty))), Atom("N")) == D.Err(At(D.Nil, FeatureConflict(Feature("n", "sg", Feature("n", "pl", Empty)), Empty)))
+#!     expect explain_unification(Featured("N", Feature("n", "sg", Last("n", "pl"))), Atom("N")) == D.Err(At(D.Nil, FeatureConflict(F.Feature("n", "sg", F.Feature("n", "pl", F.Empty)), F.Empty)))
 #!     expect explain_unification(Diamond(Restricted("a"), Atom("N")), Diamond(Restricted("b"), Atom("N"))) == D.Err(At(D.Nil, ModeMismatch(Restricted("a"), Restricted("b"))))
 #!     expect explain_unification(Boxed(Plain, Atom("N")), Boxed(Restricted("b"), Atom("N"))) == D.Err(At(D.Nil, ModeMismatch(Plain, Restricted("b"))))
 #!     expect explain_unification(Tensor(Restricted("a"), One, One), Tensor(Restricted("b"), One, One)) == D.Err(At(D.Nil, ModeMismatch(Restricted("a"), Restricted("b"))))
@@ -256,8 +253,7 @@ export define explain_unification(left : Category, right : Category) : D.Result[
 
 Unifying a category with itself checks whether any of its bundles assigns two
 values to one attribute. If the unification succeeds, `canonical` returns the
-resulting category, in which each bundle is sorted by attribute without repetitions, and an
-atom with an empty bundle is written `Atom`. Since $X \sqcup X$ contains
+resulting category, in which each bundle is sorted by attribute without repetitions. Since $X \sqcup X$ contains
 exactly the information in $X$, `canonical` is idempotent wherever it is
 defined. `matches` returns only whether two categories unify.
 
@@ -265,12 +261,12 @@ defined. `matches` returns only whether two categories unify.
 #! Check the consistency of the feature bundles and put each one in its
 #! canonical form.
 #! example "canonical forms":
-#!     expect canonical(Featured("N", Feature("p", "3", Feature("n", "sg", Empty)))) == D.Some(Featured("N", Feature("n", "sg", Feature("p", "3", Empty))))
-#!     expect canonical(Featured("N", Empty)) == D.Some(Atom("N"))
-#!     expect canonical(Featured("N", Feature("n", "sg", Feature("n", "pl", Empty)))) == D.None
-#!     expect canonical(Forward(Plain, Atom("S"), Featured("N", Feature("p", "3", Feature("n", "sg", Empty))))) == D.Some(Forward(Plain, Atom("S"), Featured("N", Feature("n", "sg", Feature("p", "3", Empty)))))
-#!     expect canonical(Forward(Plain, Atom("S"), Featured("N", Feature("n", "sg", Feature("p", "3", Empty))))) == D.Some(Forward(Plain, Atom("S"), Featured("N", Feature("n", "sg", Feature("p", "3", Empty)))))
-#!     expect canonical(Tensor(Plain, Diamond(Restricted("i"), One), Featured("N", Empty))) == D.Some(Tensor(Plain, Diamond(Restricted("i"), One), Atom("N")))
+#!     expect canonical(Featured("N", Feature("p", "3", Last("n", "sg")))) == D.Some(Featured("N", Feature("n", "sg", Last("p", "3"))))
+#!     expect canonical(Featured("N", Feature("n", "sg", Last("n", "sg")))) == D.Some(Featured("N", Last("n", "sg")))
+#!     expect canonical(Featured("N", Feature("n", "sg", Last("n", "pl")))) == D.None
+#!     expect canonical(Forward(Plain, Atom("S"), Featured("N", Feature("p", "3", Last("n", "sg"))))) == D.Some(Forward(Plain, Atom("S"), Featured("N", Feature("n", "sg", Last("p", "3")))))
+#!     expect canonical(Forward(Plain, Atom("S"), Featured("N", Feature("n", "sg", Last("p", "3"))))) == D.Some(Forward(Plain, Atom("S"), Featured("N", Feature("n", "sg", Last("p", "3")))))
+#!     expect canonical(Tensor(Plain, Diamond(Restricted("i"), One), Atom("N"))) == D.Some(Tensor(Plain, Diamond(Restricted("i"), One), Atom("N")))
 export define canonical(c : Category) : D.Option[Category] !{} =
     let result <- unify(c, c)
     return result

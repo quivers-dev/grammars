@@ -90,8 +90,8 @@ test "S enforces direction and category identity on the two argument occurrences
     expect R.substitute(C.Right, R.HarmonicOnly, f, C.Backward(C.Plain, y, z)) == D.None
     expect R.substitute(C.Right, R.CrossedOnly, f, C.Forward(C.Plain, y, z)) == D.None
     expect R.substitute(C.Right, R.CrossedOnly, f, C.Backward(C.Plain, y, x)) == D.None
-    let sg = C.Featured("Z", C.Feature("num", "sg", C.Empty))
-    let pl = C.Featured("Z", C.Feature("num", "pl", C.Empty))
+    let sg = C.Featured("Z", C.Last("num", "sg"))
+    let pl = C.Featured("Z", C.Last("num", "pl"))
     expect R.substitute(C.Right, R.Both, f, C.Backward(C.Plain, y, sg)) == D.Some(C.Backward(C.Plain, x, sg))
     expect R.substitute(C.Right, R.Both, C.Backward(C.Plain, C.Forward(C.Plain, x, y), pl), C.Backward(C.Plain, y, sg)) == D.None
     let free_s = C.Restricted(".")

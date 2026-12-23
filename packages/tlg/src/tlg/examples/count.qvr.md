@@ -234,7 +234,7 @@ test "brackets, the unit, and linear postulates leave the count unchanged" =
 
 test "a featured atom is counted apart from the bare atom" =
     let n = C.Atom("N")
-    let sg = C.Featured("N", C.Feature("num", "sg", C.Empty))
+    let sg = C.Featured("N", C.Last("num", "sg"))
     expect K.balance(calc=NL, s=Entails(Hyp(sg), sg)) == K.Balanced
     expect K.balance(calc=NL, s=Entails(Hyp(sg), n)) == K.Unbalanced(sg, 1, 0)
     expect agree(NL, Entails(Hyp(sg), n))

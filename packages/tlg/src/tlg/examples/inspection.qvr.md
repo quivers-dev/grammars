@@ -178,8 +178,8 @@ define closes_as(calc : Calculus, root : Sequent, canonical_root : Sequent, step
 
 test "inspection records the closing rule and the canonical sequent" =
     let root = Entails(Empty, C.One)
-    let unsorted = C.Featured("N", C.Feature("p", "3", C.Feature("n", "sg", C.Empty)))
-    let sorted = C.Featured("N", C.Feature("n", "sg", C.Feature("p", "3", C.Empty)))
+    let unsorted = C.Featured("N", C.Feature("p", "3", C.Last("n", "sg")))
+    let sorted = C.Featured("N", C.Feature("n", "sg", C.Last("p", "3")))
     let identity = Entails(Hyp(unsorted), sorted)
     expect closes_as(With(WithUnit, NL), root, root, R.UnitR)
     expect has_issue(NL, root, P.Close, P.At(D.Nil, root, P.IllFormedRoot))

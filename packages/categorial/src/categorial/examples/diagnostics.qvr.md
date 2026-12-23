@@ -30,8 +30,8 @@ import categorial as C
 import std.data as D
 
 define nested_agreement_failure() : Bool !{} =
-    let singular = C.Feature("number", "sg", C.Empty)
-    let plural = C.Feature("number", "pl", C.Empty)
+    let singular = C.Last("number", "sg")
+    let plural = C.Last("number", "pl")
     let left = C.Boxed(C.Plain, C.Forward(C.Plain, C.Featured("NP", singular), C.Atom("N")))
     let right = C.Boxed(C.Plain, C.Forward(C.Plain, C.Featured("NP", plural), C.Atom("N")))
     let diagnostic <- C.explain_unification(left, right)

@@ -535,8 +535,8 @@ test "orders of a bundle normalize and undeclared modes stay unavailable" =
     let a = C.Atom("a")
     let b = C.Atom("b")
     let m = C.Restricted("i")
-    let unsorted = C.Featured("N", C.Feature("p", "3", C.Feature("n", "sg", C.Empty)))
-    let sorted = C.Featured("N", C.Feature("n", "sg", C.Feature("p", "3", C.Empty)))
+    let unsorted = C.Featured("N", C.Feature("p", "3", C.Last("n", "sg")))
+    let sorted = C.Featured("N", C.Feature("n", "sg", C.Last("p", "3")))
     let s = Entails(Hyp(unsorted), sorted)
     expect P.prove(calc=NL, s=s) == P.Proved(P.Close)
     expect P.prove(calc=With(Link(C.Plain, m), NL), s=s) == P.Invalid
@@ -626,8 +626,8 @@ is repeated on both sides of the turnstile.
 ```qvr
 test "compatible lexical features do not prove an identity" =
     let n = C.Atom("N")
-    let sg = C.Featured("N", C.Feature("num", "sg", C.Empty))
-    let bad = C.Featured("N", C.Feature("num", "sg", C.Feature("num", "pl", C.Empty)))
+    let sg = C.Featured("N", C.Last("num", "sg"))
+    let bad = C.Featured("N", C.Feature("num", "sg", C.Last("num", "pl")))
     expect C.matches(left=n, right=sg)
     expect P.prove(calc=NL, s=Entails(Hyp(sg), n)) == P.Refuted
     expect P.prove(calc=NL, s=Entails(Hyp(bad), bad)) == P.Invalid

@@ -190,7 +190,7 @@ test "an unbalanced sequent has a surplus or a deficit of some atom" =
     expect not T.balanced(D.Nil, np())
 
 test "features and modes do not affect a count" =
-    let plural = C.Featured("NP", C.Feature("number", "pl", C.Empty))
+    let plural = C.Featured("NP", C.Last("number", "pl"))
     expect T.balanced(pair(plural, C.Backward(C.Restricted("*"), s(), np())), s())
     expect T.counts(plural) == T.counts(np())
 

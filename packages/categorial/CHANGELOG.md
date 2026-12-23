@@ -9,6 +9,11 @@ The Grammars workspace publishes this version.
 ### Added
 
 - Add `categorial.interpretation.map_sign` to interpret a categorial sign using its category and term.
+- Add `featured`, which builds an atom from its name and a bundle of `grammar.features` and writes an atom without features as `Atom`.
+
+### Changed
+
+- **Breaking.** A feature bundle of `Categories` is nonempty: `Last(k, v)` ends it in place of `Empty`, so `Atom(p)` is the only representation of an atom without features. `bundle` returns `D.None` for the empty bundle of `grammar.features`, and `FeatureConflict` holds the two bundles as bundles of `grammar.features`.
 
 ## [0.3.0] - 2026-12-13
 

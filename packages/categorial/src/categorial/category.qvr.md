@@ -54,10 +54,8 @@ one constructor, and a plain connective is the constructor at the mode
 The block below declares the categories as the object language `Categories`,
 whose sorts `Category` and `Mode` have the constructors of Table 1 and whose
 atoms, attributes, values and mode names are `Name` data. The feature bundle of
-a featured atom is a term of the sort `Bundle`, built from `Empty` and
-`Feature` as the bundles of
-[`grammar.features`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/features.qvr.md)
-are. The block derives the folds of `Category` and `Bundle` and names the
+a featured atom is a term of the sort `Bundle`, built from `Last` and
+`Feature`. The block derives the folds of `Category` and `Bundle` and names the
 sorts, and the [notations](notation.qvr.md) write the terms of `Categories`.
 The type checker establishes only that a value is built from these
 constructors. Nothing restricts the strings that name atoms and modes, and a
@@ -67,6 +65,16 @@ has checked it.
 ```qvr
 import std.data as D
 import grammar.features as F
+
+# A `Bundle` holds at least one pair, so `Atom(p)` is the only term for an atom
+# without features and every `Featured(p, f)` bears a feature. This is a choice
+# of representation, not an equation `Featured(p, Empty) = Atom(p)`: the
+# modules compare categories by structural equality, with `==` and with the
+# generated `Categories.Category.eq`, and an equation would make that equality
+# distinguish two terms for one category unless every comparison normalized
+# first. With the representation, structural equality is the equality of
+# categories, and `featured` builds the one term from a bundle of
+# `grammar.features`.
 
 #! Use `Plain` for an unmarked connective and `Restricted` to name its mode.
 #! Represent `X / Y` as `Forward(Plain, X, Y)`, `X \ Y` as
@@ -84,7 +92,7 @@ export syntax Categories
     constructors
         Plain : -> Mode
         Restricted : Name -> Mode
-        Empty : -> Bundle
+        Last : Name, Name -> Bundle
         Feature : Name, Name, Bundle -> Bundle
         Atom : Name -> Category
         Featured : Name, Bundle -> Category
@@ -110,42 +118,60 @@ export family Mode : Type = Categories.Mode
 
 ## Feature bundles
 
-A bundle of a featured atom and a bundle of
-[`grammar.features`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/features.qvr.md)
-are built from constructors of the same names and arities, so each is the
-image of the other under the fold that renames those constructors. `features`
-reads a bundle of a category as a bundle of `grammar.features`, whose
-unification the [compatibility module](compatibility.qvr.md) uses, and
-`bundle` reads it back. The test checks that the two folds are inverse on an
-empty bundle and on bundles of one and three pairs.
+A bundle of a featured atom is a nonempty bundle of
+[`grammar.features`](https://github.com/quivers-dev/grammars/blob/main/packages/grammar/src/grammar/features.qvr.md).
+`features` reads a bundle of a category as a bundle of `grammar.features`,
+whose unification the [compatibility module](compatibility.qvr.md) uses,
+`bundle` reads it back and returns `D.None` for the empty bundle, and
+`featured` builds an atom from a name and a bundle of `grammar.features`. The
+tests check that the two folds are inverse on bundles of one and three pairs
+and that `featured` gives `Atom` for the empty bundle.
 
 ```qvr
 export define features(b : Bundle) : F.Bundle !{} =
-    Categories.Bundle.fold[F.Bundle](empty, feature, b)
+    Categories.Bundle.fold[F.Bundle](last, feature, b)
 where
-    define empty(nothing : Unit) : F.Bundle !{} =
-        return F.Empty
+    define last(pair : String * String) : F.Bundle !{} =
+        let (key, value) = pair
+        return F.Feature(key, value, F.Empty)
     define feature(fields : String * String * F.Bundle) : F.Bundle !{} =
         let (key, value, rest) = fields
         return F.Feature(key, value, rest)
 
-export define bundle(b : F.Bundle) : Bundle !{} =
-    F.Features.Bundle.fold[Bundle](empty, feature, b)
+export define bundle(b : F.Bundle) : D.Option[Bundle] !{} =
+    F.Features.Bundle.fold[D.Option[Bundle]](empty, feature, b)
 where
-    define empty(nothing : Unit) : Bundle !{} =
-        return Empty
-    define feature(fields : String * String * Bundle) : Bundle !{} =
+    define empty(nothing : Unit) : D.Option[Bundle] !{} =
+        return D.None
+    define feature(fields : String * String * D.Option[Bundle]) : D.Option[Bundle] !{} =
         let (key, value, rest) = fields
-        return Feature(key, value, rest)
+        case rest
+            D.None =>
+                return D.Some(Last(key, value))
+            D.Some(more) =>
+                return D.Some(Feature(key, value, more))
+
+export define featured(name : String, b : F.Bundle) : Category !{} =
+    let read <- bundle(b)
+    case read
+        D.None =>
+            return Atom(name)
+        D.Some(f) =>
+            return Featured(name, f)
 
 test "the two readings of a bundle are inverse" =
-    let three = Feature("p", "3", Feature("n", "sg", Feature("p", "1", Empty)))
-    expect bundle(features(Empty)) == Empty
-    expect bundle(features(Feature("n", "pl", Empty))) == Feature("n", "pl", Empty)
-    expect bundle(features(three)) == three
+    let three = Feature("p", "3", Feature("n", "sg", Last("p", "1")))
+    expect bundle(features(Last("n", "pl"))) == D.Some(Last("n", "pl"))
+    expect bundle(features(three)) == D.Some(three)
     expect features(three) == F.Feature("p", "3", F.Feature("n", "sg", F.Feature("p", "1", F.Empty)))
-    expect features(bundle(F.Feature("n", "pl", F.Empty))) == F.Feature("n", "pl", F.Empty)
-    expect not (features(Feature("n", "sg", Empty)) == F.Feature("n", "pl", F.Empty))
+    expect bundle(F.Empty) == D.None
+    expect features(Last("n", "pl")) == F.Feature("n", "pl", F.Empty)
+    expect not (features(Last("n", "sg")) == F.Feature("n", "pl", F.Empty))
+
+test "an atom without features has one representation" =
+    expect featured("N", F.Empty) == Atom("N")
+    expect featured("N", F.Feature("n", "sg", F.Empty)) == Featured("N", Last("n", "sg"))
+    expect featured("N", F.Feature("p", "3", F.Feature("n", "sg", F.Empty))) == Featured("N", Feature("p", "3", Last("n", "sg")))
 ```
 
 ## Slashes and their arguments

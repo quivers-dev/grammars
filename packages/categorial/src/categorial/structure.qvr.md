@@ -41,7 +41,7 @@ export family Shape : Type deriving (Eq, Show)
 #! Classify the outermost connective of a category, disregarding its direction
 #! and mode. A residual lists its result before its argument.
 #! example "the six shapes":
-#!     expect shape(C.Featured("NP", C.Feature("n", "sg", C.Empty))) == Basic("NP")
+#!     expect shape(C.Featured("NP", C.Last("n", "sg"))) == Basic("NP")
 #!     expect shape(C.One) == Unit
 #!     expect shape(C.Boxed(C.Restricted("i"), C.Atom("N"))) == Modal(C.Atom("N"))
 #!     expect shape(C.Backward(C.Restricted("i"), C.Atom("S"), C.Atom("NP"))) == Residual(C.Atom("S"), C.Atom("NP"))
