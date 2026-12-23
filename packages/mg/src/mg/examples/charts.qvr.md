@@ -86,6 +86,84 @@ test "remnant movement requires two distinct live chains" [numbers=float64, fuel
     expect remnant(sentence=["1", "4", "3"]) == 0 within 1e-9
 ```
 
+## Specifiers and subextraction
+
+A derived selector takes its specifier on the left under `Structural`, and a
+specifier that holds a mover lets that mover out only under `Transparent`.
+The two grammars below share one lexicon and differ only in the extraction
+signature. The verb *v* selects the object *o* as its complement and then a
+subject as its specifier, and the noun *pic* selects the wh word *wh*, which
+must move to the clausal head *c*:
+
+$$
+\textit{wh} :: d\ {-}\mathit{wh}
+\qquad
+\textit{pic} :: {=}d\ d
+\qquad
+\textit{o} :: d
+\qquad
+\textit{v} :: {=}d\ {=}d\ v
+\qquad
+\textit{c} :: {=}v\ {+}\mathit{wh}\ s
+\qquad
+\textit{t} :: {=}v\ s
+$$
+
+Each grammar counts derivations. Below the declarative head *t*, the
+saturated subject *o* precedes *v o* in *t o v o*, with one derivation, and
+never follows it, as in *t v o o*. In
+*wh c pic v o*, the subject *pic* holds the mover *wh*, which *c* attracts
+out of it: `Open`, with transparent specifiers, derives the string once, and
+`Closed`, with specifier islands, does not derive it. Both grammars still
+derive *wh c v o*, in which the wh word is the object and moves out of a
+complement, which neither policy restricts.
+
+```qvr
+deduction Open[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends C.Structural, C.Transparent, C.Shortest, C.Movement
+    rule requested_goal : |- goal_category(S)
+    atoms D, V, Wh, word
+    lexicon
+        "wh" : next(Cat(D), next(Lce(Wh), end)) = word
+        "pic" : next(Sel(D), next(Cat(D), end)) = word
+        "o" : next(Cat(D), end) = word
+        "v" : next(Sel(D), next(Sel(D), next(Cat(V), end))) = word
+        "c" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = word
+        "t" : next(Sel(V), next(Cat(S), end)) = word
+
+deduction Closed[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends C.Structural, C.SpecifierIsland, C.Shortest, C.Movement
+    rule requested_goal : |- goal_category(S)
+    atoms D, V, Wh, word
+    lexicon
+        "wh" : next(Cat(D), next(Lce(Wh), end)) = word
+        "pic" : next(Sel(D), next(Cat(D), end)) = word
+        "o" : next(Cat(D), end) = word
+        "v" : next(Sel(D), next(Sel(D), next(Cat(V), end))) = word
+        "c" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = word
+        "t" : next(Sel(V), next(Cat(S), end)) = word
+
+program open_count : Word -> Count
+    let chart = parse(Open, sentence)
+    score count = chart.goal_weight()
+    return count
+
+program closed_count : Word -> Count
+    let chart = parse(Closed, sentence)
+    score count = chart.goal_weight()
+    return count
+
+test "a saturated specifier precedes a derived selector" [numbers=float64, fuel=12000000] =
+    expect open_count(sentence=["t", "o", "v", "o"]) == 1 within 1e-9
+    expect open_count(sentence=["t", "v", "o", "o"]) == 0 within 1e-9
+
+test "only a transparent specifier lets its mover out" [numbers=float64, fuel=30000000] =
+    expect open_count(sentence=["wh", "c", "pic", "v", "o"]) == 1 within 1e-9
+    expect closed_count(sentence=["wh", "c", "pic", "v", "o"]) == 0 within 1e-9
+    expect open_count(sentence=["wh", "c", "o", "v"]) == 1 within 1e-9
+    expect closed_count(sentence=["wh", "c", "o", "v"]) == 1 within 1e-9
+```
+
 ## Extending a signature
 
 The second grammar combines directional selection and specifier islands and
