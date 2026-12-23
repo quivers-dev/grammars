@@ -621,8 +621,21 @@ def _roots() -> tuple[Path, ...]:
 
 
 @cache
+def _charts() -> dict[str, DeductionSystem]:
+    """Load the amalgams page once and return its compiled charts.
+
+    Returns
+    -------
+    dict[str, DeductionSystem]
+        Every deduction of the page, by name.
+    """
+    roots = _roots()
+    program = load(roots[0] / "mg" / "examples" / "amalgams.qvr.md", roots=roots)
+    return cast(dict[str, DeductionSystem], program.deductions)
+
+
 def _chart(name: str) -> DeductionSystem:
-    """Load one Counting chart from the amalgams page.
+    """Read one Counting chart of the amalgams page.
 
     Parameters
     ----------
@@ -634,9 +647,7 @@ def _chart(name: str) -> DeductionSystem:
     DeductionSystem
         The compiled chart.
     """
-    roots = _roots()
-    program = load(roots[0] / "mg" / "examples" / "amalgams.qvr.md", roots=roots)
-    return cast(dict[str, DeductionSystem], program.deductions)[name]
+    return _charts()[name]
 
 
 @pytest.mark.parametrize(("name", "lexicon", "text", "expected"), _CASES)

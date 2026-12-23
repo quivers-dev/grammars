@@ -825,8 +825,26 @@ def _roots() -> tuple[Path, ...]:
 
 
 @cache
+def _charts(page: str) -> dict[str, DeductionSystem]:
+    """Load an example page once and return its compiled charts.
+
+    Parameters
+    ----------
+    page
+        The example page's file name.
+
+    Returns
+    -------
+    dict[str, DeductionSystem]
+        Every deduction of the page, by name.
+    """
+    roots = _roots()
+    program = load(roots[0] / "mg" / "examples" / page, roots=roots)
+    return cast(dict[str, DeductionSystem], program.deductions)
+
+
 def _chart(page: str, name: str) -> DeductionSystem:
-    """Load one Counting chart from an example page.
+    """Read one Counting chart of an example page.
 
     Parameters
     ----------
@@ -840,9 +858,7 @@ def _chart(page: str, name: str) -> DeductionSystem:
     DeductionSystem
         The compiled chart.
     """
-    roots = _roots()
-    program = load(roots[0] / "mg" / "examples" / page, roots=roots)
-    return cast(dict[str, DeductionSystem], program.deductions)[name]
+    return _charts(page)[name]
 
 
 def _chart_count(page: str, name: str, sentence: tuple[str, ...]) -> int:
