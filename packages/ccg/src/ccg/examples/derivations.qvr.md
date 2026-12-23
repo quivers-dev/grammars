@@ -43,7 +43,7 @@ define permit(step : N.History, x : C.Category, y : C.Category) : D.Option[R.Cro
             return D.Some(R.Both)
         N.Raised(C.Right) =>
             let subject <- C.Category.eq(x, C.Atom("NP"))
-            let raised <- C.Category.eq(y, C.Over(C.Atom("S"), C.Under(C.Atom("S"), C.Atom("NP"))))
+            let raised <- C.Category.eq(y, C.Forward(C.Plain, C.Atom("S"), C.Backward(C.Plain, C.Atom("S"), C.Atom("NP"))))
             if subject && raised then
                 return D.Some(R.Both)
             else
@@ -82,7 +82,7 @@ test "binary direction and complete lexical coverage" =
     let a = L.Const("a", L.Base("e"))
     let f = L.Const("f", L.Unknown("p"))
     let subject = sign(np, a)
-    let verb = sign(C.Under(s, np), f)
+    let verb = sign(C.Backward(C.Plain, s, np), f)
     let words = cons(subject, cons(verb, D.Nil))
     let proof = P.Join(N.B(C.Left, 0), P.Word, P.Word)
     expect P.check(R.Innermost, N.All, permit, proof, words) == D.Some(sign(s, L.App(f, a)))
@@ -104,12 +104,12 @@ test "the same raised shape can be lexical or derived" =
     let np = C.Atom("NP")
     let a = L.Const("a", L.Base("e"))
     let f = L.Const("f", L.Unknown("p"))
-    let verb = sign(C.Under(s, np), f)
+    let verb = sign(C.Backward(C.Plain, s, np), f)
     let words = cons(sign(np, a), cons(verb, D.Nil))
     let raised = P.Raise(C.Right, C.Plain, s, P.Word)
     let proof = P.Join(N.B(C.Right, 0), raised, P.Word)
     let ra = L.Lam(L.App(L.Lambda.Term.var(0), a))
-    let lexical = sign(C.Over(s, C.Under(s, np)), ra)
+    let lexical = sign(C.Forward(C.Plain, s, C.Backward(C.Plain, s, np)), ra)
     expect P.check(R.Innermost, N.All, permit, proof, words) == D.Some(sign(s, L.App(ra, f)))
     expect P.check(R.Innermost, N.BoundedRaising, permit, proof, words) == D.None
     expect P.check(R.Innermost, N.BoundedRaising, permit, P.Join(N.B(C.Right, 0), P.Word, P.Word), cons(lexical, cons(verb, D.Nil))) == D.Some(sign(s, L.App(ra, f)))
@@ -129,17 +129,17 @@ test "a grammar can veto particular instances of composition" =
     let z = C.Atom("Z")
     let f = L.Const("f", L.Unknown("f"))
     let g = L.Const("g", L.Unknown("g"))
-    let functor = sign(C.Over(x, y), f)
-    let yz = C.Over(y, z)
-    let pair = cons(functor, cons(sign(C.Under(yz, x), g), D.Nil))
+    let functor = sign(C.Forward(C.Plain, x, y), f)
+    let yz = C.Forward(C.Plain, y, z)
+    let pair = cons(functor, cons(sign(C.Backward(C.Plain, yz, x), g), D.Nil))
     let expected = L.Lam(L.Lam(L.App(f, L.App(L.App(g, L.Lambda.Term.var(1)), L.Lambda.Term.var(0)))))
     let b = P.Join(N.B(C.Right, 2), P.Word, P.Word)
-    expect P.check(R.Innermost, N.All, permit, b, pair) == D.Some(sign(C.Under(C.Over(x, z), x), expected))
+    expect P.check(R.Innermost, N.All, permit, b, pair) == D.Some(sign(C.Backward(C.Plain, C.Forward(C.Plain, x, z), x), expected))
     expect P.check(R.AnyOpposite, N.All, permit, b, pair) == D.None
-    expect P.check(R.Innermost, N.All, permit, P.Join(N.B(C.Right, 3), P.Word, P.Word), cons(functor, cons(sign(C.Over(C.Over(yz, x), x), g), D.Nil))) == D.None
+    expect P.check(R.Innermost, N.All, permit, P.Join(N.B(C.Right, 3), P.Word, P.Word), cons(functor, cons(sign(C.Forward(C.Plain, C.Forward(C.Plain, yz, x), x), g), D.Nil))) == D.None
     let backwards = P.Join(N.B(C.Left, 1), P.Word, P.Word)
-    expect P.check(R.Innermost, N.All, permit, backwards, cons(sign(yz, g), cons(sign(C.Under(x, y), f), D.Nil))) == D.None
-    expect P.check(R.Innermost, N.All, permit, backwards, cons(sign(yz, g), cons(sign(C.Under(y, y), f), D.Nil))) == D.Some(sign(yz, L.Lam(L.App(f, L.App(g, L.Lambda.Term.var(0))))))
+    expect P.check(R.Innermost, N.All, permit, backwards, cons(sign(yz, g), cons(sign(C.Backward(C.Plain, x, y), f), D.Nil))) == D.None
+    expect P.check(R.Innermost, N.All, permit, backwards, cons(sign(yz, g), cons(sign(C.Backward(C.Plain, y, y), f), D.Nil))) == D.Some(sign(yz, L.Lam(L.App(f, L.App(g, L.Lambda.Term.var(0))))))
 ```
 
 ## Comparing terms
@@ -161,16 +161,16 @@ test "substitution and D have different argument structures" =
     let a = L.Lambda.Term.var(0)
     let b = L.Lambda.Term.var(1)
     let substitute = P.Join(N.Substituted(C.Left), P.Word, P.Word)
-    let shared = cons(sign(C.Over(y, z), g), cons(sign(C.Over(C.Under(x, y), z), f), D.Nil))
-    expect P.check(R.Innermost, N.All, permit, substitute, shared) == D.Some(sign(C.Over(x, z), L.Lam(L.App(L.App(f, a), L.App(g, a)))))
+    let shared = cons(sign(C.Forward(C.Plain, y, z), g), cons(sign(C.Forward(C.Plain, C.Backward(C.Plain, x, y), z), f), D.Nil))
+    expect P.check(R.Innermost, N.All, permit, substitute, shared) == D.Some(sign(C.Forward(C.Plain, x, z), L.Lam(L.App(L.App(f, a), L.App(g, a)))))
     let distribute = P.Join(N.Distributed(C.Right, 1), P.Word, P.Word)
-    let nested = cons(sign(C.Over(x, C.Under(y, z)), f), cons(sign(C.Over(y, w), g), D.Nil))
-    expect P.check(R.Innermost, N.All, permit, distribute, nested) == D.Some(sign(C.Over(x, C.Under(w, z)), L.Lam(L.App(f, L.Lam(L.App(g, L.App(b, a)))))))
+    let nested = cons(sign(C.Forward(C.Plain, x, C.Backward(C.Plain, y, z)), f), cons(sign(C.Forward(C.Plain, y, w), g), D.Nil))
+    expect P.check(R.Innermost, N.All, permit, distribute, nested) == D.Some(sign(C.Forward(C.Plain, x, C.Backward(C.Plain, w, z)), L.Lam(L.App(f, L.Lam(L.App(g, L.App(b, a)))))))
     expect P.check(R.Innermost, N.All, permit, distribute, shared) == D.None
-    let deeper = cons(sign(C.Over(x, C.Under(C.Over(y, x), z)), f), cons(sign(C.Over(y, w), g), D.Nil))
+    let deeper = cons(sign(C.Forward(C.Plain, x, C.Backward(C.Plain, C.Forward(C.Plain, y, x), z)), f), cons(sign(C.Forward(C.Plain, y, w), g), D.Nil))
     let lift = P.Join(N.Distributed(C.Right, 2), P.Word, P.Word)
     let body = L.App(g, L.App(L.App(L.Lambda.Term.var(2), b), a))
-    let out = C.Over(x, C.Under(C.Over(w, x), z))
+    let out = C.Forward(C.Plain, x, C.Backward(C.Plain, C.Forward(C.Plain, w, x), z))
     expect P.check(R.Innermost, N.All, permit, lift, deeper) == D.Some(sign(out, L.Lam(L.App(f, L.Lam(L.Lam(body))))))
     expect P.check(R.Innermost, N.All, permit, distribute, deeper) == D.None
     expect S.lifted_term(0, f, g) == D.None
@@ -257,10 +257,10 @@ define restricted(step : N.History, x : C.Category, y : C.Category) : D.Option[R
     case step
         N.B(_, n) if n > 0 =>
             let b = C.Atom("b")
-            let bc = C.Over(b, C.Atom("c"))
+            let bc = C.Forward(C.Plain, b, C.Atom("c"))
             let a = C.Atom("a")
-            let smaller <- C.Category.eq(y, C.Under(bc, a))
-            let larger <- C.Category.eq(y, C.Under(C.Over(bc, b), a))
+            let smaller <- C.Category.eq(y, C.Backward(C.Plain, bc, a))
+            let larger <- C.Category.eq(y, C.Backward(C.Plain, C.Forward(C.Plain, bc, b), a))
             if smaller || larger then
                 pure(step, x, y)
             else
@@ -283,8 +283,8 @@ test "a restriction on the secondary premise separates aabbcc and ababcc" =
     let s = C.Atom("s")
     let m = L.Const("m", L.Unknown("m"))
     let first = sign(a, m)
-    let middle = sign(C.Under(C.Over(C.Over(s, c), b), a), m)
-    let last = sign(C.Under(C.Over(b, c), a), m)
+    let middle = sign(C.Backward(C.Plain, C.Forward(C.Plain, C.Forward(C.Plain, s, c), b), a), m)
+    let last = sign(C.Backward(C.Plain, C.Forward(C.Plain, b, c), a), m)
     let suffix = cons(last, cons(sign(c, m), cons(sign(c, m), D.Nil)))
     let grouped = cons(first, cons(first, cons(middle, suffix)))
     let interleaved = cons(first, cons(middle, cons(first, suffix)))

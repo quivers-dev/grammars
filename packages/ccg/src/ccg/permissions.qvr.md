@@ -37,23 +37,35 @@ deduction Licensing[W = std.semiring.LogProb] : Pair -> Pair [start=S]
         "free" : ModeFwd(Free, S, A) #[entry=free]
         "a" : A #[entry=a]
 
-define mass(rows : Licensing.Proofs) : Real !{} =
-    case rows
-        Licensing.proof_end =>
-            return 0.0
-        Licensing.proof_entry[i, j, t](_, w, tail) =>
-            let rest <- mass(tail)
-            return rest + exp(w)
+define mass(w : Real) : Real !{} =
+    return exp(w)
 
 #! The probability mass of the proofs of a two-word sentence.
 program licensed : Pair -> Mass
+    let chart = parse(Licensing, sentence)
+    score w = chart.goal_weight()
+    let m <- mass(w)
+    return m
+
+define listed(rows : Licensing.Proofs) : Real !{} =
+    case rows
+        Licensing.proof_end =>
+            return 0.0
+        Licensing.proof_entry[i, j, t](_, _, tail) =>
+            let rest <- listed(tail)
+            return rest + 1.0
+
+#! The number of proofs of a two-word sentence that the proof listing gives.
+program proofs : Pair -> Mass
     let rows = parse_proofs(Licensing, sentence, 4)
-    let x <- mass(rows)
-    return x
+    let n <- listed(rows)
+    return n
 
 test "the chart applies a free slash" [numbers=float64] =
     expect licensed(sentence=["free", "a"]) == 1.0 within 1e-9
     expect licensed(sentence=["a", "free"]) == 0.0 within 1e-9
+    expect proofs(sentence=["free", "a"]) == 1.0 within 1e-9
+    expect proofs(sentence=["a", "free"]) == 0.0 within 1e-9
 
 meta define head_of(i : SynIndex) : String !{} =
     case i

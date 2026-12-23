@@ -53,7 +53,7 @@ Under the `Eisner` policy, the second derivation is rejected at its final step, 
 test "application and raising with composition yield one skeleton" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    let words = signs(D.Cons(word(np), D.Cons(word(C.Over(C.Under(s, np), np)), D.Cons(word(np), D.Nil))))
+    let words = signs(D.Cons(word(np), D.Cons(word(C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)), D.Cons(word(np), D.Nil))))
     let plain = P.Join(N.B(C.Left, 0), P.Word, P.Join(N.B(C.Right, 0), P.Word, P.Word))
     let prefix = P.Join(N.B(C.Right, 1), P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
     let last = N.B(C.Right, 0)
@@ -70,11 +70,11 @@ test "application and raising with composition yield one skeleton" =
 test "an incomplete constituent leaves the open position without a dependency" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    let words = signs(D.Cons(word(np), D.Cons(word(C.Over(C.Under(s, np), np)), D.Nil)))
+    let words = signs(D.Cons(word(np), D.Cons(word(C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)), D.Nil)))
     let prefix = P.Join(N.B(C.Right, 1), P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
     let skeleton = L.Lam(L.App(L.App(x(2), x(0)), x(1)))
     let expected = listed(D.Cons(T.Depends(1, 1, 0), D.Nil))
-    expect A.analyze(R.Innermost, N.All, permit, prefix, words) == A.Resolved(G.Paired(C.Over(s, np), skeleton), expected)
+    expect A.analyze(R.Innermost, N.All, permit, prefix, words) == A.Resolved(G.Paired(C.Forward(C.Plain, s, np), skeleton), expected)
 ```
 
 ## Arguments shared under coordination
@@ -87,7 +87,7 @@ In *Jo cooked and ate beans*, the conjuncts are transitive verbs, so the coordin
 test "right-node raising relates the object to both verbs" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    let verb = C.Over(C.Under(s, np), np)
+    let verb = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
     let rest = signs(D.Cons(word(np), D.Cons(word(verb), D.Cons(word(np), D.Nil))))
     let words = signs(D.Cons(word(np), D.Cons(word(verb), D.Cons(word(C.Atom("conj")), rest))))
     let clause = P.Join(N.B(C.Right, 1), P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
@@ -100,7 +100,7 @@ test "right-node raising relates the object to both verbs" =
 test "coordinated transitive verbs share both of their arguments" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    let verb = C.Over(C.Under(s, np), np)
+    let verb = C.Forward(C.Plain, C.Backward(C.Plain, s, np), np)
     let rest = signs(D.Cons(word(C.Atom("conj")), D.Cons(word(verb), D.Cons(word(np), D.Nil))))
     let words = signs(D.Cons(word(np), D.Cons(word(verb), rest)))
     let predicate = P.Join(N.B(C.Right, 0), P.Conjoin(P.Word, P.Word), P.Word)
@@ -120,8 +120,8 @@ Backward crossed substitution combines *filed*, of category $VP/NP$, with *witho
 test "substitution gives the shared object two dependencies" =
     let np = C.Atom("NP")
     let vp = C.Atom("VP")
-    let filed = word(C.Over(vp, np))
-    let without = word(C.Over(C.Under(vp, vp), np))
+    let filed = word(C.Forward(C.Plain, vp, np))
+    let without = word(C.Forward(C.Plain, C.Backward(C.Plain, vp, vp), np))
     let words = signs(D.Cons(filed, D.Cons(without, D.Cons(word(np), D.Nil))))
     let shared = P.Join(N.Substituted(C.Left), P.Word, P.Word)
     let proof = P.Join(N.B(C.Right, 0), shared, P.Word)
@@ -139,7 +139,7 @@ The two derivations of *old men and women* differ in what the adjective modifies
 test "an attachment ambiguity yields distinct dependencies" =
     let n = C.Atom("N")
     let rest = signs(D.Cons(word(C.Atom("conj")), D.Cons(word(n), D.Nil)))
-    let words = signs(D.Cons(word(C.Over(n, n)), D.Cons(word(n), rest)))
+    let words = signs(D.Cons(word(C.Forward(C.Plain, n, n)), D.Cons(word(n), rest)))
     let narrow = P.Conjoin(P.Join(N.B(C.Right, 0), P.Word, P.Word), P.Word)
     let wide = P.Join(N.B(C.Right, 0), P.Word, P.Conjoin(P.Word, P.Word))
     let first = A.analyze(R.Innermost, N.All, permit, narrow, words)
@@ -161,11 +161,11 @@ A type change contributes a constant that is not a word. The bare noun in *dogs 
 test "the direction of a dependency follows the lexical category" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    let verb = word(C.Under(s, np))
+    let verb = word(C.Backward(C.Plain, s, np))
     let apply = N.B(C.Right, 0)
     let derived = P.Join(apply, P.Raise(C.Right, C.Plain, s, P.Word), P.Word)
     let lexical = P.Join(apply, P.Word, P.Word)
-    let quantifier = word(C.Over(s, C.Under(s, np)))
+    let quantifier = word(C.Forward(C.Plain, s, C.Backward(C.Plain, s, np)))
     let plain = signs(D.Cons(word(np), D.Cons(verb, D.Nil)))
     let raised = signs(D.Cons(quantifier, D.Cons(verb, D.Nil)))
     expect found(A.analyze(R.Innermost, N.All, permit, derived, plain)) == D.Some(listed(D.Cons(T.Depends(1, 0, 0), D.Nil)))
@@ -178,7 +178,7 @@ test "a type change is transparent to the dependency it mediates" =
     let s = C.Atom("S")
     let op = L.Const("kind", L.Unknown("kind"))
     let change = P.Convert(n, np, op)
-    let words = signs(D.Cons(word(n), D.Cons(word(C.Under(s, np)), D.Nil)))
+    let words = signs(D.Cons(word(n), D.Cons(word(C.Backward(C.Plain, s, np)), D.Nil)))
     let proof = P.Join(N.B(C.Left, 0), P.Change(0, P.Word), P.Word)
     let expected = listed(D.Cons(T.Depends(1, 0, 0), D.Nil))
     expect A.analyze_with_changes(D.Cons(change, D.Nil), R.Innermost, N.All, permit, proof, words) == A.Resolved(G.Paired(s, L.App(x(1), L.App(op, x(0)))), expected)
@@ -193,7 +193,7 @@ An analysis is defined only for a proof that the checker accepts. When a step fa
 test "an unresolved analysis reports the first problem and is equivalent to nothing" =
     let np = C.Atom("NP")
     let s = C.Atom("S")
-    let words = signs(D.Cons(word(np), D.Cons(word(C.Under(s, np)), D.Nil)))
+    let words = signs(D.Cons(word(np), D.Cons(word(C.Backward(C.Plain, s, np)), D.Nil)))
     let proof = P.Join(N.B(C.Left, 0), P.Word, P.Word)
     let good = A.analyze(R.Innermost, N.All, permit, proof, words)
     let short = A.analyze(R.Innermost, N.All, permit, proof, signs(D.Cons(word(np), D.Nil)))

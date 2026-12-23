@@ -3,7 +3,7 @@ title: "Operations on categories"
 description: "States composition, substitution, D, and type raising as partial functions on categories, parameterized by degree, direction, and mode."
 ---
 
-A grammar writer may need to know whether a particular rule applies to a particular pair of categories and, if so, what category it derives. A [chart](../ccg.qvr.md) settles this for every pair of adjacent constituents at once, under the rule instances that its signature fixes in advance. Replaying a single derivation, or comparing two formulations of a rule, calls for each rule as a partial function on categories that takes its degree, its direction and the grammar's restrictions as arguments.
+A grammar writer may need to know whether a particular rule applies to a particular pair of categories and, if so, what category it derives. A [chart](../ccg.qvr.md) settles this for every pair of adjacent constituents at once, under the rule instances that its signature fixes in advance. A chart checks a single step of its own rules with `Certificate.check_step`. Comparing two formulations of a rule, or replaying a derivation against restrictions supplied at run time, calls for each rule as a partial function on categories that takes its degree, its direction and the grammar's restrictions as arguments.
 
 This module defines those functions for composition, substitution, the D combinator and type raising. Each returns `None` when the rule does not apply, so a caller can distinguish a derivable category from a blocked step. The operations work over the categories of [`categorial`](https://github.com/quivers-dev/grammars/blob/main/packages/categorial/src/categorial.qvr.md), with plain slashes or with slashes that bear one of the four [modes](modal.qvr.md). They do not consult the meanings assigned to the premises, which the [semantic operations](semantics.qvr.md#applying-a-rule-directly-to-terms) compute separately. All of them are pure, and the only failure they report is `None`.
 
@@ -266,8 +266,8 @@ The example below checks both points on one instance: the raised subject categor
 ```qvr example
 let s = C.Atom("S")
 let x = C.Atom("NP")
-expect arity(C.Over(s, C.Under(s, x))) == 1
-expect raise_to(C.Right, C.Plain, x, s) == D.Some(C.Over(s, C.Under(s, x)))
+expect arity(C.Forward(C.Plain, s, C.Backward(C.Plain, s, x))) == 1
+expect raise_to(C.Right, C.Plain, x, s) == D.Some(C.Forward(C.Plain, s, C.Backward(C.Plain, s, x)))
 ```
 
 The fence below defines `raise_to`.

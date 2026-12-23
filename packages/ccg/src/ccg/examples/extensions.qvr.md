@@ -14,7 +14,13 @@ import ccg as C
 import ccg.raising as R
 import categorial as K
 import ccg.bounded_normal_form as B
+import ccg.normal_form as N
 import std.semiring
+import ccg.proof as P
+import ccg.rules as CR
+import grammar.sign as G
+import std.data as D
+import std.syntax.lambda as L
 
 object Token : FinSet 24
 object Count : Real 1
@@ -120,6 +126,77 @@ program bounded : Token -> Count
 test "at bound two the direction-only filter loses the sole B2 B2 proof" [numbers=float64] =
     expect strict(sentence=["a", "b", "d", "s"]) == 0 within 1e-9
     expect bounded(sentence=["a", "b", "d", "s"]) == 1 within 1e-9
+```
+
+## The directional restriction at degree one
+
+The sequence $S/B$, $B/D$, $D$ has two derivations in a chart with application and harmonic composition of degree one: $S/B$ applies to the result of applying $B/D$ to $D$, or composes with $B/D$ to give $S/D$, which then applies to $D$. [Eisner (1996, §4)](https://doi.org/10.3115/981863.981874) excludes the second, since the result of a forward composition serves there as the primary premise of forward application. The chart `Eisner` extends [`NormalForm`](../normal_form.qvr.md#the-directional-restriction) and the chart `Free` extends the same rules without marks, and both receive the same three words. The test checks that `Free` counts two derivations and `Eisner` one, and that a lexical functor applies to a lexical argument in `Eisner`, which needs the rule `fwd_app_ot` with both premises marked `ot`.
+
+```qvr
+deduction signature Marked
+    extends N.NormalForm
+    atoms B, D
+
+lexicon Pair for Marked
+    "sb" : Fwd(S, B) = ot
+    "bd" : Fwd(B, D) = ot
+    "d" : D = ot
+    "b" : B = ot
+
+deduction Eisner[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
+    extends Marked
+    lexicon Pair
+
+deduction Free[W = std.semiring.Counting] : Token -> Token [start=S, depth=8]
+    extends K.HarmonicComposition[n <= 1]
+    atoms B, D, sb, bd, d
+    lexicon
+        "sb" : Fwd(S, B) = sb
+        "bd" : Fwd(B, D) = bd
+        "d" : D = d
+
+program eisner : Token -> Count
+    let chart = parse(Eisner, sentence)
+    score total = chart.goal_weight()
+    return total
+
+program free : Token -> Count
+    let chart = parse(Free, sentence)
+    score total = chart.goal_weight()
+    return total
+
+test "the directional restriction keeps one of the two derivations of S/B B/D D" [numbers=float64] =
+    expect free(sentence=["sb", "bd", "d"]) == 2 within 1e-9
+    expect eisner(sentence=["sb", "bd", "d"]) == 1 within 1e-9
+    expect eisner(sentence=["sb", "b"]) == 1 within 1e-9
+    expect eisner(sentence=["b", "sb"]) == 0 within 1e-9
+```
+
+The [proof checker](../proof.qvr.md) states the same restriction as the policy `N.Eisner`. The test below replays the two derivations of the same three words as explicit proofs: under the policy `N.All` both derive $S$, and under `N.Eisner` only the one without a composed primary premise does, as the two charts count.
+
+```qvr
+define permit(step : N.History, x : K.Category, y : K.Category) : D.Option[CR.Crossing] !{} =
+    return D.Some(CR.Both)
+
+define derives_s(policy : N.Policy, proof : P.Proof) : Bool !{} =
+    let b = K.Atom("B")
+    let d = K.Atom("D")
+    let s = K.Atom("S")
+    let words = D.Cons(G.Paired(K.Forward(K.Plain, s, b), L.Const("sb", L.Unknown("f"))), D.Cons(G.Paired(K.Forward(K.Plain, b, d), L.Const("bd", L.Unknown("g"))), D.Cons(G.Paired(d, L.Const("d", L.Base("e"))), D.Nil)))
+    let result <- P.check(CR.Innermost, policy, permit, proof, words)
+    case result
+        D.Some(G.Paired(c, _)) =>
+            K.Category.eq(c, s)
+        D.None =>
+            return false
+
+test "the policy N.Eisner accepts the derivation that the chart Eisner counts" =
+    let applied = P.Join(N.B(K.Right, 0), P.Word, P.Join(N.B(K.Right, 0), P.Word, P.Word))
+    let composed = P.Join(N.B(K.Right, 0), P.Join(N.B(K.Right, 1), P.Word, P.Word), P.Word)
+    expect derives_s(N.All, applied)
+    expect derives_s(N.All, composed)
+    expect derives_s(N.Eisner, applied)
+    expect not derives_s(N.Eisner, composed)
 ```
 
 For restrictions stated on the modes of slashes, as opposed to rule histories, see the [combinator tests](combinators.qvr.md). The [derivation tests](derivations.qvr.md) apply the same normal-form policies to explicit proofs.

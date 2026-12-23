@@ -38,6 +38,9 @@ deduction Mixed[W = std.semiring.Counting] : Word -> Word [start=S, depth=10]
         "dy" : Fwd(A, Bwd(B, U)) = a
         "dv" : Fwd(B, V) = b
         "duv" : Bwd(S, Fwd(A, Bwd(V, U))) = c
+        "abu" : Bwd(Bwd(A, B), U) = d
+        "buvw-f" : Bwd(Fwd(Fwd(B, U), V), W) = b
+        "auvw-f" : Bwd(S, Bwd(Fwd(Fwd(A, U), V), W)) = c
 ```
 
 ## Testing permissions on the two premises
@@ -106,6 +109,19 @@ test "S shares an argument while D embeds one" [numbers=float64] =
     expect count_mixed(sentence=["z", "bv", "au"]) == 0 within 1e-9
     expect count_mixed(sentence=["dy", "dv", "duv"]) == 1 within 1e-9
     expect count_mixed(sentence=["dy", "bv", "duv"]) == 0 within 1e-9
+```
+
+## Crossed composition, backward substitution and a degree-three spine
+
+The tests above leave three rules of the unmarked chart without a sentence that needs them. In forward crossed composition, $A/B$ combines with $B\backslash U$ to give $A\backslash U$ ([Steedman & Baldridge, 2011](https://doi.org/10.1002/9781444395037.ch5)), which `au` selects. In backward substitution, $B\backslash U$ and $(A\backslash B)\backslash U$ share the argument $U$ and give $A\backslash U$ ([Steedman, 1987](https://doi.org/10.1007/BF00134555)). In the forward mixed composition of degree three, the two inner transferred slashes agree and the outer one differs, so $A/B$ and $((B/U)/V)\backslash W$ give $((A/U)/V)\backslash W$ ([Eisner, 1996, §2, (4)](https://doi.org/10.3115/981863.981874)), which `auvw-f` selects. Each sentence has exactly one derivation, and no other rule of `Mixed` combines its words.
+
+```qvr
+test "forward crossed composition, backward substitution and forward mixed degree three" [numbers=float64] =
+    expect count_mixed(sentence=["ab", "bu", "au"]) == 1 within 1e-9
+    expect count_mixed(sentence=["bu", "abu", "au"]) == 1 within 1e-9
+    expect count_mixed(sentence=["abu", "bu", "au"]) == 0 within 1e-9
+    expect count_mixed(sentence=["ab", "buvw-f", "auvw-f"]) == 1 within 1e-9
+    expect count_mixed(sentence=["ba", "buvw-f", "auvw-f"]) == 0 within 1e-9
 ```
 
 ## Application, composition, raising and D
@@ -180,3 +196,5 @@ The [conformance tests](conformance.qvr.md) compare the categories these rules d
 - Eisner, J. (1996). Efficient normal-form parsing for combinatory categorial grammar. *Proceedings of the 34th Annual Meeting of the Association for Computational Linguistics*, 79–86. [doi:10.3115/981863.981874](https://doi.org/10.3115/981863.981874)
 - Hockenmaier, J., & Bisk, Y. (2010). Normal-form parsing for combinatory categorial grammars with generalized composition and type-raising. *Proceedings of the 23rd International Conference on Computational Linguistics (Coling 2010)*, 465–473. [aclanthology.org/C10-1053](https://aclanthology.org/C10-1053/)
 - Hoyt, F., & Baldridge, J. (2008). A logical basis for the D combinator and normal form in CCG. *Proceedings of ACL-08: HLT*, 326–334. [aclanthology.org/P08-1038](https://aclanthology.org/P08-1038/)
+- Steedman, M. (1987). Combinatory grammars and parasitic gaps. *Natural Language and Linguistic Theory*, 5(3), 403–439. [doi:10.1007/BF00134555](https://doi.org/10.1007/BF00134555)
+- Steedman, M., & Baldridge, J. (2011). Combinatory categorial grammar. In R. D. Borsley & K. Börjars (Eds.), *Non-transformational syntax: Formal and explicit models of grammar* (pp. 181–224). Wiley-Blackwell. [doi:10.1002/9781444395037.ch5](https://doi.org/10.1002/9781444395037.ch5)

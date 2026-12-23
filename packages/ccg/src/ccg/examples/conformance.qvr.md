@@ -16,13 +16,12 @@ The last three expectations change the degree and the direction instead. At degr
 # independent of the lexical entries of a particular grammar.
 import categorial as C
 import ccg.rules as R
-import grammar.features as F
 import std.data as D
 
 test "innermost, all-equal and any-opposite distinguish the same transferred spine" =
-    let xy = C.Over(C.Atom("X"), C.Atom("Y"))
-    let yzw = C.Under(C.Over(C.Atom("Y"), C.Atom("Z")), C.Atom("W"))
-    let xzw = C.Under(C.Over(C.Atom("X"), C.Atom("Z")), C.Atom("W"))
+    let xy = C.Forward(C.Plain, C.Atom("X"), C.Atom("Y"))
+    let yzw = C.Backward(C.Plain, C.Forward(C.Plain, C.Atom("Y"), C.Atom("Z")), C.Atom("W"))
+    let xzw = C.Backward(C.Plain, C.Forward(C.Plain, C.Atom("X"), C.Atom("Z")), C.Atom("W"))
     expect R.compose(C.Right, 2, R.Uniform, R.Both, xy, yzw) == D.None
     expect R.compose(C.Right, 2, R.Innermost, R.HarmonicOnly, xy, yzw) == D.Some(xzw)
     expect R.compose(C.Right, 2, R.Innermost, R.CrossedOnly, xy, yzw) == D.None
@@ -43,13 +42,13 @@ The final comparison distinguishes the number of arguments a functor takes from 
 test "four alternating slashes require composition of degree four" =
     let a = C.Atom("a")
     let b = C.Atom("b")
-    let four = C.Over(C.Under(C.Over(C.Under(a, b), a), b), a)
-    let answer = C.Over(C.Under(C.Over(C.Under(b, b), a), b), a)
-    expect R.compose(C.Left, 4, R.Innermost, R.HarmonicOnly, C.Under(b, a), four) == D.Some(answer)
-    expect R.compose(C.Left, 3, R.Innermost, R.HarmonicOnly, C.Under(b, a), four) == D.None
+    let four = C.Forward(C.Plain, C.Backward(C.Plain, C.Forward(C.Plain, C.Backward(C.Plain, a, b), a), b), a)
+    let answer = C.Forward(C.Plain, C.Backward(C.Plain, C.Forward(C.Plain, C.Backward(C.Plain, b, b), a), b), a)
+    expect R.compose(C.Left, 4, R.Innermost, R.HarmonicOnly, C.Backward(C.Plain, b, a), four) == D.Some(answer)
+    expect R.compose(C.Left, 3, R.Innermost, R.HarmonicOnly, C.Backward(C.Plain, b, a), four) == D.None
     expect R.target(four) == a
     expect R.arity(four) == 4
-    expect R.arity(C.Over(b, four)) == 1
+    expect R.arity(C.Forward(C.Plain, b, four)) == 1
 ```
 
 ## Retaining the outer mode
@@ -86,20 +85,20 @@ test "S enforces direction and category identity on the two argument occurrences
     let x = C.Atom("X")
     let y = C.Atom("Y")
     let z = C.Atom("Z")
-    let f = C.Under(C.Over(x, y), z)
-    expect R.substitute(C.Right, R.CrossedOnly, f, C.Under(y, z)) == D.Some(C.Under(x, z))
-    expect R.substitute(C.Right, R.HarmonicOnly, f, C.Under(y, z)) == D.None
-    expect R.substitute(C.Right, R.CrossedOnly, f, C.Over(y, z)) == D.None
-    expect R.substitute(C.Right, R.CrossedOnly, f, C.Under(y, x)) == D.None
-    let sg = C.Featured("Z", F.Feature("num", "sg", F.Empty))
-    let pl = C.Featured("Z", F.Feature("num", "pl", F.Empty))
-    expect R.substitute(C.Right, R.Both, f, C.Under(y, sg)) == D.Some(C.Under(x, sg))
-    expect R.substitute(C.Right, R.Both, C.Under(C.Over(x, y), pl), C.Under(y, sg)) == D.None
+    let f = C.Backward(C.Plain, C.Forward(C.Plain, x, y), z)
+    expect R.substitute(C.Right, R.CrossedOnly, f, C.Backward(C.Plain, y, z)) == D.Some(C.Backward(C.Plain, x, z))
+    expect R.substitute(C.Right, R.HarmonicOnly, f, C.Backward(C.Plain, y, z)) == D.None
+    expect R.substitute(C.Right, R.CrossedOnly, f, C.Forward(C.Plain, y, z)) == D.None
+    expect R.substitute(C.Right, R.CrossedOnly, f, C.Backward(C.Plain, y, x)) == D.None
+    let sg = C.Featured("Z", C.Feature("num", "sg", C.Empty))
+    let pl = C.Featured("Z", C.Feature("num", "pl", C.Empty))
+    expect R.substitute(C.Right, R.Both, f, C.Backward(C.Plain, y, sg)) == D.Some(C.Backward(C.Plain, x, sg))
+    expect R.substitute(C.Right, R.Both, C.Backward(C.Plain, C.Forward(C.Plain, x, y), pl), C.Backward(C.Plain, y, sg)) == D.None
     let free_s = C.Restricted(".")
     let cross = C.Restricted("cross")
     let mixed = C.Backward(free_s, C.Forward(cross, x, y), z)
     expect R.substitute(C.Right, R.Both, mixed, C.Backward(cross, y, z)) == D.Some(C.Backward(free_s, x, z))
-    expect R.substitute(C.Right, R.Both, mixed, C.Under(y, z)) == D.None
+    expect R.substitute(C.Right, R.Both, mixed, C.Backward(C.Plain, y, z)) == D.None
     expect R.substitute(C.Right, R.Both, mixed, C.Backward(C.Restricted("*"), y, z)) == D.None
 
 test "mixed D needs both capabilities on its secondary slash" =
