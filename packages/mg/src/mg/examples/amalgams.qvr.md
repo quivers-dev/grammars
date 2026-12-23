@@ -26,52 +26,23 @@ object Word : FinSet 24
 object Count : Real 1
 ```
 
-## The grammar
+## The grammars
 
 Every nominal that a $\#n$ selector can reach bears $\}n$ after its category,
-as Schneider assumes. The verb *was* selects its complement with ${=}n$, which
-hides a pivot by Merge4, and *adores* and *chase* select with $\#n$. Nominals
-and clauses can host a moving pivot, and the clause category $s$ is the goal.
-The order of selection is `Structural`, with transparent specifiers and the
-Shortest Move Constraint.
+as Schneider assumes. Nominals and clauses can host a moving pivot, and the
+clause category $s$ is the goal. Each section below declares its own grammar
+over the words it tests, with the order of selection `Structural`,
+transparent specifiers, and the Shortest Move Constraint. Each grammar has a
+program of the same name in lower case that counts the derivations of a
+sentence.
 
 ```qvr
-deduction Amalgams[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+deduction signature Shared
     extends C.Structural, C.Transparent, C.Shortest, C.Movement, Third.Hiding, Third.Connection, Third.Reintroduction
-    rule requested_goal : |- goal_category(S)
     atoms N, D, Tn, Pp, Case, Wh, word
+    rule requested_goal : |- goal_category(S)
     rule nominal_host : |- root_category(N)
     rule clausal_host : |- root_category(S)
-    lexicon
-        "cats" : next(Cat(N), next(Pivot(N), end)) = word
-        "catsk" : next(Cat(N), next(Pivot(N), next(Lce(Case), end))) = word
-        "dogs" : next(Cat(N), end) = word
-        "was" : next(Sel(N), next(Sel(D), next(Cat(Tn), end))) = word
-        "it" : next(Cat(D), end) = word
-        "I" : next(Cat(D), end) = word
-        "mice" : next(Cat(D), end) = word
-        "think" : next(Sel(Tn), next(Sel(D), next(Cat(S), end))) = word
-        "thinks" : next(Sel(Tn), next(Sel(D), next(Cat(Tn), end))) = word
-        "thinkwh" : next(Sel(Tn), next(Sel(D), next(Lic(Wh), next(Cat(S), end)))) = word
-        "adores" : next(Seek(N), next(Cat(S), end)) = word
-        "adoresk" : next(Seek(N), next(Lic(Case), next(Cat(S), end))) = word
-        "chase" : next(Sel(D), next(Seek(N), next(Cat(S), end))) = word
-        "painting" : next(Sel(Pp), next(Cat(N), next(Pivot(N), end))) = word
-        "ofwhom" : next(Cat(Pp), next(Lce(Wh), end)) = word
-        "has" : next(Seek(N), next(Lic(Wh), next(Cat(S), end))) = word
-        "W" : next(Cat(N), next(Pivot(N), next(Lce(Case), next(Lce(Wh), end)))) = word
-        "Wk" : next(Cat(N), next(Pivot(N), next(Lce(Case), end))) = word
-        "H" : next(Sel(N), next(Cat(S), end)) = word
-        "Hd" : next(Sel(N), next(Cat(D), end)) = word
-        "Hn" : next(Sel(N), next(Cat(N), end)) = word
-        "V" : next(Seek(N), next(Lic(Case), next(Sel(S), next(Lic(Wh), next(Cat(S), end))))) = word
-        "Vd" : next(Seek(N), next(Lic(Case), next(Sel(D), next(Lic(Wh), next(Cat(S), end))))) = word
-        "Vn" : next(Seek(N), next(Lic(Case), next(Sel(N), next(Lic(Wh), next(Cat(S), end))))) = word
-
-program amalgams : Word -> Count
-    let chart = parse(Amalgams, sentence)
-    score count = chart.goal_weight()
-    return count
 ```
 
 ## Bare pivots
@@ -82,11 +53,28 @@ argument (3merge-1), or stored and attracted when it has a licensee
 an argument of another category.
 
 ```qvr
+deduction Bare[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends Shared
+    lexicon
+        "adores" : next(Seek(N), next(Cat(S), end)) = word
+        "adoresk" : next(Seek(N), next(Lic(Case), next(Cat(S), end))) = word
+        "cats" : next(Cat(N), next(Pivot(N), end)) = word
+        "catsk" : next(Cat(N), next(Pivot(N), next(Lce(Case), end))) = word
+        "dogs" : next(Cat(N), end) = word
+        "mice" : next(Cat(D), end) = word
+
+program bare : Word -> Count
+    let chart = parse(Bare, sentence)
+    score count = chart.goal_weight()
+    return count
+```
+
+```qvr
 test "a third selector takes a bare pivot as an ordinary argument" [numbers=float64, fuel=60000000] =
-    expect amalgams(sentence=["adores", "cats"]) == 1 within 1e-9
-    expect amalgams(sentence=["catsk", "adoresk"]) == 1 within 1e-9
-    expect amalgams(sentence=["adores", "dogs"]) == 0 within 1e-9
-    expect amalgams(sentence=["adores", "mice"]) == 0 within 1e-9
+    expect bare(sentence=["adores", "cats"]) == 1 within 1e-9
+    expect bare(sentence=["catsk", "adoresk"]) == 1 within 1e-9
+    expect bare(sentence=["adores", "dogs"]) == 0 within 1e-9
+    expect bare(sentence=["adores", "mice"]) == 0 within 1e-9
 ```
 
 ## A stationary pivot
@@ -99,11 +87,31 @@ them as its specifier, *I think it was cats chase mice* (3merge-2′). A
 secondary root of category $t$ does not dock.
 
 ```qvr
+deduction Amalgam[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends Shared
+    lexicon
+        "adores" : next(Seek(N), next(Cat(S), end)) = word
+        "I" : next(Cat(D), end) = word
+        "think" : next(Sel(Tn), next(Sel(D), next(Cat(S), end))) = word
+        "thinks" : next(Sel(Tn), next(Sel(D), next(Cat(Tn), end))) = word
+        "it" : next(Cat(D), end) = word
+        "was" : next(Sel(N), next(Sel(D), next(Cat(Tn), end))) = word
+        "cats" : next(Cat(N), next(Pivot(N), end)) = word
+        "chase" : next(Sel(D), next(Seek(N), next(Cat(S), end))) = word
+        "mice" : next(Cat(D), end) = word
+
+program amalgam : Word -> Count
+    let chart = parse(Amalgam, sentence)
+    score count = chart.goal_weight()
+    return count
+```
+
+```qvr
 test "a complete secondary clause docks with its pivot on either side of a selector" [numbers=float64, fuel=200000000] =
-    expect amalgams(sentence=["adores", "I", "think", "it", "was", "cats"]) == 1 within 1e-9
-    expect amalgams(sentence=["I", "think", "it", "was", "cats", "chase", "mice"]) == 1 within 1e-9
-    expect amalgams(sentence=["I", "think", "it", "was", "cats"]) == 0 within 1e-9
-    expect amalgams(sentence=["adores", "I", "thinks", "it", "was", "cats"]) == 0 within 1e-9
+    expect amalgam(sentence=["adores", "I", "think", "it", "was", "cats"]) == 1 within 1e-9
+    expect amalgam(sentence=["I", "think", "it", "was", "cats", "chase", "mice"]) == 1 within 1e-9
+    expect amalgam(sentence=["I", "think", "it", "was", "cats"]) == 0 within 1e-9
+    expect amalgam(sentence=["adores", "I", "thinks", "it", "was", "cats"]) == 0 within 1e-9
 ```
 
 ## Extraction out of a pivot
@@ -114,9 +122,28 @@ attract *ofwhom*. When *has* docks the completed clause, the pivot's movers
 join its store, and its licensor attracts *ofwhom* into the main root.
 
 ```qvr
+deduction Extraction[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends Shared
+    lexicon
+        "ofwhom" : next(Cat(Pp), next(Lce(Wh), end)) = word
+        "has" : next(Seek(N), next(Lic(Wh), next(Cat(S), end))) = word
+        "I" : next(Cat(D), end) = word
+        "think" : next(Sel(Tn), next(Sel(D), next(Cat(S), end))) = word
+        "thinkwh" : next(Sel(Tn), next(Sel(D), next(Lic(Wh), next(Cat(S), end)))) = word
+        "it" : next(Cat(D), end) = word
+        "was" : next(Sel(N), next(Sel(D), next(Cat(Tn), end))) = word
+        "painting" : next(Sel(Pp), next(Cat(N), next(Pivot(N), end))) = word
+
+program extraction : Word -> Count
+    let chart = parse(Extraction, sentence)
+    score count = chart.goal_weight()
+    return count
+```
+
+```qvr
 test "only a licensor of the main root attracts out of a hidden pivot" [numbers=float64, fuel=200000000] =
-    expect amalgams(sentence=["ofwhom", "has", "I", "think", "it", "was", "painting"]) == 1 within 1e-9
-    expect amalgams(sentence=["ofwhom", "has", "I", "thinkwh", "it", "was", "painting"]) == 0 within 1e-9
+    expect extraction(sentence=["ofwhom", "has", "I", "think", "it", "was", "painting"]) == 1 within 1e-9
+    expect extraction(sentence=["ofwhom", "has", "I", "thinkwh", "it", "was", "painting"]) == 0 within 1e-9
 ```
 
 ## A parasitic gap
@@ -131,12 +158,31 @@ have to finish moving while bound, and a selector for $n$ does not reintroduce
 a clausal host.
 
 ```qvr
+deduction Gap[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends Shared
+    lexicon
+        "W" : next(Cat(N), next(Pivot(N), next(Lce(Case), next(Lce(Wh), end)))) = word
+        "Wk" : next(Cat(N), next(Pivot(N), next(Lce(Case), end))) = word
+        "H" : next(Sel(N), next(Cat(S), end)) = word
+        "Hd" : next(Sel(N), next(Cat(D), end)) = word
+        "Hn" : next(Sel(N), next(Cat(N), end)) = word
+        "V" : next(Seek(N), next(Lic(Case), next(Sel(S), next(Lic(Wh), next(Cat(S), end))))) = word
+        "Vd" : next(Seek(N), next(Lic(Case), next(Sel(D), next(Lic(Wh), next(Cat(S), end))))) = word
+        "Vn" : next(Seek(N), next(Lic(Case), next(Sel(N), next(Lic(Wh), next(Cat(S), end))))) = word
+
+program gap : Word -> Count
+    let chart = parse(Gap, sentence)
+    score count = chart.goal_weight()
+    return count
+```
+
+```qvr
 test "a bound pivot moves once before its host is reintroduced" [numbers=float64, fuel=60000000] =
-    expect amalgams(sentence=["W", "H", "V"]) == 1 within 1e-9
-    expect amalgams(sentence=["W", "Hn", "Vn"]) == 1 within 1e-9
-    expect amalgams(sentence=["W", "Hd", "Vd"]) == 0 within 1e-9
-    expect amalgams(sentence=["Wk", "H", "V"]) == 0 within 1e-9
-    expect amalgams(sentence=["W", "H", "Vn"]) == 0 within 1e-9
+    expect gap(sentence=["W", "H", "V"]) == 1 within 1e-9
+    expect gap(sentence=["W", "Hn", "Vn"]) == 1 within 1e-9
+    expect gap(sentence=["W", "Hd", "Vd"]) == 0 within 1e-9
+    expect gap(sentence=["Wk", "H", "V"]) == 0 within 1e-9
+    expect gap(sentence=["W", "H", "Vn"]) == 0 within 1e-9
 ```
 
 ## References

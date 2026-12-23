@@ -36,13 +36,17 @@ licensor, and *q* through an ordinary one. *Who* and *whom* bear an ordinary
 ${-}\mathit{wh}$, and *whoever* a persistent one. The verbs *sees* and *saw*
 take an object and a subject, *that* heads an embedded clause with an
 ordinary licensor, *think* takes such a clause and a subject, and *do* heads a
-main clause with an ordinary licensor.
+main clause with an ordinary licensor. The grammar `Fronting` has the words of
+the first test below and `Cyclic` those of the second.
 
 ```qvr
-deduction Fronting[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+deduction signature Shared
     extends C.Structural, C.Transparent, P.Counting, P.Checking
     rule requested_goal : |- goal_category(S)
     atoms D, V, E, Wh, word
+
+deduction Fronting[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends Shared
     lexicon
         "who" : next(Cat(D), next(Lce(Wh), end)) = word
         "whom" : next(Cat(D), next(Lce(Wh), end)) = word
@@ -50,15 +54,26 @@ deduction Fronting[W = std.semiring.Counting] : Word -> Word [start=S, tolerance
         "sees" : next(Sel(D), next(Sel(D), next(Cat(V), end))) = word
         "Q" : next(Sel(V), next(Every(Wh), next(Cat(S), end))) = word
         "q" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = word
+
+program fronting : Word -> Count
+    let chart = parse(Fronting, sentence)
+    score count = chart.goal_weight()
+    return count
+
+deduction Cyclic[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
+    extends Shared
+    lexicon
+        "who" : next(Cat(D), next(Lce(Wh), end)) = word
         "whoever" : next(Cat(D), next(Again(Wh), end)) = word
+        "mary" : next(Cat(D), end) = word
         "saw" : next(Sel(D), next(Sel(D), next(Cat(V), end))) = word
         "that" : next(Sel(V), next(Lic(Wh), next(Cat(E), end))) = word
         "think" : next(Sel(E), next(Sel(D), next(Cat(V), end))) = word
         "do" : next(Sel(V), next(Lic(Wh), next(Cat(S), end))) = word
         "you" : next(Cat(D), end) = word
 
-program fronting : Word -> Count
-    let chart = parse(Fronting, sentence)
+program cyclic : Word -> Count
+    let chart = parse(Cyclic, sentence)
     score count = chart.goal_weight()
     return count
 ```
@@ -91,9 +106,9 @@ again.
 
 ```qvr
 test "a persistent licensee is attracted by every licensor on its way and pronounced at the last" [numbers=float64, fuel=60000000] =
-    expect fronting(sentence=["whoever", "do", "you", "think", "that", "mary", "saw"]) == 1 within 1e-9
-    expect fronting(sentence=["who", "do", "you", "think", "that", "mary", "saw"]) == 0 within 1e-9
-    expect fronting(sentence=["do", "you", "think", "whoever", "that", "mary", "saw"]) == 0 within 1e-9
+    expect cyclic(sentence=["whoever", "do", "you", "think", "that", "mary", "saw"]) == 1 within 1e-9
+    expect cyclic(sentence=["who", "do", "you", "think", "that", "mary", "saw"]) == 0 within 1e-9
+    expect cyclic(sentence=["do", "you", "think", "whoever", "that", "mary", "saw"]) == 0 within 1e-9
 ```
 
 ## The same trees over dependencies
@@ -122,7 +137,7 @@ define clause(head : Int, object : Int, subject : Int) : Bool !{} =
     let lexicon <- words()
     G.accepts(lexicon, "s", G.Node(head, D.Cons(G.Node(2, D.Cons(G.Node(object, D.Nil), D.Cons(G.Node(subject, D.Nil), D.Nil))), D.Nil)))
 
-define cyclic(mover : Int) : Bool !{} =
+define successive(mover : Int) : Bool !{} =
     let lexicon <- words()
     let lower = G.Node(7, D.Cons(G.Node(mover, D.Nil), D.Cons(G.Node(5, D.Nil), D.Nil)))
     let middle = G.Node(9, D.Cons(G.Node(8, D.Cons(lower, D.Nil)), D.Cons(G.Node(11, D.Nil), D.Nil)))
@@ -133,8 +148,8 @@ test "the dependency trees agree with the chart" =
     expect not clause(head=4, object=1, subject=0)
     expect clause(head=4, object=1, subject=5)
     expect not clause(head=3, object=5, subject=5)
-    expect cyclic(mover=6)
-    expect not cyclic(mover=0)
+    expect successive(mover=6)
+    expect not successive(mover=0)
 ```
 
 ## References
