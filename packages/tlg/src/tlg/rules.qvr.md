@@ -24,6 +24,17 @@ enumeration follows the decision procedures of
 [Lambek (1961)](https://doi.org/10.1090/psapm/012/9972), respectively. The module
 states this argument and does not check it.
 
+For the calculi with fixed structural rules, the [sequent chart](chart.qvr.md)
+states the same rules as a deduction. A calculus given as a value is a function
+here because three ways of stating it as a deduction fall short. A structural
+permission supplied as a fact at query time works only for a law whose shape a
+rule of the deduction already names, so each new postulate would need a rule of
+its own. A rule cannot compute the rewritten structure from a postulate given
+as data, since a function written in a conclusion is read as a constructor of
+the item. And contraction cannot be a structural law of the chart, whose
+classes under a law with a variable on one side need not be finite, so a
+contraction budget per branch stays with this search.
+
 ## Inferences and steps
 
 A left rule identifies the occurrence to which it applies by a
