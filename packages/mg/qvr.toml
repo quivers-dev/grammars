@@ -1,7 +1,7 @@
 [package]
 name = "mg"
 version = "0.4.0"
-quivers = ">=0.96"
+quivers = ">=0.97"
 modules = ["mg", "mg.chart", "mg.chart.attachment", "mg.chart.spellout", "mg.chart.ordered", "mg.chart.subcategories", "mg.chart.secondary", "mg.chart.persistence", "mg.chains", "mg.locality", "mg.operations", "mg.selection", "mg.derivations", "mg.recognizer", "mg.recognizer.facts", "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation", "mg.hypotheses", "mg.memory", "mg.memory.leaves", "mg.memory.movement"]
 description = "Minimalist grammars: Merge and Move over chains, chart signatures, a recognizer, proof checking, memory measures, and published extensions."
 source = "src"
