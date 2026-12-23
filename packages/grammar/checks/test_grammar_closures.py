@@ -32,7 +32,18 @@ type Arc = tuple[int, str, int]
 
 
 def _closure(edges: list[Edge]) -> set[Edge]:
-    """Return the transitive closure of the declared pairs, by saturation."""
+    """Return the transitive closure of the declared pairs, by saturation.
+
+    Parameters
+    ----------
+    edges
+        The declared pairs ``(below, above)`` of a hierarchy.
+
+    Returns
+    -------
+    set[Edge]
+        Every pair joined by a nonempty chain of declared pairs.
+    """
     above = set(edges)
     while True:
         new = {(a, d) for (a, b) in above for (c, d) in edges if b == c} - above
@@ -42,12 +53,38 @@ def _closure(edges: list[Edge]) -> set[Edge]:
 
 
 def _subtype(edges: list[Edge], x: str, y: str) -> bool:
-    """Decide the reflexive-transitive closure on names."""
+    """Decide the reflexive-transitive closure on names.
+
+    Parameters
+    ----------
+    edges
+        The declared pairs of the hierarchy.
+    x
+        The candidate subtype.
+    y
+        The candidate supertype.
+
+    Returns
+    -------
+    bool
+        Whether ``x`` equals ``y`` or lies below it in the closure.
+    """
     return x == y or (x, y) in _closure(edges)
 
 
 def _valid(edges: list[Edge]) -> bool:
-    """A hierarchy is valid when no name lies strictly above itself."""
+    """Decide whether no name lies strictly above itself.
+
+    Parameters
+    ----------
+    edges
+        The declared pairs of the hierarchy.
+
+    Returns
+    -------
+    bool
+        Whether the transitive closure has no pair of a name with itself.
+    """
     return all(a != b for (a, b) in _closure(edges))
 
 
@@ -56,6 +93,20 @@ def _bound(edges: list[Edge], down: bool, required: list[str]) -> str | None:
 
     The universe is every name together with the top sort, written ``"*"``,
     which is above every sort.
+
+    Parameters
+    ----------
+    edges
+        The declared pairs of a valid hierarchy.
+    down
+        Whether to seek the greatest lower bound (else the least upper bound).
+    required
+        The names that the bound must bound.
+
+    Returns
+    -------
+    str | None
+        The bound, or None when the bounds have no unique best member.
     """
 
     def le(x: str, y: str) -> bool:
@@ -76,6 +127,18 @@ def _bound(edges: list[Edge], down: bool, required: list[str]) -> str | None:
 
 
 def _hierarchy(edges: list[Edge]) -> str:
+    """Render a hierarchy as a QVR term of ``grammar.sorts``.
+
+    Parameters
+    ----------
+    edges
+        The declared pairs, in order.
+
+    Returns
+    -------
+    str
+        The nested ``S.Below`` term ending in ``S.Flat``.
+    """
     text = "S.Flat"
     for a, b in reversed(edges):
         text = f'S.Below("{a}", "{b}", {text})'
@@ -83,14 +146,51 @@ def _hierarchy(edges: list[Edge]) -> str:
 
 
 def _sort(name: str) -> str:
+    """Render a sort name as a QVR term.
+
+    Parameters
+    ----------
+    name
+        A name of ``_NAMES``, or ``"*"`` for the top sort.
+
+    Returns
+    -------
+    str
+        ``S.AnySort`` for the top sort, otherwise ``S.Kind`` of the name.
+    """
     return "S.AnySort" if name == "*" else f'S.Kind("{name}")'
 
 
 def _option_sort(name: str | None) -> str:
+    """Render an optional sort as a QVR option term.
+
+    Parameters
+    ----------
+    name
+        A sort name, or None.
+
+    Returns
+    -------
+    str
+        ``D.None``, or ``D.Some`` of the rendered sort.
+    """
     return "D.None" if name is None else f"D.Some({_sort(name)})"
 
 
 def _hierarchies(rng: random.Random) -> Iterator[list[Edge]]:
+    """Yield seeded random hierarchies, cyclic ones included, and two fixed ones.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+
+    Returns
+    -------
+    Iterator[list[Edge]]
+        Twelve random hierarchies, a diamond-shaped one with two incomparable
+        lower bounds, and a chain of length four.
+    """
     for size in (0, 1, 2, 3, 4, 4, 5, 5, 6, 6, 7, 8):
         yield [(rng.choice(_NAMES), rng.choice(_NAMES)) for _ in range(size)]
     yield [("c", "a"), ("c", "b"), ("d", "a"), ("d", "b")]
@@ -98,6 +198,18 @@ def _hierarchies(rng: random.Random) -> Iterator[list[Edge]]:
 
 
 def _subtype_lines(rng: random.Random) -> list[str]:
+    """Build the test of ``S.valid`` and ``S.subtype`` against the closure.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+
+    Returns
+    -------
+    list[str]
+        The lines of one QVR test, one expectation per hierarchy and pair.
+    """
     lines = ['test "the subtype order and its strictness agree with a direct closure" =']
     for edges in _hierarchies(rng):
         h = _hierarchy(edges)
@@ -109,6 +221,18 @@ def _subtype_lines(rng: random.Random) -> list[str]:
 
 
 def _bound_lines(rng: random.Random) -> list[str]:
+    """Build the test of ``S.meet`` and ``S.join`` against a search over all sorts.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+
+    Returns
+    -------
+    list[str]
+        The lines of one QVR test, over the valid hierarchies only.
+    """
     lines = ['test "meets and joins agree with a search over every sort" =']
     for edges in _hierarchies(rng):
         if not _valid(edges):
@@ -125,6 +249,20 @@ def _bound_lines(rng: random.Random) -> list[str]:
 
 
 def _facts(arcs: list[Arc], same: list[tuple[int, int]]) -> str:
+    """Render arcs and identifications as a QVR list of graph facts.
+
+    Parameters
+    ----------
+    arcs
+        The labelled arcs ``(source, attribute, target)``.
+    same
+        The pairs of nodes that a description identifies.
+
+    Returns
+    -------
+    str
+        A ``D.Cons`` list of ``G.Arc`` facts followed by ``G.Same`` facts.
+    """
     items = [f'G.Arc({i}, "{k}", {j})' for (i, k, j) in arcs]
     items += [f"G.Same({i}, {j})" for (i, j) in same]
     text = "D.Nil"
@@ -134,6 +272,18 @@ def _facts(arcs: list[Arc], same: list[tuple[int, int]]) -> str:
 
 
 def _ints(xs: list[int]) -> str:
+    """Render integers as a QVR list.
+
+    Parameters
+    ----------
+    xs
+        The integers, in order.
+
+    Returns
+    -------
+    str
+        The ``D.Cons`` list ending in ``D.Nil``.
+    """
     text = "D.Nil"
     for x in reversed(xs):
         text = f"D.Cons({x}, {text})"
@@ -141,7 +291,26 @@ def _ints(xs: list[int]) -> str:
 
 
 def _congruence(nodes: int, arcs: list[Arc], same: list[tuple[int, int]]) -> list[int]:
-    """Return the least member of each node's class under the forced congruence."""
+    """Return the least member of each node's class under the forced congruence.
+
+    The congruence is the least equivalence containing ``same`` that, whenever
+    two equivalent nodes have arcs with one attribute, makes the targets
+    equivalent; union-find computes it to a fixed point.
+
+    Parameters
+    ----------
+    nodes
+        The number of nodes, numbered from zero.
+    arcs
+        The labelled arcs of the graph.
+    same
+        The identified pairs.
+
+    Returns
+    -------
+    list[int]
+        For each node, the least node of its class.
+    """
     parent = list(range(nodes))
 
     def find(i: int) -> int:
@@ -168,6 +337,18 @@ def _congruence(nodes: int, arcs: list[Arc], same: list[tuple[int, int]]) -> lis
 
 
 def _congruence_lines(rng: random.Random) -> list[str]:
+    """Build the test of ``C.quotient`` against union-find.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+
+    Returns
+    -------
+    list[str]
+        The lines of one QVR test, one expectation per random graph.
+    """
     lines = [
         'test "the congruence a description forces agrees with union-find" =',
     ]
@@ -191,7 +372,27 @@ def _congruence_lines(rng: random.Random) -> list[str]:
 def _reachable(
     roots: list[int], arcs: list[Arc], symbols: set[int], acyclic: bool
 ) -> list[int] | None:
-    """Return the sorted reachable nodes, or None when the policy rejects the graph."""
+    """Return the sorted reachable nodes, or None when the policy rejects the graph.
+
+    A graph is rejected when a reachable node typed by a symbol has an arc, or,
+    under the acyclic policy, when a reachable node lies on a cycle.
+
+    Parameters
+    ----------
+    roots
+        The nodes the search starts from.
+    arcs
+        The labelled arcs of the graph.
+    symbols
+        The nodes typed by a symbol.
+    acyclic
+        Whether the policy rejects cycles.
+
+    Returns
+    -------
+    list[int] | None
+        The reachable nodes in increasing order, or None on rejection.
+    """
     reached = set(roots)
     frontier = list(roots)
     while frontier:
@@ -217,6 +418,22 @@ def _reachable(
 
 
 def _reach_lines(rng: random.Random) -> list[str]:
+    """Build the test of ``C.reachable`` under both policies against a direct search.
+
+    Three fixed graphs come first: a reachable cycle of length two, a reachable
+    cycle of length three, and a cycle that the root does not reach. The
+    random graphs follow.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+
+    Returns
+    -------
+    list[str]
+        The helper ``agrees`` and the lines of one QVR test.
+    """
     lines = [
         "define agrees(found : D.Option[D.Set[Int]], expected : D.Option[D.List[Int]]) : Bool !{} =",
         "    case (found, expected)",
@@ -233,6 +450,15 @@ def _reach_lines(rng: random.Random) -> list[str]:
         'test "reachability and the policies on cycles agree with a direct search" =',
     ]
     nodes = 6
+    label = _ATTRIBUTES[0]
+    fixed: list[tuple[list[int], list[Arc]]] = [
+        ([0], [(0, label, 1), (1, label, 2), (2, label, 1)]),
+        ([0], [(0, label, 1), (1, label, 2), (2, label, 3), (3, label, 1)]),
+        ([0], [(0, label, 1), (2, label, 3), (3, label, 2)]),
+    ]
+    cases: list[tuple[list[int], list[Arc], set[int]]] = [
+        (roots, arcs, set()) for roots, arcs in fixed
+    ]
     for case in range(24):
         size = case % 8
         arcs = [
@@ -241,6 +467,8 @@ def _reach_lines(rng: random.Random) -> list[str]:
         ]
         symbols = {i for i in range(nodes) if rng.random() < 0.15}
         roots = sorted({rng.randrange(nodes) for _ in range(1 + case % 2)})
+        cases.append((roots, arcs, symbols))
+    for roots, arcs, symbols in cases:
         typed = [f'G.Typed({i}, S.Symbol("x"))' for i in sorted(symbols)]
         facts = _facts(arcs, [])
         for item in reversed(typed):
@@ -255,7 +483,22 @@ def _reach_lines(rng: random.Random) -> list[str]:
 
 
 def _ends(arcs: dict[tuple[int, str], int], path: PathTerm, sources: set[int]) -> set[int]:
-    """Evaluate a path expression on a set of nodes by recursion and saturation."""
+    """Evaluate a path expression on a set of nodes by recursion and saturation.
+
+    Parameters
+    ----------
+    arcs
+        The functional graph, from a node and an attribute to the target.
+    path
+        The path expression.
+    sources
+        The nodes the expression starts from.
+
+    Returns
+    -------
+    set[int]
+        The nodes that the expression reaches from some source.
+    """
     match path:
         case "eps":
             return set(sources)
@@ -275,6 +518,20 @@ def _ends(arcs: dict[tuple[int, str], int], path: PathTerm, sources: set[int]) -
 
 
 def _path(rng: random.Random, depth: int) -> PathTerm:
+    """Draw a random path expression.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+    depth
+        The greatest nesting depth.
+
+    Returns
+    -------
+    PathTerm
+        A path expression no deeper than ``depth``.
+    """
     if depth == 0 or rng.random() < 0.3:
         return rng.choice(("eps", *_ATTRIBUTES, *_ATTRIBUTES))
     shape = rng.choice(("star", "either", "then", "then"))
@@ -284,6 +541,19 @@ def _path(rng: random.Random, depth: int) -> PathTerm:
 
 
 def _render_path(path: PathTerm) -> str:
+    """Render a path expression as a QVR term of ``grammar.paths``.
+
+    Parameters
+    ----------
+    path
+        The path expression.
+
+    Returns
+    -------
+    str
+        The term built from ``P.Epsilon``, ``P.Step``, ``P.Star``,
+        ``P.Either`` and ``P.Then``.
+    """
     match path:
         case "eps":
             return "P.Epsilon"
@@ -297,6 +567,18 @@ def _render_path(path: PathTerm) -> str:
 
 
 def _path_lines(rng: random.Random) -> list[str]:
+    """Build the test of ``P.endpoints`` against a direct evaluation.
+
+    Parameters
+    ----------
+    rng
+        The seeded generator.
+
+    Returns
+    -------
+    list[str]
+        The helper ``endpoints_are`` and the lines of one QVR test.
+    """
     lines = [
         "define endpoints_are(found : D.Set[Int], expected : D.List[Int]) : Bool !{} =",
         "    let t <- D.set_from_list[Int](D.ord_int, expected)",
@@ -328,7 +610,18 @@ def _path_lines(rng: random.Random) -> list[str]:
 
 
 def test_grammar_closures_agree_with_direct_fixed_points(tmp_path: Path) -> None:
-    """Check every case of the four closures against its Python fixed point."""
+    """Check every case of the four closures against its Python fixed point.
+
+    Parameters
+    ----------
+    tmp_path
+        A directory for the generated page.
+
+    Raises
+    ------
+    AssertionError
+        When the page fails to load, an expectation fails, or a test is missing.
+    """
     rng = random.Random(1992)
     blocks = [
         _subtype_lines(rng),
