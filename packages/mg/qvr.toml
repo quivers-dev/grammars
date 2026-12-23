@@ -2,10 +2,10 @@
 name = "mg"
 version = "0.4.0"
 quivers = ">=0.96"
-modules = ["mg", "mg.chart", "mg.chart.attachment", "mg.chart.spellout", "mg.chains", "mg.locality", "mg.operations", "mg.selection", "mg.derivations", "mg.recognizer", "mg.recognizer.facts", "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation", "mg.hypotheses", "mg.memory", "mg.memory.leaves", "mg.memory.movement"]
+modules = ["mg", "mg.chart", "mg.chart.attachment", "mg.chart.spellout", "mg.chart.ordered", "mg.chains", "mg.locality", "mg.operations", "mg.selection", "mg.derivations", "mg.recognizer", "mg.recognizer.facts", "mg.adjunction", "mg.coordination", "mg.dependencies", "mg.third", "mg.notation", "mg.hypotheses", "mg.memory", "mg.memory.leaves", "mg.memory.movement"]
 description = "Minimalist grammars: Merge and Move over chains, chart signatures, a recognizer, proof checking, memory measures, and published extensions."
 source = "src"
-examples = ["agreement", "charts", "conformance_extensions", "conformance", "memory_variants", "memory", "movement", "notation", "persistence", "proof", "recognition", "rule_profiles", "secondary"]
+examples = ["agreement", "charts", "conformance_extensions", "conformance", "memory_variants", "memory", "movement", "notation", "ordered", "persistence", "proof", "recognition", "rule_profiles", "secondary"]
 
 [dependencies]
 grammar = { version = "0.4.0", package = "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar" }
