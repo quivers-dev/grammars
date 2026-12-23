@@ -1032,12 +1032,26 @@ def test_chart_and_independent_recognizer_agree_on_every_short_string(
             ("the", "big", "bad", "wolf", "in", "the", "woods"),
             3,
         ),
+        (
+            "subcategories.qvr.md",
+            "Agreement",
+            _AGREEMENT,
+            ("decl", "him", "pres", "trans", "helps", "him"),
+            0,
+        ),
+        (
+            "subcategories.qvr.md",
+            "Agreement",
+            _AGREEMENT,
+            ("decl", "he", "pres", "trans", "help", "him"),
+            0,
+        ),
     ],
 )
 def test_longer_sentences_agree(
     page: str, name: str, chosen: Grammar, sentence: tuple[str, ...], expected: int
 ) -> None:
-    """Compare the chart and the recognizer on sentences too long for the page's tests.
+    """Compare the chart and the recognizer on sentences that the page's tests leave out.
 
     Parameters
     ----------
