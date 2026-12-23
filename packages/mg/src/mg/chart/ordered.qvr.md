@@ -127,36 +127,62 @@ $$
 $$
 
 Every other item of the chart has its head at an interval of the input. An
-empty head has no position until it combines with something pronounced, and
-the chart records it at the interval $[-1, -1]$, which no word occupies. The
-rules of the base chart combine adjacent intervals, so they combine an
-unplaced item only with another unplaced one, and the result is again
-unplaced, as it should be, since its head is still empty. The rules below
-place an unplaced item when it combines with a placed one: an unplaced
-argument or host sits at the edge of the selector or the modifier next to it,
-an unplaced selector or modifier at the edge of its argument or host, and an
-unplaced head that a mover lands in front of at the mover's right edge. Each
-placing rule requires its partner to be placed, so that two unplaced items are
-combined by the base rule alone.
+empty head has no position until it combines with something pronounced, so
+the chart marks its features as `unplaced(αC)` and gives it the interval
+$[0, 0]$, which none of the rules below reads. No rule of the base chart reads
+features that begin with `unplaced`, so the base rules leave such an item to
+the rules below, except for the walks of the store, which carry the features
+unread. The rules below restate, for an unplaced item, each step that a
+result of adjunction can take: it selects with a selector of $\alpha$, attracts
+with a licensor of $\alpha$, and is then an argument, a host, or a modifier
+of category $C$. A step that combines it with a pronounced item places it at
+the edge of that item: an unplaced argument or host sits at the edge of the
+selector or the modifier next to it, an unplaced selector or modifier at the
+edge of its argument or host, and an unplaced head that a mover lands in
+front of at the mover's right edge. A step that combines it with another
+unplaced item, or that stores what it combines with, leaves it unplaced.
 
 ```qvr
 #! Fowlie's fifth case: when both the modifier and the host move, the result has
 #! an empty head, which is placed when it combines with a pronounced item.
 export deduction signature EmptyHead
     extends Ordered, C.Movement
-    rule both_move_ordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(U, V, Host, next(Pair(Y, Z), next(Lce(G2), T2)), Ys), adjoins(W, Y), above(W, Z) |- unwind(-1, -1, Acc, next(Pair(Y, W), end), hold(K, L, pending, G, T, hold(U, V, pending, G2, T2, Xs)), Ys)
-    rule both_move_unordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(U, V, Host, next(Pair(Y, Z), next(Lce(G2), T2)), Ys), adjoins(W, Y), apart(W, Z) |- unwind(-1, -1, Acc, next(Pair(Y, Z), end), hold(K, L, pending, G, T, hold(U, V, pending, G2, T2, Xs)), Ys)
-    rule place_complement_right : selects(I, Edge, Kind, right, F, R, Xs), argument(-1, -1, Kind, F, end, Ys) |- pool(I, Edge, R, join, Xs, Ys) when Edge != -1
-    rule place_complement_left : selects(Edge, J, Kind, left, F, R, Xs), argument(-1, -1, Kind, F, end, Ys) |- pool(Edge, J, R, join, Xs, Ys) when Edge != -1
-    rule place_selector_right : selects(-1, -1, Kind, right, F, R, Xs), argument(Edge, J, Kind, F, end, Ys) |- pool(Edge, J, R, join, Xs, Ys) when Edge != -1
-    rule place_selector_left : selects(-1, -1, Kind, left, F, R, Xs), argument(I, Edge, Kind, F, end, Ys) |- pool(I, Edge, R, join, Xs, Ys) when Edge != -1
-    rule place_host_ordered : adjunct(I, Edge, W, Acc, end, Xs), state(-1, -1, Host, next(Pair(Y, Z), end), Ys), adjoins(W, Y), above(W, Z) |- unwind(I, Edge, Acc, next(Pair(Y, W), end), Xs, Ys) when Edge != -1
-    rule place_modifier_ordered : adjunct(-1, -1, W, Acc, end, Xs), state(Edge, J, Host, next(Pair(Y, Z), end), Ys), adjoins(W, Y), above(W, Z) |- unwind(Edge, J, Acc, next(Pair(Y, W), end), Xs, Ys) when Edge != -1
-    rule place_host_unordered : state(-1, -1, Host, next(Pair(Y, Z), end), Ys), adjunct(Edge, J, W, Acc, end, Xs), adjoins(W, Y), apart(W, Z) |- unwind(Edge, J, Acc, next(Pair(Y, Z), end), Xs, Ys) when Edge != -1
-    rule place_modifier_unordered : state(I, Edge, Host, next(Pair(Y, Z), end), Ys), adjunct(-1, -1, W, Acc, end, Xs), adjoins(W, Y), apart(W, Z) |- unwind(I, Edge, Acc, next(Pair(Y, Z), end), Xs, Ys) when Edge != -1
-    rule place_landing : found(-1, -1, overt, F, R, I, Edge, pending, end, Xs) |- state(I, Edge, derived, R, Xs) when Edge != -1
-    rule place_mover : found(Edge, J, overt, F, R, -1, -1, pending, end, Xs) |- state(Edge, J, derived, R, Xs) when Edge != -1
+    atoms unplaced, unplaced_unwind, unplaced_selects, unplaced_argument, unplaced_adjunct
+    rule both_move_ordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(U, V, Host, next(Pair(Y, Z), next(Lce(G2), T2)), Ys), adjoins(W, Y), above(W, Z) |- unplaced_unwind(Acc, next(Pair(Y, W), end), hold(K, L, pending, G, T, hold(U, V, pending, G2, T2, Xs)), Ys)
+    rule both_move_unordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(U, V, Host, next(Pair(Y, Z), next(Lce(G2), T2)), Ys), adjoins(W, Y), apart(W, Z) |- unplaced_unwind(Acc, next(Pair(Y, Z), end), hold(K, L, pending, G, T, hold(U, V, pending, G2, T2, Xs)), Ys)
+    rule unplaced_step : unplaced_unwind(next(F, Acc), Built, Xs, Ys) |- unplaced_unwind(Acc, next(F, Built), Xs, Ys)
+    rule unplaced_unwound : unplaced_unwind(end, Built, Xs, Ys) |- pool(0, 0, unplaced(Built), join, Xs, Ys)
+    rule unplaced_select_by_status : state(0, 0, Kind, unplaced(next(Sel(F), R)), Xs), direction(Kind, by_status, Side) |- unplaced_selects(Kind, Side, F, R, Xs)
+    rule unplaced_select_on_left : state(0, 0, Kind, unplaced(next(LeftSel(F), R)), Xs), direction(Kind, on_left, Side) |- unplaced_selects(Kind, Side, F, R, Xs)
+    rule unplaced_select_on_right : state(0, 0, Kind, unplaced(next(RightSel(F), R)), Xs), direction(Kind, on_right, Side) |- unplaced_selects(Kind, Side, F, R, Xs)
+    rule unplaced_complement : state(0, 0, Kind, unplaced(next(Pair(F, Z), end)), Ys) |- unplaced_argument(simple, F, Ys)
+    rule unplaced_specifier : state(0, 0, Kind, unplaced(next(Pair(F, Z), end)), Ys), specifiers(transparent) |- unplaced_argument(derived, F, Ys)
+    rule unplaced_island_specifier : state(0, 0, Kind, unplaced(next(Pair(F, Z), end)), nil), specifiers(island) |- unplaced_argument(derived, F, nil)
+    rule place_selector : unplaced_selects(Kind, Side, F, R, Xs), argument(I, J, Kind, F, end, Ys) |- pool(I, J, R, join, Xs, Ys)
+    rule unplaced_selects_moving : unplaced_selects(Kind, Side, F, R, Xs), moving(U, V, Kind, F, G, T, Ys) |- pool(0, 0, unplaced(R), join, hold(U, V, pending, G, T, Xs), Ys)
+    rule unplaced_selects_unplaced : unplaced_selects(Kind, Side, F, R, Xs), unplaced_argument(Kind, F, Ys) |- pool(0, 0, unplaced(R), join, Xs, Ys)
+    rule place_argument : selects(I, J, Kind, Side, F, R, Xs), unplaced_argument(Kind, F, Ys) |- pool(I, J, R, join, Xs, Ys)
+    rule unplaced_attract : state(0, 0, derived, unplaced(next(Lic(F), R)), Xs) |- seek(0, 0, overt, F, unplaced(R), Xs, nil)
+    rule place_landing : found(0, 0, overt, F, unplaced(R), I, J, pending, end, Xs) |- state(I, J, derived, R, Xs)
+    rule unplaced_modify : state(0, 0, Kind, unplaced(next(Pair(W, X), end)), Xs) |- unplaced_adjunct(W, Xs)
+    rule place_host_ordered : adjunct(I, J, W, Acc, end, Xs), state(0, 0, Host, unplaced(next(Pair(Y, Z), end)), Ys), adjoins(W, Y), above(W, Z) |- unwind(I, J, Acc, next(Pair(Y, W), end), Xs, Ys)
+    rule place_host_unordered : state(0, 0, Host, unplaced(next(Pair(Y, Z), end)), Ys), adjunct(I, J, W, Acc, end, Xs), adjoins(W, Y), apart(W, Z) |- unwind(I, J, Acc, next(Pair(Y, Z), end), Xs, Ys)
+    rule unplaced_host_adjunct_moves_ordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(0, 0, Host, unplaced(next(Pair(Y, Z), end)), Ys), adjoins(W, Y), above(W, Z) |- unplaced_unwind(Acc, next(Pair(Y, W), end), hold(K, L, pending, G, T, Ys), Xs)
+    rule unplaced_host_adjunct_moves_unordered : adjunct(K, L, W, Acc, next(Lce(G), T), Xs), state(0, 0, Host, unplaced(next(Pair(Y, Z), end)), Ys), adjoins(W, Y), apart(W, Z) |- unplaced_unwind(Acc, next(Pair(Y, Z), end), hold(K, L, pending, G, T, Ys), Xs)
+    rule place_modifier_ordered : unplaced_adjunct(W, Xs), state(I, J, Host, next(Pair(Y, Z), end), Ys), adjoins(W, Y), above(W, Z) |- pool(I, J, next(Pair(Y, W), end), join, Xs, Ys)
+    rule place_modifier_unordered : unplaced_adjunct(W, Xs), state(I, J, Host, next(Pair(Y, Z), end), Ys), adjoins(W, Y), apart(W, Z) |- pool(I, J, next(Pair(Y, Z), end), join, Xs, Ys)
+    rule unplaced_modifier_host_moves_ordered : unplaced_adjunct(W, Xs), state(K, L, Host, next(Pair(Y, Z), next(Lce(G), T)), Ys), adjoins(W, Y), above(W, Z) |- pool(0, 0, unplaced(next(Pair(Y, W), end)), join, hold(K, L, pending, G, T, Xs), Ys)
+    rule unplaced_modifier_host_moves_unordered : unplaced_adjunct(W, Xs), state(K, L, Host, next(Pair(Y, Z), next(Lce(G), T)), Ys), adjoins(W, Y), apart(W, Z) |- pool(0, 0, unplaced(next(Pair(Y, Z), end)), join, hold(K, L, pending, G, T, Xs), Ys)
+    rule unplaced_both_ordered : unplaced_adjunct(W, Xs), state(0, 0, Host, unplaced(next(Pair(Y, Z), end)), Ys), adjoins(W, Y), above(W, Z) |- pool(0, 0, unplaced(next(Pair(Y, W), end)), join, Xs, Ys)
+    rule unplaced_both_unordered : unplaced_adjunct(W, Xs), state(0, 0, Host, unplaced(next(Pair(Y, Z), end)), Ys), adjoins(W, Y), apart(W, Z) |- pool(0, 0, unplaced(next(Pair(Y, Z), end)), join, Xs, Ys)
+    rule unplaced_accept : state(0, 0, Kind, unplaced(next(Pair(Goal, Z), end)), nil), goal_category(Goal), above(Z, Goal) |- span(0, 0, Goal)
 ```
+
+An unplaced item has no licensee, since in Fowlie's fifth case both licensee
+sequences go to the store and $C$ is a bare category pair, so no rule stores
+an unplaced item as a mover. The base rule `move_final` would land a mover in
+front of an unplaced head only if the mover ended at position 0, which a
+pronounced mover never does, and `place_landing` lands it instead.
 
 The [ordered adjunction examples](../examples/ordered.qvr.md) derive Fowlie's
 *the big bad wolf* and *wolf in the woods*, reject *the bad big wolf*, and
