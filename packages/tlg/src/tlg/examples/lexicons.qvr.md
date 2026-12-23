@@ -37,6 +37,7 @@ $S$ as the goal category.
 import tlg as T
 import tlg.chart as H
 import tlg.multimodal as M
+import substructural_logic.algebra as A
 import std.semiring
 
 object Word : FinSet 16
@@ -303,6 +304,61 @@ define commuting(words : String[Fin 2]) : Bool !{} =
 test "exchange is opt-in" =
     expect commuting(words=["Kim", "flip"])
     expect not flexible(n=2, words=["Kim", "flip"])
+```
+
+## Association and exchange as laws
+
+`H.L` and `H.LP` state association and exchange as rewriting rules of the
+chart. The equational theories `L` and `LP` of
+[`substructural_logic.algebra`](https://github.com/quivers-dev/logics/blob/main/packages/substructural_logic/src/substructural_logic/algebra.qvr.md)
+state the same two requirements as equations on a binary operation, and a view
+that sends that operation to the plain fork of the chart lets a deduction take
+its items modulo the equations. `Lawful` extends `H.NL` with the law of
+association and `Permuted` with association and exchange. The test requires
+`Lawful` to agree with `Sequence` and `Permuted` with `Free` on the strings
+above.
+
+```qvr
+view associative_plain : A.L -> H.Sequents
+    Structure => Item
+    fork(x, y) => fork(plain, x, y)
+
+view free_plain : A.LP -> H.Sequents
+    Structure => Item
+    fork(x, y) => fork(plain, x, y)
+
+deduction Lawful[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
+    extends Sentences, H.NL, associative_plain
+    lexicon Words
+
+deduction Permuted[W = std.semiring.Boolean] : Word -> Word [start=S, depth=16]
+    extends Sentences, H.NL, free_plain
+    lexicon Words
+
+define lawful[n : Nat](words : String[Fin n]) : Bool !{} =
+    let goals <- Lawful.goals(words, Lawful.weighted_nil)
+    case goals
+        Lawful.weighted_cons(_, yes, _) =>
+            return yes
+        Lawful.weighted_nil =>
+            return false
+
+define permuted[n : Nat](words : String[Fin n]) : Bool !{} =
+    let goals <- Permuted.goals(words, Permuted.weighted_nil)
+    case goals
+        Permuted.weighted_cons(_, yes, _) =>
+            return yes
+        Permuted.weighted_nil =>
+            return false
+
+test "the laws of association and exchange agree with the rewriting rules" =
+    expect lawful(n=3, words=["ab", "bz", "take"])
+    expect not lawful(n=3, words=["bz", "ab", "take"])
+    expect lawful(n=2, words=["Kim", "runs"])
+    expect not lawful(n=2, words=["Kim", "flip"])
+    expect permuted(n=2, words=["Kim", "flip"])
+    expect permuted(n=3, words=["ab", "bz", "take"])
+    expect not permuted(n=1, words=["take"])
 ```
 
 ## Counting derivations instead
