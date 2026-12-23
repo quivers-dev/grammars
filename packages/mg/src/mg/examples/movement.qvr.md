@@ -6,10 +6,11 @@ description: "Builds a small chart grammar in which selector direction fixes wor
 The direction of a selector and the licensees of a phrase determine where the phrase is pronounced. A small grammar with movement has a verb, an
 argument, and a licensor that fronts the argument. This example builds such a
 grammar on the [chart signatures](../chart.qvr.md) and uses it to check, on
-seven strings, (i) that the direction of a selector determines word order;
-and (ii) that a phrase with two licensees must be attracted twice, once for
-each. The tests count derivations, and so each expectation of one also checks
-that the grammar is unambiguous on the string in question.
+eight strings, (i) that the direction of a selector determines word order;
+(ii) that a phrase with two licensees must be attracted twice, once for
+each; and (iii) that a store holds at most one mover per licensee. The tests
+count derivations, and so each expectation of one also checks that the grammar
+is unambiguous on the string in question.
 
 ## Declaring the movers
 
@@ -58,6 +59,9 @@ has ${-}\mathit{wh}$, and *whom* has ${-}\mathit{case}\ {-}\mathit{wh}$. The
 verbs *ask* and *ask_twice* have the matching licensors, ${+}\mathit{wh}$ and
 ${+}\mathit{case}\ {+}\mathit{wh}$. Checking case on *whom* is an instance of
 `move_again`: the phrase returns to the store and exposes ${-}\mathit{wh}$.
+The verb *ask_both* selects two arguments and has two wh licensors,
+${=}d\ {=}d\ {+}\mathit{wh}\ {+}\mathit{wh}\ s$, so that it would front two wh
+phrases if a store could hold both.
 
 The deduction is evaluated under the counting
 [semiring](https://quivers.dev/reference/qvr/semirings/), in which the weight
@@ -73,12 +77,13 @@ object Count : Real 1
 deduction Grammar[W = std.semiring.Counting] : Word -> Word [start=S, tolerance=0.0]
     extends C.Flexible, C.Transparent, C.Shortest, C.Movement
     rule requested_goal : |- goal_category(S)
-    atoms D, Wh, Case, see, saw, ask, ask_twice, kim, who, whom
+    atoms D, Wh, Case, see, saw, ask, ask_twice, ask_both, kim, who, whom
     lexicon
         "see" : next(Sel(D), next(Cat(S), end)) = see
         "saw" : next(LeftSel(D), next(Cat(S), end)) = saw
         "ask" : next(Sel(D), next(Lic(Wh), next(Cat(S), end))) = ask
         "ask_twice" : next(Sel(D), next(Lic(Case), next(Lic(Wh), next(Cat(S), end)))) = ask_twice
+        "ask_both" : next(Sel(D), next(Sel(D), next(Lic(Wh), next(Lic(Wh), next(Cat(S), end))))) = ask_both
         "Kim" : next(Cat(D), end) = kim
         "who" : next(Cat(D), next(Lce(Wh), end)) = who
         "whom" : next(Cat(D), next(Lce(Case), next(Lce(Wh), end))) = whom
@@ -118,3 +123,17 @@ test "the licensee stack must match every licensor" [numbers=float64, fuel=12000
 
 For grammars in which two or three phrases wait to move at once, see the
 [chart examples](charts.qvr.md).
+
+## One mover per licensee
+
+The Shortest Move Constraint of `C.Shortest` gives the store a capacity of one
+mover per licensee. In *who who ask_both*, both arguments of *ask_both* are wh
+phrases, and the second cannot enter a store that already holds the first, so
+the string has no derivation. A store that admitted both would let each
+${+}\mathit{wh}$ front one of them, and the string would have two derivations,
+one for each assignment of the two phrases to the two arguments.
+
+```qvr
+test "a store holds at most one mover per licensee" [numbers=float64, fuel=12000000] =
+    expect derivations(sentence=["who", "who", "ask_both"]) == 0 within 1e-9
+```
