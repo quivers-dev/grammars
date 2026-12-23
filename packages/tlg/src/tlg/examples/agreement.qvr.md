@@ -250,7 +250,7 @@ define lp_differs(s : Sequent) : Bool !{} =
 
 ## Generated sequents
 
-The sequents have three hypotheses each. For a triple of categories, `arrangements` builds both bracketings of all six orders, which gives twelve antecedents, and `sequents` pairs every antecedent with every goal of its family. There are six families: (i) the atoms $a$, $b$, $c$ with the goals $(a \bullet b) \bullet c$ and $a \bullet (b \bullet c)$; (ii) forward application of $a/b$ and $b/c$ to $c$, with the goal $a$; (iii) its backward mirror image; (iv) forward composition of $a/b$, $b/c$, and $c/d$, with the goal $a/d$; (v) its backward mirror image; and (vi) the hypotheses $a \bullet b$, $c$, $d$ with the goals $a \bullet ((b \bullet c) \bullet d)$ and $(a \bullet b) \bullet (c \bullet d)$. The two families with two goals contribute twenty-four sequents each and the other four contribute twelve each, for ninety-six in all.
+The sequents have two or three hypotheses. For a triple of categories, `arrangements` builds both bracketings of all six orders, which gives twelve antecedents; for a pair, `pairs` builds both orders under one plain fork, which gives two. `sequents` pairs every antecedent with every goal of its family. There are six families: (i) the atoms $a$, $b$, $c$ in twelve arrangements with the goals $(a \bullet b) \bullet c$ and $a \bullet (b \bullet c)$, twenty-four sequents; (ii) forward application of $a/b$ and $b/c$ to $c$ in twelve arrangements with the goal $a$, twelve sequents; (iii) its backward mirror image, twelve sequents; (iv) the pair $a/b$, $b/c$ in both orders with the goals $a/c$ and $a \backslash c$, four sequents; (v) its backward mirror image with the same two goals, four sequents; and (vi) the pair $a \bullet b$, $c$ in both orders with the goals $a \bullet (b \bullet c)$, $(a \bullet b) \bullet c$, and $c \bullet (a \bullet b)$, six sequents. This gives sixty-two sequents in all.
 
 Since the twelve arrangements of a family differ only in order and bracketing, the four calculi give different verdicts on them: a goal that $\mathbf{NL}$ derives from one arrangement is derived from more of them once association or exchange is available.
 
@@ -296,7 +296,7 @@ define pairs(x : C.Category, y : C.Category) : D.List[Structure] !{} =
     let yx = Combine(C.Plain, Hyp(y), Hyp(x))
     return D.Cons(xy, D.Cons(yx, D.Nil))
 
-#! Five families of sequents in which no sequent of a cut-free proof has more
+#! Six families of sequents in which no sequent of a cut-free proof has more
 #! than three hypotheses. They exercise product introduction and elimination,
 #! both application rules, both introduction rules, and the structural rules
 #! that relate the arrangements of three hypotheses.
@@ -322,7 +322,7 @@ define cases() : D.List[Sequent] !{} =
 
 ## Agreement in each calculus
 
-The first test checks the size of the generated list. Each of the other four collects the sequents on which one chart and the search disagree and expects that list to be empty. The tests thus establish agreement on these ninety-six sequents for each calculus, and they say nothing about sequents with more hypotheses, with modes other than the plain one, or with the other connectives of the package.
+The first test checks the size of the generated list. Each of the other four collects the sequents on which one chart and the search disagree and expects that list to be empty. The tests thus establish agreement on these sixty-two sequents for each calculus, and they say nothing about sequents with more hypotheses, with modes other than the plain one, or with the other connectives of the package.
 
 
 ```qvr

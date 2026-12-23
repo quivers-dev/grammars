@@ -397,8 +397,10 @@ test "the same word can contribute through a local lexical rule" [numbers=float6
 
 Composition, currying and product formation also combine spans into longer
 ones or remove a product from a category, so the grammars that extend
-`Associative`, `Lambek` and the [weighted modal rules](../multimodal.qvr.md)
-`Control` count finitely as well. In `Composed`, at each node of a bracketing of
+`Associative` and `Lambek` count finitely as well. The rule `counit_arg` of the
+[weighted modal rules](../multimodal.qvr.md) `Control` applies to its own
+conclusion on the same span, so a grammar that extends `Control` has
+infinitely many items, and `Moved` is finite only through its bound `depth=6`. In `Composed`, at each node of a bracketing of
 *Kim must see Lee* exactly one of application and composition applies, so the
 sentence has five derivations, one for each bracketing of four words, and
 *Kim see Lee* has two. In

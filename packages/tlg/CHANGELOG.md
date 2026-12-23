@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- The example `agreement` poses 96 generated sequents per calculus to the chart signatures and to backward search under NL, L, NLP, and LP, and requires the two verdicts to coincide.
+- The example `agreement` poses 62 generated sequents per calculus to the chart signatures and to backward search under NL, L, NLP, and LP, and requires the two verdicts to coincide.
 - `tlg.semantics.interpretation` interprets a checked sequent, proof, and assignment of hypothesis meanings as a categorial sign. It returns the sign, or the reason that the reading is undefined.
 - `tlg.grishin.Phrases` holds the lexical rules of the Lambek–Grishin chart without a goal.
 
