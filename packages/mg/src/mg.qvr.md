@@ -117,12 +117,12 @@ declaration is the type `Movers`, whose single constructor `Slots` takes one
 slot of each type in the order of the names.
 
 The licensee names must be distinct, since each is the suffix of its type and
-of its constructors, and `declare` performs no check of its own on them. With
-the generated types, a computation can refer to a particular mover without
-further arguments on the chart rules, as the
-[introductory grammar](mg/examples/movement.qvr.md) does. That example is also
-the only place where the package exercises `declare`; this module has no test
-of it.
+of its constructors. A generator returns declarations and cannot report an
+error, so `declare` does not check the names itself; `distinct_licensees`
+tests them, and a module that splices `declare` asserts it statically on the
+same names. With the generated types, a computation can refer to a particular
+mover without further arguments on the chart rules, as the
+[introductory grammar](mg/examples/movement.qvr.md) does.
 
 The definition below builds the slot types with `slot_types`, the argument
 types of `Slots` with `slot_fields`, and appends the `Movers` family.
@@ -158,6 +158,27 @@ meta define slot_fields(names : Seq[String]) : Seq[SynType] !{} =
         SeqCons(name, tail) =>
             let rest <- slot_fields(tail)
             return SeqCons(TypeName("Slot" + name), rest)
+#! Whether no licensee name occurs twice, so that the declarations of `declare`
+#! have distinct names.
+export meta define distinct_licensees(licensees : Seq[String]) : Bool !{} =
+    case licensees
+        SeqNil =>
+            return true
+        SeqCons(name, tail) =>
+            let fresh <- unrepeated(name, tail)
+            let rest <- distinct_licensees(tail)
+            return fresh && rest
+
+meta define unrepeated(name : String, names : Seq[String]) : Bool !{} =
+    case names
+        SeqNil =>
+            return true
+        SeqCons(other, tail) =>
+            let later <- unrepeated(name, tail)
+            return name != other && later
+
+static assert distinct_licensees(SeqCons("Wh", SeqCons("Case", SeqNil)))
+static assert not distinct_licensees(SeqCons("Wh", SeqCons("Case", SeqCons("Wh", SeqNil))))
 ```
 
 ## Features in the chart
