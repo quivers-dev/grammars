@@ -37,7 +37,7 @@ feature with the constructors `Annotated` and `Specified` of
 [`mg.chains`](chains.qvr.md#structure-building-features-and-subcategories).
 
 ```qvr
-export family Requirement : Type deriving (Eq)
+export family Requirement : Type deriving (Eq, Fold)
     constructor Present : String -> Requirement
     constructor Absent : String -> Requirement
     constructor Either : Requirement * Requirement -> Requirement
@@ -47,7 +47,7 @@ export family Information : Type deriving (Eq)
     constructor Require : Requirement -> Information
     constructor Variable : String -> Information
 
-export family Marks : Type deriving (Eq)
+export family Marks : Type deriving (Eq, Fold)
     constructor Bare : Marks
     constructor Mark : Information * Marks -> Marks
 ```
@@ -83,47 +83,44 @@ absent.
 
 In the definitions below, `contains` tests membership in a list of marks,
 `holds` is the relation $P \models \rho$, and the exported
-`allows(positive, negative)` takes the marks of the checking feature first. All three are total
-and have no effect.
+`allows(positive, negative)` takes the marks of the checking feature first. All three are total,
+have no effect, and are folds that `Marks` and `Requirement` derive.
 
 ```qvr
 define contains(item : Information, marks : Marks) : Bool !{} =
-    case marks
-        Bare =>
-            return false
-        Mark(x, tail) =>
-            let same <- Information.eq(x, item)
-            if same then
-                return true
-            else
-                contains(item, tail)
+    Marks.fold[Bool](absent, present, marks)
+where
+    define absent(nothing : Unit) : Bool !{} =
+        return false
+    define present(fields : Information * Bool) : Bool !{} =
+        let same <- Information.eq(fields[0], item)
+        return same || fields[1]
 
 define holds(requirement : Requirement, marks : Marks) : Bool !{} =
-    case requirement
-        Present(name) =>
-            contains(Property(name), marks)
-        Absent(name) =>
-            let found <- contains(Property(name), marks)
-            return not found
-        Either(x, y) =>
-            let left <- holds(x, marks)
-            let right <- holds(y, marks)
-            return left || right
+    Requirement.fold[Bool](present, absent, either, requirement)
+where
+    define present(name : String) : Bool !{} =
+        contains(Property(name), marks)
+    define absent(name : String) : Bool !{} =
+        let found <- contains(Property(name), marks)
+        return not found
+    define either(fields : Bool * Bool) : Bool !{} =
+        return fields[0] || fields[1]
 
 #! Check requirements on the positive feature against the set of properties on
 #! its counterpart. Present fails if the relevant property is missing.
 export define allows(positive : Marks, negative : Marks) : Bool !{} =
-    case positive
-        Bare =>
-            return true
-        Mark(Require(criterion), rest) =>
-            let ok <- holds(criterion, negative)
-            if ok then
-                allows(rest, negative)
-            else
-                return false
-        Mark(_, rest) =>
-            allows(rest, negative)
+    Marks.fold[Bool](none, check, positive)
+where
+    define none(nothing : Unit) : Bool !{} =
+        return true
+    define check(fields : Information * Bool) : Bool !{} =
+        case fields[0]
+            Require(criterion) =>
+                let ok <- holds(criterion, negative)
+                return ok && fields[1]
+            _ =>
+                return fields[1]
 ```
 
 ## Percolation
@@ -156,38 +153,41 @@ The traversal of a feature sequence that applies `percolate` at each annotated
 position is `carry` in
 [`mg.chains`](chains.qvr.md#structure-building-features-and-subcategories).
 The definitions below are `coindexed`, which tests whether two lists share a
-variable, `union`, and the exported `percolate(positive, negative, target)`,
-whose arguments are $M^{+}$, $N$, and $M$ in that order.
+variable, `union`, both folds over `Marks`, and the exported
+`percolate(positive, negative, target)`, whose arguments are $M^{+}$, $N$, and
+$M$ in that order.
 
 ```qvr
 define coindexed(positive : Marks, target : Marks) : Bool !{} =
-    case positive
-        Bare =>
-            return false
-        Mark(Variable(name), rest) =>
-            let shared <- contains(Variable(name), target)
-            if shared then
-                return true
-            else
-                coindexed(rest, target)
-        Mark(_, rest) =>
-            coindexed(rest, target)
+    Marks.fold[Bool](none, shared, positive)
+where
+    define none(nothing : Unit) : Bool !{} =
+        return false
+    define shared(fields : Information * Bool) : Bool !{} =
+        case fields[0]
+            Variable(name) =>
+                let found <- contains(Variable(name), target)
+                return found || fields[1]
+            _ =>
+                return fields[1]
 
 # Variables remain local to their lexical entry. Taking the union at each step
 # prevents repeated percolation from duplicating a property or requirement.
 define union(source : Marks, target : Marks) : Marks !{} =
-    case source
-        Bare =>
-            return target
-        Mark(Variable(_), rest) =>
-            union(rest, target)
-        Mark(x, rest) =>
-            let copied <- union(rest, target)
-            let exists <- contains(x, copied)
-            if exists then
-                return copied
-            else
-                return Mark(x, copied)
+    Marks.fold[Marks](start, add, source)
+where
+    define start(nothing : Unit) : Marks !{} =
+        return target
+    define add(fields : Information * Marks) : Marks !{} =
+        case fields[0]
+            Variable(_) =>
+                return fields[1]
+            x =>
+                let exists <- contains(x, fields[1])
+                if exists then
+                    return fields[1]
+                else
+                    return Mark(x, fields[1])
 
 #! Pass the checked information to each remaining coindexed position on this
 #! head.
