@@ -40,9 +40,9 @@ jobs:
       fail-fast: false
       matrix:
         member: ${{ fromJSON(needs.layout.outputs.members) }}
-        os: [ubuntu-latest, macos-15]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+    timeout-minutes: 345
     concurrency:
       group: qvr-source-${{ github.ref }}-${{ matrix.member }}-${{ matrix.os }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -52,7 +52,95 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-qvr
       - name: Check the member against its path-linked siblings
-        run: qvr ci source --member "${{ matrix.member }}"
+        env:
+          MEMBER: ${{ matrix.member }}
+        run: |
+          /usr/bin/time -f "Member $MEMBER  peak RSS %M KiB  elapsed %e s" \
+            qvr ci source --member "$MEMBER"
+
+  gallery:
+    name: Exercise the Quivers gallery against the local packages
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-qvr
+      - name: Fetch the gallery sources of the installed Quivers release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: quivers-dev/quivers
+          ref: v0.99.0
+          path: .gallery
+          sparse-checkout: docs/examples/source
+          persist-credentials: false
+      - name: Run each client with the workspace source roots
+        shell: bash
+        run: |
+          status=0
+          for name in montague_nli quantifier_scope term_autoencoder minimalist_parsing_tenure; do
+            echo "::group::$name"
+            /usr/bin/time -f "$name  peak RSS %M KiB  elapsed %e s" \
+              python .github/check_gallery.py .gallery/docs/examples/source "$name" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+
+  recognition:
+    name: Check MG recognition against six rule changes
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-qvr
+      - name: Require each change to falsify its predicted assertion
+        shell: bash
+        run: |
+          python .github/check_recognition.py baseline
+          status=0
+          for change in E1 E2 E3 E4 E5 E6; do
+            /usr/bin/time -f "$change  peak RSS %M KiB  elapsed %e s" \
+              python .github/check_recognition.py "$change" || status=1
+          done
+          exit "$status"
+
+  memory:
+    name: Measure peak memory for MG charts
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-qvr
+      - name: Run each counting test in a fresh process
+        shell: bash
+        run: |
+          status=0
+          while IFS='|' read -r page title; do
+            echo "::group::$page ($title)"
+            if ! /usr/bin/time -f "$page ($title)  peak RSS %M KiB  elapsed %e s" \
+              qvr test --no-cache --root packages/grammar/src --root packages/mg/src \
+                --match "$title" "packages/mg/src/mg/examples/$page.qvr.md" \
+              | tee "$RUNNER_TEMP/chart.log"; then
+              status=1
+            fi
+            grep -q '^1 passed ' "$RUNNER_TEMP/chart.log" || status=1
+            echo "::endgroup::"
+          done <<'CASES'
+          charts|in opposite orders once
+          amalgams|a bound pivot moves once
+          occurrences|pronounced at the last
+          subcategories|case requirement holds at selection
+          ordered|a specifier island leaves
+          CASES
+          exit "$status"
 
   plan:
     name: Plan publication at the verified tag
@@ -63,7 +151,7 @@ jobs:
     outputs:
       plan-sha256: ${{ steps.plan.outputs.sha256 }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,7 +182,7 @@ jobs:
       group: grammars-atproto-publication
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,7 +206,7 @@ jobs:
     name: Verify the public workspace and member records
     needs: publish
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

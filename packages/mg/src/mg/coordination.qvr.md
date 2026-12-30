@@ -1,0 +1,200 @@
+---
+title: "Coordination and across-the-board movement"
+description: "Coordination that identifies matching chains across conjuncts so one wh phrase fills both gaps, including under head movement."
+---
+
+In across-the-board (ATB) movement, a single overt phrase corresponds to a gap in each of two conjuncts, as with *who* in (1).
+
+1. *Who did Jo praise and Bo criticize?*
+
+Each conjunct is a clause from which a wh phrase is moving, and so each has a
+wh chain in its store. Combining the two stores unchanged would produce two
+chains that compete for one licensor, in violation of the
+[Shortest Move Constraint](locality.qvr.md#locality), and would pronounce the
+wh phrase twice. We follow
+[Torr & Stabler (2016, §4.1 and Appendix B)](https://aclanthology.org/W16-3301/)
+in having coordination identify the chains of the two conjuncts with one
+another and keep one copy of each.
+
+This module provides that operation for the [chain operations](operations.qvr.md),
+in a phrasal form and in a form that also coordinates under head movement,
+together with coordination of unsaturated lexical heads. Both operations take
+and return optional expressions, have no effects, and return `D.None` when a
+condition stated below fails. The imports and the type `Coordination`, whose
+two constructors select between the two forms, are as follows.
+
+```qvr
+import mg.chains as M
+import mg.locality as L
+import mg.selection as P
+import std.data as D
+open M
+open L
+
+export family Coordination : Type
+    constructor Phrasal : Coordination
+    constructor Excorporating : Coordination
+```
+
+## Phrasal and head movement
+
+Let the conjuncts be $\langle s \cdot f,\ \mu \rangle$ and
+$\langle t \cdot f,\ \nu \rangle$, each of category $f$ with no licensees of
+its own, and let $\mu \cong \nu$ hold when there is a bijection between the
+chains of $\mu$ and those of $\nu$ that pairs each chain with one having the
+same remaining licensees and a
+[compatible record of case valuation](operations.qvr.md#case-valuation). Phrasal
+coordination with the coordinator $\kappa$ is then
+
+$$
+\frac{\langle s \cdot f,\ \mu \rangle \qquad \langle t \cdot f,\ \nu \rangle}
+     {\langle s\,\kappa\,t : g,\ \nu \rangle}
+\quad (\mu \cong \nu)
+$$
+
+where $g$ is the category that the coordinator projects. The conjuncts
+themselves cannot move, since neither has a licensee, and the stores must
+match in full. A specifier can share a subset of its governor's chains under
+the `Shared` policy of
+[`inherit_movers`](locality.qvr.md#extraction-across-a-boundary), but a conjunct
+cannot contain a mover that its partner lacks. The store of the result is that
+of the right conjunct, and the strings of the left conjunct's chains are
+discarded. A chain of the left conjunct whose pronunciation is already fixed
+has made its contribution to the string and cannot be identified with another.
+
+The comparison here uses features and valuations only, since the chain
+operations have no positions to compare, and so two chains with different
+strings are identified whenever their features match. The
+[chart](chart/attachment.qvr.md#conjuncts) requires in addition that the two
+gaps share an interval of the input.
+
+Under `Excorporating`, which requires head movement to be enabled and both
+conjuncts to be derived, the head of the right conjunct remains available for
+later incorporation by a higher head, while its counterpart in the left
+conjunct drops out, as in Torr & Stabler's Figure 13. If the conjuncts have
+the yields $(l, h, r)$ and $(l', h', r')$, the result has the yield
+
+$$
+(l\,r,\ h',\ \kappa\,l'\,r') ,
+$$
+
+so that one head stands for both conjuncts just as one phrase does under ATB
+phrasal movement. The head $h$ of the left conjunct is dropped without being
+compared with $h'$.
+
+The definition below gives `coordinate`, whose arguments after the rules and
+the kind are the coordinator $\kappa$, the category $f$ required of both
+conjuncts, and the category $g$ of the result. It returns `D.None` when either
+conjunct has a first feature other than the bare category $f$ with no
+licensees, when $\mu \cong \nu$ fails, when `Excorporating` is requested with
+head movement disabled or with a lexical conjunct, and when the store of the
+result violates the locality setting of `rules`. The
+[extraction tests](examples/conformance_extensions.qvr.md#across-the-board-extraction)
+remove a gap, change an exposed feature, and add a licensee, and they check
+that each change blocks identification in the derivation tested there.
+
+```qvr
+#! A coordinator can select two phrases of one type and project another. The
+#! conjuncts themselves cannot move, and their movers must correspond one to
+#! one, matching the entire unconsumed suffix of each chain.
+export define coordinate(rules : Rules, kind : Coordination, word : String, category : String, result : String, left : D.Option[Expression], right : D.Option[Expression]) : D.Option[Expression] !{} =
+    case (left, right)
+        (D.Some(Expr(l_simple, l, Cat(x, End), xs)), D.Some(Expr(r_simple, r, Cat(y, End), ys))) if x == category && y == category =>
+            let ok <- shared(ys, xs, true)
+            if ok then
+                case kind
+                    Phrasal =>
+                        let a <- surface(l)
+                        let b <- surface(r)
+                        derived(rules, Parts(a, word, b), Cat(result, End), ys)
+                    Excorporating if rules.heads && not (l_simple || r_simple) =>
+                        let Parts(ll, _, lr) = l
+                        let Parts(rl, head, rr) = r
+                        derived(rules, Parts(ll + lr, head, word + rl + rr), Cat(result, End), ys)
+                    _ =>
+                        return D.None
+            else
+                return D.None
+        _ =>
+            return D.None
+```
+
+## Unsaturated lexical heads
+
+Two verbs can also be coordinated before either has combined with an
+argument, as in (2), where *praised* and *criticized* share both a subject and
+an object.
+
+2. *Jo praised and criticized Bo.*
+
+In the analysis of Torr & Stabler's Appendix C (Figure 14), the two heads
+contribute a single list of requirements. The operation `lexical_heads` thus
+requires the two lexical expressions to have identical feature sequences and
+returns an expression with that sequence and the yield of the coordinated
+string. Comparing the full sequences excludes coordination of a transitive
+with an intransitive verb, for instance, or of two verbs that select in
+different directions.
+
+The coordinated verb is a derived expression. Under structural selection its
+next argument thus merges on the left, and to place an object on the
+right the grammar needs `Flexible` order with a rightward selector, as in the
+[shared-frame tests](examples/conformance_extensions.qvr.md#a-shared-subcategorization-frame).
+
+The definition below gives `lexical_heads`. It returns `D.None` unless both
+arguments are lexical expressions with empty stores and equal feature
+sequences, and unless that sequence consists of selectors and of `Lic`,
+`Valued`, `Temporary`, or `Cycle` licensors followed by a category. A sequence
+that contains any other constructor of `Stack` before its category, such as
+`Annotated`, is thus rejected. The yield of the result has the coordinator as
+its head, with the left verb before it and the right verb after it.
+
+```qvr
+#! Saturating the types of both lexical heads while checking the coordinator's
+#! requirements gives the result a single shared valency.
+export define lexical_heads(rules : Rules, word : String, left : D.Option[Expression], right : D.Option[Expression]) : D.Option[Expression] !{} =
+    case (left, right)
+        (D.Some(Expr(true, l, x, D.Nil)), D.Some(Expr(true, r, y, D.Nil))) =>
+            let same <- Stack.eq(x, y)
+            let categorial <- has_category(x)
+            if same && categorial then
+                let first <- surface(l)
+                let second <- surface(r)
+                derived(rules, Parts(first, word, second), x, D.Nil)
+            else
+                return D.None
+        _ =>
+            return D.None
+where
+    define has_category(features : Stack) : Bool !{} =
+        Stack.fold[Bool](sel, lic, record, record, cycle, stop, category, adjunct, inert, stop, pivot, marked, features)
+    define sel(fields : Side * Incorporation * String * Bool) : Bool !{} =
+        return fields[3]
+    define lic(fields : Strength * String * Bool) : Bool !{} =
+        return fields[2]
+    define record(fields : String * String * Bool) : Bool !{} =
+        return fields[2]
+    define cycle(fields : String * Bool) : Bool !{} =
+        return fields[1]
+    define stop(fields : String * Bool) : Bool !{} =
+        return false
+    define category(fields : String * Tail) : Bool !{} =
+        return true
+    define adjunct(fields : Side * String * Tail) : Bool !{} =
+        return false
+    define inert(rest : Bool) : Bool !{} =
+        return false
+    define pivot(fields : String * Tail) : Bool !{} =
+        return false
+    define marked(fields : P.Marks * Bool) : Bool !{} =
+        return false
+```
+
+Coordination in this module is not driven by a selector on the coordinator,
+and so it is not a step of the [`Tree`](derivations.qvr.md) proofs that the
+[recognizer](recognizer.qvr.md) returns. For gaps treated as assumptions that
+a filler discharges, which give a second route to ATB extraction, see
+[missing expressions](hypotheses.qvr.md).
+
+## References
+
+- Torr, J., & Stabler, E. P. (2016). Coordination in Minimalist Grammars: Excorporation and across the board (head) movement. *Proceedings of the 12th International Workshop on Tree Adjoining Grammars and Related Formalisms (TAG+12)*, 1–17. [aclanthology.org/W16-3301](https://aclanthology.org/W16-3301/)

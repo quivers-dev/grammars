@@ -1,0 +1,409 @@
+---
+title: "Count invariance"
+description: "Atom polarities and counts, category order, and a balance verdict that refutes an unbalanced sequent before proof search begins."
+---
+
+Some sequents can be shown underivable without searching for a proof. A [sequent](https://ncatlab.org/nlab/show/sequent+calculus) of the
+[Lambek calculus](https://en.wikipedia.org/wiki/Lambek_calculus) uses each
+hypothesis once, so a derivation can neither lose an argument that a functor
+seeks nor introduce one that no functor seeks. [van Benthem
+(1991)](https://doi.org/10.1016/S0049-237X%2809%29X7024-2) derives a numerical test
+from this observation: assign each atom an integer *count* in every formula,
+and a derivable sequent has the same count on both sides. Since derivability in
+the associative calculus $\mathbf{L}$ is
+[NP-complete](https://en.wikipedia.org/wiki/NP-completeness)
+([Pentus, 2006](https://doi.org/10.1016/j.tcs.2006.03.018)), while the count
+takes one traversal of the sequent per atom, the test can refute a query before
+[proof search](proof.qvr.md#search) considers a single bracketing.
+
+This module defines (i) the polarity of each atom occurrence and the count
+derived from it; (ii) the order of a category; (iii) a verdict on whether a
+sequent is balanced under a given [calculus](structure.qvr.md#structural-permissions),
+including the conditions under which the question does not arise; and (iv) a
+proof search that consults the verdict first.
+
+## Polarity
+
+An occurrence of an atom $p$ in a category is *positive* or *negative* according
+to the number of argument positions that enclose it. An atom occurs positively
+in itself. A division $A/B$ or $B \backslash A$ preserves the polarity of the
+occurrences in its result $A$ and reverses the polarity of those in its argument
+$B$. The product $A \bullet B$, the additives $A \wedge B$ and $A \vee B$, and
+the unary modalities $\Diamond A$ and $\Box^{\downarrow} A$ preserve polarity
+in every component. Writing $\pi_p(A) = (\pi_p^{+}(A), \pi_p^{-}(A))$ for
+the numbers of positive and negative occurrences of $p$ in $A$, the clauses are
+
+$$
+\pi_p(A/B) = \pi_p(B \backslash A) = \bigl(\pi_p^{+}(A) + \pi_p^{-}(B),\ \pi_p^{-}(A) + \pi_p^{+}(B)\bigr),
+$$
+
+$$
+\pi_p(A \bullet B) = \pi_p(A \wedge B) = \pi_p(A \vee B) = \pi_p(A) + \pi_p(B), \qquad \pi_p(\Diamond A) = \pi_p(\Box^{\downarrow} A) = \pi_p(A),
+$$
+
+with $\pi_p(p) = (1, 0)$ and $\pi_p(q) = \pi_p(\mathbf{1}) = (0, 0)$ for an
+atom $q \neq p$. The mode of a connective plays no role. An atom here is an
+atomic [category](../../../categorial/src/categorial.qvr.md),
+with or without a feature bundle, and two atoms are the same just in case the
+categories are equal. An underspecified atom and a featured one that unifies
+with it are thus counted separately, in agreement with the
+[identity axiom](structure.qvr.md#checking-a-sequent).
+
+`occurrences(p, a)` computes $\pi_p(a)$. It states the clauses above as an
+algebra on shapes, which the fold
+[`measure`](../../../categorial/src/categorial/structure.qvr.md#shapes) of
+`categorial.structure` applies at every subcategory of `a`. It is pure and
+total, and it returns $(0, 0)$ when `p` is not an atomic category.
+
+```qvr
+import std.data as D
+import categorial as C
+import categorial.structure as S
+import tlg.structure as T
+import tlg.proof as P
+open T
+
+#! The pair gives the numbers of positive and negative occurrences, in that
+#! order.
+export define occurrences(p : C.Category, a : C.Category) : Int * Int !{} =
+    S.measure[Int * Int](signed, a)
+where
+    define signed(whole : C.Category, parts : S.Shape[Int * Int]) : Int * Int !{} =
+        case parts
+            S.Basic(_) =>
+                return (select(whole == p, 1, 0), 0)
+            S.Unit =>
+                return (0, 0)
+            S.Modal(inner) =>
+                return inner
+            S.Residual((i, j), (k, l)) =>
+                return (i + l, j + k)
+            S.Multiplicative((i, j), (k, l)) =>
+                return (i + k, j + l)
+            S.Additive((i, j), (k, l)) =>
+                return (i + k, j + l)
+```
+
+## The count
+
+The *count* of $p$ in a formula without additives is the difference between its
+positive and negative occurrences, $\sharp_p(A) = \pi_p^{+}(A) - \pi_p^{-}(A)$.
+Equivalently, it is defined by the clauses in (1).
+
+$$
+\begin{aligned}
+\sharp_p(p) &= 1, & \sharp_p(q) &= 0 \quad (q \neq p), & \sharp_p(\mathbf{1}) &= 0, \cr
+\sharp_p(A/B) &= \sharp_p(A) - \sharp_p(B), & \sharp_p(B \backslash A) &= \sharp_p(A) - \sharp_p(B), & \sharp_p(A \bullet B) &= \sharp_p(A) + \sharp_p(B), \cr
+\sharp_p(\Diamond A) &= \sharp_p(A), & \sharp_p(\Box^{\downarrow} A) &= \sharp_p(A). &&
+\end{aligned}
+\tag{1}
+$$
+
+The count of an [antecedent](structure.qvr.md#antecedents) is the sum of the
+counts of its hypotheses, whatever the bracketing, the modes of the forks, or
+the unary brackets around them, and the empty antecedent has count zero.
+
+The count has no clause for an additive connective, and no single integer can
+serve as one. $A \vee B$ is derivable from $A$ alone, and $A$ is derivable from
+$A \wedge B$, so any value assigned to $\sharp_p(A \vee B)$ or
+$\sharp_p(A \wedge B)$ would have to equal both $\sharp_p(A)$ and
+$\sharp_p(B)$. `count` thus returns `None` on a category with an additive
+subformula. `additive` locates the first such subformula in the list that
+`subcategories` of `categorial.structure` returns, in which a category
+precedes its operands. [Valentín, Serret, &
+Morrill (2013)](https://doi.org/10.1007/978-3-642-39998-5_17) recover an
+invariant for additives by tracking a lower and an upper bound in place of a
+single integer. This module implements the integer count only.
+
+```qvr
+define is_additive(a : C.Category) : Bool !{} =
+    let outer <- S.shape(a)
+    case outer
+        S.Additive(_, _) =>
+            return true
+        _ =>
+            return false
+
+#! The first additive subformula in left-to-right order, if there is one.
+export define additive(a : C.Category) : D.Option[C.Category] !{} =
+    let parts <- S.subcategories(a)
+    D.find[C.Category](is_additive, parts)
+
+#! The count is defined for the multiplicative connectives, the unit, and the
+#! unary modalities.
+export define count(p : C.Category, a : C.Category) : D.Option[Int] !{} =
+    let found <- additive(a)
+    case found
+        D.Some(_) =>
+            return D.None
+        D.None =>
+            let (i, j) <- occurrences(p, a)
+            return D.Some(i - j)
+```
+
+## Count invariance
+
+A sequent $\Gamma \vdash A$ is *balanced* if $\sharp_p(\Gamma) = \sharp_p(A)$ for every
+atom $p$. Count invariance is the claim in (2).
+
+> (2) If $\Gamma \vdash A$ is derivable and no additive connective occurs in
+> it, then $\Gamma \vdash A$ is balanced.
+
+The idea behind (2) is that the count interprets formulas in a model where the
+logical rules hold trivially. Take the
+[free abelian group](https://en.wikipedia.org/wiki/Free_abelian_group)
+$\mathbb{Z}^{P}$ on the set $P$ of atoms, ordered by equality. Addition is
+then a product whose two residuals are both subtraction, since
+$a + b = c$ iff $a = c - b$ iff $b = c - a$, and so the group is a partially
+ordered monoid with [residuals](https://ncatlab.org/nlab/show/residual), though a degenerate one,
+in which the product is associative and commutative and has the unit $0$. The
+map $A \mapsto (\sharp_p(A) : p \in P)$ interprets each multiplicative connective
+by the corresponding operation, and the unary modalities by the identity.
+
+(2) follows by induction on a cut-free derivation built from the
+[rules of the package](rules.qvr.md). The package does not check this argument
+mechanically, and its tests bear on (2) only at the sequents they name or draw. For the
+left rule for the rightward division, the premises give
+$\sharp_p(\Gamma) = \sharp_p(B)$ and $\sharp_p(\Delta[A]) = \sharp_p(C)$, and
+the conclusion follows by (1), as the display shows.
+
+$$
+\frac{\Gamma \vdash B \qquad \Delta[A] \vdash C}{\Delta[A/B,\ \Gamma] \vdash C}\ {/}L
+\qquad
+\sharp_p(\Delta[A/B, \Gamma]) = \sharp_p(\Delta[A]) - \sharp_p(B) + \sharp_p(\Gamma) = \sharp_p(C).
+$$
+
+The other logical rules are equally direct. Among the structural laws,
+association and exchange rearrange hypotheses, a link changes the mode of a
+fork, and a [validated postulate](structure.qvr.md#checking-a-structural-postulate)
+mentions each of its variables once on each side. None of these changes the
+multiset of hypotheses, and so each preserves the count.
+
+Three laws do change that multiset. Read from conclusion to premise, `Weaken`
+discards a hypothesis, `Contract` duplicates a subtree, and `Expand` merges two
+equal sisters. Under any of them (2) fails: $a, b \vdash a$ is derivable with
+weakening though $\sharp_b$ differs. We refer to these three as *resource laws*,
+as descriptive shorthand for the laws of the package that alter the number of
+copies of a hypothesis.
+
+One might expect (2) to fail as well once the calculus declares `Additives`,
+since a proof might pass through an additive formula even when its conclusion
+contains none. That would be so for a calculus with cut. But the rules that
+search and the checker share are cut-free, and each premise they generate
+consists of subformulas of the conclusion (the
+[subformula property](https://ncatlab.org/nlab/show/subformula+property)). A
+sequent without additives thus has only additive-free proofs, and (2) applies to
+it in any calculus that lacks the three resource laws. This argument does not
+extend to externally constructed proofs that use a cut rule, which the
+[sequent checker](proof.qvr.md#certificates) does not accept.
+
+## Order
+
+The *order* of a category measures how deeply its arguments are themselves
+functors. It is defined by the following clauses.
+
+$$
+o(p) = o(\mathbf{1}) = 0, \qquad o(A/B) = o(B \backslash A) = \max\bigl(o(A),\ o(B) + 1\bigr), \qquad o(A \bullet B) = \max\bigl(o(A),\ o(B)\bigr).
+$$
+
+The additives take the maximum of their components, as the product does, and
+$o(\Diamond A) = o(\Box^{\downarrow} A) = o(A)$. A first-order category such
+as $(np \backslash s)/np$ can be used by application alone. A category of order
+two or more, such as the relative pronoun $(n \backslash n)/(s/np)$, has an
+argument that the proof must build by hypothetical reasoning, with the
+[right rule for division](rules.qvr.md#right-introduction). The order of a
+lexicon is thus a rough indication of how much of the calculus beyond the
+[application fragment](../tlg.qvr.md#application-and-composition) its
+derivations need. `order` is the
+[`order`](../../../categorial/src/categorial/structure.qvr.md#order) of
+`categorial.structure`, exported here beside the count, and it is pure and
+total.
+
+```qvr
+#! Unary modalities are transparent, and an atom or the unit has order zero.
+export define order(a : C.Category) : Int !{} =
+    S.order(a)
+```
+
+## The verdict
+
+`balance` first validates the sequent with
+[`canonical`](structure.qvr.md#checking-a-structural-postulate), so that an
+ill-formed query is reported as such and atoms are compared in their canonical
+form. It then asks whether (2) applies. A calculus with a resource law yields
+`Inapplicable(ResourceLaw(law))`, naming the outermost such law, and a sequent
+with an additive subformula yields `Inapplicable(AdditiveFormula(a))`, naming
+the first one in the antecedent or, failing that, in the goal.
+
+The block below defines the two result families, `Obstacle` and `Verdict`. It
+also defines two private functions: `resource_law` finds the outermost resource
+law of a calculus, and `subformulas` lists every subformula of a sequent, the
+antecedent first.
+
+```qvr
+#! A law that changes the number of copies of a resource, or a formula whose
+#! count depends on which of two subformulas a proof selects.
+export family Obstacle : Type deriving (Eq, Show)
+    constructor ResourceLaw : Law -> Obstacle
+    constructor AdditiveFormula : C.Category -> Obstacle
+
+#! Unbalanced records an atom, its count in the antecedent, and its count in the
+#! goal, in that order.
+export family Verdict : Type deriving (Eq, Show)
+    constructor Balanced : Verdict
+    constructor Unbalanced : C.Category, Int, Int -> Verdict
+    constructor Inapplicable : Obstacle -> Verdict
+    constructor IllFormed : Verdict
+
+define resource_law(calc : Calculus) : D.Option[Law] !{} =
+    let added <- laws(calc)
+    D.find[Law](alters_copies, added)
+where
+    define alters_copies(law : Law) : Bool !{} =
+        case law
+            Weaken(_, _) =>
+                return true
+            Contract(_) =>
+                return true
+            Expand(_) =>
+                return true
+            _ =>
+                return false
+
+# The formulas of a sequent, the antecedent first, with every subformula of each.
+define subformulas(x : Structure, a : C.Category) : D.List[C.Category] !{} =
+    let antecedent <- hypotheses(x)
+    let formulas <- D.append[C.Category](antecedent, D.Cons(a, D.Nil))
+    let each <- D.List.map[C.Category, D.List[C.Category]](S.subcategories, formulas)
+    D.concat[C.Category](each)
+```
+
+When (2) applies, the atoms of the sequent are collected in left-to-right order,
+antecedent first, and the count of each is compared across the turnstile.
+`Unbalanced(p, i, j)` reports the first atom $p$ for which
+$i = \sharp_p(\Gamma)$ and $j = \sharp_p(A)$ differ. A positive difference $i - j$
+indicates a surplus of $p$ in the antecedent, as when a noun phrase has no
+functor to consume it, and a negative difference indicates an argument position
+left unfilled. `balance` reports one atom only, even when several are
+unbalanced.
+
+```qvr
+define is_atomic(a : C.Category) : Bool !{} =
+    let outer <- S.shape(a)
+    case outer
+        S.Basic(_) =>
+            return true
+        _ =>
+            return false
+
+define weight(p : C.Category, x : Structure) : Int !{} =
+    let formulas <- hypotheses(x)
+    D.fold_left[C.Category, Int](add, 0, formulas)
+where
+    define add(total : Int, a : C.Category) : Int !{} =
+        let (i, j) <- occurrences(p, a)
+        return total + i - j
+
+define compare(names : D.List[C.Category], x : Structure, a : C.Category) : Verdict !{} =
+    let uneven <- D.find[C.Category](differs, names)
+    case uneven
+        D.None =>
+            return Balanced
+        D.Some(p) =>
+            let left <- weight(p, x)
+            let right <- weight(p, Hyp(a))
+            return Unbalanced(p, left, right)
+where
+    define differs(p : C.Category) : Bool !{} =
+        let left <- weight(p, x)
+        let right <- weight(p, Hyp(a))
+        return left != right
+
+#! Validate the sequent, then report the first atom, in left-to-right order of
+#! occurrence, whose counts on the two sides differ.
+export define balance(calc : Calculus, s : Sequent) : Verdict !{} =
+    let start <- canonical(calc, s)
+    let law <- resource_law(calc)
+    case (start, law)
+        (D.None, _) =>
+            return IllFormed
+        (D.Some(_), D.Some(l)) =>
+            return Inapplicable(ResourceLaw(l))
+        (D.Some(Entails(x, a)), D.None) =>
+            let parts <- subformulas(x, a)
+            let found <- D.find[C.Category](is_additive, parts)
+            case found
+                D.Some(f) =>
+                    return Inapplicable(AdditiveFormula(f))
+                D.None =>
+                    let names <- D.filter[C.Category](is_atomic, parts)
+                    compare(names, x, a)
+```
+
+## Screened search
+
+By (2), an `Unbalanced` verdict entails that the exhaustive
+[`search`](proof.qvr.md#contraction) of the proof module would return `Refuted`
+if it ran to completion. The screened search returns that answer directly and
+otherwise delegates. Insofar as (2) holds of the package's rules, the two
+functions thus return the same result on every query that the exhaustive search
+completes, a claim that the [worked comparison](examples/count.qvr.md) tests on
+its own sequents and on drawn ones. A negative contraction budget remains
+`Invalid`, and `prove` is `search` with a budget of zero.
+
+The screen removes none of the cost of a balanced query, and balance is far from
+sufficient for derivability, since every permutation of a derivable antecedent
+is balanced. Its other use is diagnostic. `Refuted` reports only that no proof
+exists, whereas `Unbalanced` names an atom and the size of the mismatch, which
+identifies a lexical entry with the wrong number of arguments.
+
+```qvr
+#! Answer Refuted for an unbalanced sequent and search otherwise. The result
+#! equals that of the unscreened search with the same budget.
+export define search(calc : Calculus, s : Sequent, contractions : Int) : P.Result !{} =
+    let verdict <- balance(calc, s)
+    case verdict
+        Unbalanced(_, _, _) if contractions >= 0 =>
+            return P.Refuted
+        _ =>
+            let found <- P.search(calc, s, contractions)
+            return found
+
+export define prove(calc : Calculus, s : Sequent) : P.Result !{} =
+    let found <- search(calc, s, 0)
+    return found
+```
+
+## A missing argument
+
+The application of $a/b$ to $b$ is balanced. Replacing the argument by $a$
+leaves two positive occurrences of $a$ in the antecedent against one in the
+goal, and the screened search refutes the sequent without enumerating a step.
+The last two expectations check one count, $\sharp_b(a/b) = -1$, and one order,
+$o(a/(b \backslash a)) = 2$.
+
+```qvr example
+let a = C.Atom("a")
+let b = C.Atom("b")
+let f = Hyp(C.Forward(C.Plain, a, b))
+expect balance(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(b)), a)) == Balanced
+expect balance(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(a)), a)) == Unbalanced(a, 2, 1)
+expect prove(calc=NL, s=Entails(Combine(C.Plain, f, Hyp(a)), a)) == P.Refuted
+expect count(p=b, a=C.Forward(C.Plain, a, b)) == D.Some(-1)
+expect order(a=C.Forward(C.Plain, a, C.Backward(C.Plain, a, b))) == 2
+```
+
+The [worked comparison](examples/count.qvr.md) applies the count to relative
+clauses with and without a gap, to word-order variants that it cannot
+distinguish, and to the calculi in which it does not apply. The count is defined
+here for the categories of the [sequent checker](proof.qvr.md). The formulas of
+the [displacement checker](hypersequent.qvr.md), the
+[first-order checker](first_order.qvr.md), and the
+[Lambek–Grishin chart](grishin.qvr.md) have their own syntax, and a count for
+them would need its own clauses.
+
+## References
+
+- Pentus, M. (2006). Lambek calculus is NP-complete. *Theoretical Computer Science*, 357(1–3), 186–201. [doi:10.1016/j.tcs.2006.03.018](https://doi.org/10.1016/j.tcs.2006.03.018)
+- Valentín, O., Serret, D., & Morrill, G. (2013). A count invariant for Lambek calculus with additives and bracket modalities. In G. Morrill & M.-J. Nederhof (Eds.), *Formal grammar* (Lecture Notes in Computer Science, pp. 263–276). Springer. [doi:10.1007/978-3-642-39998-5_17](https://doi.org/10.1007/978-3-642-39998-5_17)
+- van Benthem, J. (1991). *Language in action: Categories, lambdas and dynamic logic* (Studies in Logic and the Foundations of Mathematics, Vol. 130). North-Holland. [doi:10.1016/S0049-237X(09)X7024-2](https://doi.org/10.1016/S0049-237X%2809%29X7024-2)

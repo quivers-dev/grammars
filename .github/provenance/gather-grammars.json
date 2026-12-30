@@ -1,0 +1,12 @@
+{
+  "name": "gather_grammars",
+  "release": "0.1.0",
+  "kind": "gathered",
+  "sources": [
+    "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammar@0.3.0",
+    "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/categorial@0.3.0",
+    "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/ccg@0.3.0",
+    "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/mg@0.3.0",
+    "@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/tlg@0.3.0"
+  ]
+}

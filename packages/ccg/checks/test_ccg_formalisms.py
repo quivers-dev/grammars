@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from itertools import product
 from pathlib import Path
 
@@ -82,7 +83,7 @@ def test_ccg_multimodal_rule_tables(tmp_path: Path) -> None:
             [
                 "```qvr",
                 "import categorial as C",
-                "import ccg.modal as M",
+                "import ccg.permissions as M",
                 "import ccg.rules as R",
                 "import std.data as D",
                 "",
@@ -100,11 +101,31 @@ def test_ccg_multimodal_rule_tables(tmp_path: Path) -> None:
     assert report.counts()["passed"] == 2
 
 
-def _marked(code: str, result: object, argument: object) -> tuple[object, ...]:
-    """Represent a marked slash in an independently constructed agenda item."""
+def _marked(
+    owner: str, code: str, result: object, argument: object
+) -> tuple[object, ...]:
+    """Represent a marked slash in an independently constructed agenda item.
+
+    Parameters
+    ----------
+    owner
+        The deduction whose slash modes are meant; it qualifies their names.
+    code
+        The direction, ``R`` or ``L``, followed by the mode: ``h``, ``x``,
+        ``.``, or ``*``.
+    result
+        The category that the slash returns.
+    argument
+        The category that the slash takes.
+
+    Returns
+    -------
+    tuple of object
+        The item for the category.
+    """
     direction = {"R": "ModeFwd", "L": "ModeBwd"}[code[0]]
     mode = {"h": "Harmonic", "x": "Crossed", ".": "Free", "*": "Star"}[code[1]]
-    return direction, ("atom", mode), result, argument
+    return direction, ("atom", f"{owner}.Mode::{owner}.{mode}"), result, argument
 
 
 def _variants(code: str) -> tuple[str, ...]:
@@ -114,9 +135,10 @@ def _variants(code: str) -> tuple[str, ...]:
 
 def test_ccg_chart_expands_the_published_modal_rules_exactly_once() -> None:
     """Compare ordered premises and conclusions with an independent enumeration."""
+    marked = partial(_marked, "Modes")
     chart = load_deduction(_CCG / "combinators.qvr.md", "Modes", roots=_ROOTS)
     binding: dict[str, object] = {k: k.lower() for k in "XYZWT"}
-    binding.update(I=0, K=1, J=2, M=("atom", "Star"))
+    binding.update(I=0, K=1, J=2, M=("atom", "Modes.Mode::Modes.Star"))
     actual = [
         tuple(instantiate(item, binding) for item in (*rule.premises, rule.conclusion))
         for rule in chart.rules
@@ -130,9 +152,9 @@ def test_ccg_chart_expands_the_published_modal_rules_exactly_once() -> None:
         )
 
     for d, mode in product("RL", "hx.*"):
-        add(d, _marked(d + mode, "x", "y"), "y", "x")
+        add(d, marked(d + mode, "x", "y"), "y", "x")
         other = "L" if d == "R" else "R"
-        raised = _marked(d + mode, "t", _marked(other + mode, "t", "x"))
+        raised = marked(d + mode, "t", marked(other + mode, "t", "x"))
         head = "LiftRight" if d == "R" else "LiftLeft"
         marker = (head, raised[1], "x", "t")
         expected.add((("span", 0, 2, marker), ("span", 0, 2, raised)))
@@ -142,16 +164,16 @@ def test_ccg_chart_expands_the_published_modal_rules_exactly_once() -> None:
         for p, q in product(
             _variants(first + permission), _variants(second + permission)
         ):
-            primary = _marked(p, "x", "y")
-            secondary = _marked(q, "y", "z")
-            result = _marked(second + permission, "x", "z")
+            primary = marked(p, "x", "y")
+            secondary = marked(q, "y", "z")
+            result = marked(second + permission, "x", "z")
             add(first, primary, secondary, result)
             for outside in ("R*", "L*"):
                 add(
                     first,
                     primary,
-                    _marked(outside, secondary, "w"),
-                    _marked(outside, result, "w"),
+                    marked(outside, secondary, "w"),
+                    marked(outside, result, "w"),
                 )
 
     # OpenCCG checks all three slashes in substitution but preserves the
@@ -163,18 +185,18 @@ def test_ccg_chart_expands_the_published_modal_rules_exactly_once() -> None:
         ):
             add(
                 first,
-                _marked(outer, _marked(inner, "x", "y"), "z"),
-                _marked(other, "y", "z"),
-                _marked(outer, "x", "z"),
+                marked(outer, marked(inner, "x", "y"), "z"),
+                marked(other, "y", "z"),
+                marked(outer, "x", "z"),
             )
 
     for outer, inner, other, out, inside in _D_RULES:
         for a, b, c in product(_variants(outer), _variants(inner), _variants(other)):
             add(
                 outer[0],
-                _marked(a, "x", _marked(b, "y", "z")),
-                _marked(c, "y", "w"),
-                _marked(out, "x", _marked(inside, "w", "z")),
+                marked(a, "x", marked(b, "y", "z")),
+                marked(c, "y", "w"),
+                marked(out, "x", marked(inside, "w", "z")),
             )
     assert len(expected) == 8 + 8 + 16 + 32 + 32 + 48
     assert len(actual) == len(expected)
@@ -238,17 +260,18 @@ def test_iterated_modal_lift_checks_every_embedded_slash() -> None:
     The two table tests check the published rules for a single lift. Here
     the predictions depend on how the library iterates that operation.
     """
+    marked = partial(_marked, "Marked")
     grammar = load_deduction(_CCG / "deeper.qvr.md", "Marked", roots=_ROOTS)
     x, y, w, u, v = (("atom", name) for name in ("A", "B", "T", "U", "V"))
     for outer, first, second, edge in product("RL", repeat=4):
-        primary = _marked(
-            outer + ".", x, _marked(second + ".", _marked(first + ".", y, u), v)
+        primary = marked(
+            outer + ".", x, marked(second + ".", marked(first + ".", y, u), v)
         )
         required = tuple("h" if d == edge else "x" for d in (outer, first, second))
         a, b, c = required
-        target = _marked(edge + a, x, _marked(second + c, _marked(first + b, w, u), v))
+        target = marked(edge + a, x, marked(second + c, marked(first + b, w, u), v))
         for mode in "hx.*":
-            secondary = _marked(edge + mode, y, w)
+            secondary = marked(edge + mode, y, w)
             actual = _constituents(grammar, outer, primary, secondary)
             allows = mode == "." or set(required) == {mode}
             assert actual == ({target: 1.0} if allows else {}), (primary, secondary)
