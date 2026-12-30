@@ -1,119 +1,125 @@
 # Type-logical grammar
 
-`tlg` provides deduction signatures and proof checkers for
-[type-logical grammar](tlg.qvr.md) in QVR. A type-logical grammar assigns each
-word a formula and takes a string to be grammatical just in case a sequent built
-from those formulas is derivable, so that a grammar is the pairing of a lexicon
-with a logic ([Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)).
-The package keeps the two apart. Lexical assignments are separate from the
-logical and structural rules, so we can hold a lexicon fixed while asking which
-sequents a change to the calculus licenses.
+A lexicon may derive a string under one substructural logic and not under another. A claim that a construction requires a structural rule, such as
+association or exchange, is hard to test when the lexicon and the rules of
+combination are stated together, since a change to either can change which
+strings a grammar derives. [Type-logical grammar](src/tlg.qvr.md) separates the
+two. Each word is assigned a formula, and a string is grammatical just in case
+a sequent built from those formulas is derivable in a substructural logic, so
+that a grammar is the pairing of a lexicon with a logic
+([Lambek, 1958](https://doi.org/10.1080/00029890.1958.11989160); [Moortgat, 1997](https://doi.org/10.1016/B978-044481714-3/50005-9)).
 
-The residuation laws tie the three connectives of the base logic together,
+`tlg` implements type-logical grammar in [QVR](https://quivers.dev/reference/qvr/).
+It provides chart signatures that a grammar extends with its lexicon, a prover
+and a checker for explicit sequent proofs, the lambda term that a checked proof
+determines, and several calculi for discontinuous dependencies. Since lexical
+assignments are kept apart from the logical and structural rules, a client can
+hold a lexicon fixed and ask which strings or sequents a change to the calculus
+licenses. The categories come from
+[`categorial`](../categorial/README.md),
+which `tlg` shares with the combinatory categorial grammars of
+[`ccg`](../ccg/README.md). The
+package implements the calculi and contains no broad-coverage grammar of any
+language: the lexicons in its examples are fragments of a few words.
+
+The residuation laws tie the three connectives of the base logic together, as
+the display shows.
 
 $$
 A \bullet B \vdash C \quad\iff\quad A \vdash C/B \quad\iff\quad B \vdash A \backslash C,
 $$
 
-and the calculi differ in the structural rules they add: none for
+The calculi differ in the structural rules they add to these laws: none for
 $\mathbf{NL}$, association for $\mathbf{L}$, exchange for $\mathbf{NLP}$, and
 both for $\mathbf{LP}$. Modes, unary modalities, and structural postulates
 refine these choices for individual lexical items, and further calculi handle
 discontinuous dependencies.
 
-## Add to a QVR project
+## Getting started
 
-Install Quivers with the `layers` extra using Python 3.14 or later. Run
-`qvr add` from the directory containing your project's `qvr.toml`.
+To use a checkout, set the `tlg` dependency of the client project to the path of this directory before running `qvr lock`. To use a published release, use the commands below. A QVR module then begins with `import tlg`, or with an import of one of the modules in the table below. The example to start with is [one lexicon under several calculi](src/tlg/examples/lexicons.qvr.md), which pairs a single lexicon with three charts, and the second table under [Interface](#interface) says which module serves which task.
+
+The commands install Quivers 0.99 or later with the `layers` extra, which requires Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.87'
+python -m pip install 'quivers[layers]>=0.99'
 qvr add tlg
 ```
 
-Quivers resolves `tlg` through its default atproto index. See the
-[package guide](https://quivers.dev/reference/qvr/packages/) for version
-constraints and lockfiles.
+`qvr add` resolves `tlg` through the default atproto index of Quivers, and so
+it installs the newest published release, which may precede the version in a
+checkout. The [package guide](https://quivers.dev/reference/qvr/packages/)
+describes version constraints and lockfiles.
 
-## Choosing a calculus
+Each module lists the works it cites, and the root module [collects the literature](src/tlg.qvr.md#package-references) that the package draws on.
 
-The modules fall into four groups, according to the question being asked.
+## Interface
 
-| Question | Modules |
+The table below links each public module with its role. A grammar specifies its atoms, its lexicon, the signature it extends, the semiring, and the `depth` of the deduction. A chart returns the weight of each goal item in the chosen semiring, and the functions on explicit proofs return a value or a diagnostic and have no other effect. The rules are checked on finite sets of sequents and strings, by the literate tests and by the host checks described under [Checks](#checks). The package proves no property of a calculus for all sequents, and the results on decidability, complexity, and generative capacity that the [root module](src/tlg.qvr.md) reports are those of the cited papers.
+
+| Module | Role |
+| --- | --- |
+| [`tlg`](src/tlg.qvr.md) | Weighted forward rules for application, composition, currying, and products, for counting derivations under any semiring. |
+| [`tlg.chart`](src/tlg/chart.qvr.md) | Turns sequent proof obligations into chart items, so one lexicon can be paired with whichever calculus a grammar extends. |
+| [`tlg.multimodal`](src/tlg/multimodal.qvr.md) | Compiles three patterns of modal structural control into weighted forward rules, so derivations with non-peripheral gaps can be counted. |
+| [`tlg.structure`](src/tlg/structure.qvr.md) | The syntaxes of calculi, of structured sequents with modes and brackets, and of frames, with the folds that validate a sequent under a calculus. |
+| [`tlg.postulate`](src/tlg/postulate.qvr.md) | Matches a structural postulate against an antecedent, returning the rewritten structure and the permutation of lexical meanings. |
+| [`tlg.rules`](src/tlg/rules.qvr.md) | Cut-free rule instances for a multimodal calculus given as a value with its structural postulates, consulted by both proof search and certificate checking. |
+| [`tlg.proof`](src/tlg/proof.qvr.md) | Search, replay and inspection of proofs in a calculus given as a value, including search with a per-branch contraction budget. |
+| [`tlg.semantics`](src/tlg/semantics.qvr.md) | Computes the lambda term that a checked certificate assigns to its sequent, tracking hypotheses through structural and logical steps. |
+| [`tlg.discontinuity`](src/tlg/discontinuity.qvr.md) | Checks labeled natural deductions in the style of Hepple, whose four implications let abstraction leave a medial gap, with a deduction that derives the type and label of a proposed derivation. |
+| [`tlg.displacement`](src/tlg/displacement.qvr.md) | Two lexical charts for the displacement calculus: wrapping around a single separator, and recognition of a permutation closure. |
+| [`tlg.hypersequent`](src/tlg/hypersequent.qvr.md) | A deduction that checks sequent proofs in the displacement calculus D at any sort, with each wrap indexed by the separator it fills. |
+| [`tlg.grishin`](src/tlg/grishin.qvr.md) | States the Lambek–Grishin calculus as a chart, with residuation, coresiduation, and the four interaction rules relating them. |
+| [`tlg.first_order`](src/tlg/first_order.qvr.md) | Translates Lambek categories into position formulas and re-exports the proof checker of `linear_logic.first_order` for their proofs. |
+| [`tlg.count`](src/tlg/count.qvr.md) | Atom polarities and counts, category order, and a balance verdict that refutes an unbalanced sequent before proof search begins. |
+
+The modules fall into five groups, according to the task they serve, as the table below shows.
+
+| Task | Modules |
 |---|---|
-| Does a lexicon derive a string under a given logic? | [`tlg`](tlg.qvr.md), [`tlg.chart`](tlg/chart.qvr.md), [`tlg.multimodal`](tlg/multimodal.qvr.md) |
-| Is a sequent derivable, and is a given proof correct? | [`tlg.structure`](tlg/structure.qvr.md), [`tlg.postulate`](tlg/postulate.qvr.md), [`tlg.rules`](tlg/rules.qvr.md), [`tlg.proof`](tlg/proof.qvr.md), [`tlg.count`](tlg/count.qvr.md) |
-| What does a proof mean? | [`tlg.semantics`](tlg/semantics.qvr.md) |
-| How is a discontinuous dependency derived? | [`tlg.discontinuity`](tlg/discontinuity.qvr.md), [`tlg.displacement`](tlg/displacement.qvr.md), [`tlg.hypersequent`](tlg/hypersequent.qvr.md), [`tlg.grishin`](tlg/grishin.qvr.md), [`tlg.first_order`](tlg/first_order.qvr.md) |
+| Deciding whether a lexicon derives a string under a given logic | [`tlg`](src/tlg.qvr.md), [`tlg.chart`](src/tlg/chart.qvr.md), [`tlg.multimodal`](src/tlg/multimodal.qvr.md) |
+| Deciding whether a sequent is derivable in NL, L, NLP or LP | the deductions of `substructural_logic.calculi`, compared with search in the [agreement example](src/tlg/examples/agreement.qvr.md) |
+| Deciding derivability and checking a proof in a calculus given as a value, with postulates or contraction | [`tlg.structure`](src/tlg/structure.qvr.md), [`tlg.postulate`](src/tlg/postulate.qvr.md), [`tlg.rules`](src/tlg/rules.qvr.md), [`tlg.proof`](src/tlg/proof.qvr.md), [`tlg.count`](src/tlg/count.qvr.md) |
+| Reading the meaning of a proof | [`tlg.semantics`](src/tlg/semantics.qvr.md) |
+| Deriving a discontinuous dependency | [`tlg.discontinuity`](src/tlg/discontinuity.qvr.md), [`tlg.displacement`](src/tlg/displacement.qvr.md), [`tlg.hypersequent`](src/tlg/hypersequent.qvr.md), [`tlg.grishin`](src/tlg/grishin.qvr.md), [`tlg.first_order`](src/tlg/first_order.qvr.md) |
 
-Start with [one lexicon under several calculi](tlg/examples/lexicons.qvr.md).
-This example extends different signatures from [`tlg.chart`](tlg/chart.qvr.md)
-with the same lexical assignments, then varies association and exchange. The
-sequent and [Lambek–Grishin](tlg/grishin.qvr.md) charts use Boolean weights,
-since reversible structural steps can give several paths to the same sequent.
+The root module describes [which module to choose](src/tlg.qvr.md#choosing-a-module) for each of these tasks, starting from one lexicon under several calculi.
 
-Use the [application fragments](tlg.qvr.md#application-and-composition) to work
-with weighted deduction, or [`tlg.multimodal`](tlg/multimodal.qvr.md) to
-distinguish which modes license a structural step. The
-[proof checker](tlg/proof.qvr.md) also accepts
-[structural postulates](tlg/postulate.qvr.md) over explicitly represented
-antecedents, and the [semantic interpretation](tlg/semantics.qvr.md) reads a
-lambda term off a checked proof.
+## Examples
 
-To inspect a certificate, call
-[`inspect`](tlg/proof.qvr.md#inspecting-a-proof) with its calculus and root
-sequent. A valid certificate yields an ordered derivation tree that retains
-the sequent and inference at each node. If an inference fails, `inspect` reports
-the sequent, reason, and path to the first rejected step. The [worked
-inspection](tlg/examples/inspection.qvr.md) also shows how to assign word
-positions when a separate analysis identifies the lexical occurrences.
+Each example fixes a lexicon, a sequent, or a proof and varies one property of the calculus. The numbers in an example are the outputs of its small lexicon and illustrate the use of the interface.
 
-To find out why a sequent fails before searching for a proof, call
-[`balance`](tlg/count.qvr.md#the-verdict). In a derivable sequent of a
-resource-sensitive calculus, each atom has the same count on both sides, where
-the count of $p$ in a formula is the number of its positive occurrences minus
-the number of its negative ones:
+- [Chart and search on the same sequents](src/tlg/examples/agreement.qvr.md) poses the same generated sequents to the chart signatures and to the prover under NL, L, NLP, and LP, and requires the two verdicts to coincide on each.
+- [Sequent and interpretation tests](src/tlg/examples/conformance.qvr.md) contrasts sequents that differ in one premise, order, modality, or structural permission, and checks certificates, lambda terms, and displacement proofs.
+- [Screening sequents by count](src/tlg/examples/count.qvr.md) compares screened and exhaustive search, and separates count failures, order failures, and sequents to which counting does not apply.
+- [Checking a first-order analysis](src/tlg/examples/first_order.qvr.md) tests linearity and the quantifier side conditions separately, then checks a Dutch verb cluster and a sentence derived from a lexicon.
+- [Testing Lambek–Grishin interaction](src/tlg/examples/grishin.qvr.md) compares two grammars that share a lexicon, with and without the interaction rules, on sequents that mix product and coproduct.
+- [Inspecting a proof and its premises](src/tlg/examples/inspection.qvr.md) reads premise order, hypothetical arguments, rejected inferences, and word alignment off the tree that inspecting a certificate returns.
+- [One lexicon under several calculi](src/tlg/examples/lexicons.qvr.md) holds one lexicon fixed across the NL, L, and LP charts to isolate association and exchange, then counts derivations.
+- [Lexical tests for discontinuity](src/tlg/examples/wrapping.qvr.md) gives displacement grammars for three equal blocks and for MIX, and a split lexical entry that serves as functor or as argument.
 
-$$
-\sharp_p(A/B) = \sharp_p(B \backslash A) = \sharp_p(A) - \sharp_p(B), \qquad \sharp_p(A \bullet B) = \sharp_p(A) + \sharp_p(B).
-$$
+## Checks
 
-An unbalanced sequent is refuted without search, with the atom and the two
-counts as the diagnosis. The [worked comparison](tlg/examples/count.qvr.md)
-applies the count to relative clauses with and without a gap.
-
-For discontinuous expressions, the package includes a
-[labeled calculus](tlg/discontinuity.qvr.md), a
-[bounded displacement chart](tlg/displacement.qvr.md), and a
-[checker for explicit displacement proofs](tlg/hypersequent.qvr.md). The
-[first-order module](tlg/first_order.qvr.md) checks natural deductions in which
-predicates can take string endpoints as arguments. Proof search is bounded
-where specified by the calculus, and the explicit checkers require the proof as
-input.
-
-## Run the examples and tests
-
-From this repository's root, run the following commands. Quivers reads the
-`.qvr.md` files directly. The examples include the lexical entries they use.
+From the root of the [workspace repository](https://github.com/quivers-dev/grammars), the first command below links `tlg` to its sibling packages by path, then locks, builds, and runs every literate test of the package and the Python checks in `checks/`. The second runs one example in place, with the `src` directories of the three packages as module roots.
 
 ```sh
-qvr lock
-qvr fetch
-qvr build --offline
-qvr test tlg/examples/lexicons.qvr.md
-qvr test .
-python -m pip install pytest
-python -m pytest -q checks
+qvr ci source --member tlg
+qvr test --root packages/grammar/src --root packages/categorial/src --root packages/tlg/src packages/tlg/src/tlg/examples/wrapping.qvr.md
 ```
 
-## References
+With a lockfile in this directory, `qvr test --no-cache src` runs the literate tests alone, and `python -m pytest -q checks` runs the host checks alone.
 
-The works cited across the modules are collected in
-[REFERENCES.md](REFERENCES.md).
+The literate tests compare verdicts, certificates, terms, and derivation counts with their expected values on the sequents and strings they name. The host checks compare the package with tables enumerated independently in Python.
 
-- Lambek, J. (1958). The mathematics of sentence structure. *The American Mathematical Monthly*, 65(3), 154-170. [doi:10.1080/00029890.1958.11989160](https://doi.org/10.1080/00029890.1958.11989160)
-- Moortgat, M. (1997). Categorial type logics. In *Handbook of logic and language* (pp. 93-177). Elsevier. [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9)
+`checks/test_tlg_formalisms.py` requires both the prover and the charts to derive exactly the expected orders and bracketings of a product of three atoms under NL, NLP, L, and LP. `checks/test_tlg_count.py` requires the balance verdict to agree with an independent count, and with exhaustive search where search is feasible, on the sequents with one or two hypotheses that it enumerates over two atoms in NL, L, and LP.
+
+`checks/test_tlg_recognizer.py` requires the verdicts and certificates of the prover to agree with an independent cut-free recognizer on 51 sequents in each of NL, NLP, L, and LP. All 204 comparisons have the same step budget. Both kinds of check establish agreement on the enumerated cases only.
+
+## Versions
+
+The manifest identifies version 0.4.0, which requires Quivers 0.99 or later. The Grammars workspace publishes the package, and `qvr add tlg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
 
 ## License
 
-[MIT](LICENSE)
+The package is released under the MIT License, copyright Aaron Steven White ([LICENSE](LICENSE)).

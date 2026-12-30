@@ -15,6 +15,21 @@ _ROOTS = module_roots("tlg")
 
 
 def _cases(associate: bool, exchange: bool) -> Iterator[tuple[str, bool]]:
+    """Enumerate the three-atom product goals with their derivability from `(a, b), c`.
+
+    Parameters
+    ----------
+    associate : bool
+        Whether the calculus has association.
+    exchange : bool
+        Whether the calculus has exchange.
+
+    Returns
+    -------
+    Iterator[tuple[str, bool]]
+        Each product of `a`, `b` and `c` in each order and bracketing, with
+        whether the antecedent `(a, b), c` derives it in the calculus.
+    """
     for a, b, c in permutations("abc"):
         for left_branching in (True, False):
             if left_branching:
@@ -35,7 +50,14 @@ def _cases(associate: bool, exchange: bool) -> Iterator[tuple[str, bool]]:
 
 
 def _targets() -> list[str]:
-    """Enumerate trees independently of the prover's rotation and swap rules."""
+    """Enumerate trees independently of the prover's rotation and swap rules.
+
+    Returns
+    -------
+    list[str]
+        The lines of one QVR test per calculus, each expecting the verdict
+        that `_cases` gives for every goal.
+    """
     lines = []
     for associate, exchange in product((False, True), repeat=2):
         calc = "NL"
@@ -52,7 +74,7 @@ def _targets() -> list[str]:
             ]
         )
         for goal, reachable in _cases(associate, exchange):
-            category = goal.replace("Times", "C.Times")
+            category = goal.replace("Times(", "C.Tensor(C.Plain, ")
             lines.append(
                 f"    expect verdict(calc, Entails(start, {category})) "
                 f"== {int(reachable)}"
@@ -62,7 +84,13 @@ def _targets() -> list[str]:
 
 
 def test_three_leaf_product_fragment(tmp_path: Path) -> None:
-    """Test both bracketings in all six orders under NL, NLP, L, and LP."""
+    """Test both bracketings in all six orders under NL, NLP, L, and LP.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        The directory for the generated module.
+    """
     target = tmp_path / "products.qvr"
     target.write_text(
         """import categorial as C
@@ -91,7 +119,13 @@ define verdict(calc : Calculus, s : Sequent) : Int !{} =
 
 
 def test_native_charts_match_three_leaf_oracle(tmp_path: Path) -> None:
-    """Require the second word to take the target product on its left."""
+    """Require the second word to take the target product on its left.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        The directory for the generated grammar.
+    """
     target = tmp_path / "charts.qvr"
     for associate, exchange in product((False, True), repeat=2):
         name = ("L" if associate else "NL") + ("P" if exchange else "")
@@ -103,6 +137,7 @@ def test_native_charts_match_three_leaf_oracle(tmp_path: Path) -> None:
             "deduction Grammar[W = std.semiring.Boolean] : Token -> Token "
             "[start=S, depth=16]",
             f"    extends H.{name}",
+            "    rule requested_goal : |- goal_category(S)",
             "    atoms a, b, c, word",
             "    lexicon",
             '        "abc" : Lex(Times(Times(a, b), c)) = word',

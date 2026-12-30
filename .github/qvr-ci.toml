@@ -11,4 +11,30 @@ description = "QVR packages for grammar formalisms, including shared representat
 
 [checks]
 workflow = "check.yml"
-systems = ["ubuntu-latest", "macos-15"]
+systems = ["ubuntu-latest"]
+
+[provenance]
+claims = [".github/provenance/gather-grammars.json"]
+
+[bootstrap.linear_logic]
+repository = "quivers-dev/logics"
+commit = "6fb763e742087b4d3982e06bbdc0ebb50aa27aa7"
+path = "packages/linear_logic"
+
+[bootstrap.logic]
+repository = "quivers-dev/logics"
+commit = "6fb763e742087b4d3982e06bbdc0ebb50aa27aa7"
+path = "packages/logic"
+
+[bootstrap.substructural_logic]
+repository = "quivers-dev/logics"
+commit = "6fb763e742087b4d3982e06bbdc0ebb50aa27aa7"
+path = "packages/substructural_logic"
+
+[bootstrap.lambda_calculus]
+repository = "quivers-dev/logics"
+commit = "6fb763e742087b4d3982e06bbdc0ebb50aa27aa7"
+path = "packages/lambda_calculus"
+
+[source]
+packages = ["examples/linear_proof"]

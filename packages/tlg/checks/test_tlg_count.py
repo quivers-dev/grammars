@@ -20,7 +20,20 @@ type Formula = str | tuple[str, "Formula", "Formula"]
 
 
 def _count(atom: str, formula: Formula) -> int:
-    """Compute the count independently of the QVR implementation."""
+    """Compute the count of an atom in a formula independently of the QVR implementation.
+
+    Parameters
+    ----------
+    atom : str
+        The atom whose occurrences are counted.
+    formula : Formula
+        An atom, or a connective tag with its two immediate subformulas.
+
+    Returns
+    -------
+    int
+        The positive minus the negative occurrences of `atom` in `formula`.
+    """
     if isinstance(formula, str):
         return int(formula == atom)
     connective, left, right = formula
@@ -28,20 +41,53 @@ def _count(atom: str, formula: Formula) -> int:
     return _count(atom, left) + sign * _count(atom, right)
 
 
+_CONSTRUCTORS = {"Over": "Forward", "Under": "Backward", "Times": "Tensor"}
+
+
 def _render(formula: Formula) -> str:
+    """Write a formula as a category at the plain mode.
+
+    Parameters
+    ----------
+    formula
+        An atom, or a connective tag of ``_CONSTRUCTORS`` with two subformulas.
+
+    Returns
+    -------
+    str
+        The QVR term built from ``C.Forward``, ``C.Backward`` and ``C.Tensor``
+        at ``C.Plain``.
+    """
     if isinstance(formula, str):
         return formula
     connective, left, right = formula
-    return f"C.{connective}({_render(left)}, {_render(right)})"
+    name = _CONSTRUCTORS[connective]
+    return f"C.{name}(C.Plain, {_render(left)}, {_render(right)})"
 
 
 def _compound() -> Iterator[Formula]:
+    """Enumerate the formulas with one connective over the two atoms.
+
+    Returns
+    -------
+    Iterator[Formula]
+        Each of `Over`, `Under` and `Times` applied to each ordered pair of atoms.
+    """
     for connective in ("Over", "Under", "Times"):
         for left, right in product(_ATOMS, repeat=2):
             yield (connective, left, right)
 
 
 def _sequents() -> Iterator[tuple[tuple[Formula, ...], Formula]]:
+    """Enumerate the sequents compared with the screen.
+
+    Returns
+    -------
+    Iterator[tuple[tuple[Formula, ...], Formula]]
+        Every one-hypothesis sequent over the atoms and the one-connective
+        formulas, then every two-hypothesis sequent over five hypotheses and
+        five goals.
+    """
     formulas: list[Formula] = [*_ATOMS, *_compound()]
     for hypothesis, goal in product(formulas, repeat=2):
         yield (hypothesis,), goal
@@ -64,6 +110,20 @@ def _sequents() -> Iterator[tuple[tuple[Formula, ...], Formula]]:
 
 
 def _balanced(hypotheses: tuple[Formula, ...], goal: Formula) -> bool:
+    """Decide whether a sequent has the same count of each atom on both sides.
+
+    Parameters
+    ----------
+    hypotheses : tuple[Formula, ...]
+        The antecedent.
+    goal : Formula
+        The succedent.
+
+    Returns
+    -------
+    bool
+        Whether every atom's count summed over `hypotheses` equals its count in `goal`.
+    """
     return all(
         sum(_count(atom, h) for h in hypotheses) == _count(atom, goal)
         for atom in _ATOMS
@@ -119,17 +179,54 @@ _SEARCHABLE_ATOMS = 4
 
 
 def _size(formula: Formula) -> int:
+    """Count the atom occurrences of a formula.
+
+    Parameters
+    ----------
+    formula : Formula
+        An atom, or a connective tag with its two immediate subformulas.
+
+    Returns
+    -------
+    int
+        The number of atom occurrences in `formula`.
+    """
     if isinstance(formula, str):
         return 1
     return _size(formula[1]) + _size(formula[2])
 
 
 def _searchable(name: str, hypotheses: tuple[Formula, ...], goal: Formula) -> bool:
+    """Decide whether a sequent is compared with exhaustive search as well as the screen.
+
+    Parameters
+    ----------
+    name : str
+        The calculus, one of the keys of `_CALCULI`.
+    hypotheses : tuple[Formula, ...]
+        The antecedent.
+    goal : Formula
+        The succedent.
+
+    Returns
+    -------
+    bool
+        Whether the calculus is NL or the sequent has at most `_SEARCHABLE_ATOMS`
+        atom occurrences.
+    """
     atoms = sum(_size(h) for h in hypotheses) + _size(goal)
     return name == "NL" or atoms <= _SEARCHABLE_ATOMS
 
 
 def _tests() -> tuple[list[str], dict[str, int]]:
+    """Generate one QVR test per calculus, with one expectation per sequent.
+
+    Returns
+    -------
+    tuple[list[str], dict[str, int]]
+        The lines of the tests, and the number of sequents checked by `sound`
+        and by `screened` and of balanced and unbalanced sequents.
+    """
     lines: list[str] = []
     tally = {"sound": 0, "screened": 0, "balanced": 0, "unbalanced": 0}
     for name, calculus in _CALCULI.items():
@@ -160,7 +257,13 @@ def _tests() -> tuple[list[str], dict[str, int]]:
 
 
 def test_count_screen_agrees_with_exhaustive_search(tmp_path: Path) -> None:
-    """Require every unbalanced sequent to be refuted in NL, L, and LP."""
+    """Require every unbalanced sequent to be refuted in NL, L, and LP.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        The directory for the generated module.
+    """
     lines, tally = _tests()
     assert tally == {
         "sound": 801,
