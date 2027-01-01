@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.4.0] - 2026-12-30
+## [0.4.0] - 2027-01-01
 
 ### Added
 
@@ -66,4 +66,5 @@ Two packages in Logics 0.1.0 develop parts of `tlg` 0.3.0. The structural
 rules belong to [`substructural_logic`](https://github.com/quivers-dev/logics/tree/v0.1.0/packages/substructural_logic).
 The translation into first-order linear logic and its proof checker belong
 to [`linear_logic`](https://github.com/quivers-dev/logics/tree/v0.1.0/packages/linear_logic).
-In `tlg` 0.4.0, `tlg.first_order` re-exports the latter operations.
+In `tlg` 0.4.0, `tlg.first_order` re-exports the latter operations. The claim
+that records the split is pending and unreleased, and no record exists yet.

@@ -2,7 +2,7 @@
 
 All notable changes to this workspace are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and each package keeps its own changelog under [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0] - 2026-12-30
+## [0.1.0] - 2027-01-01
 
 ### Added
 
@@ -16,7 +16,8 @@ All notable changes to this workspace are recorded here. The format follows [Kee
 
 Grammars 0.1.0 gathers five packages first released in separate repositories.
 The last standalone release of each was 0.3.0. The first workspace release
-includes version 0.4.0 of each package.
+includes version 0.4.0 of each package. The claim that records the gathering
+is pending and unreleased, and no record exists yet.
 
 | Package | Last standalone release |
 | --- | --- |

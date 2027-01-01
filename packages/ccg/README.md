@@ -10,11 +10,11 @@ $$\frac{X/Y \qquad Y}{X}\ {>} \qquad \frac{X/Y \qquad Y/Z}{X/Z}\ {>}\mathbf{B} \
 
 Analyses stated in CCG tend to differ less in their lexicons than in which rules they admit, to what degree, and under what restrictions. The package thus lets a client keep a lexicon fixed while varying which combinators apply, which normal forms the grammar admits, or how derivations are weighted.
 
-Install Quivers 0.99 or later with its `layers` extra under Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project, as the commands below do.
+Install Quivers 0.100 or later with its `layers` extra under Python 3.14 or later, and run `qvr add` from the directory containing the `qvr.toml` of the client project, as the commands below do.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.99'
-qvr add ccg
+python -m pip install 'quivers[layers]>=0.100'
+qvr add grammars/ccg
 ```
 
 `qvr add` resolves `ccg` through the default atproto index of Quivers, and so it installs the newest published release, which may precede the version in a checkout. To use a checkout, set the `ccg` dependency of the client to the path of this directory before running `qvr lock`. The [package guide](https://quivers.dev/reference/qvr/packages/) describes version constraints and lockfiles.
@@ -90,7 +90,7 @@ The literate tests compare derivation counts and weights with their expected val
 
 ## Versions
 
-The manifest identifies version 0.4.0, which requires Quivers 0.99 or later. The Grammars workspace publishes the package, and `qvr add ccg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
+The manifest identifies version 0.4.0, which requires Quivers 0.100 or later. The Grammars workspace publishes the package, and `qvr add grammars/ccg` resolves a published release through the default index. See the [changelog](CHANGELOG.md) for changes and migration notes.
 
 ## License
 

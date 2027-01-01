@@ -22,7 +22,7 @@ language.
 
 ## Getting started
 
-`mg` requires Python 3.14 or later and Quivers 0.99 or later with its `layers`
+`mg` requires Python 3.14 or later and Quivers 0.100 or later with its `layers`
 extra, as the manifest states. Its categories are feature sequences of its
 own, and so its only dependency is
 [`grammar`](../grammar/README.md),
@@ -36,8 +36,8 @@ below. Quivers resolves `mg` through its default atproto index. See the
 constraints and lockfiles.
 
 ```sh
-python -m pip install 'quivers[layers]>=0.99'
-qvr add mg
+python -m pip install 'quivers[layers]>=0.100'
+qvr add grammars/mg
 ```
 
 To use a checkout, set the `mg` dependency of the project to the path of this
@@ -153,7 +153,7 @@ attracted movers.
 
 ## Versions
 
-The manifest gives version 0.4.0, which requires Quivers 0.99 or later. The
+The manifest gives version 0.4.0, which requires Quivers 0.100 or later. The
 package is released as a member of the
 [Grammars workspace](../../README.md#releases). See the
 [changelog](CHANGELOG.md) for the history of changes and for migration notes.

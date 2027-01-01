@@ -1,4 +1,5 @@
 [workspace]
+name = "grammars"
 members = [
     "packages/grammar",
     "packages/categorial",

@@ -1,5 +1,7 @@
 # Grammars
 
+[![Check](https://github.com/quivers-dev/grammars/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/quivers-dev/grammars/actions/workflows/check.yml)
+
 Grammar formalisms differ in what they take a derivation to be. In
 [combinatory categorial grammar](https://en.wikipedia.org/wiki/Combinatory_categorial_grammar)
 (CCG; [Steedman, 2000](https://doi.org/10.7551/mitpress/6591.001.0001)), a derivation is a tree of combinator applications. In
@@ -29,18 +31,35 @@ broad-coverage grammar of a language.
 
 ## Getting started
 
-Use Python 3.14 and Quivers 0.99.0 with its `layers` extra, installed for
-instance by `python -m pip install 'quivers[layers]>=0.99'`. From the root of
+Use Python 3.14 and Quivers 0.100.0 with its `layers` extra, installed for
+instance by `python -m pip install 'quivers[layers]>=0.100'`. From the root of
 a checkout, `qvr ci layout` checks the manifests and lists the five members
 and the `linear_proof` client. Then run `qvr ci source --member linear_proof`, which stages the
 dependencies of [A shared first-order proof](examples/linear_proof/src/linear_proof.qvr.md)
 by path and runs it. The expected result is that both of its tests pass.
 
+### Use a package
+
+Install [Quivers](https://quivers.dev) with the `layers` extra using Python
+3.14 or later, and run `qvr add` from the directory that contains the
+project's `qvr.toml`, with the name of one package, as `grammars/ccg` below,
+or with `--workspace` for every member.
+
+```sh
+python -m pip install 'quivers[layers]>=0.100'
+qvr add grammars/ccg
+qvr add --workspace grammars
+```
+
+The [`grammars` workspace](https://quivers.dev/packages/) holds the five
+members together, and each workspace release pins the member versions tested
+together.
+
 ## Packages
 
 The table gives each member's purpose and the sibling packages on which it
 depends directly. No member is optional, and `tlg` also depends on the
-`linear_logic` and `substructural_logic` packages of the
+`logics/linear_logic` and `logics/substructural_logic` packages of the
 [Logics workspace](https://github.com/quivers-dev/logics).
 
 | Member | Purpose | Direct siblings |
@@ -63,8 +82,9 @@ depends directly. No member is optional, and `tlg` also depends on the
 
 Members are in `packages/<name>`, and the clients that use them from outside
 are in `examples/<name>`. Each module is a literate `.qvr.md` file under the
-member's `src` directory, and Quivers reads these files directly. A member
-names its siblings by published identifier and version in its `qvr.toml`. The
+member's `src` directory, and Quivers reads these files directly. The
+`qvr.toml` of a member names each sibling by publisher, workspace and member,
+as in `@did:plc:f5ikyd5ukm7tugfwrqb5mbpq/grammars/grammar`, with its version. The
 source check instead stages those siblings by path, so a change to one member
 is tested against the working copies of the others. Reusable libraries track
 no lockfile and resolve their dependencies afresh.
@@ -74,16 +94,9 @@ for each member and each registered client. The source check locks and builds
 the member, runs the literate tests and examples, and runs the Python tests
 in `checks/` when the package defines them.
 
-### Use a package
-
-Install [Quivers](https://quivers.dev), then run `qvr add` with the member name in
-the project that uses it. To depend on the five members together, use the
-[`grammars` workspace](https://quivers.dev/packages/). Each workspace release
-pins the member versions tested together.
-
 ### Check the source
 
-With Quivers 0.99.0 installed, run `qvr ci layout`, then run
+With Quivers 0.100.0 installed, run `qvr ci layout`, then run
 `qvr ci source --member grammar` or substitute another member name. The checks
 need no data beyond the repository, and continuous integration runs them on
 Linux.
